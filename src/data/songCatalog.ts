@@ -10,12 +10,18 @@ import type {
 } from '../types/piano';
 import { SONGS } from './songs';
 import { MUSETRAINER_CATALOG } from './catalog/musetrainerCatalog';
+import { BEGINNER_EXTRA_CATALOG } from './catalog/beginnerExtraCatalog';
+import { ETUDE_CATALOG } from './catalog/etudeCatalog';
 import { POP_CATALOG } from './catalog/popCatalog';
 import { POP_EXTRA_CATALOG } from './catalog/popExtraCatalog';
 import { CLASSICAL_EXTRA_CATALOG } from './catalog/classicalExtraCatalog';
+import { CLASSICAL_MORE_CATALOG } from './catalog/classicalMoreCatalog';
 import { getSongDetails } from './songDetails';
+import { BEGINNER_EXTRA_SONG_DETAILS } from './songDetailsBeginnerExtra';
+import { ETUDE_SONG_DETAILS } from './songDetailsEtude';
 import { POP_EXTRA_SONG_DETAILS } from './songDetailsPopExtra';
 import { CLASSICAL_EXTRA_SONG_DETAILS } from './songDetailsClassicalExtra';
+import { CLASSICAL_MORE_SONG_DETAILS } from './songDetailsClassicalMore';
 
 interface LazyScorePayload {
   notes: NoteEvent[];
@@ -49,7 +55,10 @@ const BUILTIN_MAP = new Map<string, SongDefinition>(
 );
 
 const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
+  ...BEGINNER_EXTRA_SONG_DETAILS,
+  ...ETUDE_SONG_DETAILS,
   ...CLASSICAL_EXTRA_SONG_DETAILS,
+  ...CLASSICAL_MORE_SONG_DETAILS,
   ...POP_EXTRA_SONG_DETAILS,
 };
 
@@ -117,11 +126,23 @@ function buildCatalog(): SongCatalogEntry[] {
     pushUnique(toBuiltinCatalogEntry(song, 'beginner'));
   }
 
+  for (const entry of BEGINNER_EXTRA_CATALOG) {
+    pushUnique(entry);
+  }
+
+  for (const entry of ETUDE_CATALOG) {
+    pushUnique(entry);
+  }
+
   for (const entry of MUSETRAINER_CATALOG) {
     pushUnique(entry);
   }
 
   for (const entry of CLASSICAL_EXTRA_CATALOG) {
+    pushUnique(entry);
+  }
+
+  for (const entry of CLASSICAL_MORE_CATALOG) {
     pushUnique(entry);
   }
 

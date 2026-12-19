@@ -79,6 +79,7 @@ const GITHUB_REPO_URL = 'https://github.com/ypwhs/PianoVis';
 const CATEGORY_TABS: { value: CategoryFilter; label: string }[] = [
   { value: 'all', label: '全部' },
   { value: 'beginner', label: '启蒙音乐' },
+  { value: 'etude', label: '练习曲' },
   { value: 'classical', label: '古典音乐' },
   { value: 'pop', label: '流行音乐' },
 ];
@@ -116,12 +117,14 @@ const KEY_CHIPS: { value: KeyFilter; label: string }[] = [
 
 const CATEGORY_SECTION_META: Record<SongCategory, { title: string; subtitle: string }> = {
   beginner: { title: '启蒙音乐', subtitle: '旋律朗朗上口，适合零基础熟悉键盘与双手配合' },
+  etude: { title: '练习曲', subtitle: '拜厄、车尔尼、布格缪勒、哈农与克莱门蒂经典基本功训练' },
   classical: { title: '古典音乐', subtitle: '巴洛克、古典、浪漫派与印象派经典钢琴文献' },
   pop: { title: '流行音乐', subtitle: '精选华语流行代表作，体验现代伴奏织体与延音' },
 };
 
 const CATEGORY_BADGE_LABEL: Record<SongCategory, string> = {
   beginner: '启蒙',
+  etude: '练习',
   classical: '古典',
   pop: '流行',
 };
@@ -459,7 +462,10 @@ export const HomePage: React.FC<HomePageProps> = ({
         ...patch,
         ...(resetsPage && patch.page === undefined ? { page: 1 } : {}),
       };
-      if (next.category === 'beginner' || next.category === 'classical') {
+      if (
+        (patch.category !== undefined && patch.category !== activeFilters.category && patch.artist === undefined) ||
+        (next.category !== 'pop' && next.category !== 'etude')
+      ) {
         next.artist = 'all';
       }
       if (onFiltersChange) onFiltersChange(next);
@@ -516,6 +522,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     const counts: Record<CategoryFilter, number> = {
       all: SONG_CATALOG.length,
       beginner: 0,
+      etude: 0,
       classical: 0,
       pop: 0,
     };
@@ -525,17 +532,20 @@ export const HomePage: React.FC<HomePageProps> = ({
     return counts;
   }, []);
 
-  const popArtists = useMemo(() => {
+  const showArtistBar = categoryFilter === 'pop' || categoryFilter === 'etude';
+
+  const artistChipItems = useMemo(() => {
+    if (!showArtistBar) return [];
     const counts = new Map<string, number>();
     for (const entry of SONG_CATALOG) {
-      if (entry.category !== 'pop') continue;
+      if (entry.category !== categoryFilter) continue;
       const artist = entryMetaMap.get(entry.id)?.artist ?? extractDisplayArtist(entry.composer);
       counts.set(artist, (counts.get(artist) ?? 0) + 1);
     }
     return [...counts.entries()]
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
-  }, [entryMetaMap]);
+  }, [entryMetaMap, categoryFilter, showArtistBar]);
 
   const compareSongs = useCallback(
     (a: SongCatalogEntry, b: SongCatalogEntry): number => {
@@ -571,7 +581,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       if (categoryFilter !== 'all' && entry.category !== categoryFilter) {
         return false;
       }
-      if (categoryFilter === 'pop' && artistFilter !== 'all') {
+      if (showArtistBar && artistFilter !== 'all') {
         const artist = entryMetaMap.get(entry.id)?.artist ?? extractDisplayArtist(entry.composer);
         if (artist !== artistFilter) return false;
       }
@@ -593,7 +603,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const allSections = useMemo<SongSection[]>(() => {
     if (groupBy === 'category') {
-      const order: SongCategory[] = ['beginner', 'classical', 'pop'];
+      const order: SongCategory[] = ['beginner', 'etude', 'classical', 'pop'];
       return order
         .map((cat) => ({
           key: `cat-${cat}`,
@@ -929,14 +939,17 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* Pop Artist Chip Bar */}
-          {categoryFilter === 'pop' && popArtists.length > 0 && (
-            <div className="artist-filter-panel" aria-label="流行歌手筛选">
+          {/* Pop Artist / Etude Method Chip Bar */}
+          {showArtistBar && artistChipItems.length > 0 && (
+            <div
+              className={`artist-filter-panel ${categoryFilter === 'etude' ? 'is-etude' : ''}`}
+              aria-label={categoryFilter === 'etude' ? '练习曲作曲家与教材筛选' : '流行歌手筛选'}
+            >
               <div className="artist-filter-head">
                 <span className="artist-filter-title">
                   <Users size={13} aria-hidden="true" />
-                  歌手筛选
-                  <span className="artist-filter-meta">共 {popArtists.length} 位</span>
+                  {categoryFilter === 'etude' ? '作曲家 / 教材筛选' : '歌手筛选'}
+                  <span className="artist-filter-meta">共 {artistChipItems.length} 位</span>
                 </span>
                 <button
                   type="button"
@@ -958,17 +971,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </button>
               </div>
               {artistBarExpanded && (
-                <div className="artist-chip-list" role="group" aria-label="选择歌手">
+                <div
+                  className="artist-chip-list"
+                  role="group"
+                  aria-label={categoryFilter === 'etude' ? '选择作曲家或教材' : '选择歌手'}
+                >
                   <button
                     type="button"
                     className={`artist-chip ${artistFilter === 'all' ? 'active' : ''}`}
                     onClick={() => updateFilters({ artist: 'all' })}
                     aria-pressed={artistFilter === 'all'}
                   >
-                    <span>全部歌手</span>
-                    <span className="artist-chip-count">{categoryCounts.pop}</span>
+                    <span>{categoryFilter === 'etude' ? '全部练习曲' : '全部歌手'}</span>
+                    <span className="artist-chip-count">{categoryCounts[categoryFilter]}</span>
                   </button>
-                  {popArtists.map((a) => {
+                  {artistChipItems.map((a) => {
                     const isActive = artistFilter === a.name;
                     return (
                       <button

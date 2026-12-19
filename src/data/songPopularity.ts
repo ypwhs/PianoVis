@@ -107,6 +107,88 @@ const POPULARITY_BY_ID: Readonly<Record<string, number>> = {
   'pop-621': 72, // 爱要怎么说出口
   'pop-712': 92, // 红玫瑰 (张碧晨 / 原唱陈奕迅)
   'pop-071': 52, // 世界末日 — niche early track, keep clearly below mega-hits
+
+  // Round 3 Beginner expansion
+  'beg-rabbit': 93,
+  'beg-donkey': 91,
+  'beg-swallow': 91,
+  'beg-good-mom': 90,
+  'beg-white-dragon': 89,
+  'beg-calabash': 92,
+  'beg-smurfs': 89,
+  'beg-motherland': 84,
+  'beg-auld-lang-syne': 94,
+  'beg-amazing-grace': 93,
+  'beg-oh-susanna': 88,
+  'beg-row-your-boat': 87,
+  'beg-minuet-gm': 90,
+  'beg-musette-d': 86,
+  'beg-schumann-melodie': 85,
+  'beg-soldiers-march': 84,
+
+  // Round 3 Etude catalog
+  'etude-burg-op100-1': 95, // 纯真
+  'etude-burg-op100-2': 96, // 阿拉伯风格曲
+  'etude-burg-op100-9': 86, // 打猎
+  'etude-burg-op100-15': 88, // 叙事曲
+  'etude-hanon-1': 94,
+  'etude-hanon-2': 89,
+  'etude-hanon-3': 86,
+  'etude-hanon-4': 84,
+  'etude-hanon-5': 82,
+  'etude-czerny-599-11': 91,
+  'etude-czerny-821-1': 87,
+  'etude-czerny-821-2': 84,
+  'etude-czerny-821-3': 82,
+  'etude-czerny-821-4': 80,
+  'etude-czerny-821-5': 79,
+  'etude-czerny-840-1': 83,
+  'etude-czerny-840-2': 81,
+  'etude-beyer-kinderlied': 90,
+  'etude-beyer-abendlied': 85,
+  'etude-beyer-op101-66': 87,
+  'etude-clem-36-1-2': 85,
+  'etude-clem-36-1-3': 86,
+  'etude-clem-36-2-1': 84,
+  'etude-clem-36-3-1': 88,
+  'etude-clem-36-4-1': 83,
+  'etude-clem-36-5-1': 82,
+  'etude-burg-perlen': 84,
+  'etude-burg-quelle': 82,
+  'etude-burg-agitato': 83,
+  'etude-burg-geschwindigkeit': 81,
+  'etude-burg-erwachen': 79,
+  'etude-burg-gewitter': 85,
+  'etude-burg-sylphen': 82,
+  'etude-burg-trennung': 78,
+  'etude-burg-spinnerlied': 83,
+
+  // Round 3 Classical expansion
+  'cls-ty-juni': 90, // 六月：船歌
+  'cls-ty-oktober': 89, // 十月：秋之歌
+  'cls-ty-november': 85, // 十一月：雪橇
+  'cls-ty-april': 83, // 四月：松雪草
+  'cls-mond-2': 86, // 月光奏鸣曲 第二乐章
+  'cls-appass-3': 89, // 热情奏鸣曲 第三乐章
+  'cls-waldstein-3': 88, // 华尔斯坦 第三乐章
+  'cls-mz-331-1': 91, // K.331 第一乐章
+  'cls-mz-330-1': 86, // K.330 第一乐章
+  'cls-mz-545-2': 84, // K.545 第二乐章
+  'cls-chpn-op10-e01': 91, // 瀑布练习曲
+  'cls-chpn-op25-e1': 90, // 竖琴练习曲
+  'cls-chpn-op25-e12': 92, // 大海练习曲
+  'cls-chpn-op27-1': 86, // 升 c 小调夜曲 Op.27 No.1
+  'cls-chp-op31': 91, // 第二谐谑曲 Op.31
+  'cls-chpn-p7': 87, // A 大调前奏曲 Op.28 No.7
+  'cls-bach-850': 82, // BWV 850
+  'cls-grieg-butterfly': 86, // 蝴蝶
+  'cls-grieg-elfentanz': 84, // 小精灵之舞
+  'cls-liz-et-trans4': 88, // 马捷帕
+  'cls-schuim-1': 84, // 即兴曲 Op.90 No.1
+  'cls-schuim-4': 88, // 即兴曲 Op.90 No.4
+  'cls-debussy-cc-1': 87, // 梯度博士练习曲
+  'cls-rav-ondi': 89, // 水妖
+  'cls-br-rhap': 86, // g 小调狂想曲 Op.79 No.2
 };
 
 /**
@@ -332,6 +414,11 @@ const ARTIST_FALLBACK_BASE: Readonly<Record<string, number>> = {
   柴可夫斯基: 67,
   勃拉姆斯: 66,
   格里格: 65,
+  布格缪勒: 70,
+  车尔尼: 68,
+  哈农: 67,
+  拜厄: 66,
+  克莱门蒂: 67,
   门德尔松: 65,
 };
 
@@ -379,7 +466,9 @@ export function getSongPopularity(entry: SongCatalogEntry): number {
   }
 
   const artist = extractDisplayArtist(entry.composer);
-  const artistBase = ARTIST_FALLBACK_BASE[artist] ?? (entry.category === 'classical' ? 62 : 56);
+  const artistBase =
+    ARTIST_FALLBACK_BASE[artist] ??
+    (entry.category === 'classical' ? 62 : entry.category === 'etude' ? 64 : 56);
 
   // Subtle deterministic spread by note count so ordering within the same artist feels rich
   const lengthBonus = Math.min(5, Math.floor(entry.noteCount / 400));
