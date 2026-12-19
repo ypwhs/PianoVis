@@ -44,7 +44,9 @@ export class PianoSceneManager {
   private readonly keyboard: PianoKeyboard3D;
   private readonly hands: TranslucentHands3D;
   private readonly waterfall: WaterfallNotes3D;
+  private readonly hemiLight: THREE.HemisphereLight;
   private readonly keyLight: THREE.DirectionalLight;
+  private readonly rimLight: THREE.DirectionalLight;
   private readonly resizeObserver: ResizeObserver;
   private readonly raycaster = new THREE.Raycaster();
   private readonly pointerNdc = new THREE.Vector2();
@@ -82,6 +84,7 @@ export class PianoSceneManager {
   private targetLookAt = new THREE.Vector3(-0.3, 0.3, -1.75);
   private cameraInitialized = false;
   private keyLightBaseIntensity = 2.25;
+  private currentTheme: 'dark' | 'light' = 'dark';
 
   // User-adjustable camera offsets (damped inside rAF loop, zero React churn)
   private targetUserZoom = 1.0;
@@ -156,8 +159,8 @@ export class PianoSceneManager {
     this.camera.lookAt(this.currentLookAt);
 
     // Lean 3-light concert-hall rig (avoids expensive per-pixel PointLight + redundant fill light)
-    const hemiLight = new THREE.HemisphereLight(0xc2d4f0, 0x2d2418, 0.88);
-    this.scene.add(hemiLight);
+    this.hemiLight = new THREE.HemisphereLight(0xc2d4f0, 0x2d2418, 0.88);
+    this.scene.add(this.hemiLight);
 
     // Warm overhead/front concert key light (also pulses subtly with active note density)
     this.keyLight = new THREE.DirectionalLight(0xfff1d4, this.keyLightBaseIntensity);
@@ -166,9 +169,9 @@ export class PianoSceneManager {
     this.scene.add(this.keyLight);
 
     // Cool sapphire rim light from back-left carving out ebony & translucent glass contours
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.22);
-    rimLight.position.set(-7.5, 4.8, -6.5);
-    this.scene.add(rimLight);
+    this.rimLight = new THREE.DirectionalLight(0x60a5fa, 1.22);
+    this.rimLight.position.set(-7.5, 4.8, -6.5);
+    this.scene.add(this.rimLight);
 
     // 3D subsystems sharing exact musicTheory geometry constants
     this.keyboard = new PianoKeyboard3D();
@@ -299,6 +302,45 @@ export class PianoSceneManager {
     this.cameraTargetDirty = true;
     this.cameraSettled = false;
     this.notifyCameraAdjusted();
+  }
+
+  public setTheme(theme: 'dark' | 'light'): void {
+    if (theme === this.currentTheme) return;
+    this.currentTheme = theme;
+
+    const bg = this.scene.background as THREE.Color;
+    const fog = this.scene.fog as THREE.FogExp2;
+
+    if (theme === 'light') {
+      bg.setHex(0xe6eaf2);
+      fog.color.setHex(0xe6eaf2);
+      fog.density = 0.014;
+      this.hemiLight.color.setHex(0xffffff);
+      this.hemiLight.groundColor.setHex(0xb8c0cc);
+      this.hemiLight.intensity = 1.05;
+      this.keyLight.color.setHex(0xfff6e5);
+      this.keyLightBaseIntensity = 2.05;
+      this.keyLight.intensity = this.keyLightBaseIntensity;
+      this.rimLight.color.setHex(0x64748b);
+      this.rimLight.intensity = 0.85;
+      this.renderer.toneMappingExposure = 1.05;
+    } else {
+      bg.setHex(0x080a0f);
+      fog.color.setHex(0x080a0f);
+      fog.density = 0.02;
+      this.hemiLight.color.setHex(0xc2d4f0);
+      this.hemiLight.groundColor.setHex(0x2d2418);
+      this.hemiLight.intensity = 0.88;
+      this.keyLight.color.setHex(0xfff1d4);
+      this.keyLightBaseIntensity = 2.25;
+      this.keyLight.intensity = this.keyLightBaseIntensity;
+      this.rimLight.color.setHex(0x60a5fa);
+      this.rimLight.intensity = 1.22;
+      this.renderer.toneMappingExposure = 1.15;
+    }
+
+    this.keyboard.setTheme(theme);
+    this.waterfall.setTheme(theme);
   }
 
   private getCurrentBasePitch(): number {

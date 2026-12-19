@@ -20,6 +20,7 @@ import {
   SortByMode,
 } from './components/HomePage';
 import { VisualizerPage } from './components/VisualizerPage';
+import { AppPreferencesProvider } from './i18n';
 
 const SETTINGS_STORAGE_KEY = 'pianovis.settings.v1';
 
@@ -269,26 +270,28 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="app-shell">
-      {selectedSong ? (
-        <VisualizerPage
-          song={selectedSong}
-          settings={settings}
-          onBackHome={handleBackHome}
-          onUpdateSettings={handleUpdateSettings}
-        />
-      ) : (
-        <HomePage
-          filters={homeFilters}
-          onFiltersChange={setHomeFilters}
-          restoreScrollY={restoreScrollY}
-          onScrollChange={handleHomeScrollChange}
-          loadingSongId={loadingSongId}
-          loadError={loadError}
-          onSelectSong={handleSelectSong}
-        />
-      )}
-    </div>
+    <AppPreferencesProvider>
+      <div className="app-shell">
+        {selectedSong ? (
+          <VisualizerPage
+            song={selectedSong}
+            settings={settings}
+            onBackHome={handleBackHome}
+            onUpdateSettings={handleUpdateSettings}
+          />
+        ) : (
+          <HomePage
+            filters={homeFilters}
+            onFiltersChange={setHomeFilters}
+            restoreScrollY={restoreScrollY}
+            onScrollChange={handleHomeScrollChange}
+            loadingSongId={loadingSongId}
+            loadError={loadError}
+            onSelectSong={handleSelectSong}
+          />
+        )}
+      </div>
+    </AppPreferencesProvider>
   );
 };
 

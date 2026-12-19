@@ -143,6 +143,7 @@ export class PianoKeyboard3D {
   private damperBarGroup!: THREE.Group;
   private damperBrassMat!: THREE.MeshPhongMaterial;
   private damperGlowMat!: THREE.MeshBasicMaterial;
+  private floorMat!: THREE.MeshPhongMaterial;
   private damperLift = 0; // 0 = resting on felt, 1 = lifted
   private lastFlushedDamperLift = -1;
   private lastShowPedal = true;
@@ -585,19 +586,31 @@ export class PianoKeyboard3D {
       bracketGeo,
     );
 
-    // 7. Concert hall dark floor plane (Phong replaces expensive clearcoat PBR across full viewport)
+    // 7. Concert hall floor plane (Phong replaces expensive clearcoat PBR across full viewport)
     const floorGeo = new THREE.PlaneGeometry(60, 40);
-    const floorMat = new THREE.MeshPhongMaterial({
+    this.floorMat = new THREE.MeshPhongMaterial({
       color: 0x06080d,
       specular: 0x1e2636,
       shininess: 46,
     });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
+    const floor = new THREE.Mesh(floorGeo, this.floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, -0.59, -3.5);
     this.freezeStatic(floor);
     this.group.add(floor);
-    this.disposables.push(floorGeo, floorMat);
+    this.disposables.push(floorGeo, this.floorMat);
+  }
+
+  public setTheme(theme: 'dark' | 'light'): void {
+    if (theme === 'light') {
+      this.floorMat.color.setHex(0xdce2ec);
+      this.floorMat.specular.setHex(0xf8fafc);
+      this.floorMat.shininess = 26;
+    } else {
+      this.floorMat.color.setHex(0x06080d);
+      this.floorMat.specular.setHex(0x1e2636);
+      this.floorMat.shininess = 46;
+    }
   }
 
   private buildKeys(): void {

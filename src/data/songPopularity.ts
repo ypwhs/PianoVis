@@ -108,6 +108,32 @@ const POPULARITY_BY_ID: Readonly<Record<string, number>> = {
   'pop-712': 92, // 红玫瑰 (张碧晨 / 原唱陈奕迅)
   'pop-071': 52, // 世界末日 — niche early track, keep clearly below mega-hits
 
+  // Eason Chan expansion (18 authentic full-length EOP arrangements)
+  'pop-eason-fushishanxia': 99, // 富士山下
+  'pop-eason-k-song-king': 98, // K歌之王
+  'pop-eason-fukua': 98, // 浮夸
+  'pop-eason-guyongzhe': 97, // 孤勇者
+  'pop-eason-long-time-no-see': 96, // 好久不见
+  'pop-eason-elimination': 95, // 淘汰
+  'pop-eason-best-friend': 95, // 最佳损友
+  'pop-eason-your-backpack': 94, // 你的背包
+  'pop-eason-steady-happiness': 94, // 稳稳的幸福
+  'pop-eason-red-rose': 94, // 红玫瑰（陈奕迅原唱）
+  'pop-eason-bike': 93, // 单车
+  'pop-eason-companion': 93, // 陪你度过漫长岁月
+  'pop-eason-stay-with-me': 92, // 让我留在你身边
+  'pop-eason-people-come-and-go': 92, // 人来人往
+  'pop-eason-christmas': 91, // 圣诞结
+  'pop-eason-us': 91, // 我们
+  'pop-eason-unattached': 90, // 一丝不挂
+  'pop-eason-bitter-melon': 89, // 苦瓜
+  'pop-eason-qingcheng': 92, // 倾城
+  'pop-eason-suiyueruge': 92, // 岁月如歌
+  'pop-eason-nigeiwotinghao': 91, // 你给我听好
+  'pop-eason-lonely-christmas': 90, // Lonely Christmas
+  'pop-eason-hunlidezhufu': 90, // 婚礼的祝福
+  'pop-eason-xiongmei': 90, // 兄妹
+
   // Round 3 Beginner expansion
   'beg-rabbit': 93,
   'beg-donkey': 91,
@@ -242,6 +268,29 @@ const POPULARITY_BY_TITLE: Readonly<Record<string, number>> = {
   发如雪: 96,
   简单爱: 96,
   爱情转移: 96,
+  富士山下: 99,
+  k歌之王: 98,
+  浮夸: 98,
+  孤勇者: 97,
+  好久不见: 96,
+  淘汰: 95,
+  最佳损友: 95,
+  你的背包: 94,
+  稳稳的幸福: 94,
+  单车: 93,
+  陪你度过漫长岁月: 93,
+  让我留在你身边: 92,
+  人来人往: 92,
+  圣诞结: 91,
+  我们: 91,
+  一丝不挂: 90,
+  苦瓜: 89,
+  倾城: 92,
+  岁月如歌: 92,
+  你给我听好: 91,
+  lonelychristmas: 90,
+  婚礼的祝福: 90,
+  兄妹: 90,
   花海: 95,
   小幸运: 95,
   突然好想你: 95,
