@@ -7,11 +7,11 @@
 
 ## 界面预览
 
-![首页曲库（941 首）](https://github.com/user-attachments/assets/46adce36-1349-4e14-bf6d-e80c4813b2a8)
+![首页曲库（941 首）](https://github.com/user-attachments/assets/9980a4f0-16b3-4551-bc0a-17b474a5f9fe)
 
 | 3D 瀑布流演奏（生日快乐） | 五线谱大谱表与 3D 钢琴同步演奏 |
 | :---: | :---: |
-| ![生日快乐 3D 瀑布流演奏](https://github.com/user-attachments/assets/4ac30288-cbdf-4825-a49e-95c3a6a7ae65) | ![五线谱与 3D 钢琴同步演奏](https://github.com/user-attachments/assets/105223e5-1f62-4e49-994a-845584fd4f70) |
+| ![生日快乐 3D 瀑布流演奏](https://github.com/user-attachments/assets/00c35128-0049-439f-818c-15268b03f7ac) | ![五线谱与 3D 钢琴同步演奏](https://github.com/user-attachments/assets/d9c271f6-b8fc-451a-8388-1ea195e445b7) |
 
 ![双八度实机演奏（Bohemian Rhapsody）](https://github.com/user-attachments/assets/0d197fe7-c387-405f-b72c-264198ded02f)
 
