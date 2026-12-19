@@ -189,6 +189,38 @@ const POPULARITY_BY_ID: Readonly<Record<string, number>> = {
   'cls-debussy-cc-1': 87, // 梯度博士练习曲
   'cls-rav-ondi': 89, // 水妖
   'cls-br-rhap': 86, // g 小调狂想曲 Op.79 No.2
+
+  // Round 4 Modern Piano / Film & Anime OST
+  'ost-merry-christmas-mr-lawrence': 100,
+  'ost-river-flows': 99,
+  'ost-always-with-me': 98,
+  'ost-summer': 98,
+  'ost-flower-dance': 97,
+  'ost-melody-of-the-night': 97,
+  'ost-merry-go-round': 96,
+  'ost-kiss-the-rain': 96,
+  'ost-one-summers-day': 95,
+  'ost-adeline': 95, // 水边的阿狄丽娜
+  'ost-a-comme-amour': 94, // 秋日私语
+  'ost-cornfield-chase': 94, // 星际穿越：玉米地追逐
+  'ost-comptine': 93, // 另一个夏天的童谣
+  'ost-nuvole-bianche': 93, // 白云
+  'ost-experience': 92,
+  'ost-totoro': 92,
+  'ost-souvenir-denfance': 91, // 童年的回忆
+  'ost-ocean-view': 91, // 看得见海的街道
+  'ost-butterfly-lovers': 91, // 梁祝
+  'ost-suzume': 90,
+  'ost-sparkle': 90,
+  'ost-unravel': 90,
+  'ost-sadness-sorrow': 89, // 哀与悲
+  'ost-amelie': 89,
+  'ost-orange': 88,
+  'ost-ashitaka': 88,
+  'ost-name-of-life': 87,
+  'ost-love-is-blue': 87,
+  'ost-maybe': 86,
+  'ost-shi-jin-smile': 85,
 };
 
 /**
@@ -419,6 +451,15 @@ const ARTIST_FALLBACK_BASE: Readonly<Record<string, number>> = {
   哈农: 67,
   拜厄: 66,
   克莱门蒂: 67,
+  坂本龙一: 76,
+  久石让: 76,
+  石进: 74,
+  'DJ Okawari': 74,
+  李闰珉: 74,
+  '理查德·克莱德曼': 73,
+  '汉斯·季默': 73,
+  '鲁多维科·艾奥迪': 72,
+  '扬·提尔森': 71,
   门德尔松: 65,
 };
 
@@ -436,7 +477,7 @@ function normalizeTitleKey(raw: string): string {
 export function extractDisplayArtist(composer: string): string {
   const trimmed = composer.trim();
   if (!trimmed) return '未知';
-  const cjkMatch = trimmed.match(/^(.+?)\s+[A-Za-zÀ-ÿ]/);
+  const cjkMatch = trimmed.match(/^([\u4e00-\u9fff][\u4e00-\u9fff·/\s-]*?)\s+[A-Za-zÀ-ÿ]/);
   if (cjkMatch && cjkMatch[1]) {
     return cjkMatch[1].trim();
   }
@@ -468,7 +509,13 @@ export function getSongPopularity(entry: SongCatalogEntry): number {
   const artist = extractDisplayArtist(entry.composer);
   const artistBase =
     ARTIST_FALLBACK_BASE[artist] ??
-    (entry.category === 'classical' ? 62 : entry.category === 'etude' ? 64 : 56);
+    (entry.category === 'classical'
+      ? 62
+      : entry.category === 'etude'
+        ? 64
+        : entry.category === 'ost'
+          ? 68
+          : 56);
 
   // Subtle deterministic spread by note count so ordering within the same artist feels rich
   const lengthBonus = Math.min(5, Math.floor(entry.noteCount / 400));

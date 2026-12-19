@@ -548,6 +548,12 @@ input:focus-visible {
 .artist-filter-panel.is-etude .artist-filter-title svg {
   color: #c4b5fd;
 }
+.artist-filter-panel.is-ost {
+  border-color: rgba(251, 113, 133, 0.24);
+}
+.artist-filter-panel.is-ost .artist-filter-title svg {
+  color: #fda4af;
+}
 
 .artist-filter-head {
   display: flex;
@@ -773,6 +779,11 @@ input:focus-visible {
   background: rgba(212, 175, 55, 0.12);
   border: 1px solid rgba(212, 175, 55, 0.28);
   color: #f3dfa2;
+}
+.cat-pill.cat-ost {
+  background: rgba(251, 113, 133, 0.13);
+  border: 1px solid rgba(251, 113, 133, 0.3);
+  color: #fda4af;
 }
 .cat-pill.cat-pop {
   background: rgba(56, 189, 248, 0.12);

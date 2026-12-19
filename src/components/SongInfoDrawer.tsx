@@ -19,6 +19,7 @@ const CATEGORY_LABEL: Record<SongCategory, string> = {
   beginner: '启蒙音乐',
   etude: '练习曲',
   classical: '古典音乐',
+  ost: '影视与纯音乐',
   pop: '流行音乐',
 };
 

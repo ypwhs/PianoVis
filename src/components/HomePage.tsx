@@ -81,6 +81,7 @@ const CATEGORY_TABS: { value: CategoryFilter; label: string }[] = [
   { value: 'beginner', label: '启蒙音乐' },
   { value: 'etude', label: '练习曲' },
   { value: 'classical', label: '古典音乐' },
+  { value: 'ost', label: '影视与纯音乐' },
   { value: 'pop', label: '流行音乐' },
 ];
 
@@ -119,6 +120,7 @@ const CATEGORY_SECTION_META: Record<SongCategory, { title: string; subtitle: str
   beginner: { title: '启蒙音乐', subtitle: '旋律朗朗上口，适合零基础熟悉键盘与双手配合' },
   etude: { title: '练习曲', subtitle: '拜厄、车尔尼、布格缪勒、哈农与克莱门蒂经典基本功训练' },
   classical: { title: '古典音乐', subtitle: '巴洛克、古典、浪漫派与印象派经典钢琴文献' },
+  ost: { title: '影视与纯音乐', subtitle: '电影配乐、动漫原声与现代新世纪钢琴独奏经典' },
   pop: { title: '流行音乐', subtitle: '精选华语流行代表作，体验现代伴奏织体与延音' },
 };
 
@@ -126,6 +128,7 @@ const CATEGORY_BADGE_LABEL: Record<SongCategory, string> = {
   beginner: '启蒙',
   etude: '练习',
   classical: '古典',
+  ost: '影视',
   pop: '流行',
 };
 
@@ -464,7 +467,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       };
       if (
         (patch.category !== undefined && patch.category !== activeFilters.category && patch.artist === undefined) ||
-        (next.category !== 'pop' && next.category !== 'etude')
+        (next.category !== 'pop' && next.category !== 'etude' && next.category !== 'ost')
       ) {
         next.artist = 'all';
       }
@@ -524,6 +527,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       beginner: 0,
       etude: 0,
       classical: 0,
+      ost: 0,
       pop: 0,
     };
     for (const entry of SONG_CATALOG) {
@@ -532,7 +536,8 @@ export const HomePage: React.FC<HomePageProps> = ({
     return counts;
   }, []);
 
-  const showArtistBar = categoryFilter === 'pop' || categoryFilter === 'etude';
+  const showArtistBar =
+    categoryFilter === 'pop' || categoryFilter === 'etude' || categoryFilter === 'ost';
 
   const artistChipItems = useMemo(() => {
     if (!showArtistBar) return [];
@@ -603,7 +608,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   const allSections = useMemo<SongSection[]>(() => {
     if (groupBy === 'category') {
-      const order: SongCategory[] = ['beginner', 'etude', 'classical', 'pop'];
+      const order: SongCategory[] = ['beginner', 'etude', 'classical', 'ost', 'pop'];
       return order
         .map((cat) => ({
           key: `cat-${cat}`,
@@ -939,16 +944,26 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* Pop Artist / Etude Method Chip Bar */}
+          {/* Pop Artist / Etude Method / OST Composer Chip Bar */}
           {showArtistBar && artistChipItems.length > 0 && (
             <div
-              className={`artist-filter-panel ${categoryFilter === 'etude' ? 'is-etude' : ''}`}
-              aria-label={categoryFilter === 'etude' ? '练习曲作曲家与教材筛选' : '流行歌手筛选'}
+              className={`artist-filter-panel ${categoryFilter === 'etude' ? 'is-etude' : categoryFilter === 'ost' ? 'is-ost' : ''}`}
+              aria-label={
+                categoryFilter === 'etude'
+                  ? '练习曲作曲家与教材筛选'
+                  : categoryFilter === 'ost'
+                    ? '影视与纯音乐作曲家筛选'
+                    : '流行歌手筛选'
+              }
             >
               <div className="artist-filter-head">
                 <span className="artist-filter-title">
                   <Users size={13} aria-hidden="true" />
-                  {categoryFilter === 'etude' ? '作曲家 / 教材筛选' : '歌手筛选'}
+                  {categoryFilter === 'etude'
+                    ? '作曲家 / 教材筛选'
+                    : categoryFilter === 'ost'
+                      ? '作曲家 / 音乐人筛选'
+                      : '歌手筛选'}
                   <span className="artist-filter-meta">共 {artistChipItems.length} 位</span>
                 </span>
                 <button
@@ -974,7 +989,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div
                   className="artist-chip-list"
                   role="group"
-                  aria-label={categoryFilter === 'etude' ? '选择作曲家或教材' : '选择歌手'}
+                  aria-label={
+                    categoryFilter === 'etude'
+                      ? '选择作曲家或教材'
+                      : categoryFilter === 'ost'
+                        ? '选择作曲家或音乐人'
+                        : '选择歌手'
+                  }
                 >
                   <button
                     type="button"
@@ -982,7 +1003,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={() => updateFilters({ artist: 'all' })}
                     aria-pressed={artistFilter === 'all'}
                   >
-                    <span>{categoryFilter === 'etude' ? '全部练习曲' : '全部歌手'}</span>
+                    <span>
+                      {categoryFilter === 'etude'
+                        ? '全部练习曲'
+                        : categoryFilter === 'ost'
+                          ? '全部作品'
+                          : '全部歌手'}
+                    </span>
                     <span className="artist-chip-count">{categoryCounts[categoryFilter]}</span>
                   </button>
                   {artistChipItems.map((a) => {

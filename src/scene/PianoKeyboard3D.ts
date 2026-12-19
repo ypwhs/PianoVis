@@ -31,6 +31,14 @@ export const COLOR_LH_BRIGHT = 0x7dd3fc;
 export const COLOR_USER = 0x34d399;
 export const COLOR_USER_BRIGHT = 0x6ee7b7;
 
+// Deeper, higher-saturation highlight colors for white keys so ACES Filmic does not bleach them white
+const WHITE_KEY_RH_DEEP = 0xd97706;
+const WHITE_KEY_RH_ACTIVE = 0xea980a;
+const WHITE_KEY_LH_DEEP = 0x0284c7;
+const WHITE_KEY_LH_ACTIVE = 0x0ea5e9;
+const WHITE_KEY_USER_DEEP = 0x059669;
+const WHITE_KEY_USER_ACTIVE = 0x10b981;
+
 export function normalizeVelocity(v: number): number {
   if (!Number.isFinite(v)) return 0.65;
   return v > 1
@@ -151,6 +159,12 @@ export class PianoKeyboard3D {
   private readonly lhBright = new THREE.Color(COLOR_LH_BRIGHT);
   private readonly userColor = new THREE.Color(COLOR_USER);
   private readonly userBright = new THREE.Color(COLOR_USER_BRIGHT);
+  private readonly whiteRhColor = new THREE.Color(WHITE_KEY_RH_DEEP);
+  private readonly whiteRhActive = new THREE.Color(WHITE_KEY_RH_ACTIVE);
+  private readonly whiteLhColor = new THREE.Color(WHITE_KEY_LH_DEEP);
+  private readonly whiteLhActive = new THREE.Color(WHITE_KEY_LH_ACTIVE);
+  private readonly whiteUserColor = new THREE.Color(WHITE_KEY_USER_DEEP);
+  private readonly whiteUserActive = new THREE.Color(WHITE_KEY_USER_ACTIVE);
 
   constructor() {
     this.group.name = 'PianoKeyboard3D';
@@ -1011,9 +1025,16 @@ export class PianoKeyboard3D {
         entry.targetPress = pressStrength;
         entry.targetGlow = 0.45 + v * 0.75;
         entry.lastActiveHand = note.hand;
-        entry.targetColor
-          .copy(note.hand === 'right' ? this.rhColor : this.lhColor)
-          .lerp(note.hand === 'right' ? this.rhBright : this.lhBright, v * 0.42);
+        if (entry.spec.isBlack) {
+          entry.targetColor
+            .copy(note.hand === 'right' ? this.rhColor : this.lhColor)
+            .lerp(note.hand === 'right' ? this.rhBright : this.lhBright, v * 0.42);
+        } else {
+          // Deeper saturated yellow/amber (RH) and cobalt-sky blue (LH) on bright ivory white keys
+          entry.targetColor
+            .copy(note.hand === 'right' ? this.whiteRhColor : this.whiteLhColor)
+            .lerp(note.hand === 'right' ? this.whiteRhActive : this.whiteLhActive, v * 0.45);
+        }
         if (!entry.wasPressed) {
           this.spawnRipple(
             note.midi,
@@ -1033,7 +1054,11 @@ export class PianoKeyboard3D {
       entry.targetPress = 0.96;
       entry.targetGlow = 0.95;
       entry.lastActiveHand = 'user';
-      entry.targetColor.copy(this.userColor).lerp(this.userBright, 0.32);
+      if (entry.spec.isBlack) {
+        entry.targetColor.copy(this.userColor).lerp(this.userBright, 0.32);
+      } else {
+        entry.targetColor.copy(this.whiteUserColor).lerp(this.whiteUserActive, 0.35);
+      }
       if (!entry.wasPressed) {
         this.spawnRipple(midi, COLOR_USER_BRIGHT, 0.85, true);
       }
@@ -1117,10 +1142,11 @@ export class PianoKeyboard3D {
       }
 
       // Key tint & emissive glow strictly reflect physical finger press (no lingering sustain glow)
+      // White keys use high diffuse saturation + restrained emissive so ACES Filmic preserves rich hue
       const glow = entry.currentGlow;
       const tintAmt = isBlack
         ? Math.min(0.7, glow * 0.64)
-        : Math.min(0.64, glow * 0.56);
+        : Math.min(0.92, Math.max(entry.currentPress * 0.88, glow * 0.86));
 
       this.tmpColor.copy(entry.baseColor).lerp(entry.activeColor, tintAmt);
 
@@ -1128,7 +1154,7 @@ export class PianoKeyboard3D {
       let eg = 0;
       let eb = 0;
       if (glow > 0.005) {
-        const emIntensity = isBlack ? glow * 0.72 : glow * 0.26;
+        const emIntensity = isBlack ? glow * 0.72 : glow * 0.08;
         er = entry.activeColor.r * emIntensity;
         eg = entry.activeColor.g * emIntensity;
         eb = entry.activeColor.b * emIntensity;
@@ -1184,7 +1210,10 @@ export class PianoKeyboard3D {
         te[15] = 1;
 
         this.stripInstanced.setMatrixAt(activeStripCount, this.tmpMatrix);
-        const stripAlpha = Math.min(0.95, entry.currentPress * 0.88);
+        const stripAlpha = Math.min(
+          0.95,
+          entry.currentPress * (isBlack ? 0.88 : 0.94),
+        );
         this.tmpColor.copy(entry.activeColor).multiplyScalar(stripAlpha);
         this.stripInstanced.setColorAt(activeStripCount, this.tmpColor);
         activeStripCount++;

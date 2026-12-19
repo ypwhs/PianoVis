@@ -31,7 +31,7 @@ const VALID_NOTE_BADGE_MODES = new Set<NoteBadgeMode>([
   'none',
 ]);
 
-const VALID_CATEGORIES = new Set<CategoryFilter>(['all', 'beginner', 'etude', 'classical', 'pop']);
+const VALID_CATEGORIES = new Set<CategoryFilter>(['all', 'beginner', 'etude', 'classical', 'ost', 'pop']);
 const VALID_GROUPS = new Set<GroupByMode>(['category', 'difficulty', 'key', 'artist']);
 const VALID_KEYS = new Set<KeyFilter>(['all', 'natural', 'sharp', 'flat']);
 const VALID_SORTS = new Set<SortByMode>([
@@ -87,7 +87,7 @@ function parseFiltersFromSearch(search: string): HomeFilterState {
     rawKey && VALID_KEYS.has(rawKey) ? rawKey : DEFAULT_HOME_FILTERS.keyFilter;
   const sortBy: SortByMode =
     rawSort && VALID_SORTS.has(rawSort) ? rawSort : DEFAULT_HOME_FILTERS.sortBy;
-  const artist = category === 'pop' || category === 'etude' ? rawArtist : 'all';
+  const artist = category === 'pop' || category === 'etude' || category === 'ost' ? rawArtist : 'all';
   const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
 
   return {
