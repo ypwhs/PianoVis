@@ -7,8 +7,13 @@
 
 ## 界面预览
 
-<!-- PR 附带截图上传后，可在此处直接嵌入外部附件链接（勿将截图文件提交至代码仓库） -->
-<!-- 建议展示：曲库首页（流行歌手筛选 + 热度排序）、演奏厅瀑布流（双手分离）、古典名曲演奏、大谱表五线谱视图 -->
+![首页曲库与流行按歌手筛选](https://github.com/user-attachments/assets/1dbbe3f3-69d1-409f-9a9a-ca3251e4f631)
+
+| 3D 瀑布流演奏（肖邦《幻想即兴曲》） | 五线谱大谱表与 3D 钢琴同步演奏 |
+| :---: | :---: |
+| ![肖邦《幻想即兴曲》3D 瀑布流演奏](https://github.com/user-attachments/assets/aeb2c05b-2aa8-418c-9d5f-bad09426e828) | ![五线谱与 3D 钢琴同步演奏](https://github.com/user-attachments/assets/105223e5-1f62-4e49-994a-845584fd4f70) |
+
+![双手分离无穿模与 165 FPS 实测](https://github.com/user-attachments/assets/03de1119-ea64-4693-af36-f9b1ef1ab766)
 
 ## 核心特性
 
