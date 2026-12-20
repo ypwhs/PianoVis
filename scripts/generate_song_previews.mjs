@@ -297,7 +297,9 @@ if (songId) {
   let field, target, changed;
   if (lib.SONGS) {
     const builtin = readBuiltinPreviews();
-    field = builtin[songId] = toPreviewField(makePreview(lib.SONGS.find(s => s.id === songId)));
+    const song = lib.SONGS.find(s => s.id === songId);
+    if (!song) throw new Error(`Unknown built-in song id: ${songId}`);
+    field = builtin[songId] = toPreviewField(makePreview(song));
     target = BUILTIN_PREVIEWS_FILE;
     changed = writeBuiltinPreviews(builtin);
   } else {

@@ -134,8 +134,10 @@ function scoreBody(text, label) {
   let i = endOfValue(text, head[0].length);
   while (/\s/.test(text[i])) i++;
   if (text[i] !== ',') throw new Error(`${label} has only a preview`);
+  // Drop only the line break written after the preview, so repeated runs give the same text.
   i++;
-  while (/\s/.test(text[i])) i++;
+  if (text.startsWith('\r\n', i)) i += 2;
+  else if (text[i] === '\n') i++;
   return text.slice(i);
 }
 
