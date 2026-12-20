@@ -2079,14 +2079,25 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       const next = poses[i + 1];
       // Same-key reattack lift: release ~55 ms (capped at 35% of the note's step) before the
       // repeated attack so both the key rebounds and the finger visibly lifts and re-strikes.
+      // Look ahead across poses (not only poses[i + 1]) so an intermediate note-off or rest
+      // pose between the two attacks never hides the repeated strike.
       const reattackLiftById = new Set<string>();
       for (const n of pose.notes) {
-        const isReattack = next.notes.some(m => m.midi === n.midi && m.id !== n.id);
-        if (isReattack) {
+        let nextSameBeat = Infinity;
+        for (let k = i + 1; k < poses.length; k++) {
+          const pk = poses[k];
+          if (pk.beat > n.startBeat + n.durationBeats + 0.5) break;
+          if (pk.beat <= n.startBeat + 1e-6) continue;
+          if (pk.notes.some(m => m.midi === n.midi && m.id !== n.id && Math.abs(m.startBeat - pk.beat) < 1e-4)) {
+            nextSameBeat = pk.beat;
+            break;
+          }
+        }
+        if (Number.isFinite(nextSameBeat)) {
           reattackLiftById.add(n.id);
-          const stepBeats = Math.max(0.05, next.beat - n.startBeat);
+          const stepBeats = Math.max(0.05, nextSameBeat - n.startBeat);
           const liftBeats = Math.min((0.055 * song.bpm) / 60, stepBeats * 0.35);
-          n.release = Math.min(n.release, next.beat - liftBeats);
+          n.release = Math.min(n.release, nextSameBeat - liftBeats);
         }
       }
       // Bridge only tiny non-repeated articulation gaps under sustain pedal.
