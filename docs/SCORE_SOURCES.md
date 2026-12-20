@@ -8,16 +8,16 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1033 首** 曲目（5 首内置启蒙乐曲 + 1028 份独立 JSON 乐谱）：
+当前版本共收录 **1117 首** 曲目（5 首内置启蒙乐曲 + 1112 份独立 JSON 乐谱）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
 | 启蒙音乐（Beginner） | 78 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 8 首 + `hsdllcw/everyonepiano-music-database` 53 首 |
 | 练习曲（Etude） | 295 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project（`HOAI-droid/Pianooo`）+ `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor`（MIT / IMSLP 公有领域）+ `wwelder/fur-elise` MusicXML（拜厄 101 共 80、哈农 1–31、车尔尼 599 全套 100/100、821/840、布格缪勒 Op.100/109、克莱门蒂 Op.36/教程、库劳 Op.20、巴赫创意曲/小前奏曲/笔记本） |
-| 古典音乐（Classical） | 192 | `musetrainer/library` 41 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 134 首（35 + 25 + 26 + 40 + 柴可夫斯基《四季》补齐 8）+ Mutopia Project 4 首（维瓦尔第《四季》II. Largo）+ `hsdllcw/everyonepiano-music-database` 13 首（8 + 5） |
+| 古典音乐（Classical） | 276 | `musetrainer/library` 41 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 157 首 + `pl-wnifc/humdrum-chopin-first-editions` 39 首 + Mutopia Project 26 首（维瓦尔第《四季》4 + 萨蒂 4 + 舒曼 Op.68 15 + 柴可夫斯基 Op.39 3）+ `hsdllcw/everyonepiano-music-database` 13 首 |
 | 影视与纯音乐（OST） | 141 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` 30 首 + `hsdllcw/everyonepiano-music-database` 107 首（8 + 51 + 48，覆盖电影、华语经典电视剧、游戏与动漫）+ 《爱乐之城》新增 3 首（`Mia & Sebastian's Theme`、`Another Day of Sun`、`Someone in the Crowd`）+ 《螺丝机器人工厂 2：十大世界音阶版》（原创微分音变奏编曲 1 首） |
 | 华语与欧美流行（Pop） | 327 | `music-x-lab/POP909-Dataset` 195 首（基础 45 + 扩展 150）+ `hsdllcw/everyonepiano-music-database` 132 首（陈奕迅专题 24 + 冯曦妤《A Little Love》1 + 华语/欧美流行金曲 107） |
-| **合计** | **1033** | **内置 5 首 + `public/scores/*.json` 1028 份** |
+| **合计** | **1117** | **内置 5 首 + `public/scores/*.json` 1112 份** |
 
 ---
 
@@ -104,6 +104,21 @@
   - 优先保留原曲双音轨左右手分轨，多声部与踏板低音轨（如 `mendel_op19_1`、`grieg_spring`、`rac_op3_2`、`rav_eau`）单独归并校验，同时保留作曲家原意的双手交叉演奏段落。
   - 单手同时发声上限为 5 个音，音高限制在 `21..108`（88 键标准音域），力度归一化至 `0.15..1.0`，并自动生成 `1..5` 实用指法与 56 音预览谱条。
   - `cls-muss-1`（《漫步》）在进入下一段《侏儒》（Gnomus）前于第 `139.0` 拍干净裁切。
+
+### 浪漫派与近代经典套曲补全（`pdRomanticCatalog.ts`，新增 84 首，92,843 音符）
+
+- **独立分片文件**：`src/data/catalog/pdRomanticCatalog.ts`、`src/data/songDetailsPdRomantic.ts`、`src/data/songMetaEnPdRomantic.ts`
+- **萨蒂（Erik Satie，新增 4 首）**：源自 [Mutopia Project](https://www.mutopiaproject.org/) 公有领域 MIDI，补齐《裸体歌舞》No. 2、No. 3（**3/3 齐全**）与《玄秘曲》No. 2、No. 3（**3/6**；No. 4–6 暂无干净公有领域 MIDI 源）。
+- **肖邦（Frédéric Chopin，新增 53 首）**：
+  - **前奏曲 Op. 28（新增 14 首，24/24 齐全）**：No. 2、5、8–14、17–19、21、23，源自 `cheriell/ClassicalPianoMIDI-dataset`（`piano-midi.de`）。
+  - **练习曲 Op. 10（新增 8 首，12/12 齐全）与 Op. 25（新增 6 首，12/12 齐全）**：源自 [`pl-wnifc/humdrum-chopin-first-editions`](https://github.com/pl-wnifc/humdrum-chopin-first-editions)（华沙肖邦研究院初版 Humdrum `**kern` 数字乐谱）。
+  - **夜曲（新增 15 首）**：Op. 9 No. 3、Op. 15 No. 1–3、Op. 32 No. 1–2、Op. 37 No. 1–2、Op. 48 No. 1–2、Op. 55 No. 1–2、Op. 62 No. 1–2、Op. 72 No. 1，源自 `pl-wnifc/humdrum-chopin-first-editions`。
+  - **圆舞曲（新增 10 首）**：Op. 34 No. 1–3、Op. 42、Op. 64 No. 3、Op. 69 No. 1–2、Op. 70 No. 1–3，源自 `pl-wnifc/humdrum-chopin-first-editions`。
+- **舒曼（Robert Schumann，新增 24 首）**：
+  - **《童年情景》Op. 15（新增 9 首，13/13 齐全）**：No. 2、3、5、6、8–11、13，源自 `cheriell/ClassicalPianoMIDI-dataset`（`piano-midi.de`）。
+  - **《少年钢琴曲集》Op. 68（新增 15 首，20/43）**：No. 3–7、9、11、13、14、16、18、25、26、32、36，源自 [Mutopia Project](https://www.mutopiaproject.org/) 公有领域 MIDI。
+- **柴可夫斯基（Pyotr Ilyich Tchaikovsky，新增 3 首）**：
+  - **《儿童钢琴曲集》Op. 39（新增 3 首，3/24）**：No. 1《晨祷》、No. 5《木偶兵进行曲》、No. 16《古法国歌曲》，源自 [Mutopia Project](https://www.mutopiaproject.org/) 公有领域 MIDI（与 `EndeavorYen/Rexiano` 收录版本同源）。
 
 ---
 
