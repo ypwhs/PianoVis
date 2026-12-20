@@ -13,19 +13,25 @@ import { assignRolledVoices } from '../utils/handReach';
 import { MUSETRAINER_CATALOG } from './catalog/musetrainerCatalog';
 import { BEGINNER_EXTRA_CATALOG } from './catalog/beginnerExtraCatalog';
 import { ETUDE_CATALOG } from './catalog/etudeCatalog';
+import { PD_BURG_CZERNY_CATALOG } from './catalog/pdBurgCzernyCatalog';
+import { PD_BEYER_HANON_CATALOG } from './catalog/pdBeyerHanonCatalog';
 import { POP_CATALOG } from './catalog/popCatalog';
 import { POP_EXTRA_CATALOG } from './catalog/popExtraCatalog';
 import { CLASSICAL_EXTRA_CATALOG } from './catalog/classicalExtraCatalog';
 import { CLASSICAL_MORE_CATALOG } from './catalog/classicalMoreCatalog';
 import { MODERN_PIANO_CATALOG } from './catalog/modernPianoCatalog';
+import { PD_BACH_CATALOG } from './catalog/pdBachCatalog';
 import { PD_ROMANTIC_CATALOG } from './catalog/pdRomanticCatalog';
 import { getSongDetails } from './songDetails';
 import { BEGINNER_EXTRA_SONG_DETAILS } from './songDetailsBeginnerExtra';
 import { ETUDE_SONG_DETAILS } from './songDetailsEtude';
+import { PD_BURG_CZERNY_SONG_DETAILS } from './songDetailsPdBurgCzerny';
+import { PD_BEYER_HANON_SONG_DETAILS } from './songDetailsPdBeyerHanon';
 import { POP_EXTRA_SONG_DETAILS } from './songDetailsPopExtra';
 import { CLASSICAL_EXTRA_SONG_DETAILS } from './songDetailsClassicalExtra';
 import { CLASSICAL_MORE_SONG_DETAILS } from './songDetailsClassicalMore';
 import { MODERN_PIANO_SONG_DETAILS } from './songDetailsModernPiano';
+import { PD_BACH_SONG_DETAILS } from './songDetailsPdBach';
 import { PD_ROMANTIC_SONG_DETAILS } from './songDetailsPdRomantic';
 import { SONG_SLUGS } from './songSlugs';
 
@@ -63,10 +69,13 @@ const BUILTIN_MAP = new Map<string, SongDefinition>(
 const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
   ...BEGINNER_EXTRA_SONG_DETAILS,
   ...ETUDE_SONG_DETAILS,
+  ...PD_BURG_CZERNY_SONG_DETAILS,
+  ...PD_BEYER_HANON_SONG_DETAILS,
   ...CLASSICAL_EXTRA_SONG_DETAILS,
   ...CLASSICAL_MORE_SONG_DETAILS,
   ...PD_ROMANTIC_SONG_DETAILS,
   ...MODERN_PIANO_SONG_DETAILS,
+  ...PD_BACH_SONG_DETAILS,
   ...POP_EXTRA_SONG_DETAILS,
 };
 
@@ -181,6 +190,11 @@ function buildCatalog(): SongCatalogEntry[] {
     pushUnique(entry);
   }
 
+  for (const entry of PD_BURG_CZERNY_CATALOG) {
+  for (const entry of PD_BEYER_HANON_CATALOG) {
+    pushUnique(entry);
+  }
+
   for (const entry of MUSETRAINER_CATALOG) {
     pushUnique(entry);
   }
@@ -193,6 +207,7 @@ function buildCatalog(): SongCatalogEntry[] {
     pushUnique(entry);
   }
 
+  for (const entry of PD_BACH_CATALOG) {
   for (const entry of PD_ROMANTIC_CATALOG) {
     pushUnique(entry);
   }
