@@ -590,6 +590,7 @@ interface HandRig {
   badgeMode: VisualizerSettings['noteBadgeMode'];
   targetRest: number;
   idleYield: number;
+  idleYieldParkX: number | null;
   targetWeight: number;
   /** Kinematic state (feedforward smooth state vs constraint-projected render pose) */
   smoothPalmCenter: THREE.Vector3;
@@ -1021,6 +1022,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       badgeMode: 'finger',
       targetRest: 0.8,
       idleYield: 1,
+      idleYieldParkX: null,
       targetWeight: 0,
       smoothPalmCenter: palmCenter.clone(),
       smoothPalmSpreadX: 1.0,
@@ -2096,7 +2098,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         if (Number.isFinite(nextSameBeat)) {
           reattackLiftById.add(n.id);
           const stepBeats = Math.max(0.05, nextSameBeat - n.startBeat);
-          const liftBeats = Math.min((0.055 * song.bpm) / 60, stepBeats * 0.35);
+          const liftBeats = Math.min((0.075 * song.bpm) / 60, stepBeats * 0.38);
           n.release = Math.min(n.release, nextSameBeat - liftBeats);
         }
       }
@@ -2530,6 +2532,9 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         : !snapshot.isPlaying
           ? 1
           : THREE.MathUtils.smoothstep(nextBeatDist, 0.12, 0.45);
+    if (hasActive || rig.idleYield < 0.2 || snapshot.currentBeat < rig.lastBeat || snapshot.currentBeat - rig.lastBeat > 0.5) {
+      rig.idleYieldParkX = null;
+    }
     rig.hasCrossover = activeNotes.some(n => n.isCrossover);
     let maxVel = 0;
     let activeXSum = 0;
@@ -2554,9 +2559,20 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     const restLiftY = rig.restFactor * 0.10;
     const weightDropY = settings.showDynamics ? rig.weightImpulse * 0.028 : 0.014;
     const crossoverLiftY = rig.crossoverArc * 0.12;
+    let reattackPalmLiftY = 0;
+    if (!hasActive && pose && next && next !== pose && snapshot.currentBeat < next.beat) {
+      for (const pn of pose.notes) {
+        if (pn.release >= next.beat - 1e-6 || snapshot.currentBeat < pn.release - 1e-6) continue;
+        if (next.notes.some(mn => mn.midi === pn.midi && mn.id !== pn.id)) {
+          const span = Math.max(1e-4, next.beat - pn.release);
+          const phase = THREE.MathUtils.clamp((snapshot.currentBeat - pn.release) / span, 0, 1);
+          reattackPalmLiftY = Math.max(reattackPalmLiftY, 0.16 * Math.sin(Math.PI * phase));
+        }
+      }
+    }
     rig.targetPalmY = Math.max(
       WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET,
-      WHITE_KEY_TOP_Y + 0.40 - wideArchDropY + blackLiftY + restLiftY + crossoverLiftY - weightDropY,
+      WHITE_KEY_TOP_Y + 0.40 - wideArchDropY + blackLiftY + restLiftY + crossoverLiftY + reattackPalmLiftY - weightDropY,
     );
     rig.targetPalmZ = KEY_FRONT_Z + 1.44 - wideT * 0.16 + blackShiftZ + rig.restFactor * 0.08;
 
@@ -2667,23 +2683,43 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           ? 0.36
           : 0.28;
     const innerOverlap = leftInnerX - rightInnerX + innerPad;
-    if (gap >= minSepX && innerOverlap <= 0) return;
-
     const deficit = Math.max(minSepX - gap, innerOverlap);
 
     if (left.hasActive && !right.hasActive) {
-      right.targetPalmX = rawRight + deficit;
+      const pushedR = deficit > 0 ? rawRight + deficit : rawRight;
+      if (right.idleYield > 0.25 && deficit > 0) {
+        right.idleYieldParkX =
+          right.idleYieldParkX === null ? pushedR : Math.max(right.idleYieldParkX, pushedR);
+      }
+      right.targetPalmX =
+        right.idleYield > 0.25 && right.idleYieldParkX !== null
+          ? Math.max(pushedR, right.idleYieldParkX)
+          : pushedR;
       const pushR = right.targetPalmX - rawRight;
-      right.targetYaw = Math.min(0.14, (pushR / (WHITE_KEY_PITCH * 2.8)) * 0.14);
+      if (pushR > 0) {
+        right.targetYaw = Math.min(0.14, (pushR / (WHITE_KEY_PITCH * 2.8)) * 0.14);
+      }
       return;
     }
 
     if (right.hasActive && !left.hasActive) {
-      left.targetPalmX = rawLeft - deficit;
+      const pushedL = deficit > 0 ? rawLeft - deficit : rawLeft;
+      if (left.idleYield > 0.25 && deficit > 0) {
+        left.idleYieldParkX =
+          left.idleYieldParkX === null ? pushedL : Math.min(left.idleYieldParkX, pushedL);
+      }
+      left.targetPalmX =
+        left.idleYield > 0.25 && left.idleYieldParkX !== null
+          ? Math.min(pushedL, left.idleYieldParkX)
+          : pushedL;
       const pushL = rawLeft - left.targetPalmX;
-      left.targetYaw = -Math.min(0.14, (pushL / (WHITE_KEY_PITCH * 2.8)) * 0.14);
+      if (pushL > 0) {
+        left.targetYaw = -Math.min(0.14, (pushL / (WHITE_KEY_PITCH * 2.8)) * 0.14);
+      }
       return;
     }
+
+    if (gap >= minSepX && innerOverlap <= 0) return;
 
     if (!left.hasActive && !right.hasActive) {
       left.targetPalmX = rawLeft - deficit * 0.5;
@@ -4152,7 +4188,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           keyboard.getKeyStrikePoint(upcomingNote.midi, this.tmpVecB);
           const spec = getCachedKeySpec(upcomingNote.midi);
           if (!spec.isBlack) this.tmpVecB.z = KEY_FRONT_Z + WHITE_STRIKE_Z_OFFSET[f];
-          this.tmpVecB.y += ACTIVE_TIP_Y_PAD[f] + 0.16 * arc;
+          this.tmpVecB.y += ACTIVE_TIP_Y_PAD[f] + 0.20 * arc;
           chain.targetTipLocal
             .copy(this.tmpVecB)
             .sub(rig.palmCenter)
