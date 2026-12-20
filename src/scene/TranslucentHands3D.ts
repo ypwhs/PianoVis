@@ -1578,8 +1578,8 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       TranslucentHands3D.addPose(left, resolvedLeft, beat);
       TranslucentHands3D.addPose(right, resolvedRight, beat);
     }
-    TranslucentHands3D.planFingers(left, song);
-    TranslucentHands3D.planFingers(right, song);
+    TranslucentHands3D.planFingers(left, song, right.poses);
+    TranslucentHands3D.planFingers(right, song, left.poses);
 
     // The incoming waterfall & sheet-music labels must preview the same fingering as the
     // 3D hands. Keep score timing and the audio engine's source objects immutable.
@@ -1720,11 +1720,19 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
    * Prefer the score and a relaxed shape, penalize moving a held key to a
    * different finger, and reserve free fingers for the following attack.
    */
-  public planFingers(rig: { hand: Hand; sign: 1 | -1; poses: HandPose[] }, song: SongDefinition): void {
-    TranslucentHands3D.planFingers(rig, song);
+  public planFingers(
+    rig: { hand: Hand; sign: 1 | -1; poses: HandPose[] },
+    song: SongDefinition,
+    otherPoses?: HandPose[],
+  ): void {
+    TranslucentHands3D.planFingers(rig, song, otherPoses);
   }
 
-  private static planFingers(rig: { hand: Hand; sign: 1 | -1; poses: HandPose[] }, song: SongDefinition): void {
+  private static planFingers(
+    rig: { hand: Hand; sign: 1 | -1; poses: HandPose[] },
+    song: SongDefinition,
+    otherPoses?: HandPose[],
+  ): void {
     type Choice = { fingers: FingerNumber[]; x: number; cost: number; parent?: Choice };
     let choices: Choice[] = [];
     let prev: HandPose | undefined;
@@ -1775,9 +1783,29 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       }
     }
 
+    let otherCursor = 0;
     for (let pi = 0; pi < poses.length; pi++) {
       const pose = poses[pi];
       const notes = pose.notes;
+      let otherHandMaxMidi = -Infinity;
+      let otherHandMinMidi = Infinity;
+      let hasOtherHandNear = false;
+      if (otherPoses && otherPoses.length > 0) {
+        while (otherCursor < otherPoses.length && otherPoses[otherCursor].beat + 4 < pose.beat) {
+          otherCursor++;
+        }
+        for (let oi = otherCursor; oi < otherPoses.length; oi++) {
+          const op = otherPoses[oi];
+          if (op.beat > pose.beat + 1e-6) break;
+          for (const on of op.notes) {
+            if (on.release >= pose.beat - 0.15) {
+              if (on.midi > otherHandMaxMidi) otherHandMaxMidi = on.midi;
+              if (on.midi < otherHandMinMidi) otherHandMinMidi = on.midi;
+              hasOtherHandNear = true;
+            }
+          }
+        }
+      }
       const xs = notes.map(n => getCachedKeySpec(n.midi).x);
       const activeSpanX = xs[xs.length - 1] - xs[0];
       const activeSpanKeys = activeSpanX / WHITE_KEY_PITCH;
@@ -1873,6 +1901,25 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
             } else if (fingers[j] === 5) {
               // Prefer 2/3/4 over pinky on black keys in narrow phrases unless justified by a wide leap
               spanSoftPenalty += isSingleBassOrTrebleLeap ? 2 : notes.length === 1 ? 4 : 6;
+            }
+          }
+        }
+        // Cross-hand proximity penalty: avoid outer fingers on the inner side when the other hand
+        // sits closely adjacent, so idle fingers and palm do not drive into the opposite hand.
+        if (hasOtherHandNear) {
+          const isRight = rig.hand === 'right';
+          const innerNote = isRight ? notes[0] : notes[notes.length - 1];
+          const innerFinger = isRight ? fingers[0] : fingers[notes.length - 1];
+          const gapSemi = isRight
+            ? innerNote.midi - otherHandMaxMidi
+            : otherHandMinMidi - innerNote.midi;
+          if (gapSemi >= -1 && gapSemi <= 9) {
+            const prox = Math.max(0, (10 - gapSemi) / 10);
+            const innerIdle = innerFinger - 1;
+            if (innerIdle >= 2) {
+              spanSoftPenalty += prox * prox * (innerIdle - 0.5) * 240;
+            } else if (innerIdle === 1 && !getCachedKeySpec(innerNote.midi).isBlack) {
+              spanSoftPenalty += prox * 26;
             }
           }
         }
@@ -2030,15 +2077,28 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     for (let i = 0; i < poses.length - 1; i++) {
       const pose = poses[i];
       const next = poses[i + 1];
-      // A pedalled repeated key can stay under the finger. Bridge only tiny
-      // articulation gaps otherwise. Preserve the original audio note-offs.
+      // Same-key reattack lift: release ~55 ms (capped at 35% of the note's step) before the
+      // repeated attack so both the key rebounds and the finger visibly lifts and re-strikes.
+      const reattackLiftById = new Set<string>();
+      for (const n of pose.notes) {
+        const isReattack = next.notes.some(m => m.midi === n.midi && m.id !== n.id);
+        if (isReattack) {
+          reattackLiftById.add(n.id);
+          const stepBeats = Math.max(0.05, next.beat - n.startBeat);
+          const liftBeats = Math.min((0.055 * song.bpm) / 60, stepBeats * 0.35);
+          n.release = Math.min(n.release, next.beat - liftBeats);
+        }
+      }
+      // Bridge only tiny non-repeated articulation gaps under sustain pedal.
+      // Preserve the original audio note-offs.
       const end = Math.max(...pose.notes.map(n => n.release));
       const gap = next.beat - end;
       while (pedal < song.pedalEvents.length && song.pedalEvents[pedal].endBeat < next.beat) pedal++;
       if (gap > 1e-6 && gap <= 0.5 && song.pedalEvents[pedal]?.startBeat <= end) {
         for (const n of pose.notes) {
+          if (reattackLiftById.has(n.id)) continue;
           if (n.release < end - 1e-6) continue;
-          if (gap <= 0.055 || next.notes.some(m => m.midi === n.midi)) {
+          if (gap <= 0.055) {
             n.release = next.beat;
           }
         }
@@ -2589,10 +2649,12 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         ? THREE.MathUtils.lerp(MIN_PALM_SEPARATION_X, BOTH_IDLE_PALM_SEPARATION_X, yieldWeight)
         : MIN_PALM_SEPARATION_X;
     const innerPad = singleIdle
-      ? THREE.MathUtils.lerp(0.28, 0.56, yieldWeight)
+      ? THREE.MathUtils.lerp(0.32, 0.58, yieldWeight)
       : bothIdle
-        ? THREE.MathUtils.lerp(0.28, 0.44, yieldWeight)
-        : 0.28;
+        ? THREE.MathUtils.lerp(0.32, 0.46, yieldWeight)
+        : gap < WHITE_KEY_PITCH * 6.0
+          ? 0.36
+          : 0.28;
     const innerOverlap = leftInnerX - rightInnerX + innerPad;
     if (gap >= minSepX && innerOverlap <= 0) return;
 
@@ -2634,7 +2696,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       const leftDeeper = left.targetPalmZ < right.targetPalmZ - 0.04;
       const upper = leftDeeper ? left : right;
       const lower = leftDeeper ? right : left;
-      upper.targetPalmY += tightT * 0.18;
+      upper.targetPalmY += tightT * 0.22;
       upper.targetPalmZ -= tightT * 0.14;
       const lowerHasThumbWhite = lower.activeNotes.some(n => n.finger === 1 && !getCachedKeySpec(n.midi).isBlack);
       if (!lowerHasThumbWhite) {
@@ -4065,7 +4127,31 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         chain.lastActiveMidi = null;
         chain.isActive = false;
         chain.targetGlow = 0;
-        if (upcomingNote && upcoming) {
+        const currPose = rig.poses[rig.poseIndex];
+        const prevReattack =
+          upcomingNote && upcoming && currPose
+            ? currPose.notes.find(
+                n => n.midi === upcomingNote.midi && n.id !== upcomingNote.id && n.release < upcoming.beat - 1e-6,
+              )
+            : undefined;
+        if (prevReattack && upcomingNote && upcoming && snapshot.currentBeat >= prevReattack.release - 1e-6) {
+          const span = Math.max(1e-4, upcoming.beat - prevReattack.release);
+          const phase = THREE.MathUtils.clamp((snapshot.currentBeat - prevReattack.release) / span, 0, 1);
+          const arc = Math.sin(Math.PI * phase);
+          keyboard.getKeyStrikePoint(upcomingNote.midi, this.tmpVecB);
+          const spec = getCachedKeySpec(upcomingNote.midi);
+          if (!spec.isBlack) this.tmpVecB.z = KEY_FRONT_Z + WHITE_STRIKE_Z_OFFSET[f];
+          this.tmpVecB.y += ACTIVE_TIP_Y_PAD[f] + 0.16 * arc;
+          chain.targetTipLocal
+            .copy(this.tmpVecB)
+            .sub(rig.palmCenter)
+            .applyQuaternion(this.tmpInvPalmQuat);
+          chain.targetTipLocal.x *= invScaleX;
+          chain.targetTipLocal.y *= INV_HAND_SCALE;
+          chain.targetTipLocal.z *= INV_HAND_SCALE;
+          desiredPhi = chain.isThumb ? 12 : spec.isBlack ? 32 : 38;
+          chain.targetGlow = 0.22 * (1 - arc * 0.5);
+        } else if (upcomingNote && upcoming) {
           const prepare = 1 - THREE.MathUtils.smoothstep(secondsToAttack, 0.04, 0.22);
           if (prepare > 0) {
             keyboard.getKeyStrikePoint(upcomingNote.midi, this.tmpVecB);
