@@ -9,7 +9,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "清晨",
       "officialEn": "Una Mattina",
-      "original": "清晨",
+      "original": "Una Mattina",
       "originalLang": "意大利语",
       "catalogOpus": "卢多维科·艾奥迪（2004）"
     },
@@ -29,7 +29,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "杜兰的微笑",
       "officialEn": "Dolannes Melodie",
-      "original": "杜兰的微笑",
+      "original": "Dolannes Mélodie",
       "originalLang": "法语",
       "catalogOpus": "理查德·克莱德曼（1975）"
     },
@@ -49,7 +49,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "乡愁",
       "officialEn": "Nostalgy",
-      "original": "乡愁",
+      "original": "Nostalgy",
       "originalLang": "英语",
       "catalogOpus": "理查德·克莱德曼"
     },
@@ -69,7 +69,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "亲亲宝贝",
       "officialEn": "Corazon de Nino",
-      "original": "亲亲宝贝",
+      "original": "Corazón de Niño",
       "originalLang": "西班牙语",
       "catalogOpus": "劳尔·迪·布拉西奥（1993）"
     },
@@ -109,7 +109,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "承诺",
       "officialEn": "The Promise",
-      "original": "承诺",
+      "original": "The Promise",
       "originalLang": "英语",
       "catalogOpus": "神秘园（2002）"
     },
@@ -129,7 +129,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "理由",
       "officialEn": "Reason",
-      "original": "理由",
+      "original": "Reason",
       "originalLang": "英语",
       "catalogOpus": "李闰珉（2003）"
     },
@@ -149,7 +149,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "在另一段人生中",
       "officialEn": "In un'altra vita",
-      "original": "在另一段人生中",
+      "original": "In un'altra vita",
       "originalLang": "意大利语",
       "catalogOpus": "卢多维科·艾奥迪（1996）"
     },
@@ -169,7 +169,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "美好的夜晚",
       "officialEn": "Bella Notte",
-      "original": "美好的夜晚",
+      "original": "Bella Notte",
       "originalLang": "意大利语",
       "catalogOpus": "卢多维科·艾奥迪（1999）"
     },
@@ -189,7 +189,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "喜悦（喜多郎）",
       "officialEn": "Delight",
-      "original": "喜悦（喜多郎）",
+      "original": "Delight",
       "originalLang": "英语",
       "catalogOpus": "喜多郎（1986）"
     },
@@ -209,7 +209,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "桃子拉格（海上钢琴师）",
       "officialEn": "Peacherine Rag (The Legend of 1900)",
-      "original": "桃子拉格（海上钢琴师）",
+      "original": "Peacherine Rag",
       "originalLang": "英语",
       "catalogOpus": "斯科特·乔普林（1901）"
     },
@@ -229,7 +229,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "琴房（不能说的秘密）",
       "officialEn": "Piano Room (Secret)",
-      "original": "琴房（不能说的秘密）",
+      "original": "琴房",
       "originalLang": "中文",
       "catalogOpus": "周杰伦（2007）"
     },
@@ -249,7 +249,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "First Kiss（不能说的秘密）",
       "officialEn": "First Kiss (Secret)",
-      "original": "First Kiss（不能说的秘密）",
+      "original": "First Kiss",
       "originalLang": "英语",
       "catalogOpus": "周杰伦（2007）"
     },
@@ -269,7 +269,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "Angel（不能说的秘密）",
       "officialEn": "Angel (Secret)",
-      "original": "Angel（不能说的秘密）",
+      "original": "Angel",
       "originalLang": "英语",
       "catalogOpus": "周杰伦（2007）"
     },
@@ -289,7 +289,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "早操（不能说的秘密）",
       "officialEn": "Morning Exercises (Secret)",
-      "original": "早操（不能说的秘密）",
+      "original": "早操",
       "originalLang": "中文",
       "catalogOpus": "周杰伦（2007）"
     },
@@ -309,7 +309,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "斗琴三（不能说的秘密）",
       "officialEn": "Piano Battle III (Secret)",
-      "original": "斗琴三（不能说的秘密）",
+      "original": "斗琴三",
       "originalLang": "中文",
       "catalogOpus": "周杰伦（2007）"
     },
@@ -329,7 +329,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "三叶的主题（你的名字。）",
       "officialEn": "Mitsuha's Theme (Your Name)",
-      "original": "三叶的主题（你的名字。）",
+      "original": "三葉のテーマ",
       "originalLang": "日语",
       "catalogOpus": "野田洋次郎（2016）"
     },
@@ -349,7 +349,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "黄昏之时（你的名字。）",
       "officialEn": "Katawaredoki (Your Name)",
-      "original": "黄昏之时（你的名字。）",
+      "original": "かたわれ時",
       "originalLang": "日语",
       "catalogOpus": "野田洋次郎（2016）"
     },
@@ -369,7 +369,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "Greenery Rain（言叶之庭）",
       "officialEn": "Greenery Rain (The Garden of Words)",
-      "original": "Greenery Rain（言叶之庭）",
+      "original": "Greenery Rain",
       "originalLang": "英语",
       "catalogOpus": "柏大辅（2013）"
     },
@@ -389,7 +389,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "顺其自然",
       "officialEn": "Let It Be",
-      "original": "顺其自然",
+      "original": "Let It Be",
       "originalLang": "英语",
       "catalogOpus": "披头士乐队（1970）"
     },
@@ -409,7 +409,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "昨日",
       "officialEn": "Yesterday",
-      "original": "昨日",
+      "original": "Yesterday",
       "originalLang": "英语",
       "catalogOpus": "披头士乐队（1965）"
     },
@@ -429,7 +429,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "黑鸟",
       "officialEn": "Blackbird",
-      "original": "黑鸟",
+      "original": "Blackbird",
       "originalLang": "英语",
       "catalogOpus": "披头士乐队（1968）"
     },
@@ -449,7 +449,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "漫长曲折的路",
       "officialEn": "The Long and Winding Road",
-      "original": "漫长曲折的路",
+      "original": "The Long and Winding Road",
       "originalLang": "英语",
       "catalogOpus": "披头士乐队（1970）"
     },
@@ -469,7 +469,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "今夜感受我的爱",
       "officialEn": "Can You Feel the Love Tonight",
-      "original": "今夜感受我的爱",
+      "original": "Can You Feel the Love Tonight",
       "originalLang": "英语",
       "catalogOpus": "埃尔顿·约翰（1994）"
     },
@@ -489,7 +489,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "抱歉是最难说出口的词",
       "officialEn": "Sorry Seems to Be the Hardest Word",
-      "original": "抱歉是最难说出口的词",
+      "original": "Sorry Seems to Be the Hardest Word",
       "originalLang": "英语",
       "catalogOpus": "埃尔顿·约翰（1976）"
     },
@@ -509,7 +509,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "再见黄砖路",
       "officialEn": "Goodbye Yellow Brick Road",
-      "original": "再见黄砖路",
+      "original": "Goodbye Yellow Brick Road",
       "originalLang": "英语",
       "catalogOpus": "埃尔顿·约翰（1973）"
     },
@@ -529,7 +529,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "生生不息",
       "officialEn": "Circle of Life",
-      "original": "生生不息",
+      "original": "Circle of Life",
       "originalLang": "英语",
       "catalogOpus": "埃尔顿·约翰（1994）"
     },
@@ -549,7 +549,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "钢琴师",
       "officialEn": "Piano Man",
-      "original": "钢琴师",
+      "original": "Piano Man",
       "originalLang": "英语",
       "catalogOpus": "比利·乔尔（1973）"
     },
@@ -569,7 +569,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "诚实",
       "officialEn": "Honesty",
-      "original": "诚实",
+      "original": "Honesty",
       "originalLang": "英语",
       "catalogOpus": "比利·乔尔（1978）"
     },
@@ -589,7 +589,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "科学家",
       "officialEn": "The Scientist",
-      "original": "科学家",
+      "original": "The Scientist",
       "originalLang": "英语",
       "catalogOpus": "酷玩乐队（2002）"
     },
@@ -609,7 +609,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "时钟",
       "officialEn": "Clocks",
-      "original": "时钟",
+      "original": "Clocks",
       "originalLang": "英语",
       "catalogOpus": "酷玩乐队（2002）"
     },
@@ -629,7 +629,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "如果没有你",
       "officialEn": "If I Ain't Got You",
-      "original": "如果没有你",
+      "original": "If I Ain't Got You",
       "originalLang": "英语",
       "catalogOpus": "艾丽西亚·凯斯（2003）"
     },
@@ -649,7 +649,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "寂静之声",
       "officialEn": "The Sound of Silence",
-      "original": "寂静之声",
+      "original": "The Sound of Silence",
       "originalLang": "英语",
       "catalogOpus": "西蒙与加芬克尔（1964）"
     },
@@ -669,13 +669,13 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "温柔待我",
       "officialEn": "Easy on Me",
-      "original": "温柔待我",
+      "original": "Easy on Me",
       "originalLang": "英语",
       "catalogOpus": "阿黛尔（2021）"
     },
     "year": "2021",
     "eraOrStyle": "当代欧美流行抒情钢琴",
-    "detailedIntro": "《温柔待我》（Easy on Me）是英国歌手阿黛尔 2021 年专辑《30》的首支主打单曲，整首作品以纯粹的钢琴伴奏为骨架。\n\nC 大调、72 BPM 的从容行板配合饱满的柱式和弦，将副歌宽广深情的旋律张力展现得淋漓尽致。",
+    "detailedIntro": "《温柔待我》（Easy on Me）是英国歌手阿黛尔 2021 年专辑《30》的首支主打单曲，整首作品以纯粹的钢琴伴奏贯穿全曲。\n\nC 大调、72 BPM 的从容行板配合饱满的柱式和弦，将副歌宽广深情的旋律张力展现得淋漓尽致。",
     "practiceTips": [
       "前奏简洁的分解与柱式和弦需弹出呼吸感，不可机械死板。",
       "副歌高音区注意音量控制与情感递进，展现饱满的戏剧张力。"
@@ -689,7 +689,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "照片",
       "officialEn": "Photograph",
-      "original": "照片",
+      "original": "Photograph",
       "originalLang": "英语",
       "catalogOpus": "艾德·希兰（2014）"
     },
@@ -709,7 +709,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "对月倾诉",
       "officialEn": "Talking to the Moon",
-      "original": "对月倾诉",
+      "original": "Talking to the Moon",
       "originalLang": "英语",
       "catalogOpus": "布鲁诺·马尔斯（2010）"
     },
@@ -729,7 +729,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "手榴弹",
       "officialEn": "Grenade",
-      "original": "手榴弹",
+      "original": "Grenade",
       "originalLang": "英语",
       "catalogOpus": "布鲁诺·马尔斯（2010）"
     },
@@ -749,7 +749,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "空白格（泰勒·斯威夫特）",
       "officialEn": "Blank Space",
-      "original": "空白格（泰勒·斯威夫特）",
+      "original": "Blank Space",
       "originalLang": "英语",
       "catalogOpus": "泰勒·斯威夫特（2014）"
     },
@@ -769,7 +769,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "迷醉",
       "officialEn": "Enchanted",
-      "original": "迷醉",
+      "original": "Enchanted",
       "originalLang": "英语",
       "catalogOpus": "泰勒·斯威夫特（2010）"
     },
@@ -789,7 +789,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "回忆太清晰",
       "officialEn": "All Too Well",
-      "original": "回忆太清晰",
+      "original": "All Too Well",
       "originalLang": "英语",
       "catalogOpus": "泰勒·斯威夫特（2012）"
     },
@@ -809,7 +809,7 @@ export const MODERN_POP_EXPAND_SONG_DETAILS: Record<string, SongDetailedMeta> = 
       ],
       "officialZh": "美好",
       "officialEn": "Lovely",
-      "original": "美好",
+      "original": "Lovely",
       "originalLang": "英语",
       "catalogOpus": "比莉·艾利什（2018）"
     },

@@ -430,7 +430,7 @@ export const PD_CLASSICAL_MASTERS_SONG_DETAILS: Record<string, SongDetailedMeta>
     "detailedIntro": "贝多芬《D 大调第十五钢琴奏鸣曲》Op. 28 被称为“田园奏鸣曲”。第一乐章从低音区持续重复的 D 音起步，上方温和的旋律如田野微风般缓缓铺开，气质恬淡自然。",
     "practiceTips": [
       "开头左手连续的 D 低音要轻巧稳定，不可每一拍都重敲。",
-      "展开部右手切分与左手对位交错时，保持三拍子的平稳骨架。"
+      "展开部右手切分与左手对位交错时，保持三拍子的平稳律动。"
     ]
   },
   "cls-pd-schub-d935-1": {
