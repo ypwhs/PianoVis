@@ -386,10 +386,10 @@ struct HomeView: View {
         columns: [GridItem],
         metrics: AdaptiveLayoutMetrics
     ) -> some View {
-        VStack(alignment: .leading, spacing: metrics.isCompactTwoColumn ? 8 : 9) {
+        VStack(alignment: .leading, spacing: metrics.isCompactGridCard ? 8 : 9) {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
                 Text(section.title)
-                    .font(PianoFont.display(metrics.isCompactTwoColumn ? 16.5 : 17.5, weight: .bold))
+                    .font(PianoFont.display(metrics.isCompactGridCard ? 16.5 : 17.5, weight: .bold))
                     .foregroundColor(theme.textPrimary)
                     .lineLimit(1)
                 Text("\(section.entries.count)")
@@ -411,7 +411,7 @@ struct HomeView: View {
 
             LazyVGrid(columns: columns, spacing: metrics.homeGridSpacing) {
                 ForEach(section.entries) { entry in
-                    if metrics.isCompactTwoColumn {
+                    if metrics.isCompactGridCard {
                         CompactSongCardView(
                             entry: entry,
                             isEnglish: isEnglish,
@@ -560,12 +560,13 @@ private struct CompactSongCardView: View {
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundColor(Color(hex: 0xE6ECF7))
                     .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, 5.5)
                     .padding(.vertical, 2)
                     .background(Capsule().fill(Color.black.opacity(0.52)))
                     .overlay(Capsule().strokeBorder(Color.white.opacity(0.14), lineWidth: 0.5))
             }
-            .padding(5)
+            .padding(coverHeight <= 66 ? 4 : 5)
         }
         .clipped()
     }
@@ -576,6 +577,7 @@ private struct CompactSongCardView: View {
             .font(.system(size: 9, weight: .bold))
             .foregroundColor(color)
             .lineLimit(1)
+            .fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 5.5)
             .padding(.vertical, 2)
             .background(Capsule().fill(Color.black.opacity(0.58)))
@@ -583,29 +585,31 @@ private struct CompactSongCardView: View {
     }
 
     private var compactInfoSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        let isUltraCompact = coverHeight <= 66
+        return VStack(alignment: .leading, spacing: isUltraCompact ? 3 : 4) {
             Text(entry.displayTitle(isEnglish: isEnglish))
-                .font(.system(size: 13, weight: .bold))
+                .font(.system(size: isUltraCompact ? 12.5 : 13, weight: .bold))
                 .foregroundColor(theme.textPrimary)
                 .lineLimit(1)
                 .truncationMode(.tail)
 
             Text(entry.displayComposer(isEnglish: isEnglish))
-                .font(.system(size: 10.5, weight: .medium))
+                .font(.system(size: isUltraCompact ? 10 : 10.5, weight: .medium))
                 .foregroundColor(theme.gold)
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            HStack(spacing: 4) {
+            HStack(spacing: isUltraCompact ? 3.5 : 4) {
                 HStack(spacing: 2) {
                     Image(systemName: "tuningfork")
                         .font(.system(size: 8.5))
                         .foregroundColor(theme.textMuted)
                     Text(isEnglish ? entry.keySignature.labelEn : entry.keySignature.labelZh)
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: isUltraCompact ? 9.5 : 10, weight: .medium))
                         .foregroundColor(theme.textSecondary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .truncationMode(.tail)
+                        .minimumScaleFactor(0.82)
                 }
 
                 HStack(spacing: 2) {
@@ -613,7 +617,7 @@ private struct CompactSongCardView: View {
                         .font(.system(size: 8.5))
                         .foregroundColor(theme.textMuted)
                     Text("\(Int(entry.bpm.rounded()))")
-                        .font(.system(size: 10, weight: .medium))
+                        .font(.system(size: isUltraCompact ? 9.5 : 10, weight: .medium))
                         .foregroundColor(theme.textSecondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
@@ -622,15 +626,15 @@ private struct CompactSongCardView: View {
                 Spacer(minLength: 2)
 
                 Text(formatDuration(entry.displayDurationSec))
-                    .font(PianoFont.mono(9.5, weight: .medium))
+                    .font(PianoFont.mono(isUltraCompact ? 9 : 9.5, weight: .medium))
                     .foregroundColor(theme.textMuted)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
             .padding(.top, 1)
         }
-        .padding(.horizontal, 8.5)
-        .padding(.vertical, 7)
+        .padding(.horizontal, isUltraCompact ? 7.5 : 8.5)
+        .padding(.vertical, isUltraCompact ? 6 : 7)
     }
 
     private func gradeColor(_ grade: Int) -> Color {

@@ -126,6 +126,7 @@ final class InteractivePianoSCNView: SCNView {
     private var orbitStartPoint: CGPoint = .zero
     private var lastOrbitPoint: CGPoint = .zero
     private var orbitTotalDragDistance: CGFloat = 0
+    private var orbitDragEngaged: Bool = false
     private var twoFingerGestureActive: Bool = false
     private var pinchPairIds: (ObjectIdentifier, ObjectIdentifier)?
     private var lastPinchDistance: CGFloat = 0
@@ -138,7 +139,15 @@ final class InteractivePianoSCNView: SCNView {
         super.layoutSubviews()
         let size = bounds.size
         if size.width > 10 && size.height > 10 && size != lastReportedBoundsSize {
+            let hadPrevious = lastReportedBoundsSize.width > 10 && lastReportedBoundsSize.height > 10
+            let majorResize = hadPrevious && (
+                abs(size.width - lastReportedBoundsSize.width) > 20
+                    || abs(size.height - lastReportedBoundsSize.height) > 20
+            )
             lastReportedBoundsSize = size
+            if majorResize {
+                cancelActiveCameraGestures()
+            }
             onViewportSizeChanged?(size)
         }
     }
@@ -151,6 +160,7 @@ final class InteractivePianoSCNView: SCNView {
         touchOrder.removeAll { allTouches[$0] == nil }
         orbitTouchId = nil
         orbitTotalDragDistance = 0
+        orbitDragEngaged = false
         twoFingerGestureActive = false
         pinchPairIds = nil
         lastPinchDistance = 0
@@ -178,6 +188,7 @@ final class InteractivePianoSCNView: SCNView {
             cancelActiveKeyTouches()
             orbitTouchId = nil
             orbitTotalDragDistance = 0
+            orbitDragEngaged = false
             lastEmptyTapTime = 0
             let wasTwoFinger = twoFingerGestureActive
             twoFingerGestureActive = true
@@ -208,6 +219,7 @@ final class InteractivePianoSCNView: SCNView {
         orbitStartPoint = point
         lastOrbitPoint = point
         orbitTotalDragDistance = 0
+        orbitDragEngaged = false
         setCameraGestureActive(true)
     }
 
@@ -260,7 +272,10 @@ final class InteractivePianoSCNView: SCNView {
                 let dy = point.y - lastOrbitPoint.y
                 lastOrbitPoint = point
                 orbitTotalDragDistance += hypot(dx, dy)
-                if abs(dx) > 1e-4 || abs(dy) > 1e-4 {
+                if !orbitDragEngaged && orbitTotalDragDistance >= 3.0 {
+                    orbitDragEngaged = true
+                }
+                if orbitDragEngaged && (abs(dx) > 1e-4 || abs(dy) > 1e-4) {
                     onCameraOrbitDrag?(dx, dy)
                 }
                 continue
@@ -324,6 +339,7 @@ final class InteractivePianoSCNView: SCNView {
                 endedOrbitTravel = orbitTotalDragDistance
                 orbitTouchId = nil
                 orbitTotalDragDistance = 0
+                orbitDragEngaged = false
             }
         }
 
@@ -366,6 +382,7 @@ final class InteractivePianoSCNView: SCNView {
             twoFingerGestureActive = false
             orbitTouchId = nil
             orbitTotalDragDistance = 0
+            orbitDragEngaged = false
             pinchPairIds = nil
             lastPinchDistance = 0
             setCameraGestureActive(false)
@@ -708,7 +725,14 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
     }
 
     func resetUserCamera() {
-        let adjusted: Bool = stateLock.withLock { box in
+        if Thread.isMainThread {
+            scnView?.cancelActiveCameraGestures()
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.scnView?.cancelActiveCameraGestures()
+            }
+        }
+        stateLock.withLock { box in
             box.userGestureActive = false
             box.targetUserZoom = 1.0
             box.targetUserPanX = 0.0
@@ -717,9 +741,8 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             box.targetUserPitchDelta = 0.0
             box.resetRequested = true
             box.resetGeneration &+= 1
-            return Self.isCameraAdjusted(box)
         }
-        notifyCameraAdjustedIfNeeded(adjusted)
+        notifyCameraAdjustedIfNeeded(false, force: true)
     }
 
     private static func isCameraAdjusted(_ box: StageSyncState) -> Bool {
@@ -730,16 +753,17 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             || abs(box.targetUserYawDelta) > 0.006
     }
 
-    private func notifyCameraAdjustedIfNeeded(_ adjusted: Bool) {
-        guard adjusted != lastReportedAdjusted else { return }
-        lastReportedAdjusted = adjusted
-        let callback = onCameraAdjusted
+    private func notifyCameraAdjustedIfNeeded(_ adjusted: Bool, force: Bool = false) {
+        let deliver: () -> Void = { [weak self] in
+            guard let self else { return }
+            guard force || adjusted != self.lastReportedAdjusted else { return }
+            self.lastReportedAdjusted = adjusted
+            self.onCameraAdjusted?(adjusted)
+        }
         if Thread.isMainThread {
-            callback?(adjusted)
+            deliver()
         } else {
-            DispatchQueue.main.async {
-                callback?(adjusted)
-            }
+            DispatchQueue.main.async(execute: deliver)
         }
     }
 
@@ -750,7 +774,7 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         camera.projectionDirection = .vertical
         camera.fieldOfView = CGFloat(Self.unifiedVerticalFovDeg)
         camera.zNear = 0.1
-        camera.zFar = 80.0
+        camera.zFar = 100.0
         camera.wantsHDR = true
         camera.wantsExposureAdaptation = false
         camera.whitePoint = 1.0

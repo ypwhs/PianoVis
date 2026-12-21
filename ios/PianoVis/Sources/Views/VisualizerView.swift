@@ -217,10 +217,16 @@ struct VisualizerView: View {
     private func topConcertHUD(metrics: AdaptiveLayoutMetrics) -> some View {
         VStack(spacing: metrics.isHudSingleRow ? 0 : 4.5) {
             if metrics.isHudSingleRow {
-                HStack(spacing: metrics.isTightSingleRowHud ? 6 : 9) {
+                let rowSpacing: CGFloat = metrics.isTightSingleRowHud
+                    ? (metrics.size.width < 680 ? 5 : 6)
+                    : 9
+                HStack(spacing: rowSpacing) {
                     hudLeftCluster(metrics: metrics)
-                    hudBadgesScrollStrip(metrics: metrics, compact: metrics.isCompactHeight)
-                        .frame(maxWidth: .infinity)
+                    hudBadgesScrollStrip(
+                        metrics: metrics,
+                        compact: metrics.isCompactHeight || metrics.size.width < 680
+                    )
+                    .frame(maxWidth: .infinity)
                     hudRightClusterFull(metrics: metrics)
                 }
             } else {
@@ -270,12 +276,22 @@ struct VisualizerView: View {
     }
 
     private func hudLeftCluster(metrics: AdaptiveLayoutMetrics) -> some View {
+        let ultraTight = metrics.isHudSingleRow && metrics.size.width < 680
         let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
-        let titleMaxWidth: CGFloat = metrics.isWide
-            ? 230
-            : (metrics.isTightSingleRowHud ? 108 : (metrics.isHudSingleRow ? 150 : .infinity))
+        let titleMaxWidth: CGFloat
+        if metrics.isWide {
+            titleMaxWidth = 230
+        } else if ultraTight {
+            titleMaxWidth = metrics.size.width < 630 ? 84 : 98
+        } else if metrics.isTightSingleRowHud {
+            titleMaxWidth = 108
+        } else if metrics.isHudSingleRow {
+            titleMaxWidth = 150
+        } else {
+            titleMaxWidth = .infinity
+        }
 
-        return HStack(spacing: metrics.isCompactWidth || metrics.isTightSingleRowHud ? 6 : 8) {
+        return HStack(spacing: ultraTight ? 5 : (metrics.isCompactWidth || metrics.isTightSingleRowHud ? 6 : 8)) {
             // Concentric rounded Back button sitting clear of physical corner radius
             Button {
                 HapticsManager.light()
@@ -569,10 +585,11 @@ struct VisualizerView: View {
     }
 
     private func hudRightClusterFull(metrics: AdaptiveLayoutMetrics) -> some View {
+        let ultraTight = metrics.isHudSingleRow && metrics.size.width < 680
         let tight = metrics.isCompactHeight || metrics.isTightSingleRowHud
         let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
 
-        return HStack(spacing: tight ? 4 : 6) {
+        return HStack(spacing: ultraTight ? 3.5 : (tight ? 4 : 6)) {
             modeToggleSegmented(compact: tight)
             #if DEBUG
             fpsBadge(compact: tight)
@@ -681,8 +698,8 @@ struct VisualizerView: View {
                 .foregroundColor(theme.textSecondary)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
+                .padding(.horizontal, 3)
                 .frame(minWidth: size, minHeight: size)
-                .padding(.horizontal, 4)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(theme.surfaceHover.opacity(0.75))
@@ -718,26 +735,26 @@ struct VisualizerView: View {
     }
 
     private func orientationLockButton(size: CGFloat) -> some View {
-        let locked = orientationManager.mode == .landscape
+        let isLandscape = orientationManager.isCurrentlyLandscape || orientationManager.mode == .landscape
         return Button {
             HapticsManager.selection()
-            orientationManager.toggleLandscapeLock()
+            orientationManager.toggleOrientation()
         } label: {
-            Image(systemName: locked ? "lock.rotation" : "rectangle.landscape.rotate")
+            Image(systemName: isLandscape ? "lock.rotation" : "rectangle.landscape.rotate")
                 .font(.system(size: 12.5, weight: .semibold))
-                .foregroundColor(locked ? theme.goldBright : theme.textSecondary)
+                .foregroundColor(isLandscape ? theme.goldBright : theme.textSecondary)
                 .frame(width: size, height: size)
                 .background(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(locked ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
+                        .fill(isLandscape ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(locked ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
+                        .strokeBorder(isLandscape ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
                 )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(isEnglish ? "Toggle Landscape Lock" : "横屏锁定切换")
+        .accessibilityLabel(isEnglish ? "Toggle Screen Orientation" : "切换横竖屏")
     }
 
     private func settingsButton(size: CGFloat) -> some View {
@@ -1033,6 +1050,7 @@ struct VisualizerView: View {
         releaseAllManualNotes()
         engine.stop()
         audioEngine.onAudioInterruption = nil
+        orientationManager.resetToAutoIfNeeded()
     }
 
     private func releaseAllManualNotes() {
