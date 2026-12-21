@@ -433,6 +433,9 @@ struct AdaptiveLayoutMetrics: Equatable {
     }
 
     var controlBarLeadingPadding: CGFloat {
+        if isDuoInnerLandscape {
+            return safeAreaInsets.leading >= 24 ? 8 : 14
+        }
         let base = controlBarHorizontalPadding
         if safeAreaInsets.leading >= 24 {
             return min(base, 8)
@@ -445,6 +448,9 @@ struct AdaptiveLayoutMetrics: Equatable {
     }
 
     var controlBarTrailingPadding: CGFloat {
+        if isDuoInnerLandscape {
+            return safeAreaInsets.trailing >= 24 ? 8 : 14
+        }
         let base = controlBarHorizontalPadding
         if safeAreaInsets.trailing >= 24 {
             return min(base, 8)
@@ -469,12 +475,21 @@ struct AdaptiveLayoutMetrics: Equatable {
         }
     }
 
-    /// Avoids double-padding above the home indicator while maintaining clean breathing space when bottom inset is 0.
+    /// Physical bottom margin from the bottom of the controls to the physical bottom edge of the screen.
     var controlBarBottomPadding: CGFloat {
-        if safeAreaInsets.bottom <= 1 {
-            return (layoutClass == .compactLandscape || isDuoInnerLandscape) ? 6 : 8
+        if isDuoInnerLandscape {
+            return safeAreaInsets.bottom >= 20 ? 12 : 8
         }
-        return (layoutClass == .compactLandscape || isDuoInnerLandscape) ? 2 : 3
+        if layoutClass == .compactLandscape {
+            return safeAreaInsets.bottom > 1 ? 12 : 6
+        }
+        if isDuoInnerExpanded && !isLandscape {
+            return safeAreaInsets.bottom >= 24 ? 18 : 10
+        }
+        if layoutClass == .compactPortrait {
+            return safeAreaInsets.bottom >= 24 ? 20 : max(8, safeAreaInsets.bottom + 4)
+        }
+        return safeAreaInsets.bottom > 1 ? 14 : 8
     }
 
     var waveformHeight: CGFloat {

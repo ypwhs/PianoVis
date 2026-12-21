@@ -28,115 +28,139 @@ struct VisualizerView: View {
     @State private var autoPlayTask: Task<Void, Never>? = nil
     @State private var cameraResetNonce: Int = 0
     @State private var cameraAdjusted = false
+    @State private var realBottomSafeInset: CGFloat = 0
 
     private var isEnglish: Bool { appVM.isEnglish }
     private var settings: VisualizerSettings { appVM.settings }
 
     var body: some View {
-        GeometryReader { geometry in
-            let metrics = AdaptiveLayoutMetrics(
-                size: geometry.size,
-                safeAreaInsets: geometry.safeAreaInsets,
-                horizontalSizeClass: horizontalSizeClass,
-                verticalSizeClass: verticalSizeClass
-            )
-
-            VStack(spacing: 0) {
-                // 1. Top Concert HUD Bar
-                topConcertHUD(metrics: metrics)
-
-                // 2. Main Concert Stage (.stage-workspace)
-                GeometryReader { stageGeo in
-                    let sheetHeight = metrics.sheetPaneHeight(forStageHeight: stageGeo.size.height)
-
-                    VStack(spacing: 0) {
-                        // Top Sheet Pane (only when mode == .sheet)
-                        if settings.mode == .sheet {
-                            sheetPane(height: sheetHeight, metrics: metrics)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-
-                        // Persistent 3D Piano Stage — NEVER torn down across waterfall <-> sheet!
-                        ZStack {
-                            PianoStage3DView(
-                                song: song,
-                                engine: engine,
-                                settings: settings,
-                                manualActiveNotes: manualActiveNotes,
-                                manualPedal: manualPedal,
-                                onManualNoteOn: { midi, velocity in
-                                    audioEngine.startIfNeeded()
-                                    manualActiveNotes.insert(midi)
-                                    HapticsManager.softKey(velocity: velocity)
-                                    audioEngine.noteOn(midi: midi, velocity: velocity)
-                                },
-                                onManualNoteOff: { midi in
-                                    manualActiveNotes.remove(midi)
-                                    audioEngine.noteOff(midi: midi)
-                                },
-                                onFpsUpdate: fpsUpdateHandler,
-                                isDarkTheme: appVM.isDarkTheme,
-                                cameraResetNonce: cameraResetNonce,
-                                onCameraAdjusted: { adjusted in
-                                    if cameraAdjusted != adjusted {
-                                        cameraAdjusted = adjusted
-                                    }
-                                }
-                            )
-
-                            stageOverlays(metrics: metrics)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .clipped()
+        ZStack {
+            GeometryReader { safeProxy in
+                Color.clear
+                    .onAppear {
+                        realBottomSafeInset = safeProxy.safeAreaInsets.bottom
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(stageWorkspaceBackdrop)
-
-                // 3. Bottom Concert Console Control Bar (with docked frameless brass 3-pedal lyre)
-                ControlBarView(
-                    song: song,
-                    engine: engine,
-                    snapshot: engine.snapshot,
-                    settings: settings,
-                    metrics: metrics,
-                    isEnglish: isEnglish,
-                    pedalActive: engine.snapshot.pedalActive || manualPedal,
-                    onManualPedalChange: { pressed in
-                        manualPedal = pressed
-                        engine.setManualPedal(pressed)
-                    },
-                    onTogglePlay: {
-                        cancelAutoPlay()
-                        audioEngine.startIfNeeded()
-                        engine.togglePlay()
-                    },
-                    onRestart: {
-                        cancelAutoPlay()
-                        audioEngine.startIfNeeded()
-                        engine.restart()
-                    },
-                    onSeekBeat: { beat in
-                        cancelAutoPlay()
-                        engine.seek(toBeat: beat)
-                    },
-                    onResetCamera: {
-                        resetCameraView()
-                    },
-                    onUpdateSettings: { patch in
-                        appVM.updateSettings(patch)
+                    .onChange(of: safeProxy.safeAreaInsets.bottom) { next in
+                        realBottomSafeInset = next
                     }
+            }
+            .allowsHitTesting(false)
+
+            GeometryReader { geometry in
+                let effectiveSafeInsets = EdgeInsets(
+                    top: geometry.safeAreaInsets.top,
+                    leading: geometry.safeAreaInsets.leading,
+                    bottom: max(geometry.safeAreaInsets.bottom, realBottomSafeInset),
+                    trailing: geometry.safeAreaInsets.trailing
                 )
+                let metrics = AdaptiveLayoutMetrics(
+                    size: CGSize(
+                        width: geometry.size.width,
+                        height: max(1, geometry.size.height - effectiveSafeInsets.bottom)
+                    ),
+                    safeAreaInsets: effectiveSafeInsets,
+                    horizontalSizeClass: horizontalSizeClass,
+                    verticalSizeClass: verticalSizeClass
+                )
+
+                VStack(spacing: 0) {
+                    // 1. Top Concert HUD Bar
+                    topConcertHUD(metrics: metrics)
+
+                    // 2. Main Concert Stage (.stage-workspace)
+                    GeometryReader { stageGeo in
+                        let sheetHeight = metrics.sheetPaneHeight(forStageHeight: stageGeo.size.height)
+
+                        VStack(spacing: 0) {
+                            // Top Sheet Pane (only when mode == .sheet)
+                            if settings.mode == .sheet {
+                                sheetPane(height: sheetHeight, metrics: metrics)
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+
+                            // Persistent 3D Piano Stage — NEVER torn down across waterfall <-> sheet!
+                            ZStack {
+                                PianoStage3DView(
+                                    song: song,
+                                    engine: engine,
+                                    settings: settings,
+                                    manualActiveNotes: manualActiveNotes,
+                                    manualPedal: manualPedal,
+                                    onManualNoteOn: { midi, velocity in
+                                        audioEngine.startIfNeeded()
+                                        manualActiveNotes.insert(midi)
+                                        HapticsManager.softKey(velocity: velocity)
+                                        audioEngine.noteOn(midi: midi, velocity: velocity)
+                                    },
+                                    onManualNoteOff: { midi in
+                                        manualActiveNotes.remove(midi)
+                                        audioEngine.noteOff(midi: midi)
+                                    },
+                                    onFpsUpdate: fpsUpdateHandler,
+                                    isDarkTheme: appVM.isDarkTheme,
+                                    cameraResetNonce: cameraResetNonce,
+                                    onCameraAdjusted: { adjusted in
+                                        if cameraAdjusted != adjusted {
+                                            cameraAdjusted = adjusted
+                                        }
+                                    }
+                                )
+
+                                stageOverlays(metrics: metrics)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .clipped()
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(stageWorkspaceBackdrop)
+
+                    // 3. Bottom Concert Console Control Bar (with docked frameless brass 3-pedal lyre)
+                    ControlBarView(
+                        song: song,
+                        engine: engine,
+                        snapshot: engine.snapshot,
+                        settings: settings,
+                        metrics: metrics,
+                        isEnglish: isEnglish,
+                        pedalActive: engine.snapshot.pedalActive || manualPedal,
+                        onManualPedalChange: { pressed in
+                            manualPedal = pressed
+                            engine.setManualPedal(pressed)
+                        },
+                        onTogglePlay: {
+                            cancelAutoPlay()
+                            audioEngine.startIfNeeded()
+                            engine.togglePlay()
+                        },
+                        onRestart: {
+                            cancelAutoPlay()
+                            audioEngine.startIfNeeded()
+                            engine.restart()
+                        },
+                        onSeekBeat: { beat in
+                            cancelAutoPlay()
+                            engine.seek(toBeat: beat)
+                        },
+                        onResetCamera: {
+                            resetCameraView()
+                        },
+                        onUpdateSettings: { patch in
+                            appVM.updateSettings(patch)
+                        }
+                    )
+                }
+                .background(stageWorkspaceBackdrop.ignoresSafeArea())
+                #if DEBUG
+                .onAppear {
+                    logLayoutMetricsIfNeeded(metrics)
+                }
+                .onChange(of: metrics) { next in
+                    logLayoutMetricsIfNeeded(next)
+                }
+                #endif
             }
-            .background(stageWorkspaceBackdrop.ignoresSafeArea())
-            #if DEBUG
-            .onAppear {
-                logLayoutMetricsIfNeeded(metrics)
-            }
-            .onChange(of: metrics) { next in
-                logLayoutMetricsIfNeeded(next)
-            }
-            #endif
+            .ignoresSafeArea(edges: .bottom)
         }
         .statusBarHidden(false)
         .onAppear(perform: bootstrap)
