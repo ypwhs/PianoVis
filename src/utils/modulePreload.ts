@@ -656,41 +656,56 @@ async function readLocalScoreLruMeta(cache: Cache): Promise<ScoreLruEntry[]> {
   }
 }
 
+const localLruWriteQueues = new WeakMap<Cache, Promise<void>>();
+
 async function writeLocalScoreWithLru(
   cache: Cache,
   pathname: string,
   response: Response,
   hash?: string,
 ): Promise<void> {
+  let bytes = 0;
   try {
     const buf = await response.clone().arrayBuffer();
-    const bytes = buf.byteLength;
-    if (bytes <= 0 || bytes > MAX_SCORE_CACHE_BYTES) return;
-    const entries = (await readLocalScoreLruMeta(cache)).filter((item) => item.url !== pathname);
-    await cache.put(pathname, response);
-    entries.push({
-      url: pathname,
-      bytes,
-      ts: Date.now(),
-      ...(hash ? { hash } : {}),
-    });
-    let totalBytes = entries.reduce((sum, item) => sum + item.bytes, 0);
-    while (entries.length > MAX_SCORE_CACHE_ENTRIES || totalBytes > MAX_SCORE_CACHE_BYTES) {
-      const oldest = entries.shift();
-      if (!oldest) break;
-      totalBytes -= oldest.bytes;
-      await cache.delete(oldest.url);
-    }
-    await cache.put(
-      SCORE_LRU_META_URL,
-      new Response(JSON.stringify(entries), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+    bytes = buf.byteLength;
   } catch {
-    // Ignore CacheStorage quota or permission errors
+    return;
   }
+  if (bytes <= 0 || bytes > MAX_SCORE_CACHE_BYTES) return;
+
+  const prev = localLruWriteQueues.get(cache) ?? Promise.resolve();
+  const next = prev
+    .catch(() => {})
+    .then(async () => {
+      try {
+        const entries = (await readLocalScoreLruMeta(cache)).filter((item) => item.url !== pathname);
+        await cache.put(pathname, response);
+        entries.push({
+          url: pathname,
+          bytes,
+          ts: Date.now(),
+          ...(hash ? { hash } : {}),
+        });
+        let totalBytes = entries.reduce((sum, item) => sum + item.bytes, 0);
+        while (entries.length > MAX_SCORE_CACHE_ENTRIES || totalBytes > MAX_SCORE_CACHE_BYTES) {
+          const oldest = entries.shift();
+          if (!oldest) break;
+          totalBytes -= oldest.bytes;
+          await cache.delete(oldest.url);
+        }
+        await cache.put(
+          SCORE_LRU_META_URL,
+          new Response(JSON.stringify(entries), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      } catch {
+        // Ignore CacheStorage quota or permission errors
+      }
+    });
+  localLruWriteQueues.set(cache, next);
+  await next;
 }
 
 async function fetchScoresManifest(
