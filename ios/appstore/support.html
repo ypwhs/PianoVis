@@ -192,7 +192,7 @@
 
       <details open>
         <summary>开启静音键后没有声音怎么办？</summary>
-        <p>PianoVis 使用原生 <code>AVAudioEngine</code> 与 iOS 媒体播放模式（<code>AVAudioSession.Category.playback</code>），正常情况下即使开启机身侧面静音开关也会正常出声。若仍无声音，请依次检查：</p>
+        <p>PianoVis 使用 iOS 媒体播放模式（<code>AVAudioSession.Category.playback</code>），正常情况下即使开启机身侧面静音开关也会正常出声。若仍无声音，请依次检查：</p>
         <ul>
           <li>是否已调高系统媒体音量。</li>
           <li>是否连接了蓝牙耳机或外部音频输出设备。</li>
@@ -203,18 +203,18 @@
 
       <details open>
         <summary>如何在 iPhone 上获得更宽阔的 88 键视野？</summary>
-        <p>建议在演奏页将手机横置，或直接点击演奏页顶栏的<strong>横竖屏切换 / 横屏锁定按钮</strong>，即可锁定横屏宽视野浏览完整的 88 键 3D 钢琴与原生五线谱大谱表。此外您还可以在设置中切换「经典 / 演奏者 / 电影」三组 3D 视角。</p>
+        <p>建议在演奏页将手机横置，或直接点击演奏页顶栏的<strong>横竖屏切换 / 横屏锁定按钮</strong>，即可锁定横屏宽视野浏览完整的 88 键 3D 钢琴与五线谱大谱表。此外您还可以在设置中切换「经典 / 演奏者 / 电影」三组 3D 视角。</p>
       </details>
 
       <details>
         <summary>是否需要联网才能使用？</summary>
-        <p><strong>完全不需要。</strong>PianoVis 是 100% 原生离线应用，运行期间发起零网络请求。全部 1,355 首钢琴乐谱、30 个 Salamander 三角钢琴采样、25 骨骼 3D 水晶手部模型以及 SolfeSinger 人声唱名音色库均已内置在应用包中，开启飞行模式也可流畅演奏、浏览五线谱和跟唱。</p>
+        <p><strong>完全不需要。</strong>全部 1,355 首钢琴乐谱、30 个 Salamander 三角钢琴采样、25 骨骼 3D 水晶手部模型以及 SolfeSinger 人声唱名音色库均已内置在应用包中，无联网请求，开启飞行模式也可流畅演奏、浏览五线谱和跟唱。</p>
       </details>
 
       <details>
         <summary>如何使用「人声唱名跟唱」功能？</summary>
         <p>进入任意曲目演奏页后，点击右上角「设置」齿轮按钮，在「人声唱音」分组中选择<strong>首调唱音（Movable Do）</strong>或<strong>固定调唱音（Fixed Do）</strong>，并可单独调节人声音量。播放时瀑布流上方会同步显示实时唱音歌词栏。</p>
-        <p>该引擎基于集成在 <code>AVAudioEngine</code> 中的原生共振峰合成器实时运行，只跟唱主旋律单音而不叠唱和弦，帮助视唱和旋律记忆。</p>
+        <p>该引擎基于实时共振峰合成器运行，只跟唱主旋律单音而不叠唱和弦，帮助视唱和旋律记忆。</p>
       </details>
 
       <details>
@@ -224,7 +224,7 @@
 
       <details>
         <summary>支持 iPad 吗？</summary>
-        <p>支持！PianoVis 为 iPhone 与 iPad 原生通用应用（iOS 16.0 及以上），完整适配 iPad 横竖屏布局，在大屏上可同时清晰查看 88 键 3D 舞台、25 骨骼水晶双手及多小节原生 <code>Canvas</code> 五线谱。</p>
+        <p>支持！PianoVis 兼容 iPhone、折叠屏与 iPad（iOS 16.0 及以上），完整适配横竖屏布局，在大屏上可同时清晰查看 88 键 3D 舞台、25 骨骼水晶双手及多小节五线谱。</p>
       </details>
 
       <details>
@@ -254,7 +254,7 @@
 
       <details open>
         <summary>No sound when my iPhone mute switch is on?</summary>
-        <p>PianoVis uses native <code>AVAudioEngine</code> with iOS media playback mode (<code>AVAudioSession.Category.playback</code>), so piano and solfege audio play even when the Ring/Silent switch is turned on. If you still hear no sound, check:</p>
+        <p>PianoVis uses iOS media playback mode (<code>AVAudioSession.Category.playback</code>), so piano and solfege audio play even when the Ring/Silent switch is turned on. If you still hear no sound, check:</p>
         <ul>
           <li>Confirm your system media volume is turned up.</li>
           <li>Check whether audio is routed to Bluetooth headphones or an external speaker.</li>
@@ -265,18 +265,18 @@
 
       <details open>
         <summary>How do I get the widest 88-key view on iPhone?</summary>
-        <p>Rotate your iPhone to landscape, or tap the <strong>orientation lock button</strong> in the Visualizer top bar to lock landscape mode for a full-width 88-key 3D piano and native grand staff view. You can also switch between Classic, Performer, and Cinema camera presets in Settings.</p>
+        <p>Rotate your iPhone to landscape, or tap the <strong>orientation lock button</strong> in the Visualizer top bar to lock landscape mode for a full-width 88-key 3D piano and grand staff view. You can also switch between Classic, Performer, and Cinema camera presets in Settings.</p>
       </details>
 
       <details>
-        <summary>Does PianoVis work offline?</summary>
-        <p><strong>Yes — 100% offline with zero network calls.</strong> All 1,355 piano scores, 30 Salamander grand piano samples, 25-bone 3D crystal hand models, and the SolfeSinger harmonic voice bank are bundled natively inside the app. You can practice in Airplane Mode with zero internet connection.</p>
+        <summary>Do I need an internet connection?</summary>
+        <p><strong>No.</strong> All 1,355 piano scores, 30 Salamander grand piano samples, 25-bone 3D crystal hand models, and the SolfeSinger harmonic voice bank are bundled inside the app with zero network requests. You can practice in Airplane Mode.</p>
       </details>
 
       <details>
         <summary>How does the Solfege Singing feature work?</summary>
         <p>Inside any piece, open <strong>Settings</strong> (gear icon) and choose <strong>Movable Do</strong> or <strong>Fixed Do</strong> under <em>Vocal Solfège</em>, where you can also adjust vocal volume independently. A live solfege phrase bar appears above the stage during playback.</p>
-        <p>The native formant synthesizer inside <code>AVAudioEngine</code> sings only the lead melody line (without stacking chords) to aid ear training and sight-singing.</p>
+        <p>The real-time formant synthesizer sings only the lead melody line (without stacking chords) to aid ear training and sight-singing.</p>
       </details>
 
       <details>
@@ -286,7 +286,7 @@
 
       <details>
         <summary>Is iPad supported?</summary>
-        <p>Yes! PianoVis is a universal native iPhone &amp; iPad app (iOS 16.0+) supporting both landscape and portrait orientations with a spacious native <code>Canvas</code> grand staff and 3D stage layout on iPad.</p>
+        <p>Yes! PianoVis supports iPhone, foldable displays, and iPad (iOS 16.0+) in both landscape and portrait orientations with a spacious grand staff and 3D stage layout.</p>
       </details>
 
       <details>

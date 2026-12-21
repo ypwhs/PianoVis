@@ -273,7 +273,7 @@ struct SettingsSheet: View {
         switch audioEngine.engineMode {
         case "salamander": return isEnglish ? "Salamander Grand (AVAudioEngine)" : "Salamander 真实采样"
         case "loading": return isEnglish ? "Loading Samples…" : "采样加载中…"
-        default: return isEnglish ? "Harmonic Synth" : "原生谐波合成"
+        default: return isEnglish ? "Harmonic Synth" : "物理谐波合成"
         }
     }
 

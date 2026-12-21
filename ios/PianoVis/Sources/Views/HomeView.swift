@@ -87,8 +87,8 @@ struct HomeView: View {
                         .font(PianoFont.display(metrics.isCompactHeight ? 21 : 24, weight: .bold))
                         .foregroundColor(theme.gold)
                     Text(isEnglish
-                         ? "\(appVM.catalogEntries.count) scores · Offline 3D Grand Piano"
-                         : "\(appVM.catalogEntries.count) 首精选 · 原生离线 3D 钢琴")
+                         ? "3D Piano Visualizer & Fingering Practice"
+                         : "3D 钢琴可视化演奏与指法练习")
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(theme.textMuted)
                         .lineLimit(1)
