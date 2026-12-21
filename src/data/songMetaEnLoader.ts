@@ -196,6 +196,12 @@ const KNOWN_COMPOSER_EN: Readonly<Record<string, string>> = {
   '拉莫': 'Jean-Philippe Rameau',
   '让-菲利普·拉莫': 'Jean-Philippe Rameau',
   '亨德尔': 'George Frideric Handel',
+  '万哈尔': 'Johann Baptist Vanhal',
+  '斯特里鲍格': 'Louis Streabbog',
+  '普莱耶尔': 'Ignaz Pleyel',
+  '米勒': 'August Eberhard Müller',
+  'C.P.E. 巴赫': 'Carl Philipp Emanuel Bach',
+  '莫什科夫斯基': 'Moritz Moszkowski',
 };
 
 const CJK_RE = /[\u4e00-\u9fff]/;

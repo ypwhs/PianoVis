@@ -8,17 +8,17 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1517 首** 曲目（5 首内置启蒙乐曲 + 1512 份独立 JSON 乐谱）：
+当前版本共收录 **1579 首** 曲目（5 首内置启蒙乐曲 + 1574 份独立 JSON 乐谱）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
 | 启蒙音乐（Beginner） | 115 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 13 首 + `hsdllcw/everyonepiano-music-database` 53 首 + `EndeavorYen/Rexiano` 13 首 + `HOAI-droid/Pianooo` 10 首 + Mutopia Project 9 首 |
-| 练习曲（Etude） | 420 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor` + `wwelder/fur-elise` + `kimyir111/PPP` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` |
+| 练习曲（Etude） | 482 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor` + `wwelder/fur-elise` + `kimyir111/PPP` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` + `timburgess/Kuhlau_Op88` + `craigsapp/scarlatti-keyboard-sonatas` |
 | 古典音乐（Classical） | 447 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 178 首 + Mutopia Project 17 首 + `hsdllcw/everyonepiano-music-database` 14 首 + `humdrum-tools/bach-wtc` 92 乐章 + `pl-wnifc/humdrum-chopin-first-editions` + `craigsapp` Humdrum `**kern` 24 首 |
 | 现代钢琴（Modern Piano） | 56 | `musetrainer/library` 4 首 + 石进、理查德·克莱德曼、李闰珉、鲁多维科·艾奥迪、劳尔·迪·布拉西奥、林海、神秘园、喜多郎、DJ Okawari、班得瑞、坂本龙一独奏曲等 52 首（`everyonepiano-music-database` + `lucasnfe/adl-piano-midi` + `Lynri-Watts/midi-model-fork`） |
 | 影视原声（OST） | 108 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database`（含《不能说的秘密》《海上钢琴师》《你的名字。》《言叶之庭》《爱乐之城》等原生钢琴影视动漫配乐） |
 | 华语与欧美流行（Pop） | 371 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 154 首 + `quangvu16/Piano-Led` 6 首 + `lucasnfe/adl-piano-midi` 6 首 |
-| **合计** | **1517** | **内置 5 首 + `public/scores/*.json` 1512 份** |
+| **合计** | **1579** | **内置 5 首 + `public/scores/*.json` 1574 份** |
 
 ---
 
@@ -85,6 +85,12 @@
   - **库劳（Friedrich Kuhlau，3 首）**：小奏鸣曲 Op. 20 No. 1 三个乐章（Mutopia Project）。
   - **巴赫与亨德尔（59 首）**：二部创意曲 BWV 772–786（15/15 全套）、三部创意曲 BWV 787–801（15/15 全套）、小前奏曲 BWV 924/924a/926/928/933–943/999（16 首）、指法练习 BWV 994、进行曲 BWV Anh.127、波洛涅兹 BWV Anh.128、《安娜·玛格达莲娜笔记本》BWV Anh.113/116/117a/117b/118/119/120/121/131，及亨德尔 HWV 585（`humdrum-tools/inventions` / Mutopia Project / `Rexiano` / `Pianooo`）。
   - **巴赫《平均律键盘曲集》补全（新增 92 乐章）**：来源仓库 [`humdrum-tools/bach-wtc`](https://github.com/humdrum-tools/bach-wtc)（Humdrum `**kern` 公版乐谱，经 `src/data/catalog/pdBachCatalog.ts` 接入）。第一册（BWV 846–869）保留既有 `bach-prelude-1`（BWV 846 前奏曲）、`bach-prelude-2`（BWV 847 前奏曲）与 `cls-bach-850`（BWV 850 前奏曲与赋格），补齐其余 44 个乐章（**24/24 全套齐全**）；第二册（BWV 870–893）补齐全部 48 个乐章（**24/24 全套齐全**）。
+  - **公版练习曲、小奏鸣曲与键盘练习扩充（`etude-pd-*.json` / `pdEtudeExpandCatalog.ts`，新增 62 首）**：
+    - [`kimyir111/PPP`](https://github.com/kimyir111/PPP)（CC0 PDMX MusicXML，8 首）：库劳小奏鸣曲 Op. 55 No. 1（I–II）与 No. 3（I–II）、贝多芬小奏鸣曲 Anh. 5 No. 1（I–II）与 No. 2（I–II）。
+    - [`timburgess/Kuhlau_Op88`](https://github.com/timburgess/Kuhlau_Op88)（GPL-3.0 LilyPond，1 首）：库劳 a 小调小奏鸣曲 Op. 88 No. 3（《诙谐快板》）。
+    - **Mutopia Project**（公有领域 / CC，14 首）：车尔尼 Op. 821 No. 11、13–16、18–19（7 首），车尔尼 Op. 840 No. 9–10（2 首），万哈尔回旋曲 Op. 42 No. 1，斯特里鲍格《金色星辰》第 1 首圆舞曲，普莱耶尔 C 大调小步舞曲，米勒《a 小调西西里舞曲》，C. P. E. 巴赫《降 E 大调回旋曲 H. 288》。
+    - [`cheriell/ClassicalPianoMIDI-dataset`](https://github.com/cheriell/ClassicalPianoMIDI-dataset)（`piano-midi.de`，1 首）：莫什科夫斯基《火花》Op. 36 No. 6。
+    - [`craigsapp/scarlatti-keyboard-sonatas`](https://github.com/craigsapp/scarlatti-keyboard-sonatas)（Humdrum `**kern` Ricordi 1906–1913 公版，38 首）：多梅尼科·斯卡拉蒂键盘练习奏鸣曲（K. 52、55、75、84、85、93、114、139、148、160、165、166、170、205、220、225、235、238、244、258、281、296、305、307、320、336、360、406、408、425、434、450、461、476、478、492、498、512）。
 
 ---
 

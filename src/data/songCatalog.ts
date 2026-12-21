@@ -17,6 +17,7 @@ import { PD_BEGINNER_WORLD_CATALOG } from './catalog/pdBeginnerWorldCatalog';
 import { ETUDE_CATALOG } from './catalog/etudeCatalog';
 import { PD_BURG_CZERNY_CATALOG } from './catalog/pdBurgCzernyCatalog';
 import { PD_BEYER_HANON_CATALOG } from './catalog/pdBeyerHanonCatalog';
+import { PD_ETUDE_EXPAND_CATALOG } from './catalog/pdEtudeExpandCatalog';
 import { POP_CATALOG } from './catalog/popCatalog';
 import { POP_EXTRA_CATALOG } from './catalog/popExtraCatalog';
 import { MODERN_POP_EXPAND_CATALOG } from './catalog/modernPopExpandCatalog';
@@ -32,6 +33,7 @@ import { PD_BEGINNER_WORLD_SONG_DETAILS } from './songDetailsPdBeginnerWorld';
 import { ETUDE_SONG_DETAILS } from './songDetailsEtude';
 import { PD_BURG_CZERNY_SONG_DETAILS } from './songDetailsPdBurgCzerny';
 import { PD_BEYER_HANON_SONG_DETAILS } from './songDetailsPdBeyerHanon';
+import { PD_ETUDE_EXPAND_SONG_DETAILS } from './songDetailsPdEtudeExpand';
 import { POP_EXTRA_SONG_DETAILS } from './songDetailsPopExtra';
 import { MODERN_POP_EXPAND_SONG_DETAILS } from './songDetailsModernPopExpand';
 import { CLASSICAL_EXTRA_SONG_DETAILS } from './songDetailsClassicalExtra';
@@ -80,6 +82,7 @@ const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
   ...ETUDE_SONG_DETAILS,
   ...PD_BURG_CZERNY_SONG_DETAILS,
   ...PD_BEYER_HANON_SONG_DETAILS,
+  ...PD_ETUDE_EXPAND_SONG_DETAILS,
   ...CLASSICAL_EXTRA_SONG_DETAILS,
   ...CLASSICAL_MORE_SONG_DETAILS,
   ...PD_ROMANTIC_SONG_DETAILS,
@@ -211,6 +214,10 @@ function buildCatalog(): SongCatalogEntry[] {
   }
 
   for (const entry of PD_BEYER_HANON_CATALOG) {
+    pushUnique(entry);
+  }
+
+  for (const entry of PD_ETUDE_EXPAND_CATALOG) {
     pushUnique(entry);
   }
 
