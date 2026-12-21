@@ -8,17 +8,17 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1355 首** 曲目（5 首内置启蒙乐曲 + 1350 份独立 JSON 乐谱）：
+当前版本共收录 **1392 首** 曲目（5 首内置启蒙乐曲 + 1387 份独立 JSON 乐谱）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
-| 启蒙音乐（Beginner） | 78 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 8 首 + `hsdllcw/everyonepiano-music-database` 53 首 |
+| 启蒙音乐（Beginner） | 115 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 13 首 + `hsdllcw/everyonepiano-music-database` 53 首 + `EndeavorYen/Rexiano` 13 首 + `HOAI-droid/Pianooo` 10 首 + Mutopia Project 9 首 |
 | 练习曲（Etude） | 420 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor` + `wwelder/fur-elise` + `kimyir111/PPP` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` |
 | 古典音乐（Classical） | 366 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 134 首 + Mutopia Project 4 首 + `hsdllcw/everyonepiano-music-database` 14 首 + `humdrum-tools/bach-wtc` 92 乐章 |
 | 现代钢琴（Modern Piano） | 46 | `musetrainer/library` 4 首（《梦中的婚礼》两版、《匈牙利奏鸣曲》、乔治·温斯顿版《卡农变奏曲》）+ 石进、理查德·克莱德曼、李闰珉、鲁多维科·艾奥迪、DJ Okawari、班得瑞、坂本龙一独奏曲等 42 首 |
 | 影视原声（OST） | 99 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database` + 《爱乐之城》3 首 + 《螺丝机器人工厂 2：十大世界音阶版》1 首（电影、剧集、动漫与游戏原声） |
 | 华语与欧美流行（Pop） | 346 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 135 首 + `quangvu16/Piano-Led` 6 首 |
-| **合计** | **1355** | **内置 5 首 + `public/scores/*.json` 1350 份** |
+| **合计** | **1392** | **内置 5 首 + `public/scores/*.json` 1387 份** |
 
 ---
 
@@ -39,6 +39,15 @@
 - **公版经典小品与民谣（8 首）**：源自 [`ya-luotao/dacapo`](https://github.com/ya-luotao/dacapo)（MIT License，MusicXML 格式）：
   - 《奇异恩典》、《友谊地久天长》、《哦，苏珊娜》、《划船歌》、《g 小调小步舞曲 BWV Anh. 115》、《D 大调穆塞特舞曲 BWV Anh. 126》、舒曼《旋律 Op. 68 No. 1》、舒曼《士兵进行曲 Op. 68 No. 2》。
 - **中外启蒙经典扩充（53 首，+17,902 音符）**：源自 [`hsdllcw/everyonepiano-music-database`](https://github.com/hsdllcw/everyonepiano-music-database) 经 [`emizuki/eop2midi`](https://github.com/emizuki/eop2midi) 无损解码，涵盖 1 级（16 首：《伦敦桥》《数鸭子》《虫儿飞》《雪绒花》《世上只有妈妈好》《小蜜蜂》《鲁冰花》《让我们荡起双桨》《上学歌》《歌声与微笑》《平安夜》《布谷鸟》《小星星》《小白船》《小草》《十个小印第安人》）、2 级（22 首：《我是一个粉刷匠》《送别》《茉莉花》《康定情歌》《哆来咪》《洋娃娃和小熊跳舞》《舒伯特摇篮曲》《勃拉姆斯摇篮曲》《拔萝卜》《种太阳》《兰花草》《小螺号》《外婆的澎湖湾》《丢手绢》《一分钱》《幸福拍手歌》《三只小熊》《捉泥鳅》《踏浪》《大风车》《小红花》《半个月亮爬上来》）、3 级（15 首：《找朋友》《卖报歌》《蜗牛与黄鹂鸟》《小红帽》《采蘑菇的小姑娘》《娃哈哈》《春天在哪里》《勇敢的骑士 Op. 68 No. 8》《泥娃娃》《劳动最光荣》《小青蛙》《乡间的小路》《小鸭子》《数蛤蟆》《青春舞曲》）。
+
+### 3. 世界民谣、童谣与古典启蒙公版扩充（`beg-world-*.json`，共 37 首）
+
+- **目录与文件**：`public/scores/beg-world-*.json`、`src/data/catalog/pdBeginnerWorldCatalog.ts`、`src/data/songDetailsPdBeginnerWorld.ts`、`src/data/songMetaEnPdBeginnerWorld.ts`
+- **公版来源与核验明细（共 37 首，剔除与既有曲库同曲重复的 4 首）**：
+  - [`ya-luotao/dacapo`](https://github.com/ya-luotao/dacapo)（MIT License，MusicXML，6 首）：蒂尔克《钢琴初学小曲 60 首》5 首（《万事开头难》《无忧无虑的汉斯》《快乐的小男孩》《在摇篮旁》《疲惫与倦意》）及传统美国灵歌《摇啊摇，甜蜜的战车》。
+  - [`EndeavorYen/Rexiano`](https://github.com/EndeavorYen/Rexiano)（GPL-3.0，MusicXML，13 首）：欧美经典民谣与童谣《云雀》《告诉罗迪阿姨》《玛丽有只小羊羔》《很久以前》《薰衣草之蓝》《老麦克唐纳的农场》《这个老头》《当圣徒行进时》《扬基歌》《筷子圆舞曲》《斯卡布罗集市》，以及莫扎特《F 大调小步舞曲 K. 2》与贝多芬《D 大调德国舞曲 WoO 13 No. 1》。
+  - [`HOAI-droid/Pianooo`](https://github.com/HOAI-droid/Pianooo)（收录 Mutopia Project 公有领域曲目，10 首）：克莱门蒂键盘教程选曲（亨德尔 4 首、莫扎特 1 首、科雷利 1 首、海顿 1 首、普莱耶尔 1 首，以及英法传统古典歌谣《法拉拉歌谣》《忧郁的理由》2 首）。
+  - [Mutopia Project](https://www.mutopiaproject.org/)（公有领域，8 首）：福斯特《故乡的亲人》、贝多芬《降 E 大调小步舞曲 WoO 82》、《第一个圣诞夜》《好国王温塞斯拉斯》《泰恩河之水》、瑞典传统民谣《更安稳的怀抱》、日本传统民谣《樱花》《江户日本桥》。
 
 ---
 

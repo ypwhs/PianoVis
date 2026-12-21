@@ -13,6 +13,7 @@ import { SONGS } from './songs';
 import { assignRolledVoices } from '../utils/handReach';
 import { MUSETRAINER_CATALOG } from './catalog/musetrainerCatalog';
 import { BEGINNER_EXTRA_CATALOG } from './catalog/beginnerExtraCatalog';
+import { PD_BEGINNER_WORLD_CATALOG } from './catalog/pdBeginnerWorldCatalog';
 import { ETUDE_CATALOG } from './catalog/etudeCatalog';
 import { PD_BURG_CZERNY_CATALOG } from './catalog/pdBurgCzernyCatalog';
 import { PD_BEYER_HANON_CATALOG } from './catalog/pdBeyerHanonCatalog';
@@ -25,6 +26,7 @@ import { PD_BACH_CATALOG } from './catalog/pdBachCatalog';
 import { PD_ROMANTIC_CATALOG } from './catalog/pdRomanticCatalog';
 import { getSongDetails } from './songDetails';
 import { BEGINNER_EXTRA_SONG_DETAILS } from './songDetailsBeginnerExtra';
+import { PD_BEGINNER_WORLD_SONG_DETAILS } from './songDetailsPdBeginnerWorld';
 import { ETUDE_SONG_DETAILS } from './songDetailsEtude';
 import { PD_BURG_CZERNY_SONG_DETAILS } from './songDetailsPdBurgCzerny';
 import { PD_BEYER_HANON_SONG_DETAILS } from './songDetailsPdBeyerHanon';
@@ -70,6 +72,7 @@ const BUILTIN_MAP = new Map<string, SongDefinition>(
 
 const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
   ...BEGINNER_EXTRA_SONG_DETAILS,
+  ...PD_BEGINNER_WORLD_SONG_DETAILS,
   ...ETUDE_SONG_DETAILS,
   ...PD_BURG_CZERNY_SONG_DETAILS,
   ...PD_BEYER_HANON_SONG_DETAILS,
@@ -186,6 +189,10 @@ function buildCatalog(): SongCatalogEntry[] {
   }
 
   for (const entry of BEGINNER_EXTRA_CATALOG) {
+    pushUnique(entry);
+  }
+
+  for (const entry of PD_BEGINNER_WORLD_CATALOG) {
     pushUnique(entry);
   }
 
