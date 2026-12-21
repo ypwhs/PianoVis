@@ -570,6 +570,12 @@ function fingeringsByCount(hand: Hand): FingerNumber[][][] {
 
 const FINGERINGS = { left: fingeringsByCount('left'), right: fingeringsByCount('right') };
 
+// This score has phrase-level fingering for the bell leaps and chromatic runs.
+// The catalog and the offline score files use different identifiers.
+function hasConcertFingering(song: SongDefinition): boolean {
+  return song.id === 'la-campanella' || song.id === 'mxl-la-campanella';
+}
+
 interface Contact extends NoteEvent {
   /** End of physical contact, independent of the audio note-off. */
   release: number;
@@ -582,6 +588,7 @@ interface HandPose {
   spread: number;
   blackShift: number;
   travel: number;
+  clearBy?: number;
 }
 
 interface HandRig {
@@ -2219,6 +2226,11 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     TranslucentHands3D.planFingers(left, song, right.poses);
     TranslucentHands3D.planFingers(right, song, left.poses);
 
+    if (hasConcertFingering(song) && mode === 'both') {
+      TranslucentHands3D.planHandOffs(left.poses, right.poses, -1);
+      TranslucentHands3D.planHandOffs(right.poses, left.poses, 1);
+    }
+
     // The incoming waterfall & sheet-music labels must preview the same fingering as the
     // 3D hands. Keep score timing and the audio engine's source objects immutable.
     // For rolled chords, prefer each note's finger at the peak rolled-chord pose
@@ -2384,6 +2396,26 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     let choices: Choice[] = [];
     let prev: HandPose | undefined;
     const poses = rig.poses;
+    const concertFingering = hasConcertFingering(song);
+    // A short pedal overlap at the top of a grace leap is not a held
+    // octave. Reserving the fifth finger there also steals the bass attack.
+    if (concertFingering) {
+      for (let i = 2; i < poses.length; i++) {
+        const grace = poses[i - 2], prev = poses[i - 1], pose = poses[i];
+        if (grace.notes.length !== 1 || prev.notes.length !== 1 || pose.notes.length !== 2 ||
+            prev.beat - grace.beat > 0.061 || pose.beat - prev.beat < 0.2) continue;
+        const held = prev.notes[0];
+        if (Math.abs(held.midi - grace.notes[0].midi) < 12 ||
+            pose.notes[1].midi - pose.notes[0].midi < 10 ||
+            held.release - pose.beat > 0.061 ||
+            !song.pedalEvents.some(p => p.startBeat <= prev.beat && p.endBeat >= pose.beat)) continue;
+        const index = pose.notes.findIndex(n => n.id === held.id);
+        if (index >= 0) {
+          held.release = pose.beat;
+          pose.notes.splice(index, 1);
+        }
+      }
+    }
     const ROLL_STEP_MAX = ROLLED_CHORD_MAX_STEP_BEATS + 1e-6;
     // When the last attack will force a release, let the pedal take the
     // trailing key one step earlier. This leaves time for the wrist to travel.
@@ -2430,6 +2462,9 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       }
     }
 
+    // Outweigh generic black-key and travel costs, below the 900 point
+    // infeasible finger-spacing penalty and the 1200 point octave penalty.
+    const substitutionCost = concertFingering ? 480 : 0.65;
     let otherCursor = 0;
     for (let pi = 0; pi < poses.length; pi++) {
       const pose = poses[pi];
@@ -2571,7 +2606,12 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           }
         }
         spanSoftPenalty += crowdedSkipPenalty;
-        if (notes.length < 5) {
+        // A trill under a sustained fifth finger can alternate 1 and 2.
+        // Retain the actual reach test below in place of the octave heuristic.
+        const trill = concertFingering && rig.hand === 'right' && notes.length === 2 &&
+          notes[0].durationBeats <= 0.125 && notes[1].startBeat < pose.beat &&
+          fingers[0] === 2 && fingers[1] === 5 && spanSemitones < 10;
+        if (notes.length < 5 && !trill) {
           if (!allowFlexibleBridge) {
             if (missingThumbWide || missingOctaveAnchors || missingPinkyWide3 || missingWideAnchors) {
               spanSoftPenalty += 1200;
@@ -2621,7 +2661,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         let shape = spanSoftPenalty;
         for (let j = 0; j < notes.length; j++) {
           const reach = (xs[j] - x - FINGER_SPREAD_X[fingers[j]] * rig.sign * pose.spread) / WHITE_KEY_PITCH;
-          shape += reach * reach + (fingers[j] === notes[j].finger ? 0 : 0.65);
+          shape += reach * reach + (fingers[j] === notes[j].finger ? 0 : substitutionCost);
         }
         const option: Choice = { fingers, x, cost: prev ? Infinity : shape };
         if (prev) {
@@ -2718,8 +2758,50 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     TranslucentHands3D.planTransfers(poses, rig.sign, song);
   }
 
+  // When one hand takes over the other's register, waiting for the written
+  // release can block the incoming wrist until the very frame of its attack.
+  // Give both wrists a shared travel window without changing the audio.
+  private static planHandOffs(poses: HandPose[], other: HandPose[], sign: number): void {
+    let cursor = 0;
+    for (let i = 0; i + 1 < poses.length; i++) {
+      const pose = poses[i];
+      const next = poses[i + 1];
+      if ((next.x - pose.x) * sign < 3 * WHITE_KEY_PITCH) continue;
+      while (cursor < other.length && other[cursor].beat <= pose.beat) cursor++;
+      for (let j = cursor; j < other.length && other[j].beat < next.beat; j++) {
+        const arrival = other[j];
+        const step = arrival.beat - pose.beat;
+        if (step < 0.1 || (pose.x - arrival.x) * sign > 4 * WHITE_KEY_PITCH) continue;
+        const end = Math.max(...pose.notes.map(n => n.release));
+        if (Math.abs(end - arrival.beat) > 0.061) continue;
+        pose.clearBy = arrival.beat;
+        pose.travel = Math.min(step * 0.76, pose.travel);
+        for (const n of pose.notes) {
+          n.release = Math.min(n.release, arrival.beat - pose.travel);
+        }
+        break;
+      }
+    }
+  }
+
   private static planTransfers(poses: HandPose[], sign: number, song: SongDefinition): void {
     const key = (n: NoteEvent) => getCachedKeySpec(n.midi).x * sign / WHITE_KEY_PITCH;
+    const concertFingering = hasConcertFingering(song);
+    if (concertFingering) {
+      // Bias isolated leaps toward the next key within the current finger's
+      // reach. Short grace attacks leave particularly little time for travel.
+      for (let i = 0; i + 1 < poses.length; i++) {
+        const pose = poses[i], next = poses[i + 1];
+        if (pose.notes.length !== 1 || next.beat - pose.beat > 0.26) continue;
+        const n = pose.notes[0], f = n.finger;
+        if (Math.abs(n.midi - next.notes[0].midi) < 7) continue;
+        const x = sign * pose.x / WHITE_KEY_PITCH;
+        const dx = sign * next.x / WHITE_KEY_PITCH - x;
+        const bias = THREE.MathUtils.clamp(dx * 0.32, -0.75, 0.75);
+        const min = f === 1 && getCachedKeySpec(n.midi).isBlack ? -3 : REACH_MIN[f];
+        pose.x = sign * WHITE_KEY_PITCH * THREE.MathUtils.clamp(x + bias, key(n) - REACH_MAX[f], key(n) - min);
+      }
+    }
     let pedal = 0;
     for (let i = 0; i < poses.length - 1; i++) {
       const pose = poses[i];
@@ -2801,7 +2883,10 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           blackBackout ? 0.80 : 0,
         );
         if (lift > 0) {
-          n.release = Math.min(n.release, next.beat - pose.travel * lift);
+          // Keep very short grace notes visible for a frame at 60 Hz.
+          const contact = concertFingering && next.beat - pose.beat <= 0.061
+            ? Math.min((next.beat - pose.beat) / 2, song.bpm / 3600) : 0;
+          n.release = Math.min(n.release, Math.max(pose.beat + contact, next.beat - pose.travel * lift));
         }
       }
     }
@@ -2835,7 +2920,8 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       rig.poseIndex = lo - 1;
       const pose = poses[rig.poseIndex];
       const next = poses[lo];
-      rig.motion = pose && next ? THREE.MathUtils.smoothstep(beat, next.beat - pose.travel, next.beat) : 0;
+      const arrival = pose?.clearBy ?? next?.beat;
+      rig.motion = pose && next ? THREE.MathUtils.smoothstep(beat, arrival - pose.travel, arrival) : 0;
       if (!pose || (settings.handMode !== 'both' && rig.hand !== settings.handMode)) continue;
       if (articulate) {
         for (let i = 0; i < pose.notes.length; i++) {
@@ -5599,6 +5685,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     this.tmpPalmQuat.setFromEuler(this.tmpEuler);
     this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
 
+    const concertFingering = this.plannedSong && hasConcertFingering(this.plannedSong);
     const songChanged = rig.prevDisplaySong !== this.plannedSong;
     const beatJump =
       !Number.isFinite(rig.prevDisplayBeat) ||
@@ -5628,6 +5715,10 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       );
       rig.displayPalmY = Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, this.tmpDampPos);
       rig.displayPalmVelY = this.tmpDampVel;
+      // Bound vertical lag when the hands pass over one another.
+      if (concertFingering && rig.hasActive) {
+        rig.displayPalmY = THREE.MathUtils.clamp(rig.displayPalmY, targetPalmY - 0.18, targetPalmY + 0.18);
+      }
       rig.palmCenter.y = rig.displayPalmY;
       rig.palmGroup.position.y = rig.displayPalmY;
     }
@@ -5740,12 +5831,24 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       ch.displayTipLocal.z = this.tmpDampPos;
       ch.displayTipVelLocal.z = this.tmpDampVel;
 
+      if (concertFingering) {
+        // Limit fingertip lag during leaps, keeping pressed fingers closest to the solved contact.
+        const remaining = ch.displayTipLocal.distanceTo(this.tmpSolvedTipLocal) * scaleX;
+        const margin = ch.isActive ? 0.001 : 0.012;
+        if (remaining > margin) {
+          ch.displayTipLocal.lerp(this.tmpSolvedTipLocal, 1 - margin / remaining);
+          ch.displayTipVelLocal.multiplyScalar(margin / remaining);
+        }
+      }
       ch.wasActiveLastFrame = ch.isActive;
 
       // Re-solve chain ONLY when smoothed display tip actually differs from the currently solved local tip
       if (ch.displayTipLocal.distanceToSquared(ch.solvedTipAligned) > 4e-9) {
         this.solveFingerChain(rig, ch, ch.displayTipLocal, ch.lastSolvedPhi, ch.lastSolvedMaxSplay);
         this.cacheChainWorldJoints(rig, ch, scaleX);
+        if (concertFingering && ch.isActive && !ch.lastIsBlack) {
+          this.refineActiveWhiteKeyAlley(rig, ch, scaleX, invScaleX, ch.lastSolvedPhi);
+        }
       } else if (Math.abs(palmDeltaY) > 1e-5 || isInterpFrame) {
         // Palm translated while local finger pose stayed converged: refresh cached world joints without re-solving IK
         this.tmpJ1.copy(ch.solvedJ1Aligned);

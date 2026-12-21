@@ -4717,7 +4717,7 @@ function runOfflineScan(C, keySpecs, leftRig, rightRig, bpmMap) {
     // Run production fingering and transfers on the independently swept poses.
     for (const rig of [planner.leftRig, planner.rightRig]) {
       rig.poses = handPoses[rig.hand];
-      planner.planFingers(rig, { bpm, pedalEvents: data.pedalEvents || [] });
+      planner.planFingers(rig, { id: songId, bpm, pedalEvents: data.pedalEvents || [] });
     }
 
     // Check 5: Unnatural adjacent fingering & pose-level finger integrity on actual DP-planned poses

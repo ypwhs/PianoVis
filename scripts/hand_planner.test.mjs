@@ -1,6 +1,53 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHandPlanner, hands } from './hand_planner.mjs';
+
+function campanella() {
+  const url = new URL('../public/scores/mxl-la-campanella.json', import.meta.url);
+  return { ...JSON.parse(readFileSync(url, 'utf8')), id: 'la-campanella', bpm: 96 };
+}
+
+test('La Campanella keeps fast leaps, chords and trills playable in the score and display', () => {
+  const song = campanella();
+  const { displaySong } = hands.TranslucentHands3D.computePlannedHands(song, 'both');
+  for (const { notes } of [song, displaySong]) {
+    for (const hand of ['left', 'right']) {
+      const part = notes.filter(n => n.hand === hand);
+      let run = 1, held = [part[0]];
+      for (let i = 1; i < part.length; i++) {
+        const a = part[i - 1], b = part[i];
+        const delta = b.startBeat - a.startBeat;
+        held = held.filter(n => n.startBeat + n.durationBeats > b.startBeat + 1e-6);
+        const sign = hand === 'left' ? -1 : 1;
+        for (const n of held) assert.ok(sign * (b.midi - n.midi) * (b.finger - n.finger) > 0);
+        held.push(b);
+        if (sign === 1 && delta < 1.5 && (b.midi - a.midi) * (b.finger - a.finger) < 0)
+          assert.ok(a.finger === 1 || b.finger === 1, 'unexpected reversal at ' + b.startBeat);
+        if (delta <= 0.6 && a.midi !== b.midi && a.finger === b.finger) {
+          assert.ok(Math.abs(a.midi - b.midi) < 5 && ++run < 3, hand + ' at ' + b.startBeat);
+        } else run = 1;
+      }
+    }
+  }
+});
+
+test('La Campanella clears the incoming wrist while retaining genuine crossed holds', () => {
+  const song = campanella(), original = structuredClone(song);
+  const planner = createHandPlanner();
+  const at = currentBeat => planner.contactSnapshot({ currentBeat }, song, { handMode: 'both', showHands: true });
+  const fingers = (beat, hand) => at(beat).activeNotes.filter(n => n.hand === hand).map(n => n.finger);
+  assert.deepEqual([12.5, 12.75, 15, 15.25].map(b => fingers(b, 'right')), [[1], [5], [2], [5]]);
+  assert.deepEqual([35, 35.25, 35.5, 35.75].map(b => fingers(b, 'left')), [[5], [3], [2], [1]]);
+  assert.deepEqual([14.02, 47.02, 47.06, 213.06].map(b => fingers(b, 'left')), [[5], [5], [1], [2]]);
+  assert.deepEqual(fingers(207.625, 'right'), [2, 5]);
+  assert.deepEqual(at(161.6667).activeNotes.filter(n => n.hand === 'left').map(n => n.midi), [58, 67]);
+  at(93.48);
+  assert.ok(planner.leftRig.motion > 0.9);
+  at(344.48);
+  assert.ok(planner.rightRig.motion > 0.9);
+  assert.deepEqual(song, original);
+});
 
 function roll(pitches, hand = 'left') {
   return pitches.map((midi, i) => {
