@@ -1,8 +1,11 @@
 import SwiftUI
 
 struct PedalLyreView: View {
+    @Environment(\.pianoTheme) private var theme
+
     let pedalActive: Bool
     let isEnglish: Bool
+    var compact: Bool = false
     let onManualPedalChange: (Bool) -> Void
 
     @State private var isPressed = false
@@ -12,68 +15,85 @@ struct PedalLyreView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
-            passivePedal(label: isEnglish ? "Una" : "弱音")
-            passivePedal(label: isEnglish ? "Sost" : "选择")
-            sustainPedalButton
+        HStack(spacing: compact ? 3 : 4) {
+            passivePedalSlot(label: isEnglish ? "Una" : "弱音")
+            passivePedalSlot(label: isEnglish ? "Sost" : "选择")
+            sustainPedalSlot
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
+        .padding(.horizontal, compact ? 5 : 6)
+        .padding(.vertical, 2)
+        .frame(height: compact ? 30 : 34)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(
                     LinearGradient(
-                        colors: [
-                            Color(hex: 0x1A1610, opacity: 0.86),
-                            Color(hex: 0x0C0A08, opacity: 0.92),
-                        ],
+                        colors: theme.isDark
+                            ? [Color(hex: 0x161410, opacity: 0.96), Color(hex: 0x09090B, opacity: 0.98)]
+                            : [Color(hex: 0x241F17, opacity: 0.94), Color(hex: 0x15120D, opacity: 0.98)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
                 )
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .strokeBorder(
                     effectiveActive
-                        ? Color(hex: 0xF5C85B, opacity: 0.65)
+                        ? Color(hex: 0xF5C85B, opacity: 0.68)
                         : Color(hex: 0xD4AF5A, opacity: 0.28),
-                    lineWidth: effectiveActive ? 1.2 : 0.9
+                    lineWidth: effectiveActive ? 1.0 : 0.8
                 )
         )
         .shadow(
             color: effectiveActive
-                ? Color(hex: 0xF5C85B, opacity: 0.30)
-                : Color.black.opacity(0.45),
-            radius: effectiveActive ? 14 : 8,
+                ? Color(hex: 0xF59E0B, opacity: 0.28)
+                : Color.black.opacity(0.32),
+            radius: effectiveActive ? 8 : 3,
             x: 0,
-            y: 4
+            y: 1
         )
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(isEnglish ? "Piano Pedals" : "钢琴踏板")
     }
 
-    private func passivePedal(label: String) -> some View {
-        VStack(spacing: 4) {
-            brassLever(depressed: false, glowing: false, width: 12, height: 26)
+    private func passivePedalSlot(label: String) -> some View {
+        VStack(spacing: 2) {
+            brassLeverShape(depressed: false, glowing: false)
             Text(label)
-                .font(.system(size: 8.5, weight: .semibold))
-                .foregroundColor(Color(hex: 0x9E8F6B, opacity: 0.72))
+                .font(.system(size: compact ? 8.5 : 9, weight: .semibold))
+                .foregroundColor(Color(hex: 0xCABA8E, opacity: 0.68))
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
-        .frame(width: 28)
-        .opacity(0.75)
+        .frame(minWidth: compact ? 24 : 28, minHeight: compact ? 24 : 28)
+        .padding(.horizontal, 2)
+        .opacity(0.76)
+        .accessibilityHidden(true)
     }
 
-    private var sustainPedalButton: some View {
-        VStack(spacing: 4) {
-            brassLever(depressed: effectiveActive, glowing: effectiveActive, width: 14, height: 26)
+    private var sustainPedalSlot: some View {
+        VStack(spacing: 2) {
+            brassLeverShape(depressed: effectiveActive, glowing: effectiveActive)
             Text(isEnglish ? "Ped" : "延音")
-                .font(.system(size: 8.5, weight: .bold))
-                .foregroundColor(effectiveActive ? Color(hex: 0xFCD34D) : Color(hex: 0xD4AF5A))
+                .font(.system(size: compact ? 8.5 : 9, weight: effectiveActive ? .bold : .semibold))
+                .foregroundColor(effectiveActive ? Color(hex: 0xFDE68A) : Color(hex: 0xEBD494, opacity: 0.92))
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
         }
-        .frame(width: 34)
-        .contentShape(Rectangle().inset(by: -8))
+        .frame(minWidth: compact ? 28 : 32, minHeight: compact ? 24 : 28)
+        .padding(.horizontal, 3)
+        .background(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(effectiveActive ? Color(hex: 0xF59E0B, opacity: 0.22) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(
+                    effectiveActive ? Color(hex: 0xFBBF24, opacity: 0.68) : Color.clear,
+                    lineWidth: 0.8
+                )
+        )
+        .contentShape(Rectangle().inset(by: -6))
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { _ in
@@ -100,36 +120,72 @@ struct PedalLyreView: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    private func brassLever(depressed: Bool, glowing: Bool, width: CGFloat, height: CGFloat) -> some View {
-        ZStack(alignment: .bottom) {
-            Capsule(style: .continuous)
-                .fill(Color.black.opacity(0.55))
-                .frame(width: width + 4, height: height + 3)
+    private func brassLeverShape(depressed: Bool, glowing: Bool) -> some View {
+        ZStack(alignment: .top) {
+            // Subtle recessed felt socket lip
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .fill(glowing ? Color(hex: 0x9F2633, opacity: 0.9) : Color(hex: 0x6F1B24, opacity: 0.78))
+                .frame(width: 11, height: 2.2)
 
-            Capsule(style: .continuous)
+            // Sculpted solid-brass spoon-tip pedal lever
+            PedalSpoonShape()
                 .fill(
                     LinearGradient(
                         colors: glowing
-                            ? [Color(hex: 0xFEF08A), Color(hex: 0xEAB308), Color(hex: 0xA16207)]
-                            : [Color(hex: 0xE6C875), Color(hex: 0xB88E2F), Color(hex: 0x735617)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+                            ? [Color(hex: 0xFFF3B0), Color(hex: 0xF5C242), Color(hex: 0x9A6B16)]
+                            : [Color(hex: 0xE7C667), Color(hex: 0xC89D34), Color(hex: 0x7D5B18)],
+                        startPoint: .top,
+                        endPoint: .bottom
                     )
                 )
-                .frame(width: width, height: depressed ? height * 0.78 : height)
+                .frame(width: 11, height: compact ? 10.5 : 11.5)
                 .overlay(
-                    Capsule(style: .continuous)
-                        .strokeBorder(
-                            Color.white.opacity(glowing ? 0.55 : 0.25),
-                            lineWidth: 0.7
+                    PedalSpoonShape()
+                        .stroke(
+                            glowing ? Color(hex: 0xFFFBE6, opacity: 0.78) : Color(hex: 0x5A3E10, opacity: 0.85),
+                            lineWidth: 0.65
                         )
                 )
-                .offset(y: depressed ? 1.5 : 0)
+                .overlay(alignment: .top) {
+                    Capsule()
+                        .fill(Color(hex: 0xFFF8D2, opacity: glowing ? 0.85 : 0.55))
+                        .frame(width: 6, height: 1.4)
+                        .padding(.top, 1.4)
+                }
+                .scaleEffect(x: 1.0, y: depressed ? 0.86 : 1.0, anchor: .top)
+                .offset(y: depressed ? 2.0 : 0.8)
                 .shadow(
-                    color: glowing ? Color(hex: 0xFCD34D, opacity: 0.65) : .clear,
-                    radius: glowing ? 6 : 0
+                    color: glowing ? Color(hex: 0xFBBF24, opacity: 0.75) : Color.black.opacity(0.55),
+                    radius: glowing ? 5 : 1.5,
+                    x: 0,
+                    y: 1
                 )
-                .animation(.spring(response: 0.14, dampingFraction: 0.75), value: depressed)
+                .animation(.spring(response: 0.12, dampingFraction: 0.78), value: depressed)
         }
+        .frame(width: 13, height: compact ? 13 : 14)
+    }
+}
+
+private struct PedalSpoonShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let w = rect.width
+        let h = rect.height
+        let neckInset = w * 0.16
+        let spoonY = h * 0.52
+
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + neckInset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - neckInset, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - neckInset * 0.4, y: spoonY))
+        path.addQuadCurve(
+            to: CGPoint(x: rect.midX, y: rect.maxY),
+            control: CGPoint(x: rect.maxX, y: rect.maxY)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: rect.minX + neckInset * 0.4, y: spoonY),
+            control: CGPoint(x: rect.minX, y: rect.maxY)
+        )
+        path.closeSubpath()
+        return path
     }
 }

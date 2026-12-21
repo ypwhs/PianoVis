@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		ED9C7C4BA0EE46D5D9BDD282 /* AdaptiveLayoutMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96EDD5DB2D190B5BBE0A03B8 /* AdaptiveLayoutMetrics.swift */; };
 		3F5FDD9087F25BA8042F6FBB /* AppViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D75119251091E7B39A1F9E7 /* AppViewModel.swift */; };
 		E9F3C0EFD4603D3308DA6169 /* HapticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23935D3058F735A5CE7DA758 /* HapticsManager.swift */; };
 		DFFD3FC95FCFF1AA55E46902 /* OrientationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A17187B21AD71521FFDA9CB /* OrientationManager.swift */; };
@@ -17,6 +18,7 @@
 		7392DAF3F4C51B279F09E699 /* PianoAudioEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D0EDC245D2123BDF0C6A5B /* PianoAudioEngine.swift */; };
 		F959346036B3E75C829F7E9E /* SolfegeVoiceEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7ADB0B88905538CE16F419F /* SolfegeVoiceEngine.swift */; };
 		C9597D83BD2C6EE10A6915F7 /* CatalogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98CC8A02C11CCA67F3417886 /* CatalogStore.swift */; };
+		71FB88DD89E2AC3912063AAF /* ChordSymbolLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 460F40F77C02C178208A77EF /* ChordSymbolLookup.swift */; };
 		0CDA01A89D63E4DD0FCD14FB /* ScoreLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 322B5E3597CB26DB641A90C0 /* ScoreLoader.swift */; };
 		A37F16AED8E50D81DBDC9888 /* SongPreviewPack.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B1771240C2CA4F8B29F1B5 /* SongPreviewPack.swift */; };
 		2F70E82205B0EBCB7B4F8D22 /* LeadMelodyExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90504C2D35804B8EF3DF27F7 /* LeadMelodyExtractor.swift */; };
@@ -44,6 +46,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		96EDD5DB2D190B5BBE0A03B8 /* AdaptiveLayoutMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdaptiveLayoutMetrics.swift"; sourceTree = "<group>"; };
 		0D75119251091E7B39A1F9E7 /* AppViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppViewModel.swift"; sourceTree = "<group>"; };
 		23935D3058F735A5CE7DA758 /* HapticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticsManager.swift"; sourceTree = "<group>"; };
 		4A17187B21AD71521FFDA9CB /* OrientationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OrientationManager.swift"; sourceTree = "<group>"; };
@@ -54,6 +57,7 @@
 		B8D0EDC245D2123BDF0C6A5B /* PianoAudioEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PianoAudioEngine.swift"; sourceTree = "<group>"; };
 		A7ADB0B88905538CE16F419F /* SolfegeVoiceEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SolfegeVoiceEngine.swift"; sourceTree = "<group>"; };
 		98CC8A02C11CCA67F3417886 /* CatalogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CatalogStore.swift"; sourceTree = "<group>"; };
+		460F40F77C02C178208A77EF /* ChordSymbolLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ChordSymbolLookup.swift"; sourceTree = "<group>"; };
 		322B5E3597CB26DB641A90C0 /* ScoreLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ScoreLoader.swift"; sourceTree = "<group>"; };
 		E8B1771240C2CA4F8B29F1B5 /* SongPreviewPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SongPreviewPack.swift"; sourceTree = "<group>"; };
 		90504C2D35804B8EF3DF27F7 /* LeadMelodyExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LeadMelodyExtractor.swift"; sourceTree = "<group>"; };
@@ -149,6 +153,7 @@
 		91468586F9881985D065A03B /* App */ = {
 			isa = PBXGroup;
 			children = (
+				96EDD5DB2D190B5BBE0A03B8,
 				0D75119251091E7B39A1F9E7,
 				23935D3058F735A5CE7DA758,
 				4A17187B21AD71521FFDA9CB,
@@ -173,6 +178,7 @@
 			isa = PBXGroup;
 			children = (
 				98CC8A02C11CCA67F3417886,
+				460F40F77C02C178208A77EF,
 				322B5E3597CB26DB641A90C0,
 				E8B1771240C2CA4F8B29F1B5,
 			);
@@ -300,6 +306,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				ED9C7C4BA0EE46D5D9BDD282 /* AdaptiveLayoutMetrics.swift in Sources */,
 				3F5FDD9087F25BA8042F6FBB /* AppViewModel.swift in Sources */,
 				E9F3C0EFD4603D3308DA6169 /* HapticsManager.swift in Sources */,
 				DFFD3FC95FCFF1AA55E46902 /* OrientationManager.swift in Sources */,
@@ -310,6 +317,7 @@
 				7392DAF3F4C51B279F09E699 /* PianoAudioEngine.swift in Sources */,
 				F959346036B3E75C829F7E9E /* SolfegeVoiceEngine.swift in Sources */,
 				C9597D83BD2C6EE10A6915F7 /* CatalogStore.swift in Sources */,
+				71FB88DD89E2AC3912063AAF /* ChordSymbolLookup.swift in Sources */,
 				0CDA01A89D63E4DD0FCD14FB /* ScoreLoader.swift in Sources */,
 				A37F16AED8E50D81DBDC9888 /* SongPreviewPack.swift in Sources */,
 				2F70E82205B0EBCB7B4F8D22 /* LeadMelodyExtractor.swift in Sources */,

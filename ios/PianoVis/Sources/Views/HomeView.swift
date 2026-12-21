@@ -2,23 +2,31 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(\.pianoTheme) private var theme
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var appVM: AppViewModel
 
     private var isEnglish: Bool { appVM.isEnglish }
 
     var body: some View {
         GeometryReader { geometry in
-            let width = geometry.size.width
-            let columnCount = responsiveColumns(for: width)
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 14), count: columnCount)
+            let metrics = AdaptiveLayoutMetrics(
+                size: geometry.size,
+                horizontalSizeClass: horizontalSizeClass,
+                verticalSizeClass: verticalSizeClass
+            )
+            let columns = Array(
+                repeating: GridItem(.flexible(), spacing: metrics.homeGridSpacing),
+                count: metrics.homeColumnCount
+            )
 
             ZStack {
                 theme.pageGradient.ignoresSafeArea()
                 ambientGlows.ignoresSafeArea()
 
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 18) {
-                        headerSection
+                    LazyVStack(alignment: .leading, spacing: metrics.isCompactHeight ? 14 : 18) {
+                        headerSection(metrics: metrics)
                         searchBar
                         categoryPills
                         filterControlsBar
@@ -31,13 +39,15 @@ struct HomeView: View {
                             emptyState
                         } else {
                             ForEach(appVM.groupedSections) { section in
-                                sectionView(section, columns: columns)
+                                sectionView(section, columns: columns, metrics: metrics)
                             }
                         }
                     }
-                    .padding(.horizontal, horizontalPadding(for: width))
-                    .padding(.top, 10)
+                    .frame(maxWidth: metrics.homeMaxContentWidth ?? .infinity, alignment: .leading)
+                    .padding(.horizontal, metrics.homeHorizontalPadding)
+                    .padding(.top, metrics.isCompactHeight ? 8 : 12)
                     .padding(.bottom, 32)
+                    .frame(maxWidth: .infinity)
                 }
                 .scrollDismissesKeyboard(.interactively)
             }
@@ -62,25 +72,26 @@ struct HomeView: View {
         .allowsHitTesting(false)
     }
 
-    private var headerSection: some View {
+    private func headerSection(metrics: AdaptiveLayoutMetrics) -> some View {
         HStack(alignment: .center, spacing: 12) {
             HStack(spacing: 11) {
                 Image("LaunchLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 40, height: 40)
+                    .frame(width: metrics.isCompactHeight ? 34 : 40, height: metrics.isCompactHeight ? 34 : 40)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .shadow(color: theme.gold.opacity(0.28), radius: 8, y: 2)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("PianoVis")
-                        .font(PianoFont.display(24, weight: .bold))
+                        .font(PianoFont.display(metrics.isCompactHeight ? 21 : 24, weight: .bold))
                         .foregroundColor(theme.gold)
                     Text(isEnglish
                          ? "\(appVM.catalogEntries.count) scores · Offline 3D Grand Piano"
                          : "\(appVM.catalogEntries.count) 首精选 · 原生离线 3D 钢琴")
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundColor(theme.textMuted)
+                        .lineLimit(1)
                 }
             }
 
@@ -203,73 +214,74 @@ struct HomeView: View {
 
     private var filterControlsBar: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Menu {
-                    ForEach(HomeGroupBy.allCases) { mode in
-                        Button {
-                            HapticsManager.selection()
-                            appVM.groupBy = mode
-                        } label: {
-                            if appVM.groupBy == mode {
-                                Label(mode.label(isEnglish: isEnglish), systemImage: "checkmark")
-                            } else {
-                                Text(mode.label(isEnglish: isEnglish))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    Menu {
+                        ForEach(HomeGroupBy.allCases) { mode in
+                            Button {
+                                HapticsManager.selection()
+                                appVM.groupBy = mode
+                            } label: {
+                                if appVM.groupBy == mode {
+                                    Label(mode.label(isEnglish: isEnglish), systemImage: "checkmark")
+                                } else {
+                                    Text(mode.label(isEnglish: isEnglish))
+                                }
                             }
                         }
-                    }
-                } label: {
-                    filterMenuChip(icon: "rectangle.grid.2x2", text: appVM.groupBy.label(isEnglish: isEnglish))
-                }
-
-                Menu {
-                    ForEach(HomeSortBy.allCases) { mode in
-                        Button {
-                            HapticsManager.selection()
-                            appVM.sortBy = mode
-                        } label: {
-                            if appVM.sortBy == mode {
-                                Label(mode.label(isEnglish: isEnglish), systemImage: "checkmark")
-                            } else {
-                                Text(mode.label(isEnglish: isEnglish))
-                            }
-                        }
-                    }
-                } label: {
-                    filterMenuChip(icon: "arrow.up.arrow.down", text: appVM.sortBy.label(isEnglish: isEnglish))
-                }
-
-                Menu {
-                    ForEach(HomeKeyFilter.allCases) { kf in
-                        Button {
-                            HapticsManager.selection()
-                            appVM.keyFilter = kf
-                        } label: {
-                            if appVM.keyFilter == kf {
-                                Label(kf.label(isEnglish: isEnglish), systemImage: "checkmark")
-                            } else {
-                                Text(kf.label(isEnglish: isEnglish))
-                            }
-                        }
-                    }
-                } label: {
-                    filterMenuChip(icon: "music.note", text: appVM.keyFilter.label(isEnglish: isEnglish))
-                }
-
-                Spacer(minLength: 0)
-
-                if appVM.hasActiveFilters {
-                    Button {
-                        appVM.resetFilters()
                     } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(theme.goldBright)
-                            .frame(width: 30, height: 30)
-                            .background(Circle().fill(theme.goldSoft))
+                        filterMenuChip(icon: "rectangle.grid.2x2", text: appVM.groupBy.label(isEnglish: isEnglish))
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(isEnglish ? "Reset filters" : "重置筛选")
+
+                    Menu {
+                        ForEach(HomeSortBy.allCases) { mode in
+                            Button {
+                                HapticsManager.selection()
+                                appVM.sortBy = mode
+                            } label: {
+                                if appVM.sortBy == mode {
+                                    Label(mode.label(isEnglish: isEnglish), systemImage: "checkmark")
+                                } else {
+                                    Text(mode.label(isEnglish: isEnglish))
+                                }
+                            }
+                        }
+                    } label: {
+                        filterMenuChip(icon: "arrow.up.arrow.down", text: appVM.sortBy.label(isEnglish: isEnglish))
+                    }
+
+                    Menu {
+                        ForEach(HomeKeyFilter.allCases) { kf in
+                            Button {
+                                HapticsManager.selection()
+                                appVM.keyFilter = kf
+                            } label: {
+                                if appVM.keyFilter == kf {
+                                    Label(kf.label(isEnglish: isEnglish), systemImage: "checkmark")
+                                } else {
+                                    Text(kf.label(isEnglish: isEnglish))
+                                }
+                            }
+                        }
+                    } label: {
+                        filterMenuChip(icon: "music.note", text: appVM.keyFilter.label(isEnglish: isEnglish))
+                    }
+
+                    if appVM.hasActiveFilters {
+                        Button {
+                            appVM.resetFilters()
+                        } label: {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundColor(theme.goldBright)
+                                .frame(width: 30, height: 30)
+                                .background(Circle().fill(theme.goldSoft))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isEnglish ? "Reset filters" : "重置筛选")
+                    }
                 }
+                .padding(.vertical, 1)
             }
 
             // 1–10 Grade quick chips
@@ -302,6 +314,7 @@ struct HomeView: View {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(theme.textPrimary)
                 .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
             Image(systemName: "chevron.down")
                 .font(.system(size: 9, weight: .semibold))
                 .foregroundColor(theme.textMuted)
@@ -324,7 +337,11 @@ struct HomeView: View {
         .buttonStyle(.plain)
     }
 
-    private func sectionView(_ section: HomeSectionGroup, columns: [GridItem]) -> some View {
+    private func sectionView(
+        _ section: HomeSectionGroup,
+        columns: [GridItem],
+        metrics: AdaptiveLayoutMetrics
+    ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(section.title)
@@ -347,13 +364,14 @@ struct HomeView: View {
             }
             .padding(.top, 6)
 
-            LazyVGrid(columns: columns, spacing: 14) {
+            LazyVGrid(columns: columns, spacing: metrics.homeGridSpacing) {
                 ForEach(section.entries) { entry in
                     SongCardView(
                         entry: entry,
                         isEnglish: isEnglish,
                         isLoading: appVM.loadingSongId == entry.id,
-                        playCount: appVM.playCount(for: entry.id)
+                        playCount: appVM.playCount(for: entry.id),
+                        coverHeight: metrics.homeCoverHeight
                     ) {
                         appVM.selectSong(entry)
                     }
@@ -415,15 +433,5 @@ struct HomeView: View {
         case .ost: return isEnglish ? "OST" : "影视"
         case .pop: return isEnglish ? "Pop" : "流行"
         }
-    }
-
-    private func responsiveColumns(for width: CGFloat) -> Int {
-        if width >= 1020 { return 3 }
-        if width >= 620 { return 2 }
-        return 1
-    }
-
-    private func horizontalPadding(for width: CGFloat) -> CGFloat {
-        width >= 768 ? 24 : 16
     }
 }

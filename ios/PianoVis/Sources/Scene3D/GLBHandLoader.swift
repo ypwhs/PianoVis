@@ -43,6 +43,29 @@ final class LoadedHandRig {
         glassMaterial.setValue(NSNumber(value: opacity), forKey: "pvOpacity")
         glassMaterial.setValue(NSNumber(value: rimBoost), forKey: "pvRimBoost")
     }
+
+    func applyTheme(isDark: Bool) {
+        let isRight = hand == .right
+        let rimSrgb: SIMD3<Float>
+        if isDark {
+            rimSrgb = isRight
+                ? SIMD3<Float>(0.992, 0.902, 0.541) // #fde68a champagne-gold
+                : SIMD3<Float>(0.729, 0.902, 0.992) // #bae6fd ice-cyan
+        } else {
+            rimSrgb = isRight
+                ? SIMD3<Float>(0.851, 0.467, 0.024) // #d97706 warm amber-gold for light backdrop
+                : SIMD3<Float>(0.008, 0.518, 0.780) // #0284c7 rich cerulean-cyan for light backdrop
+        }
+        let rimLin = PianoStageMetrics.srgbToLinear(rimSrgb)
+        glassMaterial.setValue(
+            NSValue(scnVector3: SCNVector3(rimLin.x, rimLin.y, rimLin.z)),
+            forKey: "pvRimColor"
+        )
+        glassMaterial.setValue(
+            NSNumber(value: Float(isDark ? 0.14 : 0.18)),
+            forKey: "pvInteriorAlpha"
+        )
+    }
 }
 
 /// Pure-Swift glTF 2.0 `.glb` loader for PianoVis's 25-bone crystal translucent hands,
@@ -94,9 +117,10 @@ enum GLBHandLoader {
     // MARK: - Crystal Fresnel Glass Material (Metal Shading Language)
 
     /// Creates PianoVis's signature Crystal Fresnel Glass material using SceneKit's Metal
-    /// fragment shader modifier. Translucent palm interior keeps key labels readable while
-    /// Fresnel edges gleam in warm champagne-gold (RH) or ice-cyan (LH) with smooth wrist fade.
-    static func createCrystalGlassMaterial(hand: Hand) -> SCNMaterial {
+    /// fragment shader modifier. Ultra-clear palm interior (~0.13-0.16 alpha) keeps white-key
+    /// labels razor-sharp underneath while grazing Fresnel contours gleam crisply in
+    /// champagne-gold (RH) or ice-cyan (LH) and wrist cuffs feather invisibly.
+    static func createCrystalGlassMaterial(hand: Hand, useBakedWristFade: Bool = true) -> SCNMaterial {
         let isRight = hand == .right
         let brightColor = isRight
             ? UIColor(red: 0.988, green: 0.827, blue: 0.302, alpha: 1.0)  // #fcd34d
@@ -104,31 +128,37 @@ enum GLBHandLoader {
         let baseColor = isRight
             ? UIColor(red: 0.961, green: 0.620, blue: 0.043, alpha: 1.0)  // #f59e0b
             : UIColor(red: 0.220, green: 0.741, blue: 0.973, alpha: 1.0)  // #38bdf8
-        let rimRgb: SCNVector3 = isRight
-            ? SCNVector3(0.992, 0.902, 0.541)                             // #fde68a champagne gold
-            : SCNVector3(0.729, 0.902, 0.992)                             // #bae6fd ice cyan
+        let rimSrgb = isRight
+            ? SIMD3<Float>(0.992, 0.902, 0.541)                           // #fde68a champagne-gold
+            : SIMD3<Float>(0.729, 0.902, 0.992)                           // #bae6fd ice-cyan
+        let rimLin = PianoStageMetrics.srgbToLinear(rimSrgb)
         let specularColor = isRight
             ? UIColor(red: 0.992, green: 0.902, blue: 0.541, alpha: 1.0)
             : UIColor(red: 0.729, green: 0.902, blue: 0.992, alpha: 1.0)
 
         let material = SCNMaterial()
         material.lightingModel = .phong
-        // Binding a tiny 2x2 solid image guarantees `_surface.diffuseTexcoord` is always
-        // emitted by SceneKit's Metal shader generator so we can read baked wristFade from UV.x.
+        // Binding a tiny solid texture guarantees `_surface.diffuseTexcoord` is always
+        // generated in SceneKit's Metal pipeline so we can read baked wristFade from UV.x.
         material.diffuse.contents = solidTintImage(color: brightColor)
         material.emission.contents = baseColor
-        material.emission.intensity = 0.24
+        material.emission.intensity = 0.20
         material.specular.contents = specularColor
-        material.shininess = 72.0
+        material.shininess = 96.0
         material.isDoubleSided = false
         material.writesToDepthBuffer = false
         material.readsFromDepthBuffer = true
         material.blendMode = .alpha
 
+        let wristFadeExpr = useBakedWristFade
+            ? "clamp(_surface.diffuseTexcoord.x, 0.0, 1.0)"
+            : "1.0"
+
         let fragmentModifier = """
         #pragma arguments
         float pvOpacity;
         float pvRimBoost;
+        float pvInteriorAlpha;
         float3 pvRimColor;
         #pragma transparent
         #pragma body
@@ -138,20 +168,21 @@ enum GLBHandLoader {
         float pvOm = max(1.0 - pvNdv, 0.0001);
         float pvSqrt = sqrt(pvOm);
         float pvFresnel = pvOm * pvSqrt * sqrt(pvSqrt);
-        float pvWristFade = clamp(_surface.diffuseTexcoord.x, 0.0, 1.0);
-        float pvGlassAlpha = mix(0.18, 0.88, pvFresnel) * pvOpacity * pvWristFade;
-        float3 pvRimGlow = pvRimColor * (1.32 + pvRimBoost * 0.70);
-        float3 pvBaseLit = mix(_output.color.rgb * 0.82, pvRimGlow, pvFresnel * 0.88);
+        float pvWristFade = \(wristFadeExpr);
+        float pvGlassAlpha = mix(pvInteriorAlpha, 0.92, pvFresnel) * pvOpacity * pvWristFade;
+        float3 pvRimGlow = pvRimColor * (1.42 + pvRimBoost * 0.72);
+        float3 pvBaseLit = mix(_output.color.rgb * 0.74, pvRimGlow, pvFresnel * 0.90);
         float pvF3 = pvFresnel * pvFresnel * pvFresnel;
-        float3 pvFinalRgb = pvBaseLit + pvRimColor * pvF3 * (0.42 + pvRimBoost * 0.45);
-        float pvFinalAlpha = clamp(pvGlassAlpha, 0.0, 0.92);
+        float3 pvFinalRgb = pvBaseLit + pvRimColor * pvF3 * (0.50 + pvRimBoost * 0.48);
+        float pvFinalAlpha = clamp(pvGlassAlpha, 0.0, 0.94);
         _output.color = float4(pvFinalRgb * pvFinalAlpha, pvFinalAlpha);
         """
 
         material.shaderModifiers = [.fragment: fragmentModifier]
         material.setValue(NSNumber(value: Float(0.88)), forKey: "pvOpacity")
         material.setValue(NSNumber(value: Float(0.0)), forKey: "pvRimBoost")
-        material.setValue(NSValue(scnVector3: rimRgb), forKey: "pvRimColor")
+        material.setValue(NSNumber(value: Float(0.14)), forKey: "pvInteriorAlpha")
+        material.setValue(NSValue(scnVector3: SCNVector3(rimLin.x, rimLin.y, rimLin.z)), forKey: "pvRimColor")
         return material
     }
 
@@ -291,7 +322,6 @@ enum GLBHandLoader {
         let texcoordsOrig = primitive.attributes["TEXCOORD_0"]
             .flatMap { readVec2Array(doc: doc, bin: binData, accessorIndex: $0) }
 
-        // Build SCNNode for every glTF node so exact rest transforms are preserved
         var allNodes: [SCNNode] = []
         allNodes.reserveCapacity(doc.nodes.count)
         var bonesByName: [String: SCNNode] = [:]
@@ -318,7 +348,6 @@ enum GLBHandLoader {
             allNodes.append(node)
         }
 
-        // Determine root Armature node (scene root or node named Armature)
         let armatureIndex: Int = {
             if let rootIdx = doc.scenes?.first?.nodes?.first, rootIdx < allNodes.count {
                 return rootIdx
@@ -329,7 +358,6 @@ enum GLBHandLoader {
             return doc.nodes.count - 1
         }()
 
-        // Link parent -> child hierarchy (omitting the original raw mesh node; we attach skinned glass/prepass)
         for idx in 0..<doc.nodes.count {
             guard let childIndices = doc.nodes[idx].children else { continue }
             for childIdx in childIndices where childIdx < allNodes.count {
@@ -362,16 +390,15 @@ enum GLBHandLoader {
         let wristRestQuat = simd_normalize(wristBone.simdOrientation)
         let wristFwdArm = simd_normalize(wristRestQuat.act(SIMD3<Float>(0, 0, -1)))
 
-        // Bake smooth wrist cuff fade into TEXCOORD_0.x so the cuff dissolves seamlessly before its rim
+        // Smoothly feather the open wrist cuff to zero alpha before its edge (matches Web smoothstep(-0.032, 0.012))
         var encodedUVs = [SIMD2<Float>](repeating: .zero, count: vertexCount)
         for i in 0..<vertexCount {
             let palmDist = simd_dot(positions[i] - wristRestPos, wristFwdArm)
-            let wristFade = smoothstep(edge0: -0.012, edge1: 0.036, x: palmDist)
+            let wristFade = smoothstep(edge0: -0.026, edge1: 0.024, x: palmDist)
             let origV = (texcoordsOrig != nil && i < texcoordsOrig!.count) ? texcoordsOrig![i].y : 0.5
             encodedUVs[i] = SIMD2<Float>(wristFade, origV)
         }
 
-        // Normalize skin weights so every vertex sums cleanly to 1.0
         var normalizedWeights = [SIMD4<Float>](repeating: SIMD4<Float>(1, 0, 0, 0), count: vertexCount)
         for i in 0..<vertexCount {
             let w = rawWeights[i]
@@ -393,7 +420,7 @@ enum GLBHandLoader {
         )
 
         let glassGeometry = SCNGeometry(sources: [posSource, normSource, uvSource], elements: [element])
-        let glassMaterial = createCrystalGlassMaterial(hand: hand)
+        let glassMaterial = createCrystalGlassMaterial(hand: hand, useBakedWristFade: true)
         glassGeometry.materials = [glassMaterial]
 
         let prepassGeometry = SCNGeometry(sources: [posSource, normSource], elements: [element])
@@ -433,7 +460,6 @@ enum GLBHandLoader {
         glassNode.skinner = glassSkinner
         armatureNode.addChildNode(glassNode)
 
-        // Align Armature so palm lies flat facing -Z, dorsal +Y, wrist centered at palmNode origin
         let restAlignQuat = wristRestQuat.inverse
         armatureNode.simdScale = SIMD3<Float>(repeating: handScale)
         armatureNode.simdOrientation = restAlignQuat
@@ -454,36 +480,12 @@ enum GLBHandLoader {
 
     // MARK: - Procedural 25-Bone Crystal Hand Fallback
 
-    /// Builds a clean, translucent articulated 25-bone crystal hand matching the exact
-    /// WebXR bone names and meter-scale coordinates so kinematics work seamlessly even if
-    /// GLB assets are unavailable.
     private static func buildProceduralFallbackHand(hand: Hand) -> LoadedHandRig {
         let sign: Float = hand == .right ? 1.0 : -1.0
         let armatureNode = SCNNode()
         armatureNode.name = "ProceduralArmature_\(hand.rawValue)"
 
-        let glassMaterial = createCrystalGlassMaterial(hand: hand)
-        // For procedural capsules without custom wrist-fade UV, keep UV.x = 1 via solid white texture
-        // (SCNBox/SCNCapsule have standard 0..1 UVs, so adjust procedural shader modifier to avoid dark edge)
-        let proceduralFrag = """
-        #pragma arguments
-        float pvOpacity;
-        float pvRimBoost;
-        float3 pvRimColor;
-        #pragma transparent
-        #pragma body
-        float3 pvNormal = normalize(_surface.normal);
-        float3 pvView = normalize(_surface.view);
-        float pvNdv = clamp(abs(dot(pvNormal, pvView)), 0.0, 1.0);
-        float pvOm = max(1.0 - pvNdv, 0.0001);
-        float pvFresnel = pow(pvOm, 1.75);
-        float pvGlassAlpha = mix(0.32, 0.90, pvFresnel) * pvOpacity;
-        float3 pvRimGlow = pvRimColor * (1.28 + pvRimBoost * 0.68);
-        float3 pvFinalRgb = mix(_output.color.rgb * 0.85, pvRimGlow, pvFresnel * 0.86);
-        float pvFinalAlpha = clamp(pvGlassAlpha, 0.0, 0.95);
-        _output.color = float4(pvFinalRgb * pvFinalAlpha, pvFinalAlpha);
-        """
-        glassMaterial.shaderModifiers = [.fragment: proceduralFrag]
+        let glassMaterial = createCrystalGlassMaterial(hand: hand, useBakedWristFade: false)
 
         var bonesByName: [String: SCNNode] = [:]
 
@@ -494,7 +496,6 @@ enum GLBHandLoader {
         armatureNode.addChildNode(wristNode)
         bonesByName["wrist"] = wristNode
 
-        // Sculpted crystal palm cushion
         let palmBox = SCNBox(width: 0.076, height: 0.022, length: 0.078, chamferRadius: 0.010)
         palmBox.materials = [glassMaterial]
         let palmMeshNode = SCNNode(geometry: palmBox)
@@ -502,7 +503,6 @@ enum GLBHandLoader {
         palmMeshNode.renderingOrder = 11
         armatureNode.addChildNode(palmMeshNode)
 
-        // Finger rest layouts in meters (aligned space: palm faces -Z, dorsal +Y)
         struct FingerDef {
             let finger: Int
             let j0: SIMD3<Float>
@@ -533,7 +533,6 @@ enum GLBHandLoader {
                     let capsule = SCNCapsule(capRadius: def.radius * (1.0 - CGFloat(idx) * 0.12), height: segLen + def.radius * 1.4)
                     capsule.materials = [glassMaterial]
                     let segNode = SCNNode(geometry: capsule)
-                    // Align capsule Y axis along -Z forward segment direction
                     segNode.eulerAngles = SCNVector3(Float.pi * 0.5, 0, 0)
                     segNode.simdPosition = SIMD3<Float>(0, 0, -segs[idx] * 0.5)
                     segNode.renderingOrder = 11

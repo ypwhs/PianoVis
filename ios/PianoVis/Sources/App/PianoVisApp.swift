@@ -2,7 +2,15 @@ import SwiftUI
 import UIKit
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    static var orientationLock: UIInterfaceOrientationMask = UIDevice.current.userInterfaceIdiom == .pad ? .all : .allButUpsideDown
+    static var orientationLock: UIInterfaceOrientationMask = AppDelegate.initialOrientationLock()
+
+    private static func initialOrientationLock() -> UIInterfaceOrientationMask {
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        if let launchMode = OrientationManager.parseLaunchOrientationMode() {
+            return OrientationManager.mask(for: launchMode, isPad: isPad)
+        }
+        return isPad ? .all : .allButUpsideDown
+    }
 
     func application(
         _ application: UIApplication,
@@ -16,6 +24,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 struct PianoVisApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appVM = AppViewModel()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -39,6 +48,11 @@ struct PianoVisApp: App {
             .animation(.easeInOut(duration: 0.24), value: appVM.selectedSong?.id)
             .onAppear {
                 appVM.handleLaunchArguments()
+            }
+            .onChange(of: scenePhase) { phase in
+                if phase == .active {
+                    OrientationManager.shared.reapplyGeometryIfNeeded()
+                }
             }
         }
     }

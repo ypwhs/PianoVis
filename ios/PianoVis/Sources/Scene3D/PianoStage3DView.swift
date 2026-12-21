@@ -6,8 +6,9 @@ import os
 import simd
 
 /// 60/120fps native SceneKit + Metal 3D grand piano stage hosting the 88-key grand piano,
-/// glowing waterfall cascade, 25-bone crystal translucent hands, studio concert lighting,
-/// aspect-adaptive camera presets, and multi-touch free play + glissando.
+/// chamfered glass waterfall cascade, 25-bone crystal translucent hands, concert lighting,
+/// exact 38° vFov camera + portrait closed-form Z shift, dark/light theme sync, and
+/// multi-touch key free play / glissando + 360° orbit + 2-finger pan/pinch + double-tap reset.
 struct PianoStage3DView: UIViewRepresentable {
     let song: SongDefinition
     @ObservedObject var engine: PlaybackEngine
@@ -17,6 +18,9 @@ struct PianoStage3DView: UIViewRepresentable {
     let onManualNoteOn: (Int, Double) -> Void
     let onManualNoteOff: (Int) -> Void
     var onFpsUpdate: ((Int) -> Void)? = nil
+    var isDarkTheme: Bool = true
+    var cameraResetNonce: Int = 0
+    var onCameraAdjusted: ((Bool) -> Void)? = nil
 
     func makeCoordinator() -> StageCoordinator {
         StageCoordinator(
@@ -27,7 +31,10 @@ struct PianoStage3DView: UIViewRepresentable {
             manualPedal: manualPedal,
             onManualNoteOn: onManualNoteOn,
             onManualNoteOff: onManualNoteOff,
-            onFpsUpdate: onFpsUpdate
+            onFpsUpdate: onFpsUpdate,
+            isDarkTheme: isDarkTheme,
+            cameraResetNonce: cameraResetNonce,
+            onCameraAdjusted: onCameraAdjusted
         )
     }
 
@@ -36,7 +43,9 @@ struct PianoStage3DView: UIViewRepresentable {
             SCNView.Option.preferredRenderingAPI.rawValue: SCNRenderingAPI.metal.rawValue,
         ]
         let view = InteractivePianoSCNView(frame: .zero, options: options)
-        view.backgroundColor = UIColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0)
+        view.backgroundColor = isDarkTheme
+            ? UIColor(red: 9.0 / 255.0, green: 12.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+            : UIColor(red: 230.0 / 255.0, green: 234.0 / 255.0, blue: 242.0 / 255.0, alpha: 1.0)
         view.antialiasingMode = .multisampling2X
         view.isMultipleTouchEnabled = true
         view.autoenablesDefaultLighting = false
@@ -57,8 +66,11 @@ struct PianoStage3DView: UIViewRepresentable {
         view.onCameraOrbitDrag = { dx, dy in
             context.coordinator.applyUserOrbitDelta(dx: dx, dy: dy)
         }
-        view.onCameraPinchZoom = { scaleDelta in
-            context.coordinator.applyUserZoomDelta(scale: scaleDelta)
+        view.onCameraTwoFingerGesture = { scaleDelta, panDx, panDy in
+            context.coordinator.applyUserTwoFingerDelta(scale: scaleDelta, panDx: panDx, panDy: panDy)
+        }
+        view.onCameraGestureActiveChanged = { active in
+            context.coordinator.setUserCameraGestureActive(active)
         }
         view.onCameraReset = {
             context.coordinator.resetUserCamera()
@@ -80,7 +92,10 @@ struct PianoStage3DView: UIViewRepresentable {
             manualPedal: manualPedal,
             onManualNoteOn: onManualNoteOn,
             onManualNoteOff: onManualNoteOff,
-            onFpsUpdate: onFpsUpdate
+            onFpsUpdate: onFpsUpdate,
+            isDarkTheme: isDarkTheme,
+            cameraResetNonce: cameraResetNonce,
+            onCameraAdjusted: onCameraAdjusted
         )
     }
 
@@ -98,17 +113,21 @@ final class InteractivePianoSCNView: SCNView {
     var onKeyTouchDown: ((Int, Double) -> Void)?
     var onKeyTouchUp: ((Int) -> Void)?
     var onCameraOrbitDrag: ((CGFloat, CGFloat) -> Void)?
-    var onCameraPinchZoom: ((CGFloat) -> Void)?
+    var onCameraTwoFingerGesture: ((CGFloat, CGFloat, CGFloat) -> Void)?
+    var onCameraGestureActiveChanged: ((Bool) -> Void)?
     var onCameraReset: (() -> Void)?
     var onViewportSizeChanged: ((CGSize) -> Void)?
 
     private var lastReportedBoundsSize: CGSize = .zero
     private var activeKeyTouches: [ObjectIdentifier: Int] = [:]
+    private var cameraTouches: [ObjectIdentifier: CGPoint] = [:]
     private var orbitTouchId: ObjectIdentifier?
     private var lastOrbitPoint: CGPoint = .zero
-    private var pinchTouches: [ObjectIdentifier: CGPoint] = [:]
+    private var twoFingerGestureActive: Bool = false
     private var lastPinchDistance: CGFloat = 0
+    private var lastPinchMidpoint: CGPoint = .zero
     private var lastEmptyTapTime: TimeInterval = 0
+    private var lastEmptyTapPoint: CGPoint = .zero
 
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -124,37 +143,61 @@ final class InteractivePianoSCNView: SCNView {
             let tid = ObjectIdentifier(touch)
             let point = touch.location(in: self)
 
+            // If already in a 2-finger camera gesture, absorb extra touches into camera gesture
+            if twoFingerGestureActive {
+                cameraTouches[tid] = point
+                if cameraTouches.count == 2 {
+                    initPinchState()
+                }
+                continue
+            }
+
+            // If 1 camera touch is already active and a 2nd finger lands anywhere, promote to 2-finger pan + pinch
+            if !cameraTouches.isEmpty {
+                cameraTouches[tid] = point
+                cancelActiveKeyTouches()
+                orbitTouchId = nil
+                twoFingerGestureActive = true
+                onCameraGestureActiveChanged?(true)
+                if cameraTouches.count == 2 {
+                    initPinchState()
+                }
+                continue
+            }
+
+            // Single or multi-finger touch on piano keys plays notes & glissando normally
             if let hit = hitTestKey(at: point) {
                 activeKeyTouches[tid] = hit.midi
                 onKeyTouchDown?(hit.midi, hit.velocity)
-            } else if activeKeyTouches.isEmpty {
-                pinchTouches[tid] = point
-                if pinchTouches.count == 1 {
-                    let now = CACurrentMediaTime()
-                    if now - lastEmptyTapTime < 0.30 {
-                        onCameraReset?()
-                        lastEmptyTapTime = 0
-                    } else {
-                        lastEmptyTapTime = now
-                    }
-                    orbitTouchId = tid
-                    lastOrbitPoint = point
-                } else if pinchTouches.count >= 2 {
-                    orbitTouchId = nil
-                    lastPinchDistance = currentPinchDistance()
+                continue
+            }
+
+            // Touch on empty stage space starts 1-finger 360° orbit (or double-tap reset)
+            if activeKeyTouches.isEmpty {
+                cameraTouches[tid] = point
+                let now = CACurrentMediaTime()
+                let distFromLastTap = hypot(point.x - lastEmptyTapPoint.x, point.y - lastEmptyTapPoint.y)
+                if now - lastEmptyTapTime < 0.32 && distFromLastTap < 44.0 {
+                    onCameraReset?()
+                    lastEmptyTapTime = 0
+                } else {
+                    lastEmptyTapTime = now
+                    lastEmptyTapPoint = point
                 }
+                orbitTouchId = tid
+                lastOrbitPoint = point
+                onCameraGestureActiveChanged?(true)
             }
         }
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        var pinchMoved = false
+        var twoFingerMoved = false
         for touch in touches {
             let tid = ObjectIdentifier(touch)
             let point = touch.location(in: self)
 
             if let prevMidi = activeKeyTouches[tid] {
-                // Multi-finger glissando across keys
                 if let hit = hitTestKey(at: point) {
                     if hit.midi != prevMidi {
                         onKeyTouchUp?(prevMidi)
@@ -165,27 +208,35 @@ final class InteractivePianoSCNView: SCNView {
                     activeKeyTouches.removeValue(forKey: tid)
                     onKeyTouchUp?(prevMidi)
                 }
-            } else if pinchTouches[tid] != nil {
-                pinchTouches[tid] = point
-                if pinchTouches.count >= 2 {
-                    pinchMoved = true
-                } else if orbitTouchId == tid {
+            } else if cameraTouches[tid] != nil {
+                cameraTouches[tid] = point
+                if cameraTouches.count >= 2 {
+                    twoFingerMoved = true
+                } else if !twoFingerGestureActive && orbitTouchId == tid {
                     let dx = point.x - lastOrbitPoint.x
                     let dy = point.y - lastOrbitPoint.y
                     lastOrbitPoint = point
-                    if abs(dx) > 0.2 || abs(dy) > 0.2 {
+                    if abs(dx) > 0.15 || abs(dy) > 0.15 {
                         onCameraOrbitDrag?(dx, dy)
                     }
                 }
             }
         }
 
-        if pinchMoved && pinchTouches.count >= 2 {
-            let dist = currentPinchDistance()
-            if lastPinchDistance > 8 && dist > 8 {
-                onCameraPinchZoom?(lastPinchDistance / dist)
+        if twoFingerMoved && cameraTouches.count >= 2 {
+            let pts = Array(cameraTouches.values)
+            let a = pts[0]
+            let b = pts[1]
+            let dist = max(1.0, hypot(b.x - a.x, b.y - a.y))
+            let mid = CGPoint(x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5)
+            if lastPinchDistance > 4.0 {
+                let ratio = lastPinchDistance / dist
+                let panDx = mid.x - lastPinchMidpoint.x
+                let panDy = mid.y - lastPinchMidpoint.y
+                onCameraTwoFingerGesture?(ratio, panDx, panDy)
             }
             lastPinchDistance = dist
+            lastPinchMidpoint = mid
         }
     }
 
@@ -197,6 +248,13 @@ final class InteractivePianoSCNView: SCNView {
         releaseTouches(touches)
     }
 
+    private func cancelActiveKeyTouches() {
+        for midi in activeKeyTouches.values {
+            onKeyTouchUp?(midi)
+        }
+        activeKeyTouches.removeAll(keepingCapacity: true)
+    }
+
     private func releaseTouches(_ touches: Set<UITouch>) {
         for touch in touches {
             let tid = ObjectIdentifier(touch)
@@ -206,17 +264,24 @@ final class InteractivePianoSCNView: SCNView {
             if orbitTouchId == tid {
                 orbitTouchId = nil
             }
-            pinchTouches.removeValue(forKey: tid)
+            cameraTouches.removeValue(forKey: tid)
         }
-        if pinchTouches.count < 2 {
+        if cameraTouches.count < 2 {
             lastPinchDistance = 0
+        } else if cameraTouches.count == 2 {
+            initPinchState()
+        }
+        if cameraTouches.isEmpty {
+            twoFingerGestureActive = false
+            onCameraGestureActiveChanged?(false)
         }
     }
 
-    private func currentPinchDistance() -> CGFloat {
-        let pts = Array(pinchTouches.values)
-        guard pts.count >= 2 else { return 0 }
-        return hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
+    private func initPinchState() {
+        let pts = Array(cameraTouches.values)
+        guard pts.count >= 2 else { return }
+        lastPinchDistance = max(1.0, hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y))
+        lastPinchMidpoint = CGPoint(x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5)
     }
 
     private func hitTestKey(at point: CGPoint) -> (midi: Int, velocity: Double)? {
@@ -227,7 +292,6 @@ final class InteractivePianoSCNView: SCNView {
         ]
         var results = hitTest(point, options: options)
 
-        // Small horizontal snap tolerance when touch lands in the 1px gap between keys
         if results.isEmpty {
             let leftResults = hitTest(CGPoint(x: point.x - 4, y: point.y), options: options)
             if !leftResults.isEmpty {
@@ -242,8 +306,10 @@ final class InteractivePianoSCNView: SCNView {
             return nil
         }
 
-        // Pressing closer to front lip plays fuller, closer to back fulcrum plays softer
-        let zNorm = Double(max(0, min(1, (hit.worldCoordinates.z - PianoStageMetrics.keyBackZ) / (PianoStageMetrics.keyFrontZ - PianoStageMetrics.keyBackZ))))
+        let zNorm = Double(max(
+            0,
+            min(1, (hit.worldCoordinates.z - PianoStageMetrics.keyBackZ) / (PianoStageMetrics.keyFrontZ - PianoStageMetrics.keyBackZ))
+        ))
         let velocity = 0.48 + zNorm * 0.44
         return (midi, velocity)
     }
@@ -252,19 +318,30 @@ final class InteractivePianoSCNView: SCNView {
 // MARK: - SceneKit Coordinator & 60/120fps Render Loop
 
 final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
+    private static let userZoomMin: Float = 0.52
+    private static let userZoomMax: Float = 1.65
+    private static let userPanXLimit: Float = PianoStageMetrics.keyboardTotalWidth * 0.45
+    private static let userPanZLimit: Float = 6.0
+    private static let cameraPitchMin: Float = 0.06
+    private static let cameraPitchMax: Float = 1.54
+    private static let cameraDistMin: Float = 2.6
+    private static let cameraDistMax: Float = 26.0
+    private static let unifiedVerticalFovDeg: Float = 38.0
+
     let scene = SCNScene()
     let cameraNode = SCNNode()
 
     private let keyboardNode = PianoKeyboard3DNode()
     private let waterfallNode = WaterfallNotes3DNode()
     private let handsNode = TranslucentHands3DNode()
+    private let ambientLightNode = SCNNode()
     private let keyLightNode = SCNNode()
+    private let rimLightNode = SCNNode()
 
     private weak var scnView: InteractivePianoSCNView?
     private weak var engine: PlaybackEngine?
     private var syncDisplayLink: CADisplayLink?
 
-    // Lock-protected mirror of SwiftUI props + engine.liveState for 100% race-free Metal render reads
     private let stateLock = OSAllocatedUnfairLock(initialState: StageSyncState())
 
     private struct StageSyncState {
@@ -272,11 +349,19 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         var settings: VisualizerSettings?
         var manualActiveNotes: Set<Int> = []
         var manualPedal: Bool = false
+        var isDarkTheme: Bool = true
         var viewportSize: CGSize = CGSize(width: 390, height: 844)
-        var userZoom: Float = 1.0
-        var userYawDelta: Float = 0.0
-        var userPitchDelta: Float = 0.0
-        // Live playback snapshot mirrored from engine.liveState on main thread (60/120Hz, zero SwiftUI churn)
+        var viewportChangedCount: Int = 0
+        var targetUserZoom: Float = 1.0
+        var targetUserPanX: Float = 0.0
+        var targetUserPanZ: Float = 0.0
+        var targetUserYawDelta: Float = 0.0
+        var targetUserPitchDelta: Float = 0.0
+        var userGestureActive: Bool = false
+        var baseYawHint: Float = 0.0
+        var basePitchHint: Float = 0.85
+        var resetRequested: Bool = false
+        // Live playback snapshot mirrored from engine.liveState on main thread
         var currentBeat: Double = 0
         var isPlaying: Bool = false
         var activeNotes: [NoteEvent] = []
@@ -287,16 +372,30 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
     private var onManualNoteOn: (Int, Double) -> Void
     private var onManualNoteOff: (Int) -> Void
     private var onFpsUpdate: ((Int) -> Void)?
+    private var onCameraAdjusted: ((Bool) -> Void)?
+    private var lastCameraResetNonce: Int
+    private var lastReportedAdjusted: Bool = false
 
     // Render-thread state
     private var lastRenderTime: TimeInterval = 0
     private var elapsedPlayTime: Float = 0
     private var lastSongId: String = ""
+    private var lastMode: VisualMode?
     private var lastCameraPreset: CameraPreset?
-    private var songCenterX: Float = 0
-    private var songSpanWidth: Float = 7.4
-    private var currentCamPos = SIMD3<Float>(0, 8.8, 5.2)
-    private var currentLookAt = SIMD3<Float>(0, 0.28, -1.2)
+    private var lastAppliedThemeDark: Bool?
+    private var lastAppliedViewportCount: Int = -1
+    private var songCenterX: Float = -0.3
+    private var songSpanWidth: Float = 7.2
+    private var keyLightBaseIntensity: CGFloat = 820.0
+
+    private var currentUserZoom: Float = 1.0
+    private var currentUserPanX: Float = 0.0
+    private var currentUserPanZ: Float = 0.0
+    private var currentUserYawDelta: Float = 0.0
+    private var currentUserPitchDelta: Float = 0.0
+
+    private var currentCamPos = SIMD3<Float>(-0.3, 10.1, 4.1)
+    private var currentLookAt = SIMD3<Float>(-0.3, 0.3, -1.75)
     private var cameraInitialized: Bool = false
 
     // Throttled FPS tracker
@@ -312,12 +411,17 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         manualPedal: Bool,
         onManualNoteOn: @escaping (Int, Double) -> Void,
         onManualNoteOff: @escaping (Int) -> Void,
-        onFpsUpdate: ((Int) -> Void)?
+        onFpsUpdate: ((Int) -> Void)?,
+        isDarkTheme: Bool,
+        cameraResetNonce: Int,
+        onCameraAdjusted: ((Bool) -> Void)?
     ) {
         self.engine = engine
         self.onManualNoteOn = onManualNoteOn
         self.onManualNoteOff = onManualNoteOff
         self.onFpsUpdate = onFpsUpdate
+        self.onCameraAdjusted = onCameraAdjusted
+        self.lastCameraResetNonce = cameraResetNonce
         super.init()
 
         stateLock.withLock { box in
@@ -325,6 +429,7 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             box.settings = settings
             box.manualActiveNotes = manualActiveNotes
             box.manualPedal = manualPedal
+            box.isDarkTheme = isDarkTheme
             box.currentBeat = engine.liveState.currentBeat
             box.isPlaying = engine.liveState.isPlaying
             box.activeNotes = engine.liveState.activeNotes
@@ -332,7 +437,7 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             box.pedalActive = engine.liveState.pedalActive
         }
 
-        setupSceneAndLighting()
+        setupSceneAndLighting(isDark: isDarkTheme)
         applySongBounds(song: song, settings: settings, snapCamera: true)
     }
 
@@ -340,7 +445,10 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         scnView = view
         let size = view.bounds.size
         if size.width > 10 && size.height > 10 {
-            stateLock.withLock { $0.viewportSize = size }
+            stateLock.withLock { box in
+                box.viewportSize = size
+                box.viewportChangedCount += 1
+            }
         }
         startLiveStateSyncLink()
     }
@@ -352,7 +460,12 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
     }
 
     func updateViewportSize(_ size: CGSize) {
-        stateLock.withLock { $0.viewportSize = size }
+        stateLock.withLock { box in
+            if box.viewportSize != size {
+                box.viewportSize = size
+                box.viewportChangedCount += 1
+            }
+        }
     }
 
     private func startLiveStateSyncLink() {
@@ -384,33 +497,52 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         manualPedal: Bool,
         onManualNoteOn: @escaping (Int, Double) -> Void,
         onManualNoteOff: @escaping (Int) -> Void,
-        onFpsUpdate: ((Int) -> Void)?
+        onFpsUpdate: ((Int) -> Void)?,
+        isDarkTheme: Bool,
+        cameraResetNonce: Int,
+        onCameraAdjusted: ((Bool) -> Void)?
     ) {
         self.engine = engine
         self.onManualNoteOn = onManualNoteOn
         self.onManualNoteOff = onManualNoteOff
         self.onFpsUpdate = onFpsUpdate
+        self.onCameraAdjusted = onCameraAdjusted
+
+        if let view = scnView {
+            let bg = isDarkTheme
+                ? UIColor(red: 9.0 / 255.0, green: 12.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0)
+                : UIColor(red: 230.0 / 255.0, green: 234.0 / 255.0, blue: 242.0 / 255.0, alpha: 1.0)
+            if view.backgroundColor != bg {
+                view.backgroundColor = bg
+            }
+        }
+
+        let triggerReset = cameraResetNonce != lastCameraResetNonce
+        lastCameraResetNonce = cameraResetNonce
 
         let live = engine.liveState
         let currentSize = scnView?.bounds.size ?? .zero
-        stateLock.withLock { box in
-            if box.settings?.cameraPreset != settings.cameraPreset {
-                box.userZoom = 1.0
-                box.userYawDelta = 0.0
-                box.userPitchDelta = 0.0
-            }
+        let presetChanged: Bool = stateLock.withLock { box in
+            let didChangePreset = box.settings != nil && box.settings?.cameraPreset != settings.cameraPreset
             box.song = song
             box.settings = settings
             box.manualActiveNotes = manualActiveNotes
             box.manualPedal = manualPedal
+            box.isDarkTheme = isDarkTheme
             box.currentBeat = live.currentBeat
             box.isPlaying = live.isPlaying
             box.activeNotes = live.activeNotes
             box.allNotes = live.notes.isEmpty ? song.score.notes : live.notes
             box.pedalActive = live.pedalActive
-            if currentSize.width > 10 && currentSize.height > 10 {
+            if currentSize.width > 10 && currentSize.height > 10 && box.viewportSize != currentSize {
                 box.viewportSize = currentSize
+                box.viewportChangedCount += 1
             }
+            return didChangePreset
+        }
+
+        if triggerReset || presetChanged {
+            resetUserCamera()
         }
     }
 
@@ -422,65 +554,97 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         onManualNoteOff(midi)
     }
 
-    func applyUserOrbitDelta(dx: CGFloat, dy: CGFloat) {
-        stateLock.withLock { box in
-            box.userYawDelta = max(-0.85, min(0.85, box.userYawDelta - Float(dx) * 0.0042))
-            box.userPitchDelta = max(-0.42, min(0.42, box.userPitchDelta + Float(dy) * 0.0032))
-        }
+    func setUserCameraGestureActive(_ active: Bool) {
+        stateLock.withLock { $0.userGestureActive = active }
     }
 
-    func applyUserZoomDelta(scale: CGFloat) {
-        stateLock.withLock { box in
-            box.userZoom = max(0.58, min(1.55, box.userZoom * Float(scale)))
+    func applyUserOrbitDelta(dx: CGFloat, dy: CGFloat) {
+        let adjusted: Bool = stateLock.withLock { box in
+            // Unbounded 360-degree horizontal orbit + clamped vertical pitch (matches PianoSceneManager.ts L857-861)
+            box.targetUserYawDelta -= Float(dx) * 0.0045
+            let minDelta = Self.cameraPitchMin - box.basePitchHint
+            let maxDelta = Self.cameraPitchMax - box.basePitchHint
+            box.targetUserPitchDelta = max(minDelta, min(maxDelta, box.targetUserPitchDelta + Float(dy) * 0.0034))
+            return Self.isCameraAdjusted(box)
         }
+        notifyCameraAdjustedIfNeeded(adjusted)
+    }
+
+    func applyUserTwoFingerDelta(scale: CGFloat, panDx: CGFloat, panDy: CGFloat) {
+        let adjusted: Bool = stateLock.withLock { box in
+            box.targetUserZoom = max(Self.userZoomMin, min(Self.userZoomMax, box.targetUserZoom * Float(scale)))
+            let panScale: Float = 0.009 * box.targetUserZoom
+            let yaw = box.baseYawHint + box.targetUserYawDelta
+            let cosY = cos(yaw)
+            let sinY = sin(yaw)
+            let dx = Float(panDx)
+            let dy = Float(panDy)
+            let deltaX = (-dx * cosY - dy * sinY) * panScale
+            let deltaZ = (dx * sinY - dy * cosY) * panScale
+            box.targetUserPanX = max(-Self.userPanXLimit, min(Self.userPanXLimit, box.targetUserPanX + deltaX))
+            box.targetUserPanZ = max(-Self.userPanZLimit, min(Self.userPanZLimit, box.targetUserPanZ + deltaZ))
+            return Self.isCameraAdjusted(box)
+        }
+        notifyCameraAdjustedIfNeeded(adjusted)
     }
 
     func resetUserCamera() {
-        stateLock.withLock { box in
-            box.userZoom = 1.0
-            box.userYawDelta = 0.0
-            box.userPitchDelta = 0.0
+        let adjusted: Bool = stateLock.withLock { box in
+            box.targetUserZoom = 1.0
+            box.targetUserPanX = 0.0
+            box.targetUserPanZ = 0.0
+            box.targetUserYawDelta = 0.0
+            box.targetUserPitchDelta = 0.0
+            box.resetRequested = true
+            return Self.isCameraAdjusted(box)
+        }
+        notifyCameraAdjustedIfNeeded(adjusted)
+    }
+
+    private static func isCameraAdjusted(_ box: StageSyncState) -> Bool {
+        abs(box.targetUserZoom - 1.0) > 0.008
+            || abs(box.targetUserPanX) > 0.02
+            || abs(box.targetUserPanZ) > 0.02
+            || abs(box.targetUserPitchDelta) > 0.006
+            || abs(box.targetUserYawDelta) > 0.006
+    }
+
+    private func notifyCameraAdjustedIfNeeded(_ adjusted: Bool) {
+        guard adjusted != lastReportedAdjusted else { return }
+        lastReportedAdjusted = adjusted
+        let callback = onCameraAdjusted
+        if Thread.isMainThread {
+            callback?(adjusted)
+        } else {
+            DispatchQueue.main.async {
+                callback?(adjusted)
+            }
         }
     }
 
     // MARK: - Scene & Studio Lighting Rig
 
-    private func setupSceneAndLighting() {
-        let obsidianBg = UIColor(red: 8.0 / 255.0, green: 10.0 / 255.0, blue: 15.0 / 255.0, alpha: 1.0) // #080a0f
-        scene.background.contents = obsidianBg
-        scene.fogColor = obsidianBg
-        scene.fogStartDistance = 14.0
-        scene.fogEndDistance = 42.0
-        scene.fogDensityExponent = 1.6
-
-        // Camera
+    private func setupSceneAndLighting(isDark: Bool) {
         let camera = SCNCamera()
-        camera.fieldOfView = 40.0
+        camera.projectionDirection = .vertical
+        camera.fieldOfView = CGFloat(Self.unifiedVerticalFovDeg)
         camera.zNear = 0.1
-        camera.zFar = 85.0
+        camera.zFar = 80.0
         camera.wantsHDR = true
-        camera.exposureOffset = -0.06
-        camera.bloomIntensity = 0.22
-        camera.bloomThreshold = 1.08
-        camera.bloomBlurRadius = 5.5
         cameraNode.name = "StageCamera"
         cameraNode.camera = camera
         scene.rootNode.addChildNode(cameraNode)
 
-        // 1. Soft concert-hall ambient fill (cool top sky + warm ebony rebound)
+        // 1. Concert-hall ambient / hemisphere fill
         let ambientLight = SCNLight()
         ambientLight.type = .ambient
-        ambientLight.color = UIColor(red: 0.78, green: 0.85, blue: 0.96, alpha: 1.0)
-        ambientLight.intensity = 370
-        let ambientNode = SCNNode()
-        ambientNode.light = ambientLight
-        scene.rootNode.addChildNode(ambientNode)
+        ambientLightNode.name = "ConcertAmbientLight"
+        ambientLightNode.light = ambientLight
+        scene.rootNode.addChildNode(ambientLightNode)
 
         // 2. Warm overhead/front concert key light
         let keyLight = SCNLight()
         keyLight.type = .directional
-        keyLight.color = UIColor(red: 1.0, green: 0.953, blue: 0.863, alpha: 1.0) // #fff3dc
-        keyLight.intensity = 780
         keyLight.castsShadow = false
         keyLightNode.name = "ConcertKeyLight"
         keyLightNode.light = keyLight
@@ -491,20 +655,73 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         // 3. Crisp silver-sapphire back-left rim light carving cheeks & crystal hands
         let rimLight = SCNLight()
         rimLight.type = .directional
-        rimLight.color = UIColor(red: 0.576, green: 0.773, blue: 0.992, alpha: 1.0) // #93c5fd
-        rimLight.intensity = 720
         rimLight.castsShadow = false
-        let rimNode = SCNNode()
-        rimNode.name = "ConcertRimLight"
-        rimNode.light = rimLight
-        rimNode.simdPosition = SIMD3<Float>(-5.0, 5.6, -7.0)
-        rimNode.look(at: SCNVector3(0, 0.22, 0))
-        scene.rootNode.addChildNode(rimNode)
+        rimLightNode.name = "ConcertRimLight"
+        rimLightNode.light = rimLight
+        rimLightNode.simdPosition = SIMD3<Float>(-5.0, 5.6, -7.0)
+        rimLightNode.look(at: SCNVector3(0, 0.22, 0))
+        scene.rootNode.addChildNode(rimLightNode)
 
         // Stage subtrees
         scene.rootNode.addChildNode(keyboardNode)
         scene.rootNode.addChildNode(waterfallNode)
         scene.rootNode.addChildNode(handsNode)
+
+        applyTheme(isDark: isDark)
+    }
+
+    private func applyTheme(isDark: Bool) {
+        lastAppliedThemeDark = isDark
+
+        if isDark {
+            let darkBg = UIColor(red: 9.0 / 255.0, green: 12.0 / 255.0, blue: 20.0 / 255.0, alpha: 1.0) // #090c14
+            scene.background.contents = darkBg
+            scene.fogColor = darkBg
+            scene.fogStartDistance = 14.0
+            scene.fogEndDistance = 44.0
+            scene.fogDensityExponent = 1.6
+
+            ambientLightNode.light?.color = UIColor(red: 0.831, green: 0.890, blue: 0.973, alpha: 1.0) // #d4e3f8
+            ambientLightNode.light?.intensity = 420.0
+
+            keyLightBaseIntensity = 820.0
+            keyLightNode.light?.color = UIColor(red: 1.0, green: 0.953, blue: 0.863, alpha: 1.0) // #fff3dc
+            keyLightNode.light?.intensity = keyLightBaseIntensity
+
+            rimLightNode.light?.color = UIColor(red: 0.576, green: 0.773, blue: 0.992, alpha: 1.0) // #93c5fd
+            rimLightNode.light?.intensity = 620.0
+
+            cameraNode.camera?.exposureOffset = -0.08
+            cameraNode.camera?.bloomIntensity = 0.16
+            cameraNode.camera?.bloomThreshold = 1.15
+            cameraNode.camera?.bloomBlurRadius = 4.5
+        } else {
+            let lightBg = UIColor(red: 230.0 / 255.0, green: 234.0 / 255.0, blue: 242.0 / 255.0, alpha: 1.0) // #e6eaf2
+            scene.background.contents = lightBg
+            scene.fogColor = lightBg
+            scene.fogStartDistance = 18.0
+            scene.fogEndDistance = 54.0
+            scene.fogDensityExponent = 1.35
+
+            ambientLightNode.light?.color = UIColor.white
+            ambientLightNode.light?.intensity = 540.0
+
+            keyLightBaseIntensity = 760.0
+            keyLightNode.light?.color = UIColor(red: 1.0, green: 0.973, blue: 0.922, alpha: 1.0) // #fff8eb
+            keyLightNode.light?.intensity = keyLightBaseIntensity
+
+            rimLightNode.light?.color = UIColor(red: 0.859, green: 0.918, blue: 0.996, alpha: 1.0) // #dbeafe
+            rimLightNode.light?.intensity = 500.0
+
+            cameraNode.camera?.exposureOffset = -0.14
+            cameraNode.camera?.bloomIntensity = 0.06
+            cameraNode.camera?.bloomThreshold = 1.25
+            cameraNode.camera?.bloomBlurRadius = 3.5
+        }
+
+        keyboardNode.setTheme(isDark: isDark)
+        waterfallNode.setTheme(isDark: isDark)
+        handsNode.setTheme(isDark: isDark)
     }
 
     private func applySongBounds(song: SongDefinition, settings: VisualizerSettings, snapCamera: Bool) {
@@ -521,7 +738,7 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             let target = computeCameraTarget(settings: settings, sync: sync)
             currentCamPos = target.pos
             currentLookAt = target.lookAt
-            cameraNode.camera?.fieldOfView = CGFloat(target.fov)
+            cameraNode.camera?.fieldOfView = CGFloat(Self.unifiedVerticalFovDeg)
             cameraNode.simdPosition = currentCamPos
             cameraNode.look(at: SCNVector3(currentLookAt.x, currentLookAt.y, currentLookAt.z))
             cameraInitialized = true
@@ -540,10 +757,19 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         lastRenderTime = time
         let dt = Float(max(0.001, min(0.05, rawDt)))
 
-        // Snapshot lock-protected state (zero main-thread UIView access on render thread)
-        let sync = stateLock.withLock { $0 }
+        let sync: StageSyncState = stateLock.withLock { box in
+            let copy = box
+            if box.resetRequested {
+                box.resetRequested = false
+            }
+            return copy
+        }
 
         guard let song = sync.song, let settings = sync.settings else { return }
+
+        if lastAppliedThemeDark != sync.isDarkTheme {
+            applyTheme(isDark: sync.isDarkTheme)
+        }
 
         if song.id != lastSongId {
             applySongBounds(song: song, settings: settings, snapCamera: !cameraInitialized)
@@ -559,7 +785,7 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             elapsedPlayTime += dt
         }
 
-        // 1. Update 88-key grand piano & brass damper rail
+        // 1. Update 88-key grand piano, LED lip strips, strike ripples & brass damper rail
         keyboardNode.update(
             dt: dt,
             activeNotes: activeNotes,
@@ -568,13 +794,14 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             settings: settings
         )
 
-        // 2. Update glowing 3D waterfall notes, grid lines & impact sparks
+        // 2. Update chamfered glass waterfall notes, leading tips, grid lines, chord/note badges & sparks
         waterfallNode.update(
             dt: dt,
             currentBeat: currentBeat,
+            isPlaying: isPlaying,
+            song: song,
             notes: allNotes,
             activeNotes: activeNotes,
-            songMeta: song.meta,
             settings: settings
         )
 
@@ -588,33 +815,76 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
             settings: settings
         )
 
-        // 4. Smooth aspect-adaptive camera preset interpolation
+        // 4. Damped user camera offsets + exact 38° vFov camera framing
+        if sync.resetRequested {
+            // Normalize yaw to shortest arc so double-tap / button reset never unwinds multiple turns
+            currentUserYawDelta = atan2(sin(currentUserYawDelta), cos(currentUserYawDelta))
+        }
+
+        let userRate = 1.0 - exp(-dt / 0.09)
+        var userMoving = false
+        if abs(sync.targetUserZoom - currentUserZoom) > 1e-4 {
+            currentUserZoom += (sync.targetUserZoom - currentUserZoom) * userRate
+            userMoving = true
+        } else {
+            currentUserZoom = sync.targetUserZoom
+        }
+        if abs(sync.targetUserPanX - currentUserPanX) > 1e-4 {
+            currentUserPanX += (sync.targetUserPanX - currentUserPanX) * userRate
+            userMoving = true
+        } else {
+            currentUserPanX = sync.targetUserPanX
+        }
+        if abs(sync.targetUserPanZ - currentUserPanZ) > 1e-4 {
+            currentUserPanZ += (sync.targetUserPanZ - currentUserPanZ) * userRate
+            userMoving = true
+        } else {
+            currentUserPanZ = sync.targetUserPanZ
+        }
+        if abs(sync.targetUserYawDelta - currentUserYawDelta) > 1e-4 {
+            currentUserYawDelta += (sync.targetUserYawDelta - currentUserYawDelta) * userRate
+            userMoving = true
+        } else {
+            currentUserYawDelta = sync.targetUserYawDelta
+        }
+        if abs(sync.targetUserPitchDelta - currentUserPitchDelta) > 1e-4 {
+            currentUserPitchDelta += (sync.targetUserPitchDelta - currentUserPitchDelta) * userRate
+            userMoving = true
+        } else {
+            currentUserPitchDelta = sync.targetUserPitchDelta
+        }
+
         let target = computeCameraTarget(settings: settings, sync: sync)
-        let presetChanged = lastCameraPreset != nil && lastCameraPreset != settings.cameraPreset
+        stateLock.withLock { box in
+            box.baseYawHint = target.baseYaw
+            box.basePitchHint = target.basePitch
+        }
+
+        let viewportChanged = lastAppliedViewportCount != sync.viewportChangedCount
+        let modeChanged = lastMode != nil && lastMode != settings.mode
+        lastAppliedViewportCount = sync.viewportChangedCount
+        lastMode = settings.mode
         lastCameraPreset = settings.cameraPreset
 
-        if !cameraInitialized {
+        if !cameraInitialized || (viewportChanged && !modeChanged) {
+            // Snap cleanly on initial load or fold/unfold/rotation so there is zero pop or black border
             currentCamPos = target.pos
             currentLookAt = target.lookAt
-            cameraNode.camera?.fieldOfView = CGFloat(target.fov)
             cameraInitialized = true
         } else {
-            let tau: Float = presetChanged ? 0.24 : 0.16
+            let tau: Float = (userMoving || sync.userGestureActive) ? 0.08 : 0.28
             let rate = 1.0 - exp(-dt / tau)
             currentCamPos += (target.pos - currentCamPos) * rate
             currentLookAt += (target.lookAt - currentLookAt) * rate
-            if let cam = cameraNode.camera {
-                let curFov = Float(cam.fieldOfView)
-                cam.fieldOfView = CGFloat(curFov + (target.fov - curFov) * rate)
-            }
         }
 
+        cameraNode.camera?.fieldOfView = CGFloat(Self.unifiedVerticalFovDeg)
         cameraNode.simdPosition = currentCamPos
         cameraNode.look(at: SCNVector3(currentLookAt.x, currentLookAt.y, currentLookAt.z))
 
-        // Subtle dynamic key-light warmth pulse with chord density
+        // Subtle dynamic key-light warmth pulse with active note density
         if let light = keyLightNode.light {
-            let targetIntensity = CGFloat(740.0 + min(180.0, Double(activeNotes.count) * 30.0))
+            let targetIntensity = keyLightBaseIntensity - 55.0 + min(160.0, CGFloat(activeNotes.count) * 28.0)
             light.intensity += (targetIntensity - light.intensity) * CGFloat(1.0 - exp(-dt / 0.14))
         }
 
@@ -622,84 +892,176 @@ final class StageCoordinator: NSObject, SCNSceneRendererDelegate {
         updateFpsCounter(now: time)
     }
 
-    // MARK: - Aspect-Adaptive Camera Presets
+    // MARK: - Exact 38° vFov Camera + Portrait Closed-Form Z Shift (PianoSceneManager.ts L961–1059)
 
     private func computeCameraTarget(
         settings: VisualizerSettings,
         sync: StageSyncState
-    ) -> (pos: SIMD3<Float>, lookAt: SIMD3<Float>, fov: Float) {
+    ) -> (pos: SIMD3<Float>, lookAt: SIMD3<Float>, baseYaw: Float, basePitch: Float) {
         let w = max(1.0, Float(sync.viewportSize.width))
         let h = max(1.0, Float(sync.viewportSize.height))
-        let aspect = max(0.42, min(2.6, w / h))
-        let isPortrait = aspect < 0.85
-        let isWideLandscape = aspect > 1.50
+        let aspect = max(0.5, w / h)
 
-        // Adapt vertical FOV cleanly for portrait iPhone vs wide landscape phone vs iPad
-        let vFovDeg: Float = isPortrait ? 52.0 : (isWideLandscape ? 42.0 : 38.0)
-        let vFovRad = vFovDeg * .pi / 180.0
+        let vFovRad = Self.unifiedVerticalFovDeg * .pi / 180.0
         let hFovRad = 2.0 * atan(tan(vFovRad * 0.5) * aspect)
 
-        // Frame active song span nicely (compact crop on portrait so keys stay large & playable!)
-        let maxSpan: Float = isPortrait ? min(PianoStageMetrics.keyboardTotalWidth, 8.6) : (PianoStageMetrics.keyboardTotalWidth + 0.22)
-        let paddedSpan = min(maxSpan, max(4.6, songSpanWidth + 1.35))
+        // Tighter full-width framing: A0/C8 sit cleanly near viewport edges with minimal margins
+        let paddedSpan = min(
+            PianoStageMetrics.keyboardTotalWidth + 0.22,
+            max(4.6, songSpanWidth + 1.4)
+        )
         let halfSpan = paddedSpan * 0.5
-        let fillRatio: Float = settings.mode == .sheet ? 0.93 : (isWideLandscape ? 0.88 : 0.95)
+        let fillRatio: Float = settings.mode == .sheet ? 0.94 : 0.96
         let baseDist = max(
-            isWideLandscape ? 6.2 : 4.2,
-            min(19.0, halfSpan / max(0.24, tan(hFovRad * 0.5) * fillRatio))
+            4.4,
+            min(18.5, halfSpan / max(0.28, tan(hFovRad * 0.5) * fillRatio))
         )
 
         let cx = songCenterX
         let keyFrontZ = PianoStageMetrics.keyFrontZ
         let keyTopY = PianoStageMetrics.whiteKeyTopY
+        let wideFactor = max(0.0, min(1.0, (aspect - 1.35) / 0.45))
 
         var basePos: SIMD3<Float>
         var baseLook: SIMD3<Float>
 
         if settings.mode == .sheet {
-            let d = baseDist * 0.90
-            basePos = SIMD3<Float>(cx, 1.25 + d * 0.78, keyFrontZ + 0.35 + d * 0.44)
-            baseLook = SIMD3<Float>(cx, keyTopY + 0.06, -0.06)
+            // Compact, crisp full-width overhead framing centered on keyboard + translucent hands.
+            // Keep widescreen (aspect >= 1.65) identical to Web; on narrow/portrait lower split panes,
+            // bring the piano closer and align its fallboard crest cleanly beneath the sheet divider
+            // so there is no dead void above the keyboard.
+            let narrowSheetFactor = max(0.0, min(1.0, (1.65 - aspect) / 0.80))
+            let d = baseDist * (0.92 - narrowSheetFactor * 0.16)
+            basePos = SIMD3<Float>(
+                cx,
+                1.25 + d * (0.78 - narrowSheetFactor * 0.12),
+                keyFrontZ + 0.32 + d * (0.44 + narrowSheetFactor * 0.10)
+            )
+            baseLook = SIMD3<Float>(cx, keyTopY + 0.06, -0.06 + narrowSheetFactor * 0.45)
+
+            if narrowSheetFactor > 0.01 {
+                let fVec = baseLook - basePos
+                let fLen = max(1e-6, simd_length(fVec))
+                let fx = fVec.x / fLen
+                let fy = fVec.y / fLen
+                let fz = fVec.z / fLen
+
+                let rLen = max(1e-6, hypot(fz, fx))
+                let rx = -fz / rLen
+                let rz = fx / rLen
+
+                let ux = -rz * fy
+                let uy = rz * fx - rx * fz
+                let uz = rx * fy
+
+                let vx = cx - basePos.x
+                let vy = Float(0.44) - basePos.y
+                let vz = (PianoStageMetrics.keyBackZ - 0.18) - basePos.z
+                let depth = vx * fx + vy * fy + vz * fz
+                if depth > 1e-3 {
+                    let upProj = vx * ux + vy * uy + vz * uz
+                    let tanHalfV = tan(vFovRad * 0.5)
+                    let currentTopNdcY = upProj / (depth * tanHalfV)
+                    let targetTopNdcY: Float = 0.58 * narrowSheetFactor + currentTopNdcY * (1.0 - narrowSheetFactor)
+                    if currentTopNdcY < targetTopNdcY {
+                        let denom = targetTopNdcY * tanHalfV * fz - uz
+                        if abs(denom) > 1e-4 {
+                            let shiftZ = max(0.0, min(4.5, (targetTopNdcY * tanHalfV * depth - upProj) / denom))
+                            basePos.z += shiftZ
+                            baseLook.z += shiftZ
+                        }
+                    }
+                }
+            }
         } else {
             switch settings.cameraPreset {
             case .performer:
-                let d = baseDist * (isPortrait ? 0.96 : (isWideLandscape ? 1.12 : 1.00))
-                basePos = SIMD3<Float>(cx, 1.45 + d * 0.70, keyFrontZ + 0.52 + d * 0.52)
-                baseLook = SIMD3<Float>(cx, keyTopY + 0.08, isPortrait ? -1.55 : (isWideLandscape ? -0.55 : -0.95))
+                // Authentic seated-pianist perspective (~46–50°), full edge-to-edge width + taller waterfall
+                let d = baseDist * 1.01
+                let shiftZ = 0.088 * wideFactor * baseDist
+                basePos = SIMD3<Float>(cx, 1.45 + d * 0.72, keyFrontZ + 0.5 + d * 0.5)
+                baseLook = SIMD3<Float>(cx, keyTopY + 0.06, -0.95 - shiftZ)
             case .cinematic:
-                let driftX = sin(elapsedPlayTime * 0.22) * 1.05
-                let driftY = cos(elapsedPlayTime * 0.16) * 0.16
-                let d = baseDist * (isPortrait ? 0.98 : (isWideLandscape ? 1.12 : 1.02))
+                // Concert-hall elevated side angle with gentle living drift (~36–40°) + taller waterfall
+                let driftX = sin(elapsedPlayTime * 0.18) * 1.15
+                let driftY = cos(elapsedPlayTime * 0.14) * 0.16
+                let d = baseDist * 1.02
+                let shiftZ = 0.115 * wideFactor * baseDist
                 basePos = SIMD3<Float>(
-                    cx - 1.9 + driftX,
-                    1.38 + d * 0.58 + driftY,
-                    keyFrontZ + 0.62 + d * 0.62
+                    cx - 2.1 + driftX,
+                    1.35 + d * 0.58 + driftY,
+                    keyFrontZ + 0.6 + d * 0.64
                 )
-                baseLook = SIMD3<Float>(cx + 0.1, keyTopY + 0.16, isPortrait ? -1.65 : (isWideLandscape ? -0.65 : -1.15))
+                baseLook = SIMD3<Float>(cx + 0.1, keyTopY + 0.16, -1.25 - shiftZ)
             case .classic:
-                let d = baseDist * (isPortrait ? 0.88 : (isWideLandscape ? 1.10 : 0.92))
-                basePos = SIMD3<Float>(cx, 1.55 + d * 0.90, keyFrontZ + 0.28 + d * 0.42)
-                baseLook = SIMD3<Float>(cx, keyTopY + 0.08, isPortrait ? -2.10 : (isWideLandscape ? -0.65 : -1.25))
+                // Ergonomic high-overhead standard teaching angle (~58°), A0–C8 edge-to-edge
+                let d = baseDist * 0.875
+                basePos = SIMD3<Float>(cx, 1.55 + d * 0.92, keyFrontZ + 0.25 + d * 0.42)
+                baseLook = SIMD3<Float>(cx, keyTopY + 0.08, -1.55)
             }
         }
 
-        // Apply user spherical orbit & zoom offsets cleanly around baseLook
+        // Closed-form pure-Z shift on portrait/narrow viewports (targetNdcY = -0.84):
+        // eliminates excessive empty margin below the hand cuffs while keeping exact 38° stereo perspective.
+        if settings.mode != .sheet {
+            let fVec = baseLook - basePos
+            let fLen = max(1e-6, simd_length(fVec))
+            let fx = fVec.x / fLen
+            let fy = fVec.y / fLen
+            let fz = fVec.z / fLen
+
+            // R = normalize(F x (0, 1, 0)) = normalize((-Fz, 0, Fx))
+            let rLen = max(1e-6, hypot(fz, fx))
+            let rx = -fz / rLen
+            let rz = fx / rLen
+
+            // U = R x F (with Ry = 0)
+            let ux = -rz * fy
+            let uy = rz * fx - rx * fz
+            let uz = rx * fy
+
+            let vx = cx - basePos.x
+            let vy = keyTopY + 0.32 - basePos.y
+            let vz = keyFrontZ + 1.55 - basePos.z
+            let depth = vx * fx + vy * fy + vz * fz
+            if depth > 1e-3 {
+                let upProj = vx * ux + vy * uy + vz * uz
+                let tanHalfV = tan(vFovRad * 0.5)
+                let currentNdcY = upProj / (depth * tanHalfV)
+                let targetNdcY: Float = -0.84
+                if currentNdcY > targetNdcY {
+                    let denom = uz - targetNdcY * tanHalfV * fz
+                    if abs(denom) > 1e-4 {
+                        let shiftZ = max(0.0, min(6.5, (targetNdcY * tanHalfV * depth - upProj) / denom))
+                        basePos.z -= shiftZ
+                        baseLook.z -= shiftZ
+                    }
+                }
+            }
+        }
+
+        // Apply user spherical orbit, pan & zoom offsets cleanly around baseLook (PianoSceneManager.ts L932–959)
         let offset = basePos - baseLook
-        let baseR = max(0.1, simd_length(offset))
+        let baseR = max(0.001, simd_length(offset))
         let baseYaw = atan2(offset.x, offset.z)
-        let basePitch = asin(max(-0.98, min(0.98, offset.y / baseR)))
+        let basePitch = asin(max(-0.999, min(0.999, offset.y / baseR)))
 
-        let finalR = max(2.8, min(25.0, baseR * sync.userZoom))
-        let finalYaw = baseYaw + sync.userYawDelta
-        let finalPitch = max(0.14, min(1.48, basePitch + sync.userPitchDelta))
-        let cosP = cos(finalPitch)
+        let newR = max(Self.cameraDistMin, min(Self.cameraDistMax, baseR * currentUserZoom))
+        let newPitch = max(Self.cameraPitchMin, min(Self.cameraPitchMax, basePitch + currentUserPitchDelta))
+        let newYaw = baseYaw + currentUserYawDelta
 
+        let lx = baseLook.x + currentUserPanX
+        let ly = baseLook.y
+        let lz = baseLook.z + currentUserPanZ
+        let cosP = cos(newPitch)
+
+        let finalLook = SIMD3<Float>(lx, ly, lz)
         let finalPos = SIMD3<Float>(
-            baseLook.x + sin(finalYaw) * cosP * finalR,
-            baseLook.y + sin(finalPitch) * finalR,
-            baseLook.z + cos(finalYaw) * cosP * finalR
+            lx + sin(newYaw) * cosP * newR,
+            ly + sin(newPitch) * newR,
+            lz + cos(newYaw) * cosP * newR
         )
-        return (finalPos, baseLook, vFovDeg)
+        return (finalPos, finalLook, baseYaw, basePitch)
     }
 
     private func updateFpsCounter(now: TimeInterval) {

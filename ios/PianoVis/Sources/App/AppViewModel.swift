@@ -351,6 +351,7 @@ final class AppViewModel: ObservableObject {
         var demoSongId: String?
         var demoMode: VisualMode?
         var demoSeekBeat: Double?
+        var demoOrientation: OrientationMode?
 
         var idx = 0
         while idx < args.count {
@@ -372,7 +373,19 @@ final class AppViewModel: ObservableObject {
                 idx += 2
                 continue
             }
+            if arg == "-demoOrientation", idx + 1 < args.count {
+                let raw = args[idx + 1].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+                if raw == "landscape" { demoOrientation = .landscape }
+                else if raw == "portrait" { demoOrientation = .portrait }
+                else if raw == "auto" { demoOrientation = .auto }
+                idx += 2
+                continue
+            }
             idx += 1
+        }
+
+        if let demoOrientation {
+            OrientationManager.shared.applyDemoOrientation(demoOrientation)
         }
 
         if let demoMode {

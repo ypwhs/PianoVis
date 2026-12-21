@@ -6,6 +6,7 @@ struct SongCardView: View {
     let isEnglish: Bool
     let isLoading: Bool
     let playCount: Int
+    var coverHeight: CGFloat = 112
     let onTap: () -> Void
 
     var body: some View {
@@ -44,7 +45,7 @@ struct SongCardView: View {
                 preview: CatalogStore.shared.preview(for: entry.id),
                 isEnglish: isEnglish
             )
-            .frame(height: 112)
+            .frame(height: coverHeight)
             .frame(maxWidth: .infinity)
 
             HStack(spacing: 6) {

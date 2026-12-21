@@ -3,7 +3,8 @@ import SceneKit
 import simd
 
 /// Drives left and right 25-bone crystal translucent pianist hands over the 88-key grand piano
-/// using PianoVis's coupled-arch analytical 3-segment finger IK solver.
+/// using PianoVis's coupled-arch analytical 3-segment finger IK solver, key-surface clearance,
+/// two-hand separation + crossover stagger, and dark/light theme sync.
 final class TranslucentHands3DNode: SCNNode {
     private static let handScale: Float = GLBHandLoader.handScale
     private static let invHandScale: Float = 1.0 / GLBHandLoader.handScale
@@ -26,13 +27,13 @@ final class TranslucentHands3DNode: SCNNode {
         5: -0.24, // z = +0.50
     ]
 
-    // Natural relaxed pianist C-arch resting tip offsets relative to each knuckle (aligned meters)
+    // Natural relaxed pianist C-arch resting tip offsets relative to each knuckle (aligned meters, matches Web REST_CURVE_LOCAL)
     private static let restCurveLocal: [Int: SIMD3<Float>] = [
-        1: SIMD3<Float>(0.018, -0.010, -0.072),
-        2: SIMD3<Float>(-0.004, -0.015, -0.073),
-        3: SIMD3<Float>(-0.008, -0.016, -0.078),
-        4: SIMD3<Float>(-0.014, -0.015, -0.072),
-        5: SIMD3<Float>(-0.014, -0.011, -0.058),
+        1: SIMD3<Float>(0.018, -0.006, -0.077),
+        2: SIMD3<Float>(-0.004, -0.013, -0.075),
+        3: SIMD3<Float>(-0.008, -0.014, -0.080),
+        4: SIMD3<Float>(-0.016, -0.013, -0.074),
+        5: SIMD3<Float>(-0.016, -0.009, -0.060),
     ]
 
     // Active fingertip pad elevation above depressed key surface (scene units)
@@ -44,6 +45,15 @@ final class TranslucentHands3DNode: SCNNode {
         5: 0.068,
     ]
 
+    // Physical fingertip skin radii for idle key-surface clearance
+    private static let fingerTipSkinRadius: [Int: Float] = [
+        1: 0.105,
+        2: 0.094,
+        3: 0.105,
+        4: 0.100,
+        5: 0.078,
+    ]
+
     private static let idleMaxSplayRad: [Int: Float] = [
         1: 24.0 * .pi / 180.0,
         2: 14.0 * .pi / 180.0,
@@ -53,14 +63,17 @@ final class TranslucentHands3DNode: SCNNode {
     ]
 
     private static let activeMaxSplayRad: [Int: Float] = [
-        1: 48.0 * .pi / 180.0,
-        2: 26.0 * .pi / 180.0,
-        3: 25.0 * .pi / 180.0,
-        4: 26.0 * .pi / 180.0,
-        5: 32.0 * .pi / 180.0,
+        1: 50.0 * .pi / 180.0,
+        2: 27.0 * .pi / 180.0,
+        3: 26.0 * .pi / 180.0,
+        4: 27.0 * .pi / 180.0,
+        5: 33.0 * .pi / 180.0,
     ]
 
-    private static let minPalmSeparationX: Float = PianoStageMetrics.whiteKeyPitch * 7.4 // ~1.79 units
+    private static let minPalmSeparationX: Float = PianoStageMetrics.whiteKeyPitch * 7.6 // ~1.839 units
+    private static let crossingLiftY: Float = 0.40
+    private static let crossingUpperShiftZ: Float = -0.16
+    private static let crossingLowerShiftZ: Float = 0.08
 
     private final class FingerChain {
         let finger: Int
@@ -132,7 +145,7 @@ final class TranslucentHands3DNode: SCNNode {
             self.reachLut = lut
 
             let sign: Float = loaded.hand == .right ? 1.0 : -1.0
-            let curve = TranslucentHands3DNode.restCurveLocal[finger] ?? SIMD3<Float>(0, -0.014, -0.072)
+            let curve = TranslucentHands3DNode.restCurveLocal[finger] ?? SIMD3<Float>(0, -0.013, -0.075)
             let initialTip = SIMD3<Float>(
                 rPosAligned[0].x + curve.x * (-sign),
                 rPosAligned[0].y + curve.y,
@@ -186,8 +199,8 @@ final class TranslucentHands3DNode: SCNNode {
             let startX: Float = hand == .right ? 0.65 : -1.35
             let startPos = SIMD3<Float>(
                 startX,
-                PianoStageMetrics.whiteKeyTopY + 0.56,
-                PianoStageMetrics.keyFrontZ + 1.46
+                PianoStageMetrics.whiteKeyTopY + 0.58,
+                PianoStageMetrics.keyFrontZ + 1.44
             )
             self.palmPosition = startPos
             self.targetPalmPosition = startPos
@@ -221,13 +234,17 @@ final class TranslucentHands3DNode: SCNNode {
         leftUpcomingScratch.reserveCapacity(12)
         rightUpcomingScratch.reserveCapacity(12)
 
-        // Apply initial relaxed pianist arch pose so frame 1 looks natural immediately
         applyIdlePose(rig: leftRig)
         applyIdlePose(rig: rightRig)
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    func setTheme(isDark: Bool) {
+        leftRig.loaded.applyTheme(isDark: isDark)
+        rightRig.loaded.applyTheme(isDark: isDark)
     }
 
     /// Snaps hands smoothly toward the song's opening registers when a new song loads.
@@ -312,7 +329,6 @@ final class TranslucentHands3DNode: SCNNode {
             scanIdx += 1
         }
 
-        // Compute target wrist pose for both hands
         let leftVisible = handsEnabled && (settings.handMode == .both || settings.handMode == .left)
         let rightVisible = handsEnabled && (settings.handMode == .both || settings.handMode == .right)
 
@@ -331,23 +347,37 @@ final class TranslucentHands3DNode: SCNNode {
             dt: dt
         )
 
-        // Two-hand lateral separation guard so left & right palms never interpenetrate
+        // Two-hand lateral clearance + vertical/depth crossover stagger
         if leftVisible && rightVisible {
             let gap = rightRig.targetPalmPosition.x - leftRig.targetPalmPosition.x
             if gap < Self.minPalmSeparationX {
-                let push = (Self.minPalmSeparationX - gap) * 0.5
-                if leftActiveScratch.isEmpty && !rightActiveScratch.isEmpty {
-                    leftRig.targetPalmPosition.x -= push * 2.0
-                } else if rightActiveScratch.isEmpty && !leftActiveScratch.isEmpty {
-                    rightRig.targetPalmPosition.x += push * 2.0
+                let crossing = gap < PianoStageMetrics.whiteKeyPitch * 0.5
+                if crossing && !leftActiveScratch.isEmpty && !rightActiveScratch.isEmpty {
+                    let leftIsCrossover = leftActiveScratch.contains { $0.isCrossover == true }
+                    if leftIsCrossover {
+                        leftRig.targetPalmPosition.y += Self.crossingLiftY
+                        leftRig.targetPalmPosition.z += Self.crossingUpperShiftZ
+                        rightRig.targetPalmPosition.z += Self.crossingLowerShiftZ
+                    } else {
+                        rightRig.targetPalmPosition.y += Self.crossingLiftY
+                        rightRig.targetPalmPosition.z += Self.crossingUpperShiftZ
+                        leftRig.targetPalmPosition.z += Self.crossingLowerShiftZ
+                    }
                 } else {
-                    leftRig.targetPalmPosition.x -= push
-                    rightRig.targetPalmPosition.x += push
+                    let push = (Self.minPalmSeparationX - gap) * 0.5
+                    if leftActiveScratch.isEmpty && !rightActiveScratch.isEmpty {
+                        leftRig.targetPalmPosition.x -= push * 2.0
+                    } else if rightActiveScratch.isEmpty && !leftActiveScratch.isEmpty {
+                        rightRig.targetPalmPosition.x += push * 2.0
+                    } else {
+                        let clampedPush = min(PianoStageMetrics.whiteKeyPitch * 0.85, push)
+                        leftRig.targetPalmPosition.x -= clampedPush
+                        rightRig.targetPalmPosition.x += clampedPush
+                    }
                 }
             }
         }
 
-        // Integrate palms & solve per-finger coupled-arch IK
         integrateAndSolveHand(
             rig: leftRig,
             active: leftActiveScratch,
@@ -407,7 +437,6 @@ final class TranslucentHands3DNode: SCNNode {
             }
         }
 
-        // Attack impulse dip when new notes strike
         if active.count > rig.lastActiveCount {
             rig.weightDip = min(0.065, rig.weightDip + 0.038)
         }
@@ -425,9 +454,8 @@ final class TranslucentHands3DNode: SCNNode {
             baseZ
         )
 
-        // Subtle wrist arch & horizontal spread for wide chords
         let chordSpan = max(0, maxKeyX - minKeyX)
-        rig.targetSpreadX = max(1.0, min(1.18, 1.0 + max(0, chordSpan - 1.25) * 0.14))
+        rig.targetSpreadX = max(1.0, min(1.22, 1.0 + max(0, chordSpan - 1.25) * 0.14))
         rig.targetPitch = active.isEmpty ? 0.06 : (0.02 + blackKeyWeight * 0.04)
         rig.targetRoll = active.isEmpty ? 0.0 : (rig.sign * min(0.08, chordSpan * 0.03))
         rig.targetYaw = max(-0.14, min(0.14, (meanWristX - rig.palmPosition.x) * 0.08))
@@ -451,7 +479,6 @@ final class TranslucentHands3DNode: SCNNode {
         rig.currentRimBoost += (targetRimBoost - rig.currentRimBoost) * (1.0 - exp(-dt / 0.09))
         rig.loaded.updateGlassUniforms(opacity: rig.currentOpacity, rimBoost: rig.currentRimBoost)
 
-        // Smooth palm glide
         let posTau: Float = active.isEmpty ? 0.14 : 0.055
         let posRate = 1.0 - exp(-dt / posTau)
         rig.palmPosition += (rig.targetPalmPosition - rig.palmPosition) * posRate
@@ -473,23 +500,10 @@ final class TranslucentHands3DNode: SCNNode {
 
         let invPalmQuat = palmQuat.inverse
 
-        // Map active & upcoming notes to fingers 1..5
-        var activeByFinger: [NoteEvent?] = [nil, nil, nil, nil, nil, nil]
-        for note in active {
-            let f = max(1, min(5, note.finger))
-            if activeByFinger[f] == nil {
-                activeByFinger[f] = note
-            }
-        }
-        var upcomingByFinger: [NoteEvent?] = [nil, nil, nil, nil, nil, nil]
-        for note in upcoming {
-            let f = max(1, min(5, note.finger))
-            if upcomingByFinger[f] == nil {
-                upcomingByFinger[f] = note
-            }
-        }
+        // Assign distinct physical fingers 1..5 to active chord notes (resolving duplicates monotonically)
+        let activeByFinger = assignDistinctFingers(notes: active, isRight: rig.hand == .right)
+        let upcomingByFinger = assignDistinctFingers(notes: upcoming, isRight: rig.hand == .right)
 
-        // Solve each finger chain
         for chain in rig.chains {
             let f = chain.finger
             if let note = activeByFinger[f],
@@ -516,9 +530,13 @@ final class TranslucentHands3DNode: SCNNode {
                 let strikeZ: Float = spec.isBlack
                     ? (PianoStageMetrics.blackKeyCenterZ + 0.16)
                     : (PianoStageMetrics.keyFrontZ + (Self.whiteStrikeZOffset[f] ?? -0.32))
-                let hoverY = (spec.isBlack
-                    ? (PianoStageMetrics.whiteKeyTopY + PianoStageMetrics.blackKeyHeight)
-                    : PianoStageMetrics.whiteKeyTopY) + (Self.activeTipYPad[f] ?? 0.082) + 0.13
+                let surfaceY = keySurfaceHeightAt(x: spec.x, z: strikeZ, radiusX: 0.085, radiusZ: 0.095)
+                let hoverY = max(
+                    surfaceY + (Self.fingerTipSkinRadius[f] ?? 0.094) + 0.04,
+                    (spec.isBlack
+                        ? (PianoStageMetrics.whiteKeyTopY + PianoStageMetrics.blackKeyHeight)
+                        : PianoStageMetrics.whiteKeyTopY) + (Self.activeTipYPad[f] ?? 0.082) + 0.13
+                )
                 let worldHover = SIMD3<Float>(spec.x, hoverY, strikeZ)
                 chain.targetTipLocal = worldToAlignedLocal(
                     worldPoint: worldHover,
@@ -528,12 +546,31 @@ final class TranslucentHands3DNode: SCNNode {
                 )
             } else {
                 chain.isActive = false
-                let curve = Self.restCurveLocal[f] ?? SIMD3<Float>(0, -0.014, -0.072)
-                chain.targetTipLocal = SIMD3<Float>(
+                let curve = Self.restCurveLocal[f] ?? SIMD3<Float>(0, -0.013, -0.075)
+                var restLocal = SIMD3<Float>(
                     chain.restPosAligned[0].x + curve.x * (-rig.sign),
                     chain.restPosAligned[0].y + curve.y,
                     chain.restPosAligned[0].z + curve.z
                 )
+                // Lift idle fingertip gently if resting curve dips into raised black keys
+                let worldRest = alignedLocalToWorld(
+                    localPoint: restLocal,
+                    palmPos: rig.palmPosition,
+                    palmQuat: palmQuat,
+                    spreadX: rig.currentSpreadX
+                )
+                let surfaceY = keySurfaceHeightAt(x: worldRest.x, z: worldRest.z, radiusX: 0.085, radiusZ: 0.095)
+                let minSafeY = surfaceY + (Self.fingerTipSkinRadius[f] ?? 0.094) + 0.030
+                if worldRest.y < minSafeY {
+                    let liftedWorld = SIMD3<Float>(worldRest.x, minSafeY, worldRest.z)
+                    restLocal = worldToAlignedLocal(
+                        worldPoint: liftedWorld,
+                        palmPos: rig.palmPosition,
+                        invPalmQuat: invPalmQuat,
+                        spreadX: rig.currentSpreadX
+                    )
+                }
+                chain.targetTipLocal = restLocal
             }
 
             let tipTau: Float = chain.isActive ? 0.026 : 0.075
@@ -542,6 +579,76 @@ final class TranslucentHands3DNode: SCNNode {
 
             solveAndCommitFingerIK(rig: rig, chain: chain, targetTipAligned: chain.currentTipLocal)
         }
+    }
+
+    private func assignDistinctFingers(notes: [NoteEvent], isRight: Bool) -> [NoteEvent?] {
+        var assigned: [NoteEvent?] = [nil, nil, nil, nil, nil, nil]
+        guard !notes.isEmpty else { return assigned }
+
+        var collisions: [NoteEvent] = []
+        for note in notes {
+            let f = note.finger
+            if f >= 1 && f <= 5 && assigned[f] == nil {
+                assigned[f] = note
+            } else {
+                collisions.append(note)
+            }
+        }
+        if !collisions.isEmpty {
+            let sorted = collisions.sorted { isRight ? ($0.midi < $1.midi) : ($0.midi > $1.midi) }
+            for note in sorted {
+                for candidate in 1...5 where assigned[candidate] == nil {
+                    assigned[candidate] = note
+                    break
+                }
+            }
+        }
+        return assigned
+    }
+
+    private func keySurfaceHeightAt(x: Float, z: Float, radiusX: Float, radiusZ: Float) -> Float {
+        let featherX: Float = 0.06
+        let featherZ: Float = 0.14
+        if x < PianoStageMetrics.keyMinX - radiusX - featherX || x > PianoStageMetrics.keyMaxX + radiusX + featherX {
+            return 0.0
+        }
+        if z < PianoStageMetrics.keyBackZ - radiusZ - featherZ || z > PianoStageMetrics.keyFrontZ + radiusZ + featherZ {
+            return 0.0
+        }
+
+        let zHard = PianoStageMetrics.blackKeyFrontZ + radiusZ
+        let zSoft = zHard + featherZ
+        var wz: Float = 0.0
+        if z <= zHard {
+            wz = 1.0
+        } else if z < zSoft {
+            let t = 1.0 - (z - zHard) / featherZ
+            wz = t * t * (3.0 - 2.0 * t)
+        }
+
+        if wz > 0.0 {
+            let halfW = PianoStageMetrics.blackKeyWidth * 0.5
+            let xHard = halfW + radiusX
+            let xSoft = xHard + featherX
+            var maxW: Float = 0.0
+            for bx in PianoStageMetrics.blackKeyXs {
+                if bx - x > xSoft { break }
+                let dx = abs(x - bx)
+                if dx <= xHard {
+                    maxW = 1.0
+                    break
+                }
+                if dx < xSoft {
+                    let t = 1.0 - (dx - xHard) / featherX
+                    let wx = t * t * (3.0 - 2.0 * t)
+                    if wx > maxW { maxW = wx }
+                }
+            }
+            if maxW > 0.0 {
+                return PianoStageMetrics.whiteKeyTopY + PianoStageMetrics.blackKeyHeight * (maxW * wz)
+            }
+        }
+        return PianoStageMetrics.whiteKeyTopY
     }
 
     private func applyIdlePose(rig: HandRigState) {
@@ -564,6 +671,20 @@ final class TranslucentHands3DNode: SCNNode {
         )
     }
 
+    private func alignedLocalToWorld(
+        localPoint: SIMD3<Float>,
+        palmPos: SIMD3<Float>,
+        palmQuat: simd_quatf,
+        spreadX: Float
+    ) -> SIMD3<Float> {
+        let scaled = SIMD3<Float>(
+            localPoint.x * Self.handScale * spreadX,
+            localPoint.y * Self.handScale,
+            localPoint.z * Self.handScale
+        )
+        return palmPos + palmQuat.act(scaled)
+    }
+
     // MARK: - Coupled-Arch 3-Segment Analytical Finger IK
 
     private func solveAndCommitFingerIK(
@@ -580,7 +701,6 @@ final class TranslucentHands3DNode: SCNNode {
         let maxTotal = totalLen * 0.996
         let minTotal = chain.reachLut[64]
 
-        // Horizontal splay yaw around +Y clamped to anatomical MCP abduction limits
         let rawYaw = atan2(delta.x, max(0.004, -delta.z))
         let maxSplay = chain.isActive
             ? (Self.activeMaxSplayRad[chain.finger] ?? 0.45)
@@ -618,7 +738,6 @@ final class TranslucentHands3DNode: SCNNode {
             rTotal = minTotal
         }
 
-        // Solve monotone tendon-coupled arch angle u via 65-entry LUT + 2-step bisection
         let gamma = chain.gamma
         let uMax = chain.uMax
         var u: Float = 0
