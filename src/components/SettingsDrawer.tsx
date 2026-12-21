@@ -1,13 +1,16 @@
-import React from 'react';
-import { Keyboard, X } from 'lucide-react';
-import { VisualizerSettings } from '../types/piano';
+import React, { useEffect, useState } from 'react';
+import { Keyboard, RotateCcw, X } from 'lucide-react';
+import { AudioEngineMode, VisualizerSettings } from '../types/piano';
+import { pianoAudio, SALAMANDER_SAMPLE_NOTES } from '../audio/pianoAudio';
 import { getUiText, useAppPreferences } from '../i18n';
 import { getPedalLabel } from '../utils/musicTheory';
 
 export interface SettingsDrawerProps {
   open: boolean;
   settings: VisualizerSettings;
+  cameraAdjusted?: boolean;
   onClose: () => void;
+  onResetCamera?: () => void;
   onUpdateSettings: (patch: Partial<VisualizerSettings>) => void;
 }
 
@@ -57,14 +60,46 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ label, desc, checked, onToggle })
   </button>
 );
 
+interface EngineStatus {
+  mode: AudioEngineMode;
+  loadedCount: number;
+  totalCount: number;
+}
+
 export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
   open,
   settings,
+  cameraAdjusted = false,
   onClose,
+  onResetCamera,
   onUpdateSettings,
 }) => {
   const { lang } = useAppPreferences();
   const text = getUiText(lang).settingsDrawer;
+  const [engineStatus, setEngineStatus] = useState<EngineStatus>(() => ({
+    mode: pianoAudio.getEngineMode(),
+    loadedCount: pianoAudio.getLoadedSampleCount(),
+    totalCount: SALAMANDER_SAMPLE_NOTES.length,
+  }));
+
+  useEffect(() => {
+    if (!open) return;
+    setEngineStatus({
+      mode: pianoAudio.getEngineMode(),
+      loadedCount: pianoAudio.getLoadedSampleCount(),
+      totalCount: SALAMANDER_SAMPLE_NOTES.length,
+    });
+    return pianoAudio.onStatusChange((mode, loadedCount, totalCount) => {
+      setEngineStatus({ mode, loadedCount, totalCount });
+    });
+  }, [open]);
+
+  const engineBadgeText =
+    engineStatus.mode === 'salamander'
+      ? text.engineSalamander
+      : engineStatus.mode === 'loading'
+        ? text.engineLoading(engineStatus.loadedCount, engineStatus.totalCount)
+        : text.engineSynth;
 
   return (
     <>
@@ -92,232 +127,346 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
         </div>
 
         <div className="drawer-body">
-          {/* Visual Toggles */}
+          {/* 1. 3D Stage & Camera */}
           <section className="drawer-section">
-            <h3 className="drawer-section-title">{text.sectionVisual}</h3>
+            <h3 className="drawer-section-title">{text.sectionStage}</h3>
+            <div className="drawer-card">
+              <div className="drawer-block">
+                <div className="drawer-row-head">
+                  <span className="drawer-row-label">{text.cameraLabel}</span>
+                  {onResetCamera && (
+                    <button
+                      type="button"
+                      className={`drawer-reset-cam-btn ${cameraAdjusted ? 'is-adjusted' : ''}`}
+                      onClick={onResetCamera}
+                    >
+                      <RotateCcw size={12} aria-hidden="true" />
+                      <span>{text.cameraResetBtn}</span>
+                    </button>
+                  )}
+                </div>
+                <div className="drawer-segmented" role="group" aria-label={text.cameraLabel}>
+                  {text.cameraChoices.map((cam) => {
+                    const active = settings.cameraPreset === cam.value;
+                    return (
+                      <button
+                        key={cam.value}
+                        type="button"
+                        className={`drawer-choice ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => {
+                          onUpdateSettings({ cameraPreset: cam.value });
+                          onResetCamera?.();
+                        }}
+                      >
+                        {cam.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="toggle-desc">{text.cameraResetHint}</span>
+              </div>
 
-            <ToggleRow
-              label={text.handsLabel}
-              desc={text.handsDesc}
-              checked={settings.showHands}
-              onToggle={() => onUpdateSettings({ showHands: !settings.showHands })}
-            />
-            <ToggleRow
-              label={text.dynamicsLabel}
-              desc={text.dynamicsDesc}
-              checked={settings.showDynamics}
-              onToggle={() => onUpdateSettings({ showDynamics: !settings.showDynamics })}
-            />
-            <ToggleRow
-              label={getPedalLabel('sustain', lang, true)}
-              desc={text.pedalDesc}
-              checked={settings.showPedal}
-              onToggle={() => onUpdateSettings({ showPedal: !settings.showPedal })}
-            />
-            <ToggleRow
-              label={text.metronomeLabel}
-              desc={text.metronomeDesc}
-              checked={settings.metronomeEnabled}
-              onToggle={() =>
-                onUpdateSettings({ metronomeEnabled: !settings.metronomeEnabled })
-              }
-            />
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <ToggleRow
+                label={text.handsLabel}
+                desc={text.handsDesc}
+                checked={settings.showHands}
+                onToggle={() => onUpdateSettings({ showHands: !settings.showHands })}
+              />
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <div className="drawer-slider-row">
+                <div className="drawer-slider-top">
+                  <span className="drawer-row-label">{text.fallRate}</span>
+                  <span className="drawer-value-readout">
+                    {settings.waterfallSpeed.toFixed(1)}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="pv-slider"
+                  min={0.6}
+                  max={1.8}
+                  step={0.1}
+                  value={settings.waterfallSpeed}
+                  onChange={(e) =>
+                    onUpdateSettings({ waterfallSpeed: Number(e.target.value) })
+                  }
+                  aria-label={text.fallRate}
+                />
+              </div>
+            </div>
           </section>
 
-          {/* Vocal Solfège */}
+          {/* 2. Keyboard & Notation */}
+          <section className="drawer-section">
+            <h3 className="drawer-section-title">{text.sectionNotation}</h3>
+            <div className="drawer-card">
+              <div className="drawer-block">
+                <span className="drawer-row-label">{text.sectionKeyLabels}</span>
+                <div className="drawer-segmented" role="group" aria-label={text.sectionKeyLabels}>
+                  {text.keyLabelChoices.map((opt) => {
+                    const active = settings.keyLabelMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`drawer-choice ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => onUpdateSettings({ keyLabelMode: opt.value })}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <div className="drawer-block">
+                <span className="drawer-row-label">{text.sectionBadge}</span>
+                <div
+                  className="drawer-segmented drawer-segmented-wrap"
+                  role="group"
+                  aria-label={text.sectionBadge}
+                >
+                  {text.badgeChoices.map((opt) => {
+                    const active = settings.noteBadgeMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`drawer-choice ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() =>
+                          onUpdateSettings({
+                            noteBadgeMode: opt.value,
+                            showFingering: opt.value !== 'none',
+                          })
+                        }
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="toggle-desc">{text.badgeHint}</span>
+              </div>
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <ToggleRow
+                label={text.dynamicsLabel}
+                desc={text.dynamicsDesc}
+                checked={settings.showDynamics}
+                onToggle={() => onUpdateSettings({ showDynamics: !settings.showDynamics })}
+              />
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <ToggleRow
+                label={getPedalLabel('sustain', lang, true)}
+                desc={text.pedalDesc}
+                checked={settings.showPedal}
+                onToggle={() => onUpdateSettings({ showPedal: !settings.showPedal })}
+              />
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <ToggleRow
+                label={text.showLyricsBarLabel}
+                desc={text.showLyricsBarDesc}
+                checked={settings.showLyricsBar}
+                onToggle={() => onUpdateSettings({ showLyricsBar: !settings.showLyricsBar })}
+              />
+            </div>
+          </section>
+
+          {/* 3. Solfege & Vocal Guide */}
           <section className="drawer-section">
             <h3 className="drawer-section-title">{text.sectionVocalLyrics}</h3>
-            <span className="toggle-desc">{text.solfegeSystemLabel}</span>
-            <div className="drawer-segmented" role="group" aria-label={text.solfegeSystemLabel}>
-              <button
-                type="button"
-                className={`drawer-choice ${settings.solfegeSystem === 'fixed' ? 'active' : ''}`}
-                onClick={() => onUpdateSettings({ solfegeSystem: 'fixed' })}
-              >
-                {text.fixedDoOption}
-              </button>
-              <button
-                type="button"
-                className={`drawer-choice ${settings.solfegeSystem === 'movable' ? 'active' : ''}`}
-                onClick={() => onUpdateSettings({ solfegeSystem: 'movable' })}
-              >
-                {text.movableDoOption}
-              </button>
-            </div>
-
-            <ToggleRow
-              label={text.vocalSingToggle}
-              desc={text.vocalModeHint}
-              checked={settings.vocalSolfegeMode !== 'off'}
-              onToggle={() =>
-                onUpdateSettings({
-                  vocalSolfegeMode:
-                    settings.vocalSolfegeMode === 'off' ? settings.solfegeSystem : 'off',
-                })
-              }
-            />
-
-            <div className="drawer-slider-row">
-              <div className="drawer-slider-top">
-                <span>{text.vocalVolumeLabel}</span>
-                <span style={{ color: 'var(--gold-bright)', fontFamily: 'var(--font-mono)' }}>
-                  {Math.round(settings.vocalSolfegeVolume * 100)}%
-                </span>
-              </div>
-              <input
-                type="range"
-                className="pv-slider"
-                min={0}
-                max={1}
-                step={0.01}
-                value={settings.vocalSolfegeVolume}
-                onChange={(e) =>
-                  onUpdateSettings({ vocalSolfegeVolume: Number(e.target.value) })
-                }
-                aria-label={text.vocalVolumeLabel}
-              />
-            </div>
-
-            <ToggleRow
-              label={text.showLyricsBarLabel}
-              desc={text.showLyricsBarDesc}
-              checked={settings.showLyricsBar}
-              onToggle={() => onUpdateSettings({ showLyricsBar: !settings.showLyricsBar })}
-            />
-          </section>
-
-          {/* Note Badge Mode */}
-          <section className="drawer-section">
-            <h3 className="drawer-section-title">{text.sectionBadge}</h3>
-            <div className="drawer-segmented drawer-segmented-wrap" role="group" aria-label={text.sectionBadge}>
-              {text.badgeChoices.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`drawer-choice ${settings.noteBadgeMode === opt.value ? 'active' : ''}`}
-                  onClick={() =>
-                    onUpdateSettings({
-                      noteBadgeMode: opt.value,
-                      showFingering: opt.value !== 'none',
-                    })
-                  }
+            <div className="drawer-card">
+              <div className="drawer-block">
+                <span className="drawer-row-label">{text.solfegeSystemLabel}</span>
+                <div
+                  className="drawer-segmented drawer-segmented-2"
+                  role="group"
+                  aria-label={text.solfegeSystemLabel}
                 >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <span className="toggle-desc">{text.badgeHint}</span>
-          </section>
-
-          {/* Key Labels */}
-          <section className="drawer-section">
-            <h3 className="drawer-section-title">{text.sectionKeyLabels}</h3>
-            <div className="drawer-segmented" role="group" aria-label={text.sectionKeyLabels}>
-              {text.keyLabelChoices.map((opt) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`drawer-choice ${settings.keyLabelMode === opt.value ? 'active' : ''}`}
-                  onClick={() => onUpdateSettings({ keyLabelMode: opt.value })}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Waterfall Speed */}
-          <section className="drawer-section">
-            <h3 className="drawer-section-title">{text.sectionWaterfallSpeed}</h3>
-            <div className="drawer-slider-row">
-              <div className="drawer-slider-top">
-                <span>{text.fallRate}</span>
-                <span style={{ color: 'var(--gold-bright)', fontFamily: 'var(--font-mono)' }}>
-                  {settings.waterfallSpeed.toFixed(1)}x
-                </span>
-              </div>
-              <input
-                type="range"
-                className="pv-slider"
-                min={0.6}
-                max={1.8}
-                step={0.1}
-                value={settings.waterfallSpeed}
-                onChange={(e) =>
-                  onUpdateSettings({ waterfallSpeed: Number(e.target.value) })
-                }
-                aria-label={text.sectionWaterfallSpeed}
-              />
-            </div>
-          </section>
-
-          {/* Camera Preset */}
-          <section className="drawer-section">
-            <h3 className="drawer-section-title">{text.sectionCamera}</h3>
-            <div className="drawer-segmented" role="group" aria-label={text.sectionCamera}>
-              {text.cameraChoices.map((cam) => (
-                <button
-                  key={cam.value}
-                  type="button"
-                  className={`drawer-choice ${settings.cameraPreset === cam.value ? 'active' : ''}`}
-                  onClick={() => onUpdateSettings({ cameraPreset: cam.value })}
-                >
-                  {cam.label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Keyboard Guide */}
-          <section className="drawer-section">
-            <h3
-              className="drawer-section-title"
-              style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-            >
-              <Keyboard size={14} />
-              {text.sectionKeyboardGuide}
-            </h3>
-
-            <div className="mini-keyboard-guide" aria-label={text.keyboardGuideAria}>
-              <div className="mini-keyboard-keys">
-                {WHITE_KEYS_GUIDE.map((wk) => (
-                  <div key={wk.key} className="mini-white-key">
-                    <span>{wk.key}</span>
-                    <span className="note">{wk.note}</span>
-                  </div>
-                ))}
-                {BLACK_KEYS_GUIDE.map((bk) => (
-                  <div
-                    key={bk.key}
-                    className="mini-black-key"
-                    style={{ left: `${bk.leftPct}%` }}
+                  <button
+                    type="button"
+                    className={`drawer-choice ${settings.solfegeSystem === 'fixed' ? 'active' : ''}`}
+                    aria-pressed={settings.solfegeSystem === 'fixed'}
+                    onClick={() => onUpdateSettings({ solfegeSystem: 'fixed' })}
                   >
-                    {bk.key}
+                    {text.fixedDoOption}
+                  </button>
+                  <button
+                    type="button"
+                    className={`drawer-choice ${settings.solfegeSystem === 'movable' ? 'active' : ''}`}
+                    aria-pressed={settings.solfegeSystem === 'movable'}
+                    onClick={() => onUpdateSettings({ solfegeSystem: 'movable' })}
+                  >
+                    {text.movableDoOption}
+                  </button>
+                </div>
+              </div>
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <div className="drawer-block">
+                <span className="drawer-row-label">{text.vocalModeLabel}</span>
+                <div className="drawer-segmented" role="group" aria-label={text.vocalModeLabel}>
+                  {text.vocalChoices.map((opt) => {
+                    const active = settings.vocalSolfegeMode === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`drawer-choice ${active ? 'active' : ''}`}
+                        aria-pressed={active}
+                        onClick={() => onUpdateSettings({ vocalSolfegeMode: opt.value })}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="toggle-desc">{text.vocalModeHint}</span>
+              </div>
+
+              {settings.vocalSolfegeMode !== 'off' && (
+                <>
+                  <div className="drawer-divider" aria-hidden="true" />
+                  <div className="drawer-slider-row">
+                    <div className="drawer-slider-top">
+                      <span className="drawer-row-label drawer-row-label-muted">
+                        {text.vocalVolumeLabel}
+                      </span>
+                      <span className="drawer-value-readout">
+                        {Math.round(settings.vocalSolfegeVolume * 100)}%
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      className="pv-slider"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={settings.vocalSolfegeVolume}
+                      onChange={(e) =>
+                        onUpdateSettings({ vocalSolfegeVolume: Number(e.target.value) })
+                      }
+                      aria-label={text.vocalVolumeLabel}
+                    />
                   </div>
-                ))}
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* 4. Audio Engine */}
+          <section className="drawer-section">
+            <h3 className="drawer-section-title">{text.sectionAudio}</h3>
+            <div className="drawer-card">
+              <div className="drawer-slider-row">
+                <div className="drawer-slider-top">
+                  <span className="drawer-row-label">{text.masterVolumeLabel}</span>
+                  <span className="drawer-value-readout">
+                    {Math.round(settings.volume * 100)}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="pv-slider"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={settings.volume}
+                  onChange={(e) => onUpdateSettings({ volume: Number(e.target.value) })}
+                  aria-label={text.masterVolumeLabel}
+                />
+              </div>
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <ToggleRow
+                label={text.metronomeLabel}
+                desc={text.metronomeDesc}
+                checked={settings.metronomeEnabled}
+                onToggle={() =>
+                  onUpdateSettings({ metronomeEnabled: !settings.metronomeEnabled })
+                }
+              />
+
+              <div className="drawer-divider" aria-hidden="true" />
+
+              <div className="drawer-engine-row">
+                <span className="drawer-row-label drawer-row-label-muted">
+                  {text.engineModeLabel}
+                </span>
+                <span className="drawer-engine-badge">
+                  <span className={`audio-dot ${engineStatus.mode}`} aria-hidden="true" />
+                  <span>{engineBadgeText}</span>
+                </span>
               </div>
             </div>
+          </section>
 
-            <div className="toggle-desc" style={{ lineHeight: 1.55 }}>
-              {text.keyboardGuideNote}
-            </div>
+          {/* 5. Keyboard Free Play */}
+          <section className="drawer-section">
+            <h3 className="drawer-section-title drawer-section-title-icon">
+              <Keyboard size={14} aria-hidden="true" />
+              <span>{text.sectionKeyboardGuide}</span>
+            </h3>
+            <div className="drawer-card">
+              <div className="drawer-block">
+                <div className="mini-keyboard-guide" aria-label={text.keyboardGuideAria}>
+                  <div className="mini-keyboard-keys">
+                    {WHITE_KEYS_GUIDE.map((wk) => (
+                      <div key={wk.key} className="mini-white-key">
+                        <span>{wk.key}</span>
+                        <span className="note">{wk.note}</span>
+                      </div>
+                    ))}
+                    {BLACK_KEYS_GUIDE.map((bk) => (
+                      <div
+                        key={bk.key}
+                        className="mini-black-key"
+                        style={{ left: `${bk.leftPct}%` }}
+                      >
+                        {bk.key}
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
-            <div className="shortcut-list">
-              <div className="shortcut-item">
-                <span>{text.shortcutPlayPause}</span>
-                <span className="kbd">Space</span>
-              </div>
-              <div className="shortcut-item">
-                <span>{text.shortcutRestart}</span>
-                <span className="kbd">R</span>
-              </div>
-              <div className="shortcut-item">
-                <span>{text.shortcutPedal}</span>
-                <span className="kbd">Shift</span>
-              </div>
-              <div className="shortcut-item">
-                <span>{text.shortcutClose}</span>
-                <span className="kbd">Esc</span>
+                <div className="toggle-desc" style={{ lineHeight: 1.55 }}>
+                  {text.keyboardGuideNote}
+                </div>
+
+                <div className="shortcut-list">
+                  <div className="shortcut-item">
+                    <span>{text.shortcutPlayPause}</span>
+                    <span className="kbd">Space</span>
+                  </div>
+                  <div className="shortcut-item">
+                    <span>{text.shortcutRestart}</span>
+                    <span className="kbd">R</span>
+                  </div>
+                  <div className="shortcut-item">
+                    <span>{text.shortcutPedal}</span>
+                    <span className="kbd">Shift</span>
+                  </div>
+                  <div className="shortcut-item">
+                    <span>{text.shortcutClose}</span>
+                    <span className="kbd">Esc</span>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
