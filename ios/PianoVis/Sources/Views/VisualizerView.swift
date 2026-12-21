@@ -21,6 +21,7 @@ struct VisualizerView: View {
     @State private var showSongInfo = false
     #if DEBUG
     @State private var currentFps: Int = 60
+    @State private var lastLoggedLayoutKey: String = ""
     #endif
     @State private var didBootstrap = false
     @State private var isViewActive = true
@@ -128,6 +129,14 @@ struct VisualizerView: View {
                 )
             }
             .background(stageWorkspaceBackdrop.ignoresSafeArea())
+            #if DEBUG
+            .onAppear {
+                logLayoutMetricsIfNeeded(metrics)
+            }
+            .onChange(of: metrics) { next in
+                logLayoutMetricsIfNeeded(next)
+            }
+            #endif
         }
         .statusBarHidden(false)
         .onAppear(perform: bootstrap)
@@ -682,6 +691,52 @@ struct VisualizerView: View {
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
                     .strokeBorder(theme.borderHairline, lineWidth: 0.8)
             )
+    }
+
+    private func logLayoutMetricsIfNeeded(_ metrics: AdaptiveLayoutMetrics) {
+        let hClass = metrics.horizontalSizeClass == .regular
+            ? "regular"
+            : (metrics.horizontalSizeClass == .compact ? "compact" : "nil")
+        let vClass = metrics.verticalSizeClass == .regular
+            ? "regular"
+            : (metrics.verticalSizeClass == .compact ? "compact" : "nil")
+        let key = String(
+            format: "%.1fx%.1f|%.1f,%.1f,%.1f,%.1f|%@|%@",
+            metrics.size.width,
+            metrics.size.height,
+            metrics.safeAreaInsets.top,
+            metrics.safeAreaInsets.leading,
+            metrics.safeAreaInsets.bottom,
+            metrics.safeAreaInsets.trailing,
+            hClass,
+            vClass
+        )
+        guard key != lastLoggedLayoutKey else { return }
+        lastLoggedLayoutKey = key
+        NSLog(
+            "PIANOVIS_LAYOUT size=%.1fx%.1f full=%.1fx%.1f safe=(t=%.1f,l=%.1f,b=%.1f,r=%.1f) sc=(h=%@,v=%@) class=%@ duoExpanded=%@ singleRow=%@ twoRow=%@ hudTop=%.1f hudH=(%.1f,%.1f) ctrlPad=(t=%.1f,b=%.1f,l=%.1f,r=%.1f)",
+            metrics.size.width,
+            metrics.size.height,
+            metrics.fullBoundsWidth,
+            metrics.fullBoundsHeight,
+            metrics.safeAreaInsets.top,
+            metrics.safeAreaInsets.leading,
+            metrics.safeAreaInsets.bottom,
+            metrics.safeAreaInsets.trailing,
+            hClass,
+            vClass,
+            metrics.layoutClass.rawValue,
+            metrics.isDuoInnerExpanded ? "true" : "false",
+            metrics.isWideSingleRowConsole ? "true" : "false",
+            metrics.isExpandedTwoRowConsole ? "true" : "false",
+            metrics.hudTopPadding,
+            metrics.hudLeadingPadding,
+            metrics.hudTrailingPadding,
+            metrics.controlBarTopPadding,
+            metrics.controlBarBottomPadding,
+            metrics.controlBarLeadingPadding,
+            metrics.controlBarTrailingPadding
+        )
     }
     #else
     private var fpsUpdateHandler: ((Int) -> Void)? {
