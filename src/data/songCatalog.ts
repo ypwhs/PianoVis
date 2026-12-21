@@ -43,6 +43,7 @@ import { PD_BACH_SONG_DETAILS } from './songDetailsPdBach';
 import { PD_ROMANTIC_SONG_DETAILS } from './songDetailsPdRomantic';
 import { PD_CLASSICAL_MASTERS_SONG_DETAILS } from './songDetailsPdClassicalMasters';
 import { SONG_SLUGS } from './songSlugs';
+import { fetchScoreJsonCached } from '../utils/modulePreload';
 
 interface LazyScorePayload {
   notes: NoteEvent[];
@@ -387,10 +388,7 @@ export async function loadSongBySlug(
   if (cached) return cached;
 
   if (entry.scoreUrl) {
-    const response = await fetch(entry.scoreUrl, {
-      cache: 'no-cache',
-      ...(signal ? { signal } : {}),
-    });
+    const response = await fetchScoreJsonCached(entry.scoreUrl, { signal });
     if (!response.ok) {
       throw new Error(`乐谱加载失败 (${response.status})：${entry.titleZh}`);
     }
