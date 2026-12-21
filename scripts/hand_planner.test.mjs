@@ -49,6 +49,36 @@ test('La Campanella clears the incoming wrist while retaining genuine crossed ho
   assert.deepEqual(song, original);
 });
 
+function planLine(pitches, fingers = '', bpm = 156, hand = 'right') {
+  const notes = pitches.map((midi, i) => ({
+    id: String(i), midi, hand, velocity: 0.6, startBeat: i * 0.25,
+    durationBeats: 0.24, finger: Number(fingers[i]) || undefined,
+  }));
+  const song = { id: 'study', bpm, notes, pedalEvents: [] };
+  const result = hands.TranslucentHands3D.computePlannedHands(song, 'both');
+  return result.displaySong.notes.map(n => n.finger).join('');
+}
+
+test('released scales allow thumb passage in both directions', () => {
+  const scale = [60,62,64,65,67,69,71,72];
+  assert.equal(planLine(scale), '12312345');
+  assert.equal(planLine(scale, '', 156, 'left'), '54321321');
+  assert.equal(planLine(scale.reverse(), '54321321'), '54321321');
+});
+
+test('rotate fingers at speed, keep slow repetitions stable', () => {
+  assert.equal(planLine([68,68,68], '333'), '321');
+  assert.equal(planLine([68,68,68,68], '3333'), '4321');
+  assert.equal(new Set(planLine([68,68,68,68], '2345', 60)).size, 1);
+});
+
+test('black-key anchors and compatible arpeggio markings survive travel costs', () => {
+  assert.equal(planLine([51,75,51,75], '5555'), '1515');
+  assert.equal(planLine([56,63,71,80], '5421', 156, 'left'), '5421');
+  assert.equal(planLine([56,63,71,80], '5555', 156, 'left'), '5321');
+  assert.equal(planLine([60,63,67,72], '1245'), '1245');
+});
+
 function roll(pitches, hand = 'left') {
   return pitches.map((midi, i) => {
     const startBeat = [0, 0.062, 0.188, 0.25][i];

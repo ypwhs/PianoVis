@@ -591,6 +591,101 @@ interface HandPose {
   clearBy?: number;
 }
 
+// Use new attacks, not held keys, to locate musical groups. A suggestion is
+// scored once at onset. Held fingers and anatomical reach still take priority.
+function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, bpm: number): Map<string, number> {
+  const hints = new Map<string, number>();
+  const attacks = poses.map((p, i) => p.notes[attackIndex[i]]);
+  const pitch = (i: number) => attacks[i]?.midi ?? NaN;
+  const step = (i: number) => pitch(i + 1) - pitch(i);
+  const fast = (i: number) => {
+    if (i + 1 >= poses.length) return false;
+    const dt = poses[i + 1].beat - poses[i].beat;
+    return dt <= 0.28 && dt * 60 <= 0.18 * bpm;
+  };
+  const suggest = (i: number, digits: number[]) => {
+    digits.forEach((f, j) => hints.set(attacks[i + j]!.id, f));
+  };
+  for (let i = 0; i < poses.length; i++) {
+    const n = attacks[i];
+    if (!n) continue;
+    // Recurrent bass and treble anchors, including detached eighths.
+    if (Math.abs(step(i)) >= 7 && step(i) === -step(i+1) &&
+        poses[i].notes.length === 1 && poses[i+1].notes.length === 1 &&
+        poses[i+2].beat - poses[i].beat <= 1.05) {
+      const inner = Math.abs(step(i)) < 9 ? 2 : 1;
+      suggest(i, step(i) * sign > 0 ? [inner,5,inner] : [5,inner,5]);
+    }
+    if (!fast(i)) continue;
+    if (step(i) === 0) {
+      let end = i + 1;
+      while (step(end) === 0 && fast(end)) end++;
+      const count = end - i + 1;
+      if (count >= 3) {
+        // Leave the thumb free over a held bass or between separated groups.
+        const reserved = poses[i].notes.length > 1 ||
+          (step(i - 1) === 0 && poses[i].beat - poses[i - 1].beat <= 0.55) ||
+          (step(end) === 0 && poses[end + 1].beat - poses[end].beat <= 0.55);
+        const cycle = count % 3 === 0 && (!reserved || count === 3) ? 3 : 4;
+        const first = cycle === 3 && !reserved ? 3 : 4;
+        suggest(i, Array.from({ length: count }, (_, k) => first - k % cycle));
+        i = end;
+        continue;
+      }
+    }
+    // Interleaved chromatic descent: retain the outer voice under 5/4,
+    // using 3 when the two voices converge and releasing 1 for the bass.
+    if (sign === 1 && pitch(i) - pitch(i+2) === 1 && pitch(i+2) - pitch(i+4) === 1) {
+      let end = i;
+      while (fast(end) && step(end) <= -3 && step(end) >= -12 &&
+          (end === i || (fast(end-1) && pitch(end-2) - pitch(end) === 1))) end += 2;
+      if (end - i >= 6) {
+        let outer = 5;
+        for (let k = i; k < end; k += 2) {
+          const span = -step(k);
+          if (pitch(k+1) === pitch(k-1) && span >= 7) outer = 5;
+          suggest(k, [outer, span >= 8 || (span >= 6 && pitch(k+1) < pitch(k-1)) ? 1 : 2]);
+          outer = outer === 5 ? 4 : outer === 4 && -step(k+2) <= 3 ? 3 : 5;
+        }
+        i = end - 1;
+        continue;
+      }
+    }
+    const direction = Math.sign(step(i));
+    if (!direction || !fast(i+1)) continue;
+    const outward = direction * sign > 0;
+    const gap = (k: number) => direction * step(i+k);
+    // A repeated boundary belongs to two different octave positions.
+    if (gap(0) >= 3 && gap(1) >= 3 && Math.abs(gap(0) + gap(1) - 12) <= 1 &&
+        (step(i-1) === 0 || step(i+2) === 0 || gap(0) + gap(1) === 12)) {
+      const middle = (outward ? gap(0) : gap(1)) >= 6 ? 3 : 2;
+      suggest(i, outward ? [1,middle,5] : [5,middle,1]);
+      i++; // The peak can also begin the descending octave.
+      continue;
+    }
+    if (i+3 >= poses.length || !fast(i+2)) continue;
+    const span = gap(0) + gap(1) + gap(2);
+    if (span >= 12 && span <= 24 && [0,1,2].every(k => gap(k) >= 3 && gap(k) <= 9)) {
+      const marked = attacks.slice(i, i+4).map(a => a.finger).join('');
+      const compatible = outward ? /^12[34]5$/.test(marked) : /^5[34]21$/.test(marked);
+      if (compatible) suggest(i, Array.from(marked, Number));
+      else suggest(i, outward ? [1,2,gap(2) <= 3 ? 4 : 3,5] : [5,gap(0) <= 3 ? 4 : 3,2,1]);
+      i += 3;
+      continue;
+    }
+    // Five-finger exercise returning through the same three middle keys.
+    if (i+7 < poses.length && [0,1,2,3].every(k => gap(k) >= 1 && gap(k) <= 4) &&
+        [1,2,3].every(k => pitch(i+4+k) === pitch(i+4-k)) &&
+        [3,4,5,6].every(k => fast(i+k)) && direction * (pitch(i+4) - n.midi) <= 10) {
+      suggest(i, outward ? [1,2,3,4,5,4,3,2] : [5,4,3,2,1,2,3,4]);
+      if (i + 9 === poses.length && Math.abs(step(i+7)) <= 5) suggest(i+8, [step(i+7) * sign > 0 ? 5 : 1]);
+      i += 7;
+    }
+  }
+  return hints;
+}
+
+
 interface HandRig {
   poses: HandPose[];
   poseIndex: number;
@@ -2462,25 +2557,38 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       }
     }
 
-    // Outweigh generic black-key and travel costs, below the 900 point
-    // infeasible finger-spacing penalty and the 1200 point octave penalty.
-    const substitutionCost = concertFingering ? 480 : 0.65;
+    // Separate simultaneous attacks from legato overlaps with the prior note.
+    const attackIndex = poses.map(p => {
+      const index = p.notes.findIndex(n => Math.abs(n.startBeat - p.beat) < 1e-6);
+      return p.notes.some((n,j) => j !== index && Math.abs(n.startBeat - p.beat) < 1e-6) ? -1 : index;
+    });
+    const hints = phraseFingers(poses, attackIndex, rig.sign, song.bpm);
     let otherCursor = 0;
     for (let pi = 0; pi < poses.length; pi++) {
       const pose = poses[pi];
       const notes = pose.notes;
+      const hint = notes.map(n => Math.abs(n.startBeat - pose.beat) < 1e-6 ? hints.get(n.id) : undefined);
+      const phrase = hint.some(Boolean);
       let otherHandMaxMidi = -Infinity;
       let otherHandMinMidi = Infinity;
       let hasOtherHandNear = false;
+      let crossedHold = false;
       if (otherPoses && otherPoses.length > 0) {
         while (otherCursor < otherPoses.length && otherPoses[otherCursor].beat + 4 < pose.beat) {
           otherCursor++;
         }
         for (let oi = otherCursor; oi < otherPoses.length; oi++) {
           const op = otherPoses[oi];
-          if (op.beat > pose.beat + 1e-6) break;
+          if (op.beat > pose.beat + 1e-6) {
+            // A long note held above the other hand's incoming line needs a
+            // long finger to clear the black-key walls at the back of the key.
+            if (notes.length !== 1 || notes[0].durationBeats < 1 || op.beat >= notes[0].release) break;
+            crossedHold = op.notes.some(n => (n.midi - notes[0].midi) * rig.sign > 0);
+            if (crossedHold) break;
+            continue;
+          }
           for (const on of op.notes) {
-            if (on.release >= pose.beat - 0.15) {
+            if (phrase ? on.release > pose.beat : on.release >= pose.beat - 0.15) {
               if (on.midi > otherHandMaxMidi) otherHandMaxMidi = on.midi;
               if (on.midi < otherHandMinMidi) otherHandMinMidi = on.midi;
               hasOtherHandNear = true;
@@ -2512,8 +2620,14 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           pose.beat - n.startBeat <= ROLLED_CHORD_MAX_SPREAD_BEATS + 1e-6 &&
           n.release - pose.beat >= ROLLED_CHORD_MIN_OVERLAP_BEATS &&
           (!k || (n.midi - notes[k - 1].midi >= 3 && n.midi - notes[k - 1].midi <= 4)));
+      const single = notes.length === 1 && prev?.notes.length === 1;
+      const from = prev ? attackIndex[pi-1] : -1;
+      const to = attackIndex[pi];
+      const jump = from >= 0 && to >= 0 ? (notes[to].midi - prev!.notes[from].midi) * rig.sign : 0;
+      const leap = (single && Math.abs(jump) >= 7) || (notes.length === 1 && poses[pi+1]?.notes.length === 1 &&
+        Math.abs(poses[pi+1].notes[0].midi - notes[0].midi) >= 7);
       for (const fingers of FINGERINGS[rig.hand][notes.length]) {
-        let spanSoftPenalty = 0;
+        let spanSoftPenalty = crossedHold && fingers[0] === 1 ? 38 : 0;
         if (rolledTriad) {
           // A complete fifth outweighs the cost of repositioning from the previous phrase.
           spanSoftPenalty += 20 * (4 - Math.abs(fingers[2] - fingers[0]));
@@ -2561,6 +2675,13 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         if (notes.length === 2) {
           const loF = fingers[0] < fingers[1] ? fingers[0] : fingers[1];
           const hiF = fingers[0] > fingers[1] ? fingers[0] : fingers[1];
+          // Avoid converging middle joints at the black-key wall. Prefer
+          // the short thumb or little finger for the staggered semitone.
+          const whiteInside = !getCachedKeySpec(notes[rig.sign === 1 ? 0 : 1].midi).isBlack;
+          if (spanSemitones === 1 && whiteInside && getCachedKeySpec(notes[rig.sign === 1 ? 1 : 0].midi).isBlack &&
+              (loF === 2 || loF === 3)) spanSoftPenalty += 260;
+          if (spanSemitones === 2 && whiteInside && isTightRollStep &&
+              notes.every(n => n.durationBeats <= 0.08) && hiF === 3) spanSoftPenalty += 55;
           if (spanSemitones >= 2 && spanSemitones <= 5 && loF === 1 && hiF === 5) {
             // Small interval (2-5 semitones) should not use outer 1-5 when 1-3 / 1-4 / 2-5 fits naturally
             spanSoftPenalty += allowFlexibleBridge ? 60 : 180;
@@ -2571,18 +2692,14 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           }
         }
         if (notes.length === 1 || (notes.length === 2 && spanSemitones <= 5)) {
-          const isSingleBassOrTrebleLeap =
-            notes.length === 1 &&
-            ((prev && Math.abs(notes[0].midi - prev.notes[0].midi) >= 8) ||
-              (pi + 1 < poses.length && Math.abs(poses[pi + 1].notes[0].midi - notes[0].midi) >= 8));
           for (let j = 0; j < notes.length; j++) {
             if (!getCachedKeySpec(notes[j].midi).isBlack) continue;
             if (fingers[j] === 1) {
               // Avoid thumb on black keys in single-note or narrow 2-note phrases (e.g. C#4+E4 -> 2-4)
-              spanSoftPenalty += notes.length === 1 ? 14 : 26;
+              spanSoftPenalty += leap || hint[j] === 1 ? 2 : notes.length === 1 ? 14 : 26;
             } else if (fingers[j] === 5) {
               // Prefer 2/3/4 over pinky on black keys in narrow phrases unless justified by a wide leap
-              spanSoftPenalty += isSingleBassOrTrebleLeap ? 2 : notes.length === 1 ? 4 : 6;
+              spanSoftPenalty += leap || hint[j] === 5 ? 2 : notes.length === 1 ? 4 : 6;
             }
           }
         }
@@ -2595,6 +2712,8 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
           const gapSemi = isRight
             ? innerNote.midi - otherHandMaxMidi
             : otherHandMinMidi - innerNote.midi;
+          if (gapSemi < -1 && notes.length === 1 && innerFinger === 1 && getCachedKeySpec(innerNote.midi).isBlack)
+            spanSoftPenalty += 18;
           if (gapSemi >= -1 && gapSemi <= 9) {
             const prox = Math.max(0, (10 - gapSemi) / 10);
             const innerIdle = innerFinger - 1;
@@ -2661,7 +2780,14 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
         let shape = spanSoftPenalty;
         for (let j = 0; j < notes.length; j++) {
           const reach = (xs[j] - x - FINGER_SPREAD_X[fingers[j]] * rig.sign * pose.spread) / WHITE_KEY_PITCH;
-          shape += reach * reach + (fingers[j] === notes[j].finger ? 0 : substitutionCost);
+          const marked = notes[j].finger;
+          shape += reach * reach;
+          if (hint[j] && fingers[j] !== hint[j]) shape += 64;
+          if (marked && fingers[j] !== marked) {
+            const supported = hint[j] === marked || (!phrase && leap && (marked === 1 || marked === 5));
+            // Edited phrases outrank travel, below reach and octave constraints.
+            shape += concertFingering ? 480 : supported ? 16 : 0.65;
+          }
         }
         const option: Choice = { fingers, x, cost: prev ? Infinity : shape };
         if (prev) {
@@ -2676,6 +2802,11 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
               const f = old.fingers[k];
               if (notes.every((m, j) => {
                 const gap = (xs[j] - keyX) * rig.sign / WHITE_KEY_PITCH;
+                // Passing the thumb under (or a long finger over) repositions
+                // the hand between attacks. Never cross through a held key.
+                if (single && n.release <= pose.beat + 1e-6 && Math.abs(jump) <= 5 &&
+                    ((jump > 0 && fingers[j] === 1 && (f === 3 || f === 4)) ||
+                     (jump < 0 && f === 1 && (fingers[j] === 3 || fingers[j] === 4)))) return true;
                 return Math.sign(m.midi - n.midi) === Math.sign(fingers[j] - f) * rig.sign &&
                   gap <= (REACH_MAX[fingers[j]] - REACH_MIN[f]) * MAX_PALM_SPREAD_X &&
                   gap >= (REACH_MIN[fingers[j]] - REACH_MAX[f]) * MAX_PALM_SPREAD_X;
@@ -2685,6 +2816,15 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
               }
             }
             if (!legato) penalty += 8;
+            if (Math.abs(jump) >= 5 && pose.beat - prev.beat <= 0.6) {
+              const inner = jump > 0 ? old.fingers[from] : fingers[to];
+              const outer = jump > 0 ? fingers[to] : old.fingers[from];
+              if (inner >= outer) penalty += 165;
+              if (Math.abs(jump) >= 7) {
+                penalty += 4 * (Math.max(0, inner - 2) + Math.max(0, 4 - outer));
+                if (Math.abs(jump) >= 12) penalty += (inner - 1 + 5 - outer) * 6;
+              }
+            }
             for (let j = 0; j < notes.length; j++) {
               for (let k = 0; k < prev.notes.length; k++) {
                 const sameKey = notes[j].midi === prev.notes[k].midi;
@@ -2698,7 +2838,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
                         : 240;
                     penalty += tightWeight;
                   } else {
-                    penalty += 6;
+                    penalty += hint[j] ? 0 : 6;
                   }
                 }
                 if (!sameKey && sameFinger) penalty += 5;
@@ -4198,7 +4338,25 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       }
     }
 
-    if (cur.worstPen > bestPen + 1e-5) {
+    // A clamped joint may not follow the wall normal. Search the remaining
+    // white-key width at the candidate depths before accepting a collision.
+    if (bestPen > 0.0114) {
+      if (!allowApronJump) candZs.push(BLACK_KEY_FRONT_Z + rZ + 0.02);
+      for (const z of candZs) {
+        for (const fraction of [0, 0.5, -0.5, 1, -1]) {
+          const x = specX + fraction * maxShiftX;
+          solveAt(x, z);
+          cur = measureAll();
+          if (cur.worstPen < bestPen) {
+            bestPen = cur.worstPen;
+            bestX = x;
+            bestZ = z;
+            if (bestPen <= 0.0114) return;
+          }
+        }
+      }
+    }
+    if (bestPen > 5 || cur.worstPen > bestPen + 1e-5) {
       solveAt(bestX, bestZ);
     }
   }
