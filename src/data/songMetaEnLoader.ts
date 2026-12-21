@@ -191,6 +191,11 @@ const KNOWN_COMPOSER_EN: Readonly<Record<string, string>> = {
   '比莉·艾利什': 'Billie Eilish',
   '柳爽': 'Liu Shuang',
   '劳尔·迪·布拉西奥': 'Raúl di Blasio',
+  '多梅尼科·斯卡拉蒂': 'Domenico Scarlatti',
+  '斯卡拉蒂': 'Domenico Scarlatti',
+  '拉莫': 'Jean-Philippe Rameau',
+  '让-菲利普·拉莫': 'Jean-Philippe Rameau',
+  '亨德尔': 'George Frideric Handel',
 };
 
 const CJK_RE = /[\u4e00-\u9fff]/;

@@ -8,17 +8,17 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1436 首** 曲目（5 首内置启蒙乐曲 + 1431 份独立 JSON 乐谱）：
+当前版本共收录 **1517 首** 曲目（5 首内置启蒙乐曲 + 1512 份独立 JSON 乐谱）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
 | 启蒙音乐（Beginner） | 115 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 13 首 + `hsdllcw/everyonepiano-music-database` 53 首 + `EndeavorYen/Rexiano` 13 首 + `HOAI-droid/Pianooo` 10 首 + Mutopia Project 9 首 |
 | 练习曲（Etude） | 420 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor` + `wwelder/fur-elise` + `kimyir111/PPP` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` |
-| 古典音乐（Classical） | 366 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 134 首 + Mutopia Project 4 首 + `hsdllcw/everyonepiano-music-database` 14 首 + `humdrum-tools/bach-wtc` 92 乐章 |
+| 古典音乐（Classical） | 447 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 178 首 + Mutopia Project 17 首 + `hsdllcw/everyonepiano-music-database` 14 首 + `humdrum-tools/bach-wtc` 92 乐章 + `pl-wnifc/humdrum-chopin-first-editions` + `craigsapp` Humdrum `**kern` 24 首 |
 | 现代钢琴（Modern Piano） | 56 | `musetrainer/library` 4 首 + 石进、理查德·克莱德曼、李闰珉、鲁多维科·艾奥迪、劳尔·迪·布拉西奥、林海、神秘园、喜多郎、DJ Okawari、班得瑞、坂本龙一独奏曲等 52 首（`everyonepiano-music-database` + `lucasnfe/adl-piano-midi` + `Lynri-Watts/midi-model-fork`） |
 | 影视原声（OST） | 108 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database`（含《不能说的秘密》《海上钢琴师》《你的名字。》《言叶之庭》《爱乐之城》等原生钢琴影视动漫配乐） |
 | 华语与欧美流行（Pop） | 371 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 154 首 + `quangvu16/Piano-Led` 6 首 + `lucasnfe/adl-piano-midi` 6 首 |
-| **合计** | **1436** | **内置 5 首 + `public/scores/*.json` 1431 份** |
+| **合计** | **1517** | **内置 5 首 + `public/scores/*.json` 1512 份** |
 
 ---
 
@@ -138,6 +138,14 @@
   - **《少年钢琴曲集》Op. 68（新增 15 首，20/43）**：No. 3–7、9、11、13、14、16、18、25、26、32、36，源自 [Mutopia Project](https://www.mutopiaproject.org/) 公有领域 MIDI。
 - **柴可夫斯基（Pyotr Ilyich Tchaikovsky，新增 3 首）**：
   - **《儿童钢琴曲集》Op. 39（新增 3 首，3/24）**：No. 1《晨祷》、No. 5《木偶兵进行曲》、No. 16《古法国歌曲》，源自 [Mutopia Project](https://www.mutopiaproject.org/) 公有领域 MIDI（与 `EndeavorYen/Rexiano` 收录版本同源）。
+
+### 巴洛克至印象派古典巨匠名作扩充（`pdClassicalMastersCatalog.ts`，新增 81 首）
+
+- **独立分片文件**：`public/scores/cls-pd-*.json`、`src/data/catalog/pdClassicalMastersCatalog.ts`、`src/data/songDetailsPdClassicalMasters.ts`、`src/data/songMetaEnPdClassicalMasters.ts`
+- **公版来源与作曲家明细（共 81 首非巴赫、非肖邦名家代表作，剔除与既有曲库重复的 7 首）**：
+  - [`craigsapp/mozart-piano-sonatas`](https://github.com/craigsapp/mozart-piano-sonatas)、[`beethoven-piano-sonatas`](https://github.com/craigsapp/beethoven-piano-sonatas)、[`scarlatti-keyboard-sonatas`](https://github.com/craigsapp/scarlatti-keyboard-sonatas)、[`joplin`](https://github.com/craigsapp/joplin)（Humdrum `**kern` 权威公版，24 首）：莫扎特奏鸣曲 K. 310 I–III、K. 330 II、K. 331 II、K. 332 II–III、K. 333 II–III（9 首）；贝多芬《田园》Op. 28 I、《暴风雨》Op. 31 No. 2 I–III、Op. 79 I（5 首）；斯卡拉蒂键盘奏鸣曲 K. 1、K. 25、K. 60、K. 113、K. 491、K. 502（6 首）；乔普林拉格泰姆与圆舞曲《轻松赢家》《菠萝拉格》《贝瑟娜》《慰藉》（4 首）。
+  - **Mutopia Project**（经 `HOAI-droid/Pianooo` 收录公有领域版本，13 首）：莫扎特《d 小调幻想曲 K. 397》、K. 457 I；贝多芬奏鸣曲 Op. 49 No. 1 & 2 全套；李斯特《安慰曲第三首》；勃拉姆斯《降 A 大调圆舞曲 Op. 39 No. 15》；门德尔松《威尼斯船歌 Op. 30 No. 6》；格里格《在山魔王的宫殿里》《奥丝之死》《册页 Op. 12 No. 7》；亨德尔《欢庆》HWV 351；拉莫《铃鼓舞曲》。
+  - [`cheriell/ClassicalPianoMIDI-dataset`](https://github.com/cheriell/ClassicalPianoMIDI-dataset)（`piano-midi.de`，44 首）：贝多芬（Op. 10 No. 1 II、Op. 22 II–IV、Op. 53 II、Op. 81a II、Op. 90 II）、舒伯特（即兴曲 Op. 142 No. 1/4 齐套、《音乐瞬间》Op. 94 No. 1/2/4/5/6 齐套、奏鸣曲 D. 960 II–IV、D. 784 I–II）、李斯特《匈牙利狂想曲第九号》、德彪西《儿童乐园》No. 2/4/5（6/6 齐套）、拉赫玛尼诺夫（Op. 32 No. 1、《音画练习曲》Op. 33 No. 5/6/8）、海顿奏鸣曲（Hob. XVI:33 II–III、35 II–III、40 I、43 I）、勃拉姆斯 Op. 116 No. 5–6、门德尔松《无词歌》5 首、格里格抒情小品 2 首、拉威尔《夜之幽灵：绞刑架》。
 
 ---
 

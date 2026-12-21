@@ -10,6 +10,7 @@ import { SONG_META_EN_PD_BURG_CZERNY } from './songMetaEnPdBurgCzerny';
 import { SONG_META_EN_PD_BEYER_HANON } from './songMetaEnPdBeyerHanon';
 import { SONG_META_EN_PD_BEGINNER_WORLD } from './songMetaEnPdBeginnerWorld';
 import { SONG_META_EN_MODERN_POP_EXPAND } from './songMetaEnModernPopExpand';
+import { SONG_META_EN_PD_CLASSICAL_MASTERS } from './songMetaEnPdClassicalMasters';
 
 /**
  * Consolidated pure-English metadata map covering every song in the catalog.
@@ -26,6 +27,7 @@ const sources = {
   ...SONG_META_EN_PD_BEYER_HANON,
   ...SONG_META_EN_PD_BEGINNER_WORLD,
   ...SONG_META_EN_MODERN_POP_EXPAND,
+  ...SONG_META_EN_PD_CLASSICAL_MASTERS,
 };
 
 export const SONG_META_EN: SongEnglishMetaMap = Object.fromEntries(
