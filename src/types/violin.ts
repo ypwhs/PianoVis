@@ -22,7 +22,11 @@ export type ViolinArticulation =
   | 'pizzicato'
   | 'marcato'
   | 'tremolo';
-export type ViolinCameraPreset = 'stage' | 'fingerboard' | 'bowing' | 'overhead';
+export type ViolinCameraPreset =
+  | 'third-person'
+  | 'first-person'
+  | 'fingerboard'
+  | 'bowing';
 export type ViolinVisualMode = 'stage' | 'sheet';
 export type ViolinCategory =
   | 'beginner'
@@ -122,7 +126,7 @@ export const DEFAULT_VIOLIN_SETTINGS: ViolinVisualizerSettings = {
   showDynamics: true,
   metronomeEnabled: false,
   solfegeSystem: 'fixed',
-  cameraPreset: 'stage',
+  cameraPreset: 'third-person',
   highwaySpeed: 1.0,
   volume: 0.85,
   reverbMix: 0.28,

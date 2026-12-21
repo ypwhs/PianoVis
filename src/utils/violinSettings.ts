@@ -9,11 +9,24 @@ export const VIOLIN_SETTINGS_STORAGE_KEY = 'pianovis.violin.settings.v1';
 
 const VALID_MODES = new Set<ViolinVisualMode>(['stage', 'sheet']);
 const VALID_CAMERA_PRESETS = new Set<ViolinCameraPreset>([
-  'stage',
+  'third-person',
+  'first-person',
   'fingerboard',
   'bowing',
-  'overhead',
 ]);
+
+function normalizeCameraPreset(
+  raw: unknown,
+  fallback: ViolinCameraPreset,
+): ViolinCameraPreset {
+  if (typeof raw !== 'string') return fallback;
+  if (raw === 'stage') return 'third-person';
+  if (raw === 'overhead') return 'fingerboard';
+  if (VALID_CAMERA_PRESETS.has(raw as ViolinCameraPreset)) {
+    return raw as ViolinCameraPreset;
+  }
+  return fallback;
+}
 
 function clampNumber(
   value: unknown,
@@ -39,9 +52,10 @@ export function applyViolinSettingsPatch(
     next.mode = VALID_MODES.has(patch.mode) ? patch.mode : prev.mode;
   }
   if (patch.cameraPreset !== undefined) {
-    next.cameraPreset = VALID_CAMERA_PRESETS.has(patch.cameraPreset)
-      ? patch.cameraPreset
-      : prev.cameraPreset;
+    next.cameraPreset = normalizeCameraPreset(
+      patch.cameraPreset,
+      prev.cameraPreset,
+    );
   }
   if (patch.solfegeSystem !== undefined) {
     next.solfegeSystem =
@@ -93,10 +107,10 @@ export function loadViolinSettings(): ViolinVisualizerSettings {
       parsed.mode && VALID_MODES.has(parsed.mode)
         ? parsed.mode
         : DEFAULT_VIOLIN_SETTINGS.mode;
-    const cameraPreset: ViolinCameraPreset =
-      parsed.cameraPreset && VALID_CAMERA_PRESETS.has(parsed.cameraPreset)
-        ? parsed.cameraPreset
-        : DEFAULT_VIOLIN_SETTINGS.cameraPreset;
+    const cameraPreset: ViolinCameraPreset = normalizeCameraPreset(
+      parsed.cameraPreset,
+      DEFAULT_VIOLIN_SETTINGS.cameraPreset,
+    );
     const solfegeSystem: 'fixed' | 'movable' =
       parsed.solfegeSystem === 'movable' ? 'movable' : 'fixed';
 

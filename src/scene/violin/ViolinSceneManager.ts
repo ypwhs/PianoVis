@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { PlaybackSnapshot } from '../../types/piano';
 import type {
   ManualViolinNote,
@@ -14,13 +15,13 @@ import { ViolinBow3D } from './ViolinBow3D';
 import { ViolinGeometry3D, clamp } from './ViolinGeometry3D';
 import { ViolinHighway3D } from './ViolinHighway3D';
 
-const USER_ZOOM_MIN = 0.45;
-const USER_ZOOM_MAX = 1.9;
+const USER_ZOOM_MIN = 0.42;
+const USER_ZOOM_MAX = 2.0;
 const USER_PAN_X_LIMIT = 4.2;
 const USER_PAN_Z_LIMIT = 4.8;
-const CAMERA_PITCH_MIN = 0.08;
-const CAMERA_PITCH_MAX = 1.54;
-const CAMERA_DIST_MIN = 1.6;
+const CAMERA_PITCH_MIN = 0.06;
+const CAMERA_PITCH_MAX = 1.52;
+const CAMERA_DIST_MIN = 1.4;
 const CAMERA_DIST_MAX = 18.0;
 
 interface ActivePointerNote {
@@ -37,7 +38,11 @@ export class ViolinSceneManager {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene: THREE.Scene;
   private readonly camera: THREE.PerspectiveCamera;
+  private readonly pmremGenerator: THREE.PMREMGenerator;
+  private readonly envRT: THREE.WebGLRenderTarget;
 
+  /** Holds violin, bow, and on-fingerboard anticipation cues in ergonomic playing posture. */
+  private readonly instrumentRoot = new THREE.Group();
   private readonly violin: ViolinGeometry3D;
   private readonly bow: ViolinBow3D;
   private readonly highway: ViolinHighway3D;
@@ -76,20 +81,21 @@ export class ViolinSceneManager {
   private lastHeight = 0;
   private lastDpr = 0;
   private currentTheme: 'dark' | 'light' = 'dark';
-  private keyLightBaseIntensity = 2.35;
+  private keyLightBaseIntensity = 2.25;
 
   // Camera framing & smooth preset transition state
   private lastCameraPreset: ViolinCameraPreset | '' = '';
   private lastMode = '';
+  private lastShowNoteHighway: boolean | null = null;
   private cameraTargetDirty = true;
   private cameraSettled = false;
   private cameraInitialized = false;
-  private baseCamPos = new THREE.Vector3(2.8, 3.6, 4.4);
-  private baseLookAt = new THREE.Vector3(0.0, 0.45, -0.2);
-  private currentCamPos = new THREE.Vector3(2.8, 3.6, 4.4);
-  private currentLookAt = new THREE.Vector3(0.0, 0.45, -0.2);
-  private targetCamPos = new THREE.Vector3(2.8, 3.6, 4.4);
-  private targetLookAt = new THREE.Vector3(0.0, 0.45, -0.2);
+  private baseCamPos = new THREE.Vector3(3.35, 3.45, 4.35);
+  private baseLookAt = new THREE.Vector3(0.0, 0.52, -0.05);
+  private currentCamPos = new THREE.Vector3(3.35, 3.45, 4.35);
+  private currentLookAt = new THREE.Vector3(0.0, 0.52, -0.05);
+  private targetCamPos = new THREE.Vector3(3.35, 3.45, 4.35);
+  private targetLookAt = new THREE.Vector3(0.0, 0.52, -0.05);
 
   // User orbit/pan/zoom offsets
   private targetUserZoom = 1.0;
@@ -149,7 +155,7 @@ export class ViolinSceneManager {
 
     this.renderer.setPixelRatio(initDpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.08;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -161,25 +167,32 @@ export class ViolinSceneManager {
     this.renderer.setSize(initW, initH, false);
     container.appendChild(this.renderer.domElement);
 
-    // Scene & midnight concert hall backdrop
+    // Scene & refined concert hall backdrop
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x0a0d16);
-    this.scene.fog = new THREE.FogExp2(0x0a0d16, 0.032);
+    this.scene.fog = new THREE.FogExp2(0x0a0d16, 0.026);
 
-    this.camera = new THREE.PerspectiveCamera(38, initW / initH, 0.08, 60);
+    // PBR Studio Environment map via PMREMGenerator + RoomEnvironment for rich varnish reflections
+    this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+    const roomEnv = new RoomEnvironment();
+    this.envRT = this.pmremGenerator.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
+    this.scene.environment = this.envRT.texture;
+
+    this.camera = new THREE.PerspectiveCamera(36, initW / initH, 0.08, 60);
     this.camera.position.copy(this.currentCamPos);
     this.camera.lookAt(this.currentLookAt);
 
     // Studio lighting rig with soft shadow casting
-    this.hemiLight = new THREE.HemisphereLight(0xdbe8ff, 0x3b2c20, 1.05);
+    this.hemiLight = new THREE.HemisphereLight(0xe2ecff, 0x38281c, 0.85);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xfff1d6, this.keyLightBaseIntensity);
-    this.keyLight.position.set(3.4, 7.2, 4.6);
+    this.keyLight = new THREE.DirectionalLight(0xfff2da, this.keyLightBaseIntensity);
+    this.keyLight.position.set(3.6, 7.6, 4.8);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 1.0;
-    this.keyLight.shadow.camera.far = 20;
+    this.keyLight.shadow.camera.far = 22;
     this.keyLight.shadow.camera.left = -5.5;
     this.keyLight.shadow.camera.right = 5.5;
     this.keyLight.shadow.camera.top = 5.5;
@@ -187,24 +200,25 @@ export class ViolinSceneManager {
     this.keyLight.shadow.bias = -0.0005;
     this.scene.add(this.keyLight);
 
-    this.rimLight = new THREE.DirectionalLight(0x93c5fd, 1.38);
-    this.rimLight.position.set(-4.6, 4.4, -5.2);
+    this.rimLight = new THREE.DirectionalLight(0x93c5fd, 1.32);
+    this.rimLight.position.set(-4.8, 4.6, -5.0);
     this.scene.add(this.rimLight);
 
-    this.fillLight = new THREE.DirectionalLight(0xfde68a, 0.58);
-    this.fillLight.position.set(-3.2, 2.6, 3.8);
+    this.fillLight = new THREE.DirectionalLight(0xfde68a, 0.55);
+    this.fillLight.position.set(-3.4, 2.8, 4.0);
     this.scene.add(this.fillLight);
 
-    // Subtle matte concert stage plinth beneath the violin to catch soft shadows
-    this.stageGeo = new THREE.CircleGeometry(7.2, 64);
+    // Refined matte concert stage floor catching soft shadows
+    this.stageGeo = new THREE.CircleGeometry(9.0, 64);
     this.stageGeo.rotateX(-Math.PI / 2);
     this.stageMat = new THREE.MeshStandardMaterial({
-      color: 0x0f1524,
-      roughness: 0.84,
-      metalness: 0.08,
+      color: 0x0e1320,
+      roughness: 0.86,
+      metalness: 0.06,
+      envMapIntensity: 0.45,
     });
     this.stageMesh = new THREE.Mesh(this.stageGeo, this.stageMat);
-    this.stageMesh.position.set(0, -0.34, 0.1);
+    this.stageMesh.position.set(0, -0.35, 0.1);
     this.stageMesh.receiveShadow = true;
     this.scene.add(this.stageMesh);
 
@@ -212,12 +226,20 @@ export class ViolinSceneManager {
       16,
       Math.max(1, this.renderer.capabilities.getMaxAnisotropy() || 4),
     );
-    this.violin = new ViolinGeometry3D(maxAnisotropy);
-    this.bow = new ViolinBow3D(maxAnisotropy);
-    this.highway = new ViolinHighway3D(maxAnisotropy);
-    this.scene.add(this.violin.group, this.bow.group, this.highway.group);
+    const onModelLoaded = () => this.requestRender();
 
-    // Initialize default camera preset immediately
+    // Ergonomic violin playing posture: gently elevated and tilted like a held concert instrument
+    this.instrumentRoot.name = 'ViolinInstrumentRoot';
+    this.instrumentRoot.position.set(0, 0.48, 0);
+    this.instrumentRoot.rotation.set(0.06, 0, -0.10);
+
+    this.violin = new ViolinGeometry3D(maxAnisotropy, onModelLoaded);
+    this.bow = new ViolinBow3D(maxAnisotropy, onModelLoaded);
+    this.highway = new ViolinHighway3D(maxAnisotropy);
+    this.instrumentRoot.add(this.violin.group, this.bow.group, this.highway.group);
+    this.scene.add(this.instrumentRoot);
+
+    // Initialize default camera preset ('third-person') immediately
     this.updateCameraTargets(DEFAULT_VIOLIN_SETTINGS);
     this.currentCamPos.copy(this.targetCamPos);
     this.currentLookAt.copy(this.targetLookAt);
@@ -346,35 +368,35 @@ export class ViolinSceneManager {
     if (theme === 'light') {
       bg.setHex(0xe9edf5);
       fog.color.setHex(0xe9edf5);
-      fog.density = 0.022;
-      this.stageMat.color.setHex(0xdce3ef);
+      fog.density = 0.018;
+      this.stageMat.color.setHex(0xdde4f0);
       this.stageMat.roughness = 0.9;
       this.hemiLight.color.setHex(0xffffff);
       this.hemiLight.groundColor.setHex(0xcbd5e1);
-      this.hemiLight.intensity = 1.28;
-      this.keyLightBaseIntensity = 2.15;
-      this.keyLight.color.setHex(0xfff8eb);
+      this.hemiLight.intensity = 1.15;
+      this.keyLightBaseIntensity = 2.05;
+      this.keyLight.color.setHex(0xfff9ee);
       this.keyLight.intensity = this.keyLightBaseIntensity;
       this.rimLight.color.setHex(0xdbeafe);
-      this.rimLight.intensity = 1.15;
-      this.fillLight.intensity = 0.45;
-      this.renderer.toneMappingExposure = 1.06;
+      this.rimLight.intensity = 1.05;
+      this.fillLight.intensity = 0.42;
+      this.renderer.toneMappingExposure = 1.02;
     } else {
       bg.setHex(0x0a0d16);
       fog.color.setHex(0x0a0d16);
-      fog.density = 0.032;
-      this.stageMat.color.setHex(0x0f1524);
-      this.stageMat.roughness = 0.84;
-      this.hemiLight.color.setHex(0xdbe8ff);
-      this.hemiLight.groundColor.setHex(0x3b2c20);
-      this.hemiLight.intensity = 1.05;
-      this.keyLightBaseIntensity = 2.35;
-      this.keyLight.color.setHex(0xfff1d6);
+      fog.density = 0.026;
+      this.stageMat.color.setHex(0x0e1320);
+      this.stageMat.roughness = 0.86;
+      this.hemiLight.color.setHex(0xe2ecff);
+      this.hemiLight.groundColor.setHex(0x38281c);
+      this.hemiLight.intensity = 0.85;
+      this.keyLightBaseIntensity = 2.25;
+      this.keyLight.color.setHex(0xfff2da);
       this.keyLight.intensity = this.keyLightBaseIntensity;
       this.rimLight.color.setHex(0x93c5fd);
-      this.rimLight.intensity = 1.38;
-      this.fillLight.intensity = 0.58;
-      this.renderer.toneMappingExposure = 1.12;
+      this.rimLight.intensity = 1.32;
+      this.fillLight.intensity = 0.55;
+      this.renderer.toneMappingExposure = 1.08;
     }
 
     this.violin.setTheme(theme);
@@ -399,7 +421,6 @@ export class ViolinSceneManager {
 
     if (plans !== this.lastPlansRef) {
       this.lastPlansRef = plans;
-      // Ensure chronological ordering for fast highway lookahead scanning
       let sorted = true;
       for (let i = 1; i < plans.length; i++) {
         if (plans[i].startBeat < plans[i - 1].startBeat) {
@@ -414,12 +435,14 @@ export class ViolinSceneManager {
 
     if (
       settings.cameraPreset !== this.lastCameraPreset ||
-      settings.mode !== this.lastMode
+      settings.mode !== this.lastMode ||
+      settings.showNoteHighway !== this.lastShowNoteHighway
     ) {
       const presetChanged =
         this.lastCameraPreset !== '' && settings.cameraPreset !== this.lastCameraPreset;
       this.lastCameraPreset = settings.cameraPreset;
       this.lastMode = settings.mode;
+      this.lastShowNoteHighway = settings.showNoteHighway;
       if (presetChanged) {
         this.resetUserCamera();
       } else {
@@ -570,25 +593,30 @@ export class ViolinSceneManager {
 
   private updateCameraTargets(settings: ViolinVisualizerSettings): void {
     const aspect = Math.max(0.55, this.camera.aspect);
-    // Slightly pull back on narrow/portrait viewports so violin + bow stay framed
-    const narrowScale = aspect < 1.25 ? 1 + (1.25 - aspect) * 0.58 : 1.0;
+    const narrowScale = aspect < 1.25 ? 1 + (1.25 - aspect) * 0.56 : 1.0;
+    const ribbonVisible = settings.mode === 'stage' && settings.showNoteHighway;
 
-    if (settings.cameraPreset === 'fingerboard') {
-      // Intimate view along the ebony fingerboard & left-hand position guide
-      this.baseCamPos.set(1.25 * narrowScale, 2.35 * narrowScale, 1.55 * narrowScale);
-      this.baseLookAt.set(0.0, 0.42, -1.05);
+    if (settings.cameraPreset === 'first-person') {
+      // Authentic standing violinist's-eye POV ~22 cm above chinrest: unobstructed view down the
+      // entire fingerboard, G/D/A/E labels, anticipation rings & scroll with bow gliding below
+      this.baseCamPos.set(-0.30 * narrowScale, 2.88 * narrowScale, 3.22 * narrowScale);
+      this.baseLookAt.set(0.02, ribbonVisible ? 0.24 : 0.36, -0.58);
+    } else if (settings.cameraPreset === 'fingerboard') {
+      // Close-up ergonomic view of positions 1–7 and string crossings
+      this.baseCamPos.set(1.65 * narrowScale, 2.28 * narrowScale, 1.35 * narrowScale);
+      this.baseLookAt.set(0.0, ribbonVisible ? 0.42 : 0.56, -0.78);
     } else if (settings.cameraPreset === 'bowing') {
-      // Close-up on bridge, f-holes, bow hair contact point & string angles
-      this.baseCamPos.set(1.85 * narrowScale, 1.85 * narrowScale, 2.85 * narrowScale);
-      this.baseLookAt.set(0.0, 0.56, 0.78);
-    } else if (settings.cameraPreset === 'overhead') {
-      // Clean top-down bird's-eye view aligned with strings & note highway
-      this.baseCamPos.set(0.0, 7.6 * narrowScale, 0.85);
-      this.baseLookAt.set(0.0, 0.35, -0.35);
+      // Close-up side-front view of bridge, sounding point, bow plane tilt & frog-to-tip stroke
+      this.baseCamPos.set(2.15 * narrowScale, 1.98 * narrowScale, 2.95 * narrowScale);
+      this.baseLookAt.set(0.0, ribbonVisible ? 0.64 : 0.78, 1.05);
     } else {
-      // 'stage': hero 3/4 concert stage perspective showing full violin, bow & highway
-      this.baseCamPos.set(2.95 * narrowScale, 3.65 * narrowScale, 4.45 * narrowScale);
-      this.baseLookAt.set(0.0, 0.52, -0.25);
+      // 'third-person' (default): cinematic 3/4 concert audience view clearing bottom ribbon
+      this.baseCamPos.set(
+        (ribbonVisible ? 3.72 : 3.45) * narrowScale,
+        (ribbonVisible ? 3.88 : 3.55) * narrowScale,
+        (ribbonVisible ? 4.92 : 4.55) * narrowScale,
+      );
+      this.baseLookAt.set(0.0, ribbonVisible ? 0.14 : 0.46, ribbonVisible ? 0.14 : 0.05);
     }
 
     this.applyUserCameraOffsets();
@@ -656,7 +684,6 @@ export class ViolinSceneManager {
       if (this.twoFingerGestureActive) return;
     }
 
-    // Right-drag, middle-drag, or Shift + Left-drag pans camera
     if (
       e.pointerType !== 'touch' &&
       (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey))
@@ -677,7 +704,6 @@ export class ViolinSceneManager {
 
     if (e.button !== 0 && e.pointerType !== 'touch') return;
 
-    // Click/touch directly on fingerboard strings plays notes without triggering orbit
     const hit = this.hitTestFingerboard(e);
     if (hit) {
       try {
@@ -694,7 +720,6 @@ export class ViolinSceneManager {
       return;
     }
 
-    // Left-drag / single-finger drag on empty space orbits 360° freely
     this.cameraDragMode = 'orbit';
     this.cameraDragPointerId = e.pointerId;
     this.lastDragX = e.clientX;
@@ -757,7 +782,6 @@ export class ViolinSceneManager {
       return;
     }
 
-    // Active fingerboard slide/glissando
     const prev = this.activePointers.get(e.pointerId);
     if (!prev) return;
     const hit = this.hitTestFingerboard(e);
@@ -884,7 +908,6 @@ export class ViolinSceneManager {
       settings,
     );
 
-    // Damped user camera offsets
     const userRate = 1 - Math.exp(-dt / 0.09);
     let userMoving = false;
     if (Math.abs(this.targetUserZoom - this.currentUserZoom) > 1e-4) {
@@ -954,9 +977,8 @@ export class ViolinSceneManager {
       }
     }
 
-    // Subtle concert key-light warmth pulse with active voice density
     const activeVoices = activePlans.length + this.latestManualNotes.length;
-    const targetLight = this.keyLightBaseIntensity - 0.1 + Math.min(0.4, activeVoices * 0.14);
+    const targetLight = this.keyLightBaseIntensity - 0.1 + Math.min(0.36, activeVoices * 0.12);
     const lightDiff = targetLight - this.keyLight.intensity;
     let lightAnimating = false;
     if (Math.abs(lightDiff) > 0.002) {
@@ -1018,6 +1040,9 @@ export class ViolinSceneManager {
     this.highway.dispose();
     this.stageGeo.dispose();
     this.stageMat.dispose();
+    this.scene.environment = null;
+    this.envRT.dispose();
+    this.pmremGenerator.dispose();
     this.scene.clear();
 
     this.latestSnapshot = null;
