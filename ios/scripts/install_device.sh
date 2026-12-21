@@ -10,11 +10,25 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 DEVICE_ID="00008160-00026D0C2630000A"
 SKIP_EXPORT=0
+CONFIGURATION="Debug"
 
 for arg in "$@"; do
-  if [[ "$arg" == "--skip-export" ]]; then
-    SKIP_EXPORT=1
-  fi
+  case "$arg" in
+    --skip-export)
+      SKIP_EXPORT=1
+      ;;
+    --release)
+      CONFIGURATION="Release"
+      ;;
+    --debug)
+      CONFIGURATION="Debug"
+      ;;
+    *)
+      echo "[install_device] Unknown argument: $arg" >&2
+      echo "Usage: $0 [--skip-export] [--release|--debug]" >&2
+      exit 1
+      ;;
+  esac
 done
 
 cd "$REPO_ROOT"
@@ -28,11 +42,11 @@ elif [[ ! -f "ios/PianoVis.xcodeproj/project.pbxproj" ]]; then
   python3 ios/scripts/generate_xcodeproj.py
 fi
 
-echo "[install_device] Building PianoVis for physical iOS device..."
+echo "[install_device] Building PianoVis ($CONFIGURATION) for physical iOS device..."
 xcodebuild \
   -project ios/PianoVis.xcodeproj \
   -scheme PianoVis \
-  -configuration Debug \
+  -configuration "$CONFIGURATION" \
   -sdk iphoneos \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath ios/build/DerivedDataDevice \
@@ -40,7 +54,7 @@ xcodebuild \
   -allowProvisioningUpdates \
   build
 
-APP_PATH="ios/build/DerivedDataDevice/Build/Products/Debug-iphoneos/PianoVis.app"
+APP_PATH="ios/build/DerivedDataDevice/Build/Products/${CONFIGURATION}-iphoneos/PianoVis.app"
 echo "[install_device] Installing $APP_PATH onto $DEVICE_ID..."
 xcrun devicectl device install app --device "$DEVICE_ID" "$APP_PATH"
 echo "[install_device] Done."

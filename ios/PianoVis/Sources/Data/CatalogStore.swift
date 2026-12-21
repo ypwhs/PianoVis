@@ -44,31 +44,28 @@ public final class CatalogStore: ObservableObject {
 
     public func loadIfNeeded() {
         guard !isLoaded else { return }
-        guard let rootURL = Self.nativeDataRootURL() else {
-            loadError = "NativeData resource folder not found in bundle."
-            return
-        }
+        let database = SongDatabase.shared
 
-        let catalogURL = rootURL.appendingPathComponent("catalog.json")
         do {
-            let data = try Data(contentsOf: catalogURL, options: .mappedIfSafe)
-            let decoder = JSONDecoder()
-            let decoded = try decoder.decode([SongCatalogEntry].self, from: data)
+            let decoded = try database.loadAllCatalogEntries()
             installEntries(decoded)
         } catch {
-            loadError = "Failed to load catalog.json: \(error.localizedDescription)"
+            loadError = "Failed to load catalog from pianovis.sqlite: \(error.localizedDescription)"
             return
         }
 
-        let previewURL = rootURL.appendingPathComponent("song-previews.v1.bin")
-        if FileManager.default.fileExists(atPath: previewURL.path) {
-            do {
-                previewPack = try SongPreviewPack(url: previewURL)
-            } catch {
+        do {
+            if let previewData = try database.loadAssetData(key: SongDatabase.previewsAssetKey),
+               !previewData.isEmpty {
+                previewPack = try SongPreviewPack(data: previewData)
+            } else {
                 previewPack = nil
             }
+        } catch {
+            previewPack = nil
         }
 
+        loadError = nil
         isLoaded = true
     }
 

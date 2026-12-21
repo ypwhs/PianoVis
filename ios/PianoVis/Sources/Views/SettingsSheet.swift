@@ -6,6 +6,7 @@ struct SettingsSheet: View {
 
     @ObservedObject var appVM: AppViewModel
     @ObservedObject var audioEngine: PianoAudioEngine
+    var onResetCamera: (() -> Void)? = nil
 
     private var isEnglish: Bool { appVM.isEnglish }
     private var settings: VisualizerSettings { appVM.settings }
@@ -44,25 +45,71 @@ struct SettingsSheet: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(theme.textPrimary)
 
-                Picker("", selection: Binding(
-                    get: { settings.cameraPreset },
-                    set: { next in
-                        HapticsManager.selection()
-                        appVM.updateSettings { $0.cameraPreset = next }
-                    }
-                )) {
+                HStack(spacing: 4) {
                     ForEach(CameraPreset.allCases, id: \.self) { preset in
-                        Text(cameraLabel(preset)).tag(preset)
+                        let selected = settings.cameraPreset == preset
+                        Button {
+                            HapticsManager.selection()
+                            appVM.updateSettings { $0.cameraPreset = preset }
+                            onResetCamera?()
+                        } label: {
+                            Text(cameraLabel(preset))
+                                .font(.system(size: 13, weight: selected ? .bold : .medium))
+                                .foregroundColor(selected ? Color(hex: 0x0A0C12) : theme.textSecondary)
+                                .lineLimit(1)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 32)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .fill(selected ? theme.goldBright : Color.clear)
+                                )
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
-                .pickerStyle(.segmented)
+                .padding(3)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(theme.isDark ? Color.black.opacity(0.36) : Color.black.opacity(0.06))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(theme.borderHairline, lineWidth: 0.8)
+                )
+
+                if let onResetCamera {
+                    Button {
+                        HapticsManager.selection()
+                        onResetCamera()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.counterclockwise")
+                                .font(.system(size: 11.5, weight: .semibold))
+                            Text(isEnglish ? "Reset Default View" : "恢复默认视角")
+                                .font(.system(size: 12, weight: .semibold))
+                        }
+                        .foregroundColor(theme.gold)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 30)
+                        .background(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(theme.goldSoft.opacity(0.75))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .strokeBorder(theme.borderGold.opacity(0.7), lineWidth: 0.8)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             Divider().overlay(theme.borderSubtle)
 
             toggleRow(
                 title: isEnglish ? "Translucent Hands" : "半透明演奏手模",
-                subtitle: isEnglish ? "Articulated crystal fingers following fingering" : "显示 25 骨骼半透明水晶手部指法演示",
+                subtitle: isEnglish ? "Display translucent crystal hands for fingering" : "显示半透明水晶手部指法演示",
                 isOn: Binding(
                     get: { settings.showHands },
                     set: { v in appVM.updateSettings { $0.showHands = v } }

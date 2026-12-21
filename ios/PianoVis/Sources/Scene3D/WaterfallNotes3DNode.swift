@@ -78,7 +78,24 @@ final class WaterfallNotes3DNode: SCNNode {
 
     float pvBaseAlpha = pvAlphaParams.x;
     float pvVisAlpha = pvAlphaParams.y;
-    float3 pvDissolved = mix(pvHorizonCol, pvLit, pvBaseAlpha * pvHorizonFade);
+    float pvExposure = pvAlphaParams.z;
+
+    float3 pvC = max(pvLit, float3(0.0)) * (pvExposure / 0.6);
+    float3 pvV = float3(
+        dot(float3(0.59719, 0.35458, 0.04823), pvC),
+        dot(float3(0.07600, 0.90834, 0.01566), pvC),
+        dot(float3(0.02840, 0.13383, 0.83777), pvC)
+    );
+    float3 pvA = pvV * (pvV + 0.0245786) - 0.000090537;
+    float3 pvB = pvV * (0.983729 * pvV + 0.4329510) + 0.238081;
+    float3 pvR = pvA / pvB;
+    float3 pvMapped = clamp(float3(
+        dot(float3( 1.60475, -0.53108, -0.07367), pvR),
+        dot(float3(-0.10208,  1.10813, -0.00605), pvR),
+        dot(float3(-0.00327, -0.07276,  1.07602), pvR)
+    ), 0.0, 1.0);
+
+    float3 pvDissolved = mix(pvHorizonCol, pvMapped, pvBaseAlpha * pvHorizonFade);
     _output.color = float4(pvDissolved * pvVisAlpha, pvVisAlpha);
     """
 
@@ -333,8 +350,9 @@ final class WaterfallNotes3DNode: SCNNode {
                 NSValue(scnVector4: SCNVector4(distFromStrike, barLength, vel, isActive ? 1.0 : 0.0)),
                 forKey: "pvBarParams"
             )
+            let barExposure: Float = isDarkTheme ? 1.15 : 1.08
             mat.setValue(
-                NSValue(scnVector4: SCNVector4(baseAlpha, currentOpacity, 0.0, 0.0)),
+                NSValue(scnVector4: SCNVector4(baseAlpha, currentOpacity, barExposure, 0.0)),
                 forKey: "pvAlphaParams"
             )
 
@@ -342,10 +360,12 @@ final class WaterfallNotes3DNode: SCNNode {
             if horizonFade > 0.22 && usedTips < Self.barPoolSize {
                 let tipOpacity = (isActive ? 0.98 : (0.45 + vel * 0.25)) * horizonFade
                 if tipOpacity > 0.025 {
+                    let tipLength = min(0.11, barLength * 0.92)
+                    let tipCenterZ = -distFromStrike - min(0.06, barLength * 0.5)
                     let tipNode = tipNodes[usedTips]
                     tipNode.isHidden = false
-                    tipNode.simdPosition = SIMD3<Float>(spec.x, baseY + barHeight + 0.008, -distFromStrike - 0.06)
-                    tipNode.simdScale = SIMD3<Float>(barWidth * 0.94, 0.11, 1.0)
+                    tipNode.simdPosition = SIMD3<Float>(spec.x, baseY + barHeight + 0.008, tipCenterZ)
+                    tipNode.simdScale = SIMD3<Float>(barWidth * 0.827, tipLength, 1.0)
                     let tipMat = tipMaterials[usedTips]
                     if tipHandAssigned[usedTips] != handTag {
                         tipMat.multiply.contents = handTag == 1
@@ -727,12 +747,13 @@ final class WaterfallNotes3DNode: SCNNode {
             let na = SIMD3<Float>(smoothA.x, smoothA.y, 0.0)
             let nc = SIMD3<Float>(smoothC.x, smoothC.y, 0.0)
 
-            // Front z = 0 (zFrac = 0), Back z = -1 (zFrac = 1)
+            // Front z = 0 (zFrac = 0), Back z = -1 (zFrac = 1).
+            // Wind CCW from exterior (a_front -> a_back -> c_back -> c_front) so geometric normal points outward.
             appendQuad(
                 p0: SIMD3<Float>(a.x, a.y, 0.0), n0: na, uv0: SIMD2<Float>(a.y, 0.0),
-                p1: SIMD3<Float>(c.x, c.y, 0.0), n1: nc, uv1: SIMD2<Float>(c.y, 0.0),
+                p1: SIMD3<Float>(a.x, a.y, -1.0), n1: na, uv1: SIMD2<Float>(a.y, 1.0),
                 p2: SIMD3<Float>(c.x, c.y, -1.0), n2: nc, uv2: SIMD2<Float>(c.y, 1.0),
-                p3: SIMD3<Float>(a.x, a.y, -1.0), n3: na, uv3: SIMD2<Float>(a.y, 1.0)
+                p3: SIMD3<Float>(c.x, c.y, 0.0), n3: nc, uv3: SIMD2<Float>(c.y, 0.0)
             )
         }
 
@@ -807,7 +828,7 @@ final class WaterfallNotes3DNode: SCNNode {
             mat.blendMode = .alpha
             mat.shaderModifiers = [.fragment: Self.barFragmentModifier]
             mat.setValue(NSValue(scnVector4: SCNVector4(0, 1, 0.72, 0)), forKey: "pvBarParams")
-            mat.setValue(NSValue(scnVector4: SCNVector4(0.9, 1.0, 0, 0)), forKey: "pvAlphaParams")
+            mat.setValue(NSValue(scnVector4: SCNVector4(0.9, 1.0, 1.15, 0)), forKey: "pvAlphaParams")
             mat.setValue(defaultBase, forKey: "pvBaseCol")
             mat.setValue(defaultBright, forKey: "pvBrightCol")
             mat.setValue(horizonVal, forKey: "pvHorizonCol")
@@ -1085,7 +1106,7 @@ final class WaterfallNotes3DNode: SCNNode {
 
         let isRight = hand == .right
         let heightPx: CGFloat = 128
-        let fontSize: CGFloat = text.count <= 1 ? 68 : (text.count <= 2 ? 56 : 46)
+        let fontSize: CGFloat = text.count <= 1 ? 68 : (text.count <= 2 ? 56 : 48)
         let font = UIFont.systemFont(ofSize: fontSize, weight: .heavy)
         let attrs: [NSAttributedString.Key: Any] = [
             .font: font,

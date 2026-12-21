@@ -53,8 +53,8 @@ final class LoadedHandRig {
                 : SIMD3<Float>(0.729, 0.902, 0.992) // #bae6fd ice-cyan
         } else {
             rimSrgb = isRight
-                ? SIMD3<Float>(0.851, 0.467, 0.024) // #d97706 warm amber-gold for light backdrop
-                : SIMD3<Float>(0.008, 0.518, 0.780) // #0284c7 rich cerulean-cyan for light backdrop
+                ? SIMD3<Float>(0.984, 0.827, 0.412) // #fbd369 luminous warm gold for light stage
+                : SIMD3<Float>(0.549, 0.851, 0.988) // #8cd9fc luminous sky-cyan for light stage
         }
         let rimLin = PianoStageMetrics.srgbToLinear(rimSrgb)
         glassMaterial.setValue(
@@ -62,8 +62,12 @@ final class LoadedHandRig {
             forKey: "pvRimColor"
         )
         glassMaterial.setValue(
-            NSNumber(value: Float(isDark ? 0.14 : 0.18)),
+            NSNumber(value: Float(0.42)),
             forKey: "pvInteriorAlpha"
+        )
+        glassMaterial.setValue(
+            NSNumber(value: Float(isDark ? 1.15 : 1.08)),
+            forKey: "pvExposure"
         )
     }
 }
@@ -117,9 +121,8 @@ enum GLBHandLoader {
     // MARK: - Crystal Fresnel Glass Material (Metal Shading Language)
 
     /// Creates PianoVis's signature Crystal Fresnel Glass material using SceneKit's Metal
-    /// fragment shader modifier. Ultra-clear palm interior (~0.13-0.16 alpha) keeps white-key
-    /// labels razor-sharp underneath while grazing Fresnel contours gleam crisply in
-    /// champagne-gold (RH) or ice-cyan (LH) and wrist cuffs feather invisibly.
+    /// fragment shader modifier matching Web `TranslucentHands3D.ts` (0.42 interior alpha,
+    /// Fresnel rim sheen, wrist cuff dissolve, and ACES Filmic tone mapping before alpha premultiply).
     static func createCrystalGlassMaterial(hand: Hand, useBakedWristFade: Bool = true) -> SCNMaterial {
         let isRight = hand == .right
         let brightColor = isRight
@@ -142,7 +145,7 @@ enum GLBHandLoader {
         // generated in SceneKit's Metal pipeline so we can read baked wristFade from UV.x.
         material.diffuse.contents = solidTintImage(color: brightColor)
         material.emission.contents = baseColor
-        material.emission.intensity = 0.20
+        material.emission.intensity = 0.22
         material.specular.contents = specularColor
         material.shininess = 96.0
         material.isDoubleSided = false
@@ -159,6 +162,7 @@ enum GLBHandLoader {
         float pvOpacity;
         float pvRimBoost;
         float pvInteriorAlpha;
+        float pvExposure;
         float3 pvRimColor;
         #pragma transparent
         #pragma body
@@ -169,19 +173,34 @@ enum GLBHandLoader {
         float pvSqrt = sqrt(pvOm);
         float pvFresnel = pvOm * pvSqrt * sqrt(pvSqrt);
         float pvWristFade = \(wristFadeExpr);
-        float pvGlassAlpha = mix(pvInteriorAlpha, 0.92, pvFresnel) * pvOpacity * pvWristFade;
-        float3 pvRimGlow = pvRimColor * (1.42 + pvRimBoost * 0.72);
-        float3 pvBaseLit = mix(_output.color.rgb * 0.74, pvRimGlow, pvFresnel * 0.90);
+        float pvGlassAlpha = mix(pvInteriorAlpha, 0.96, pvFresnel) * pvOpacity * pvWristFade;
+        float3 pvRimGlow = pvRimColor * (1.28 + pvRimBoost * 0.68);
+        float3 pvBaseLit = mix(_output.color.rgb * 0.88, pvRimGlow, pvFresnel * 0.88);
         float pvF3 = pvFresnel * pvFresnel * pvFresnel;
-        float3 pvFinalRgb = pvBaseLit + pvRimColor * pvF3 * (0.50 + pvRimBoost * 0.48);
-        float pvFinalAlpha = clamp(pvGlassAlpha, 0.0, 0.94);
-        _output.color = float4(pvFinalRgb * pvFinalAlpha, pvFinalAlpha);
+        float3 pvFinalRgb = pvBaseLit + pvRimColor * pvF3 * (0.38 + pvRimBoost * 0.45);
+        float3 pvC = max(pvFinalRgb, float3(0.0)) * (pvExposure / 0.6);
+        float3 pvV = float3(
+            dot(float3(0.59719, 0.35458, 0.04823), pvC),
+            dot(float3(0.07600, 0.90834, 0.01566), pvC),
+            dot(float3(0.02840, 0.13383, 0.83777), pvC)
+        );
+        float3 pvA = pvV * (pvV + 0.0245786) - 0.000090537;
+        float3 pvB = pvV * (0.983729 * pvV + 0.4329510) + 0.238081;
+        float3 pvR = pvA / pvB;
+        float3 pvMapped = clamp(float3(
+            dot(float3( 1.60475, -0.53108, -0.07367), pvR),
+            dot(float3(-0.10208,  1.10813, -0.00605), pvR),
+            dot(float3(-0.00327, -0.07276,  1.07602), pvR)
+        ), 0.0, 1.0);
+        float pvFinalAlpha = clamp(pvGlassAlpha, 0.0, 0.97);
+        _output.color = float4(pvMapped * pvFinalAlpha, pvFinalAlpha);
         """
 
         material.shaderModifiers = [.fragment: fragmentModifier]
         material.setValue(NSNumber(value: Float(0.88)), forKey: "pvOpacity")
         material.setValue(NSNumber(value: Float(0.0)), forKey: "pvRimBoost")
-        material.setValue(NSNumber(value: Float(0.14)), forKey: "pvInteriorAlpha")
+        material.setValue(NSNumber(value: Float(0.42)), forKey: "pvInteriorAlpha")
+        material.setValue(NSNumber(value: Float(1.15)), forKey: "pvExposure")
         material.setValue(NSValue(scnVector3: SCNVector3(rimLin.x, rimLin.y, rimLin.z)), forKey: "pvRimColor")
         return material
     }

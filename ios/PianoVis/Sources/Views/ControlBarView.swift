@@ -86,24 +86,30 @@ struct ControlBarView: View {
         )
     }
 
+    private enum ControlDensity {
+        case regular
+        case portraitMedium
+        case compact
+    }
+
     var body: some View {
-        VStack(spacing: metrics.isCompactHeight ? 5 : 8) {
+        VStack(spacing: metrics.isCompactHeight ? 4 : 6) {
             waveformTimelineRow
 
-            switch metrics.layoutClass {
-            case .regularWide:
-                regularWideControlsRow
-            case .duoUnfolded:
-                duoUnfoldedControlsRows
-            case .compactLandscape:
+            if metrics.isWide {
+                tabletWideControlsRow
+            } else if metrics.isExpandedTwoRowConsole {
+                expandedTwoRowControls
+            } else if metrics.layoutClass == .compactLandscape {
                 compactLandscapeControlsRow
-            case .compactPortrait:
+            } else {
                 compactPortraitControlsRows
             }
         }
-        .padding(.horizontal, metrics.controlBarHorizontalPadding)
-        .padding(.top, metrics.controlBarVerticalPadding)
-        .padding(.bottom, max(5, metrics.controlBarVerticalPadding))
+        .padding(.leading, metrics.controlBarLeadingPadding)
+        .padding(.trailing, metrics.controlBarTrailingPadding)
+        .padding(.top, metrics.controlBarTopPadding)
+        .padding(.bottom, metrics.controlBarBottomPadding)
         .background(controlBarBackground)
         .overlay(alignment: .top) {
             Rectangle()
@@ -392,7 +398,7 @@ struct ControlBarView: View {
 
     // MARK: - Responsive Console Layouts
 
-    private var regularWideControlsRow: some View {
+    private var tabletWideControlsRow: some View {
         HStack(spacing: 10) {
             transportAndSpeedGroup(compact: false, showSlider: true, showBpmPill: true)
 
@@ -400,13 +406,13 @@ struct ControlBarView: View {
 
             trailingFadeScroll {
                 HStack(spacing: 8) {
-                    handModeSegmented(compact: false)
+                    handModeSegmented(density: .regular)
                     verticalSeparator
-                    noteBadgeSegmented(compact: false)
+                    noteBadgeSegmented(density: .regular)
                     verticalSeparator
-                    metronomeButton(compact: false)
-                    vocalSolfegeButton(compact: false)
-                    cameraPresetSegmented(compact: false)
+                    metronomeButton(density: .regular)
+                    vocalSolfegeButton(density: .regular)
+                    cameraPresetSegmented(density: .regular)
                 }
                 .padding(.vertical, 1)
             }
@@ -430,8 +436,8 @@ struct ControlBarView: View {
         }
     }
 
-    private var duoUnfoldedControlsRows: some View {
-        VStack(spacing: 7) {
+    private var expandedTwoRowControls: some View {
+        VStack(spacing: 6) {
             HStack(spacing: 8) {
                 transportAndSpeedGroup(
                     compact: false,
@@ -450,15 +456,15 @@ struct ControlBarView: View {
                 volumeControl(sliderWidth: metrics.size.width >= 740 ? 58 : 44, compact: false)
             }
 
-            trailingFadeScroll {
-                HStack(spacing: 8) {
-                    handModeSegmented(compact: false)
+            trailingFadeScroll(fadeWidth: 10) {
+                HStack(spacing: 7) {
+                    handModeSegmented(density: .regular)
                     verticalSeparator
-                    noteBadgeSegmented(compact: false)
+                    noteBadgeSegmented(density: .regular)
                     verticalSeparator
-                    metronomeButton(compact: false)
-                    vocalSolfegeButton(compact: false)
-                    cameraPresetSegmented(compact: false)
+                    metronomeButton(density: .regular)
+                    vocalSolfegeButton(density: .regular)
+                    cameraPresetSegmented(density: .regular)
                 }
                 .padding(.vertical, 1)
             }
@@ -466,25 +472,26 @@ struct ControlBarView: View {
     }
 
     private var compactLandscapeControlsRow: some View {
-        HStack(spacing: 6) {
-            transportButtons(playSize: 32, restartSize: 27)
+        HStack(spacing: 4) {
+            transportButtons(playSize: 29, restartSize: 24, spacing: 4)
 
-            trailingFadeScroll {
-                HStack(spacing: 5) {
+            trailingFadeScroll(fadeWidth: 6) {
+                HStack(spacing: 3.5) {
                     speedControlPill(
                         compact: true,
                         showSlider: true,
                         showBpmPill: false,
-                        sliderWidth: 42
+                        sliderWidth: 26
                     )
-                    handModeSegmented(compact: true)
-                    noteBadgeSegmented(compact: true)
-                    metronomeButton(compact: true)
-                    vocalSolfegeButton(compact: true)
-                    cameraPresetSegmented(compact: true)
-                    volumeControl(sliderWidth: 42, compact: true)
+                    handModeSegmented(density: .compact)
+                    noteBadgeSegmented(density: .compact)
+                    metronomeButton(density: .compact)
+                    vocalSolfegeButton(density: .compact)
+                    cameraPresetSegmented(density: .compact)
+                    volumeControl(sliderWidth: 28, compact: true)
                 }
                 .padding(.vertical, 1)
+                .padding(.trailing, 4)
             }
             .frame(maxWidth: .infinity)
 
@@ -501,14 +508,17 @@ struct ControlBarView: View {
     }
 
     private var compactPortraitControlsRows: some View {
-        VStack(spacing: 7) {
+        let density: ControlDensity = metrics.size.width < 415 ? .compact : .portraitMedium
+        let itemSpacing: CGFloat = density == .compact ? 4 : 5
+
+        return VStack(spacing: 6) {
             HStack(spacing: 6) {
-                transportButtons(playSize: 35, restartSize: 29)
+                transportButtons(playSize: 34, restartSize: 28)
                 speedControlPill(
                     compact: true,
                     showSlider: metrics.size.width >= 370,
                     showBpmPill: false,
-                    sliderWidth: metrics.size.width >= 410 ? 48 : 38
+                    sliderWidth: metrics.size.width >= 410 ? 48 : 36
                 )
                 Spacer(minLength: 2)
                 if settings.showPedal {
@@ -521,22 +531,26 @@ struct ControlBarView: View {
                 }
             }
 
-            trailingFadeScroll {
-                HStack(spacing: 6) {
-                    handModeSegmented(compact: false)
-                    noteBadgeSegmented(compact: false)
-                    metronomeButton(compact: false)
-                    vocalSolfegeButton(compact: false)
-                    cameraPresetSegmented(compact: false)
-                    volumeControl(sliderWidth: 54, compact: false)
+            trailingFadeScroll(fadeWidth: density == .compact ? 10 : 12) {
+                HStack(spacing: itemSpacing) {
+                    handModeSegmented(density: density)
+                    noteBadgeSegmented(density: density)
+                    metronomeButton(density: density)
+                    vocalSolfegeButton(density: density)
+                    verticalSeparator
+                    cameraPresetSegmented(density: density)
+                    volumeControl(sliderWidth: 48, compact: density == .compact)
                 }
                 .padding(.vertical, 1)
-                .padding(.trailing, 14)
+                .padding(.trailing, 12)
             }
         }
     }
 
-    private func trailingFadeScroll<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func trailingFadeScroll<Content: View>(
+        fadeWidth: CGFloat = 12,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             content()
         }
@@ -548,7 +562,7 @@ struct ControlBarView: View {
                     startPoint: .leading,
                     endPoint: .trailing
                 )
-                .frame(width: 14)
+                .frame(width: fadeWidth)
             }
         )
     }
@@ -568,8 +582,8 @@ struct ControlBarView: View {
         }
     }
 
-    private func transportButtons(playSize: CGFloat, restartSize: CGFloat) -> some View {
-        HStack(spacing: 5) {
+    private func transportButtons(playSize: CGFloat, restartSize: CGFloat, spacing: CGFloat = 5) -> some View {
+        HStack(spacing: spacing) {
             Button {
                 HapticsManager.light()
                 onTogglePlay()
@@ -620,15 +634,15 @@ struct ControlBarView: View {
         showBpmPill: Bool,
         sliderWidth: CGFloat
     ) -> some View {
-        HStack(spacing: compact ? 3.5 : 5) {
+        HStack(spacing: compact ? 2.5 : 5) {
             Button {
                 HapticsManager.selection()
                 stepTempo(delta: -0.1)
             } label: {
                 Image(systemName: "minus")
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.system(size: compact ? 9 : 9.5, weight: .bold))
                     .foregroundColor(theme.textSecondary)
-                    .frame(width: compact ? 20 : 22, height: compact ? 20 : 22)
+                    .frame(width: compact ? 18 : 22, height: compact ? 18 : 22)
                     .background(Circle().fill(theme.surfaceHover))
             }
             .buttonStyle(.plain)
@@ -649,9 +663,9 @@ struct ControlBarView: View {
                 stepTempo(delta: 0.1)
             } label: {
                 Image(systemName: "plus")
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.system(size: compact ? 9 : 9.5, weight: .bold))
                     .foregroundColor(theme.textSecondary)
-                    .frame(width: compact ? 20 : 22, height: compact ? 20 : 22)
+                    .frame(width: compact ? 18 : 22, height: compact ? 18 : 22)
                     .background(Circle().fill(theme.surfaceHover))
             }
             .buttonStyle(.plain)
@@ -672,7 +686,7 @@ struct ControlBarView: View {
                     .foregroundColor(isDefaultTempo ? theme.textMuted : theme.goldBright)
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, compact ? 5 : 6)
+                    .padding(.horizontal, compact ? 4 : 6)
                     .padding(.vertical, 2.5)
                     .background(
                         Capsule()
@@ -697,8 +711,8 @@ struct ControlBarView: View {
                     .background(Capsule().fill(theme.goldSoft.opacity(0.75)))
             }
         }
-        .padding(.horizontal, compact ? 5 : 8)
-        .frame(height: compact ? 30 : 34)
+        .padding(.horizontal, compact ? 4 : 8)
+        .frame(height: compact ? 29 : 34)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(theme.surfaceHover.opacity(0.55))
@@ -709,8 +723,12 @@ struct ControlBarView: View {
         )
     }
 
-    private func handModeSegmented(compact: Bool) -> some View {
-        HStack(spacing: 1.5) {
+    private func handModeSegmented(density: ControlDensity) -> some View {
+        let fontSize: CGFloat = density == .compact ? 10 : (density == .portraitMedium ? 11 : 11.5)
+        let hPad: CGFloat = density == .compact ? 4 : (density == .portraitMedium ? 7.5 : 8.5)
+        let itemHeight: CGFloat = density == .compact ? 24 : (density == .portraitMedium ? 26 : 28)
+
+        return HStack(spacing: density == .compact ? 1 : 1.5) {
             ForEach(HandPracticeMode.allCases, id: \.self) { mode in
                 let selected = settings.handMode == mode
                 Button {
@@ -718,12 +736,12 @@ struct ControlBarView: View {
                     onUpdateSettings { $0.handMode = mode }
                 } label: {
                     Text(handModeLabel(mode))
-                        .font(.system(size: compact ? 10 : 11.5, weight: selected ? .bold : .medium))
+                        .font(.system(size: fontSize, weight: selected ? .bold : .medium))
                         .foregroundColor(selected ? handModeActiveColor(mode) : theme.textSecondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .padding(.horizontal, compact ? 5.5 : 9)
-                        .frame(height: compact ? 24 : 28)
+                        .padding(.horizontal, hPad)
+                        .frame(height: itemHeight)
                         .background(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(selected ? handModeBgColor(mode) : Color.clear)
@@ -736,8 +754,12 @@ struct ControlBarView: View {
         .background(segmentedShell)
     }
 
-    private func noteBadgeSegmented(compact: Bool) -> some View {
-        HStack(spacing: 1.5) {
+    private func noteBadgeSegmented(density: ControlDensity) -> some View {
+        let fontSize: CGFloat = density == .compact ? 10 : (density == .portraitMedium ? 11 : 11.5)
+        let hPad: CGFloat = density == .compact ? 4 : (density == .portraitMedium ? 7 : 8)
+        let itemHeight: CGFloat = density == .compact ? 24 : (density == .portraitMedium ? 26 : 28)
+
+        return HStack(spacing: density == .compact ? 1 : 1.5) {
             ForEach(NoteBadgeMode.allCases, id: \.self) { mode in
                 let selected = settings.noteBadgeMode == mode
                 Button {
@@ -748,12 +770,12 @@ struct ControlBarView: View {
                     }
                 } label: {
                     Text(noteBadgeLabel(mode))
-                        .font(.system(size: compact ? 10 : 11.5, weight: selected ? .bold : .medium))
+                        .font(.system(size: fontSize, weight: selected ? .bold : .medium))
                         .foregroundColor(selected ? theme.goldBright : theme.textSecondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .padding(.horizontal, compact ? 5 : 8)
-                        .frame(height: compact ? 24 : 28)
+                        .padding(.horizontal, hPad)
+                        .frame(height: itemHeight)
                         .background(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(selected ? theme.goldSoft : Color.clear)
@@ -766,16 +788,20 @@ struct ControlBarView: View {
         .background(segmentedShell)
     }
 
-    private func metronomeButton(compact: Bool) -> some View {
+    private func metronomeButton(density: ControlDensity) -> some View {
         let active = settings.metronomeEnabled
+        let iconSize: CGFloat = density == .compact ? 11.5 : (density == .portraitMedium ? 13 : 14)
+        let buttonWidth: CGFloat = density == .compact ? 26 : (density == .portraitMedium ? 31 : 34)
+        let buttonHeight: CGFloat = density == .compact ? 29 : (density == .portraitMedium ? 31 : 34)
+
         return Button {
             HapticsManager.selection()
             onUpdateSettings { $0.metronomeEnabled.toggle() }
         } label: {
             Image(systemName: "metronome")
-                .font(.system(size: compact ? 12 : 14, weight: .semibold))
+                .font(.system(size: iconSize, weight: .semibold))
                 .foregroundColor(active ? theme.goldBright : theme.textSecondary)
-                .frame(width: compact ? 28 : 34, height: compact ? 29 : 34)
+                .frame(width: buttonWidth, height: buttonHeight)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .fill(active ? theme.goldSoft : theme.surfaceHover.opacity(0.7))
@@ -789,8 +815,13 @@ struct ControlBarView: View {
         .accessibilityLabel(isEnglish ? "Metronome" : "节拍器")
     }
 
-    private func vocalSolfegeButton(compact: Bool) -> some View {
+    private func vocalSolfegeButton(density: ControlDensity) -> some View {
         let active = settings.vocalSolfegeMode != .off
+        let iconSize: CGFloat = density == .compact ? 10 : (density == .portraitMedium ? 11.5 : 12)
+        let fontSize: CGFloat = density == .compact ? 10 : (density == .portraitMedium ? 11 : 11.5)
+        let hPad: CGFloat = density == .compact ? 4.5 : (density == .portraitMedium ? 8 : 9)
+        let buttonHeight: CGFloat = density == .compact ? 29 : (density == .portraitMedium ? 31 : 34)
+
         return Button {
             HapticsManager.selection()
             onUpdateSettings {
@@ -801,17 +832,17 @@ struct ControlBarView: View {
                 }
             }
         } label: {
-            HStack(spacing: 3.5) {
+            HStack(spacing: density == .compact ? 2.5 : 3.5) {
                 Image(systemName: active ? "mic.fill" : "mic")
-                    .font(.system(size: compact ? 10.5 : 12, weight: .semibold))
+                    .font(.system(size: iconSize, weight: .semibold))
                 Text(isEnglish ? "Vocal" : "唱名")
-                    .font(.system(size: compact ? 10 : 11.5, weight: .semibold))
+                    .font(.system(size: fontSize, weight: .semibold))
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundColor(active ? theme.goldBright : theme.textSecondary)
-            .padding(.horizontal, compact ? 6.5 : 9)
-            .frame(height: compact ? 29 : 34)
+            .padding(.horizontal, hPad)
+            .frame(height: buttonHeight)
             .background(
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(active ? theme.goldSoft : theme.surfaceHover.opacity(0.7))
@@ -825,13 +856,26 @@ struct ControlBarView: View {
         .accessibilityLabel(isEnglish ? "Vocal Solfege" : "人声唱名")
     }
 
-    private func cameraPresetSegmented(compact: Bool) -> some View {
-        HStack(spacing: 1.5) {
-            Image(systemName: "video")
-                .font(.system(size: compact ? 10 : 11.5, weight: .semibold))
-                .foregroundColor(theme.textMuted)
-                .padding(.leading, compact ? 4 : 5)
-                .padding(.trailing, compact ? 1.5 : 3)
+    private func cameraPresetSegmented(density: ControlDensity) -> some View {
+        let iconSize: CGFloat = density == .compact ? 9.5 : (density == .portraitMedium ? 11 : 11.5)
+        let iconWidth: CGFloat = density == .compact ? 18 : (density == .portraitMedium ? 22 : 24)
+        let fontSize: CGFloat = density == .compact ? 9.5 : (density == .portraitMedium ? 11 : 11.5)
+        let hPad: CGFloat = density == .compact ? 3.5 : (density == .portraitMedium ? 7 : 8)
+        let itemHeight: CGFloat = density == .compact ? 24 : (density == .portraitMedium ? 26 : 28)
+
+        return HStack(spacing: 1) {
+            Button {
+                HapticsManager.selection()
+                onResetCamera()
+            } label: {
+                Image(systemName: "video")
+                    .font(.system(size: iconSize, weight: .semibold))
+                    .foregroundColor(theme.textMuted)
+                    .frame(width: iconWidth, height: itemHeight)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(isEnglish ? "Reset Camera View" : "恢复默认视角")
 
             ForEach(CameraPreset.allCases, id: \.self) { preset in
                 let selected = settings.cameraPreset == preset
@@ -841,16 +885,17 @@ struct ControlBarView: View {
                     onResetCamera()
                 } label: {
                     Text(cameraPresetLabel(preset))
-                        .font(.system(size: compact ? 10 : 11.5, weight: selected ? .bold : .medium))
+                        .font(.system(size: fontSize, weight: selected ? .bold : .medium))
                         .foregroundColor(selected ? theme.goldBright : theme.textSecondary)
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
-                        .padding(.horizontal, compact ? 5 : 8)
-                        .frame(height: compact ? 24 : 28)
+                        .padding(.horizontal, hPad)
+                        .frame(height: itemHeight)
                         .background(
                             RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(selected ? theme.goldSoft : Color.clear)
                         )
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -860,15 +905,15 @@ struct ControlBarView: View {
     }
 
     private func volumeControl(sliderWidth: CGFloat, compact: Bool) -> some View {
-        HStack(spacing: 4) {
+        HStack(spacing: compact ? 3 : 4) {
             Button {
                 HapticsManager.selection()
                 toggleMute()
             } label: {
                 Image(systemName: settings.volume > 0.01 ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                    .font(.system(size: compact ? 11.5 : 13, weight: .semibold))
+                    .font(.system(size: compact ? 11 : 13, weight: .semibold))
                     .foregroundColor(settings.volume > 0.01 ? theme.textSecondary : theme.rose)
-                    .frame(width: compact ? 24 : 28, height: compact ? 24 : 28)
+                    .frame(width: compact ? 22 : 28, height: compact ? 22 : 28)
                     .background(
                         RoundedRectangle(cornerRadius: 7, style: .continuous)
                             .fill(theme.surfaceHover.opacity(0.7))
@@ -885,7 +930,7 @@ struct ControlBarView: View {
             )
             .frame(width: sliderWidth, height: compact ? 22 : 24)
         }
-        .padding(.horizontal, 5)
+        .padding(.horizontal, compact ? 4 : 5)
         .frame(height: compact ? 29 : 34)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)

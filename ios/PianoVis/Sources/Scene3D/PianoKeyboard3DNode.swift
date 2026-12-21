@@ -315,6 +315,27 @@ final class PianoKeyboard3DNode: SCNNode {
 
     private static let ripplePoolSize: Int = 36
 
+    private static let floorFragmentModifier = """
+    #pragma arguments
+    float3 pvFloorBase;
+    float3 pvFloorSpec;
+    float pvFloorShininess;
+    #pragma body
+    float3 pvN = normalize(_surface.normal);
+    float3 pvView = normalize(_surface.view);
+    float3 pvKeyDir = normalize((scn_frame.viewTransform * float4(0.2007, 0.8027, 0.5619, 0.0)).xyz);
+    float3 pvHalf = normalize(pvKeyDir + pvView);
+    float pvNh = max(dot(pvN, pvHalf), 0.0001);
+    float pvSpec = pow(pvNh, pvFloorShininess) * 0.38;
+    float3 pvCol = clamp(pvFloorBase + pvFloorSpec * pvSpec, 0.0, 1.0);
+    _output.color = float4(pvCol, 1.0);
+    """
+
+    private static let darkFloorBaseLin = PianoStageMetrics.srgbToLinear(SIMD3<Float>(0.036, 0.048, 0.082))
+    private static let darkFloorSpecLin = PianoStageMetrics.srgbToLinear(SIMD3<Float>(0.141, 0.188, 0.271))  // #243045
+    private static let lightFloorBaseLin = PianoStageMetrics.srgbToLinear(SIMD3<Float>(0.863, 0.886, 0.925)) // #dce2ec
+    private static let lightFloorSpecLin = PianoStageMetrics.srgbToLinear(SIMD3<Float>(0.973, 0.980, 0.988)) // #f8fafc
+
     private var keyEntries: [KeyEntry] = []
     private var keyByMidi: [KeyEntry?] = Array(repeating: nil, count: 128)
     private var keyDipByMidi: [Float] = Array(repeating: 0, count: 128)
@@ -364,9 +385,15 @@ final class PianoKeyboard3DNode: SCNNode {
 
             matteInnerMat.diffuse.contents = UIColor(red: 0.086, green: 0.114, blue: 0.169, alpha: 1.0) // #161d2b
 
-            floorMat.diffuse.contents = UIColor(red: 0.036, green: 0.052, blue: 0.094, alpha: 1.0)
-            floorMat.specular.contents = UIColor(red: 0.141, green: 0.188, blue: 0.271, alpha: 1.0) // #243045
-            floorMat.shininess = 44.0
+            floorMat.setValue(
+                NSValue(scnVector3: SCNVector3(Self.darkFloorBaseLin.x, Self.darkFloorBaseLin.y, Self.darkFloorBaseLin.z)),
+                forKey: "pvFloorBase"
+            )
+            floorMat.setValue(
+                NSValue(scnVector3: SCNVector3(Self.darkFloorSpecLin.x, Self.darkFloorSpecLin.y, Self.darkFloorSpecLin.z)),
+                forKey: "pvFloorSpec"
+            )
+            floorMat.setValue(NSNumber(value: Float(44.0)), forKey: "pvFloorShininess")
 
             damperGlowMaterial.blendMode = .add
         } else {
@@ -378,9 +405,15 @@ final class PianoKeyboard3DNode: SCNNode {
 
             matteInnerMat.diffuse.contents = UIColor(red: 0.110, green: 0.141, blue: 0.204, alpha: 1.0) // #1c2434
 
-            floorMat.diffuse.contents = UIColor(red: 0.878, green: 0.902, blue: 0.941, alpha: 1.0) // #e0e6f0
-            floorMat.specular.contents = UIColor(red: 0.973, green: 0.980, blue: 0.988, alpha: 1.0) // #f8fafc
-            floorMat.shininess = 26.0
+            floorMat.setValue(
+                NSValue(scnVector3: SCNVector3(Self.lightFloorBaseLin.x, Self.lightFloorBaseLin.y, Self.lightFloorBaseLin.z)),
+                forKey: "pvFloorBase"
+            )
+            floorMat.setValue(
+                NSValue(scnVector3: SCNVector3(Self.lightFloorSpecLin.x, Self.lightFloorSpecLin.y, Self.lightFloorSpecLin.z)),
+                forKey: "pvFloorSpec"
+            )
+            floorMat.setValue(NSNumber(value: Float(26.0)), forKey: "pvFloorShininess")
 
             damperGlowMaterial.blendMode = .alpha
         }
@@ -706,7 +739,9 @@ final class PianoKeyboard3DNode: SCNNode {
 
         ebonyMat.lightingModel = .phong
         matteInnerMat.lightingModel = .lambert
-        floorMat.lightingModel = .phong
+        floorMat.lightingModel = .constant
+        floorMat.diffuse.contents = UIColor.white
+        floorMat.shaderModifiers = [.fragment: Self.floorFragmentModifier]
 
         let feltMat = SCNMaterial()
         feltMat.lightingModel = .lambert

@@ -67,7 +67,8 @@ public final class PlaybackEngine: ObservableObject {
     private var nextPedalTransitionIndex: Int = 0
     private var lastMetronomeGridIndex: Int? = nil
     private var scorePedalActive: Bool = false
-    private var lastDispatchedPedal: Bool = false
+    private var lastDispatchedScorePedal: Bool = false
+    private var lastDispatchedManualPedal: Bool = false
 
     private var displayLink: CADisplayLink? = nil
     private let beatEps: Double = 1e-6
@@ -85,7 +86,8 @@ public final class PlaybackEngine: ObservableObject {
         stopPlaybackLoopOnly()
         PianoAudioEngine.shared.stopAll()
         PianoAudioEngine.shared.stopSolfege()
-        PianoAudioEngine.shared.setSustainPedal(manualPedalActive)
+        PianoAudioEngine.shared.setScorePedal(false)
+        PianoAudioEngine.shared.setManualPedal(manualPedalActive)
 
         let sortedNotes = song.notes.sorted { lhs, rhs in
             if lhs.startBeat != rhs.startBeat {
@@ -118,7 +120,8 @@ public final class PlaybackEngine: ObservableObject {
         self.currentBeat = 0
         self.anchorBeat = 0
         self.scorePedalActive = false
-        self.lastDispatchedPedal = manualPedalActive
+        self.lastDispatchedScorePedal = false
+        self.lastDispatchedManualPedal = manualPedalActive
         resetPlaybackCursors(toBeat: 0)
 
         liveState.songId = normalizedSong.id
@@ -268,7 +271,8 @@ public final class PlaybackEngine: ObservableObject {
         guard manualPedalActive != active else { return }
         manualPedalActive = active
         liveState.manualPedal = active
-        dispatchPedalIfNeeded(force: true)
+        lastDispatchedManualPedal = active
+        PianoAudioEngine.shared.setManualPedal(active)
         updateLiveFrameState(atBeat: currentBeat)
         publishSnapshot(force: true)
     }
@@ -296,7 +300,7 @@ public final class PlaybackEngine: ObservableObject {
         let proxy = DisplayLinkProxy(owner: self)
         let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.handleFrame(_:)))
         if #available(iOS 15.0, *) {
-            link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
         }
         link.add(to: .main, forMode: .common)
         displayLink = link
@@ -695,10 +699,14 @@ public final class PlaybackEngine: ObservableObject {
     }
 
     private func dispatchPedalIfNeeded(force: Bool) {
-        let effective = (settings.showPedal && scorePedalActive) || manualPedalActive
-        if force || effective != lastDispatchedPedal {
-            lastDispatchedPedal = effective
-            PianoAudioEngine.shared.setSustainPedal(effective)
+        let scoreEffective = isPlaying && settings.showPedal && scorePedalActive
+        if force || scoreEffective != lastDispatchedScorePedal {
+            lastDispatchedScorePedal = scoreEffective
+            PianoAudioEngine.shared.setScorePedal(scoreEffective)
+        }
+        if force || manualPedalActive != lastDispatchedManualPedal {
+            lastDispatchedManualPedal = manualPedalActive
+            PianoAudioEngine.shared.setManualPedal(manualPedalActive)
         }
     }
 

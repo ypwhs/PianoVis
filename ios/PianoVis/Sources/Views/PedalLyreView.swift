@@ -29,7 +29,7 @@ struct PedalLyreView: View {
                     LinearGradient(
                         colors: theme.isDark
                             ? [Color(hex: 0x161410, opacity: 0.96), Color(hex: 0x09090B, opacity: 0.98)]
-                            : [Color(hex: 0x241F17, opacity: 0.94), Color(hex: 0x15120D, opacity: 0.98)],
+                            : [Color(hex: 0xF8F3E8, opacity: 0.96), Color(hex: 0xEDE5D5, opacity: 0.98)],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -39,15 +39,15 @@ struct PedalLyreView: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .strokeBorder(
                     effectiveActive
-                        ? Color(hex: 0xF5C85B, opacity: 0.68)
-                        : Color(hex: 0xD4AF5A, opacity: 0.28),
+                        ? (theme.isDark ? Color(hex: 0xF5C85B, opacity: 0.68) : Color(hex: 0xC69322, opacity: 0.72))
+                        : (theme.isDark ? Color(hex: 0xD4AF5A, opacity: 0.28) : Color(hex: 0xB89B62, opacity: 0.36)),
                     lineWidth: effectiveActive ? 1.0 : 0.8
                 )
         )
         .shadow(
             color: effectiveActive
-                ? Color(hex: 0xF59E0B, opacity: 0.28)
-                : Color.black.opacity(0.32),
+                ? Color(hex: theme.isDark ? 0xF59E0B : 0xD4AF5A, opacity: 0.28)
+                : Color.black.opacity(theme.isDark ? 0.32 : 0.08),
             radius: effectiveActive ? 8 : 3,
             x: 0,
             y: 1
@@ -61,13 +61,17 @@ struct PedalLyreView: View {
             brassLeverShape(depressed: false, glowing: false)
             Text(label)
                 .font(.system(size: compact ? 8.5 : 9, weight: .semibold))
-                .foregroundColor(Color(hex: 0xCABA8E, opacity: 0.68))
+                .foregroundColor(
+                    theme.isDark
+                        ? Color(hex: 0xCABA8E, opacity: 0.68)
+                        : Color(hex: 0x6B5A3E, opacity: 0.82)
+                )
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }
         .frame(minWidth: compact ? 24 : 28, minHeight: compact ? 24 : 28)
         .padding(.horizontal, 2)
-        .opacity(0.76)
+        .opacity(theme.isDark ? 0.76 : 0.88)
         .accessibilityHidden(true)
     }
 
@@ -76,7 +80,11 @@ struct PedalLyreView: View {
             brassLeverShape(depressed: effectiveActive, glowing: effectiveActive)
             Text(isEnglish ? "Ped" : "延音")
                 .font(.system(size: compact ? 8.5 : 9, weight: effectiveActive ? .bold : .semibold))
-                .foregroundColor(effectiveActive ? Color(hex: 0xFDE68A) : Color(hex: 0xEBD494, opacity: 0.92))
+                .foregroundColor(
+                    theme.isDark
+                        ? (effectiveActive ? Color(hex: 0xFDE68A) : Color(hex: 0xEBD494, opacity: 0.92))
+                        : (effectiveActive ? Color(hex: 0x8C5E08) : Color(hex: 0x564324))
+                )
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
         }
@@ -84,12 +92,18 @@ struct PedalLyreView: View {
         .padding(.horizontal, 3)
         .background(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(effectiveActive ? Color(hex: 0xF59E0B, opacity: 0.22) : Color.clear)
+                .fill(
+                    effectiveActive
+                        ? Color(hex: theme.isDark ? 0xF59E0B : 0xD4AF5A, opacity: 0.22)
+                        : Color.clear
+                )
         )
         .overlay(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .strokeBorder(
-                    effectiveActive ? Color(hex: 0xFBBF24, opacity: 0.68) : Color.clear,
+                    effectiveActive
+                        ? Color(hex: theme.isDark ? 0xFBBF24 : 0xC69322, opacity: 0.68)
+                        : Color.clear,
                     lineWidth: 0.8
                 )
         )
@@ -155,7 +169,9 @@ struct PedalLyreView: View {
                 .scaleEffect(x: 1.0, y: depressed ? 0.86 : 1.0, anchor: .top)
                 .offset(y: depressed ? 2.0 : 0.8)
                 .shadow(
-                    color: glowing ? Color(hex: 0xFBBF24, opacity: 0.75) : Color.black.opacity(0.55),
+                    color: glowing
+                        ? Color(hex: 0xFBBF24, opacity: theme.isDark ? 0.75 : 0.55)
+                        : Color.black.opacity(theme.isDark ? 0.55 : 0.22),
                     radius: glowing ? 5 : 1.5,
                     x: 0,
                     y: 1

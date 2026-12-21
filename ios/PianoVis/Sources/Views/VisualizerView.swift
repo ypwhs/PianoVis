@@ -19,8 +19,12 @@ struct VisualizerView: View {
     @State private var manualPedal = false
     @State private var showSettings = false
     @State private var showSongInfo = false
+    #if DEBUG
     @State private var currentFps: Int = 60
+    #endif
     @State private var didBootstrap = false
+    @State private var isViewActive = true
+    @State private var autoPlayTask: Task<Void, Never>? = nil
     @State private var cameraResetNonce: Int = 0
     @State private var cameraAdjusted = false
 
@@ -31,6 +35,7 @@ struct VisualizerView: View {
         GeometryReader { geometry in
             let metrics = AdaptiveLayoutMetrics(
                 size: geometry.size,
+                safeAreaInsets: geometry.safeAreaInsets,
                 horizontalSizeClass: horizontalSizeClass,
                 verticalSizeClass: verticalSizeClass
             )
@@ -68,11 +73,7 @@ struct VisualizerView: View {
                                     manualActiveNotes.remove(midi)
                                     audioEngine.noteOff(midi: midi)
                                 },
-                                onFpsUpdate: { fps in
-                                    if abs(fps - currentFps) >= 2 {
-                                        currentFps = fps
-                                    }
-                                },
+                                onFpsUpdate: fpsUpdateHandler,
                                 isDarkTheme: appVM.isDarkTheme,
                                 cameraResetNonce: cameraResetNonce,
                                 onCameraAdjusted: { adjusted in
@@ -105,19 +106,21 @@ struct VisualizerView: View {
                         engine.setManualPedal(pressed)
                     },
                     onTogglePlay: {
+                        cancelAutoPlay()
                         audioEngine.startIfNeeded()
                         engine.togglePlay()
                     },
                     onRestart: {
+                        cancelAutoPlay()
                         audioEngine.startIfNeeded()
                         engine.restart()
                     },
                     onSeekBeat: { beat in
+                        cancelAutoPlay()
                         engine.seek(toBeat: beat)
                     },
                     onResetCamera: {
-                        cameraResetNonce += 1
-                        cameraAdjusted = false
+                        resetCameraView()
                     },
                     onUpdateSettings: { patch in
                         appVM.updateSettings(patch)
@@ -138,7 +141,9 @@ struct VisualizerView: View {
             UIApplication.shared.isIdleTimerDisabled = playing
         }
         .onChange(of: scenePhase) { phase in
+            isViewActive = (phase == .active)
             if phase == .background || phase == .inactive {
+                cancelAutoPlay()
                 if engine.snapshot.isPlaying {
                     engine.pause()
                 }
@@ -146,8 +151,14 @@ struct VisualizerView: View {
             }
         }
         .sheet(isPresented: $showSettings) {
-            SettingsSheet(appVM: appVM, audioEngine: audioEngine)
-                .environment(\.pianoTheme, theme)
+            SettingsSheet(
+                appVM: appVM,
+                audioEngine: audioEngine,
+                onResetCamera: {
+                    resetCameraView()
+                }
+            )
+            .environment(\.pianoTheme, theme)
         }
         .sheet(isPresented: $showSongInfo) {
             SongInfoSheet(song: song, isEnglish: isEnglish)
@@ -185,6 +196,7 @@ struct VisualizerView: View {
                 settings: settings,
                 isEnglish: isEnglish
             ) { beat in
+                cancelAutoPlay()
                 engine.seek(toBeat: beat)
             }
             .padding(.horizontal, padH)
@@ -203,9 +215,9 @@ struct VisualizerView: View {
     // MARK: - Top Concert HUD Bar
 
     private func topConcertHUD(metrics: AdaptiveLayoutMetrics) -> some View {
-        VStack(spacing: metrics.isHudSingleRow ? 0 : 6) {
+        VStack(spacing: metrics.isHudSingleRow ? 0 : 4.5) {
             if metrics.isHudSingleRow {
-                HStack(spacing: 10) {
+                HStack(spacing: metrics.isTightSingleRowHud ? 6 : 9) {
                     hudLeftCluster(metrics: metrics)
                     hudBadgesScrollStrip(metrics: metrics, compact: metrics.isCompactHeight)
                         .frame(maxWidth: .infinity)
@@ -221,18 +233,22 @@ struct VisualizerView: View {
                     settingsButton(size: 28)
                 }
 
-                // Row 2: Scrollable music theory badges + pinned FPS, ZH/EN, Theme
+                // Row 2: Scrollable music theory badges + pinned Debug FPS, ZH/EN, Theme
                 HStack(spacing: 6) {
                     hudBadgesScrollStrip(metrics: metrics, compact: true)
                         .frame(maxWidth: .infinity)
+                    #if DEBUG
                     fpsBadge(compact: true)
+                    #endif
                     langToggleButton(size: 26)
                     themeToggleButton(size: 26)
                 }
             }
         }
-        .padding(.horizontal, metrics.hudHorizontalPadding)
-        .padding(.vertical, metrics.hudVerticalPadding)
+        .padding(.leading, metrics.hudLeadingPadding)
+        .padding(.trailing, metrics.hudTrailingPadding)
+        .padding(.top, metrics.hudTopPadding)
+        .padding(.bottom, metrics.hudVerticalPadding)
         .background(hudBackground)
         .overlay(alignment: .bottom) {
             Rectangle()
@@ -254,12 +270,16 @@ struct VisualizerView: View {
     }
 
     private func hudLeftCluster(metrics: AdaptiveLayoutMetrics) -> some View {
-        let iconSize: CGFloat = metrics.isCompactHeight ? 28 : 32
+        let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
+        let titleMaxWidth: CGFloat = metrics.isWide
+            ? 230
+            : (metrics.isTightSingleRowHud ? 108 : (metrics.isHudSingleRow ? 150 : .infinity))
 
-        return HStack(spacing: metrics.isCompactWidth ? 6 : 9) {
-            // Back button
+        return HStack(spacing: metrics.isCompactWidth || metrics.isTightSingleRowHud ? 6 : 8) {
+            // Concentric rounded Back button sitting clear of physical corner radius
             Button {
                 HapticsManager.light()
+                cancelAutoPlay()
                 teardown()
                 onBack()
             } label: {
@@ -274,35 +294,46 @@ struct VisualizerView: View {
                     }
                 }
                 .foregroundColor(theme.textSecondary)
-                .padding(.horizontal, metrics.showBackButtonLabel ? 10 : 0)
+                .padding(.horizontal, metrics.showBackButtonLabel ? 11 : 0)
                 .frame(minWidth: iconSize, minHeight: iconSize)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(theme.surfaceHover.opacity(0.8))
+                    Group {
+                        if metrics.showBackButtonLabel {
+                            Capsule()
+                                .fill(theme.surfaceHover.opacity(0.84))
+                        } else {
+                            Circle()
+                                .fill(theme.surfaceHover.opacity(0.84))
+                        }
+                    }
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .strokeBorder(theme.borderHairline, lineWidth: 0.8)
+                    Group {
+                        if metrics.showBackButtonLabel {
+                            Capsule()
+                                .strokeBorder(theme.borderHairline, lineWidth: 0.85)
+                        } else {
+                            Circle()
+                                .strokeBorder(theme.borderHairline, lineWidth: 0.85)
+                        }
+                    }
                 )
+                .clipShape(Capsule())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isEnglish ? "Back to Library" : "返回曲库")
 
-            // Title + Composer
-            VStack(alignment: .leading, spacing: 1) {
-                Text(song.meta.displayTitle(isEnglish: isEnglish))
-                    .font(.system(size: metrics.isCompactHeight ? 13 : 14.5, weight: .bold))
-                    .foregroundColor(theme.textPrimary)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-
-                Text(song.meta.displayComposer(isEnglish: isEnglish))
-                    .font(.system(size: metrics.isCompactHeight ? 10 : 11, weight: .medium))
-                    .foregroundColor(theme.textMuted)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            // Title + Composer (hugs natural width up to titleMaxWidth on single-row HUDs)
+            Group {
+                if metrics.isHudSingleRow {
+                    MaxWidthHuggingLayout(maxWidth: titleMaxWidth) {
+                        hudTitleStack(metrics: metrics)
+                    }
+                } else {
+                    hudTitleStack(metrics: metrics)
+                        .frame(maxWidth: titleMaxWidth, alignment: .leading)
+                }
             }
-            .frame(maxWidth: metrics.isWide ? 240 : (metrics.isHudSingleRow ? 165 : .infinity), alignment: .leading)
             .layoutPriority(1)
 
             // Song Info button
@@ -337,6 +368,22 @@ struct VisualizerView: View {
         }
     }
 
+    private func hudTitleStack(metrics: AdaptiveLayoutMetrics) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(song.meta.displayTitle(isEnglish: isEnglish))
+                .font(.system(size: metrics.isCompactHeight ? 13 : (metrics.isTightSingleRowHud ? 13.5 : 14.5), weight: .bold))
+                .foregroundColor(theme.textPrimary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+
+            Text(song.meta.displayComposer(isEnglish: isEnglish))
+                .font(.system(size: metrics.isCompactHeight ? 10 : 10.5, weight: .medium))
+                .foregroundColor(theme.textMuted)
+                .lineLimit(1)
+                .truncationMode(.tail)
+        }
+    }
+
     private func hudBadgesScrollStrip(metrics: AdaptiveLayoutMetrics, compact: Bool) -> some View {
         let snapshot = engine.snapshot
         let measureInfo = MusicTheory.beatToMeasureInfo(
@@ -354,27 +401,30 @@ struct VisualizerView: View {
             : ""
         let beatNum = Int(floor(measureInfo.beatInMeasure)) + 1
         let beatDen = max(1, Int(ceil(measureInfo.beatsPerMeasure)))
+        let tightSingleRow = metrics.isTightSingleRowHud && !compact
+        let hidePrefixes = compact || tightSingleRow
         let measureText: String
         if measureInfo.isPickup {
             measureText = isEnglish ? "Pickup \(beatNum)/\(beatDen)" : "弱起 \(beatNum)/\(beatDen)"
-        } else if compact {
-            measureText = isEnglish ? "M\(measureInfo.measure) · \(beatNum)/\(beatDen)" : "\(measureInfo.measure)小节·\(beatNum)/\(beatDen)"
+        } else if hidePrefixes {
+            measureText = isEnglish ? "M\(measureInfo.measure)·\(beatNum)/\(beatDen)" : "\(measureInfo.measure)小节·\(beatNum)/\(beatDen)"
         } else {
             measureText = isEnglish ? "Bar \(measureInfo.measure) · \(beatNum)/\(beatDen)" : "第 \(measureInfo.measure) 小节 · 拍 \(beatNum)/\(beatDen)"
         }
-        let dynamicText = isEnglish || compact
+        let dynamicText = (isEnglish || hidePrefixes)
             ? snapshot.currentDynamic.rawValue
             : MusicTheory.dynamicLabel(snapshot.currentDynamic, isEnglish: false)
         let pedalOn = snapshot.pedalActive || manualPedal
-        let badgeHeight: CGFloat = compact ? 24 : 27
-        let fontSize: CGFloat = compact ? 10 : 11.5
+        let badgeHeight: CGFloat = compact ? 23 : (tightSingleRow ? 24 : 26)
+        let fontSize: CGFloat = compact ? 10 : (tightSingleRow ? 10.5 : 11.5)
+        let badgeHorizontalPad: CGFloat = compact ? 5.5 : (tightSingleRow ? 6 : 8)
 
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: compact ? 4 : 5) {
+            HStack(spacing: compact ? 3.5 : (tightSingleRow ? 4 : 5)) {
                 // 1. Key signature
-                hudBadge(height: badgeHeight, compact: compact) {
+                hudBadge(height: badgeHeight, horizontalPadding: badgeHorizontalPad) {
                     HStack(spacing: 3) {
-                        if !compact {
+                        if !hidePrefixes {
                             Text(isEnglish ? "Key" : "调号")
                                 .foregroundColor(theme.textMuted)
                         }
@@ -386,9 +436,9 @@ struct VisualizerView: View {
                 }
 
                 // 2. Time signature
-                hudBadge(height: badgeHeight, compact: compact) {
+                hudBadge(height: badgeHeight, horizontalPadding: badgeHorizontalPad) {
                     HStack(spacing: 3) {
-                        if !compact {
+                        if !hidePrefixes {
                             Text(isEnglish ? "Time" : "拍号")
                                 .foregroundColor(theme.textMuted)
                         }
@@ -400,8 +450,8 @@ struct VisualizerView: View {
                 }
 
                 // 3. BPM (+ Tempo marking on wide screens so nothing clips mid-word)
-                hudBadge(height: badgeHeight, compact: compact) {
-                    HStack(spacing: 3) {
+                hudBadge(height: badgeHeight, horizontalPadding: badgeHorizontalPad) {
+                    HStack(spacing: tightSingleRow ? 2 : 3) {
                         Text("\(bpmValue)")
                             .font(PianoFont.mono(fontSize, weight: .bold))
                             .foregroundColor(theme.textPrimary)
@@ -420,7 +470,7 @@ struct VisualizerView: View {
                 // 4. Measure / Beat
                 hudBadge(
                     height: badgeHeight,
-                    compact: compact,
+                    horizontalPadding: badgeHorizontalPad,
                     fill: Color(hex: 0xD4AF5A, opacity: theme.isDark ? 0.11 : 0.14),
                     border: Color(hex: 0xD4AF5A, opacity: 0.28)
                 ) {
@@ -431,7 +481,7 @@ struct VisualizerView: View {
 
                 // 5. Dynamic marking (pp–ff)
                 let dynStyle = dynamicBadgeStyle(snapshot.currentDynamic)
-                hudBadge(height: badgeHeight, compact: compact, fill: dynStyle.bg, border: dynStyle.border) {
+                hudBadge(height: badgeHeight, horizontalPadding: badgeHorizontalPad, fill: dynStyle.bg, border: dynStyle.border) {
                     Text(dynamicText)
                         .font(.system(size: fontSize, weight: .semibold, design: .serif))
                         .italic()
@@ -442,7 +492,7 @@ struct VisualizerView: View {
                 if settings.showPedal {
                     hudBadge(
                         height: badgeHeight,
-                        compact: compact,
+                        horizontalPadding: badgeHorizontalPad,
                         fill: pedalOn ? Color(hex: 0xD4AF5A, opacity: 0.22) : theme.surfaceHover.opacity(0.65),
                         border: pedalOn ? Color(hex: 0xD4AF5A, opacity: 0.58) : theme.borderHairline
                     ) {
@@ -468,14 +518,14 @@ struct VisualizerView: View {
                     startPoint: .leading,
                     endPoint: .trailing
                 )
-                .frame(width: 14)
+                .frame(width: 16)
             }
         )
     }
 
     private func hudBadge<Content: View>(
         height: CGFloat,
-        compact: Bool = false,
+        horizontalPadding: CGFloat = 8,
         fill: Color? = nil,
         border: Color? = nil,
         @ViewBuilder content: () -> Content
@@ -483,7 +533,7 @@ struct VisualizerView: View {
         content()
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, compact ? 6.5 : 8)
+            .padding(.horizontal, horizontalPadding)
             .frame(height: height)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -519,11 +569,14 @@ struct VisualizerView: View {
     }
 
     private func hudRightClusterFull(metrics: AdaptiveLayoutMetrics) -> some View {
-        let iconSize: CGFloat = metrics.isCompactHeight ? 28 : 32
+        let tight = metrics.isCompactHeight || metrics.isTightSingleRowHud
+        let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
 
-        return HStack(spacing: 6) {
-            modeToggleSegmented(compact: metrics.isCompactHeight)
-            fpsBadge(compact: metrics.isCompactHeight)
+        return HStack(spacing: tight ? 4 : 6) {
+            modeToggleSegmented(compact: tight)
+            #if DEBUG
+            fpsBadge(compact: tight)
+            #endif
             langToggleButton(size: iconSize)
             themeToggleButton(size: iconSize)
             orientationLockButton(size: iconSize)
@@ -575,8 +628,8 @@ struct VisualizerView: View {
                     .fixedSize(horizontal: true, vertical: false)
             }
             .foregroundColor(selected ? Color(hex: 0x0A0C12) : theme.textSecondary)
-            .padding(.horizontal, compact ? 7.5 : 9)
-            .frame(height: compact ? 24 : 26)
+            .padding(.horizontal, compact ? 6.5 : 9)
+            .frame(height: compact ? 23 : 25)
             .fixedSize(horizontal: true, vertical: false)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -586,6 +639,15 @@ struct VisualizerView: View {
         .buttonStyle(.plain)
     }
 
+    #if DEBUG
+    private var fpsUpdateHandler: ((Int) -> Void)? {
+        { fps in
+            if abs(fps - currentFps) >= 2 {
+                currentFps = fps
+            }
+        }
+    }
+
     private func fpsBadge(compact: Bool) -> some View {
         let color: Color = currentFps >= 50 ? theme.emerald : (currentFps >= 30 ? theme.goldBright : theme.rose)
         return Text("\(currentFps) FPS")
@@ -593,7 +655,7 @@ struct VisualizerView: View {
             .foregroundColor(color)
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: false)
-            .padding(.horizontal, 6.5)
+            .padding(.horizontal, compact ? 5.5 : 6.5)
             .frame(height: compact ? 24 : 28)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -604,6 +666,11 @@ struct VisualizerView: View {
                     .strokeBorder(theme.borderHairline, lineWidth: 0.8)
             )
     }
+    #else
+    private var fpsUpdateHandler: ((Int) -> Void)? {
+        nil
+    }
+    #endif
 
     private func langToggleButton(size: CGFloat) -> some View {
         Button {
@@ -715,7 +782,7 @@ struct VisualizerView: View {
                 if showSolfegeRibbon {
                     HStack {
                         Spacer(minLength: 0)
-                        solfegeRibbon(compact: true)
+                        solfegeRibbonView(compact: true)
                         Spacer(minLength: 0)
                     }
                 }
@@ -724,7 +791,8 @@ struct VisualizerView: View {
             .padding(.horizontal, 10)
             .padding(.top, 8)
         } else {
-            // Wide / Duo / Landscape layout: exact web positioning pinned to TOP of 3D stage
+            // Wide / Expanded / Landscape layout: exact web positioning pinned to TOP of 3D stage
+            let ribbonCompact = metrics.isCompactHeight || metrics.size.width < 840
             ZStack(alignment: .top) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 7) {
@@ -737,7 +805,7 @@ struct VisualizerView: View {
                 }
 
                 if showSolfegeRibbon {
-                    solfegeRibbon(compact: metrics.isCompactHeight)
+                    solfegeRibbonView(compact: ribbonCompact)
                 }
             }
             .padding(.horizontal, 14)
@@ -858,8 +926,7 @@ struct VisualizerView: View {
     private var resetCameraPillButton: some View {
         Button {
             HapticsManager.selection()
-            cameraResetNonce += 1
-            cameraAdjusted = false
+            resetCameraView()
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: "arrow.counterclockwise")
@@ -886,87 +953,41 @@ struct VisualizerView: View {
         .accessibilityLabel(isEnglish ? "Reset Camera View" : "恢复视角")
     }
 
-    private func solfegeRibbon(compact: Bool) -> some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: false)) { _ in
-            let currentBeat = engine.liveState.currentBeat
-            let window = phraseWindow(around: currentBeat)
-            if !window.isEmpty {
-                HStack(spacing: 6) {
-                    Button {
-                        HapticsManager.selection()
-                        appVM.updateSettings {
-                            $0.solfegeSystem = ($0.solfegeSystem == .fixed) ? .movable : .fixed
-                        }
-                    } label: {
-                        Text(settings.solfegeSystem == .fixed ? (isEnglish ? "Fixed" : "固定") : (isEnglish ? "Mov" : "首调"))
-                            .font(.system(size: 9.5, weight: .bold))
-                            .foregroundColor(theme.goldBright)
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 3)
-                            .background(Capsule().fill(theme.goldSoft))
-                    }
-                    .buttonStyle(.plain)
-
-                    HStack(spacing: compact ? 5 : 8) {
-                        ForEach(window, id: \.id) { note in
-                            let syllable = note.displayLabel(system: settings.solfegeSystem)
-                            let isActive = currentBeat >= note.startBeat && currentBeat <= note.startBeat + max(0.2, note.durationBeats)
-                            let isPast = note.startBeat + note.durationBeats < currentBeat
-                            Text(syllable)
-                                .font(.system(size: compact ? 11 : 12.5, weight: isActive ? .heavy : .semibold))
-                                .foregroundColor(
-                                    isActive ? theme.goldBright : (isPast ? theme.textMuted.opacity(0.6) : theme.textSecondary)
-                                )
-                                .lineLimit(1)
-                                .fixedSize(horizontal: true, vertical: false)
-                                .scaleEffect(isActive ? 1.12 : 1.0)
-                                .animation(.easeOut(duration: 0.1), value: isActive)
-                        }
-                    }
-
-                    Button {
-                        HapticsManager.selection()
-                        appVM.updateSettings { $0.showLyricsBar = false }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .bold))
-                            .foregroundColor(theme.textMuted)
-                            .padding(4)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(isEnglish ? "Hide Solfege Ribbon" : "隐藏唱名条")
+    private func solfegeRibbonView(compact: Bool) -> some View {
+        SolfegeRibbonView(
+            song: song,
+            engine: engine,
+            leadMelodyNotes: engine.leadMelodyNotes,
+            solfegeSystem: settings.solfegeSystem,
+            isEnglish: isEnglish,
+            compact: compact,
+            onChangeSolfegeSystem: { system in
+                appVM.updateSettings { $0.solfegeSystem = system }
+            },
+            onHideBar: {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    appVM.updateSettings { $0.showLyricsBar = false }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, compact ? 4 : 5)
-                .glassCapsule(theme: theme)
             }
-        }
-    }
-
-    private func phraseWindow(around beat: Double) -> [LeadMelodyNote] {
-        let notes = engine.leadMelodyNotes
-        guard !notes.isEmpty else { return [] }
-        var anchor = 0
-        for (i, n) in notes.enumerated() {
-            if n.startBeat <= beat + 0.05 {
-                anchor = i
-            } else {
-                break
-            }
-        }
-        let phraseSize = 8
-        let start = (anchor / phraseSize) * phraseSize
-        let end = min(notes.count, start + phraseSize)
-        return Array(notes[start..<end])
+        )
     }
 
     // MARK: - Lifecycle
 
+    private func resetCameraView() {
+        cameraResetNonce += 1
+        cameraAdjusted = false
+    }
+
+    private func cancelAutoPlay() {
+        autoPlayTask?.cancel()
+        autoPlayTask = nil
+    }
+
     private func bootstrap() {
         guard !didBootstrap else { return }
         didBootstrap = true
+        isViewActive = (scenePhase == .active)
 
         audioEngine.startIfNeeded()
         audioEngine.setVolume(settings.volume)
@@ -974,6 +995,7 @@ struct VisualizerView: View {
         audioEngine.onAudioInterruption = { interrupted in
             Task { @MainActor in
                 if interrupted {
+                    cancelAutoPlay()
                     engine.pause()
                     releaseAllManualNotes()
                 }
@@ -986,10 +1008,27 @@ struct VisualizerView: View {
         if let seekBeat = initialSeekBeat {
             engine.seek(toBeat: max(0, min(seekBeat, song.score.totalBeats)))
             engine.pause()
+        } else {
+            cancelAutoPlay()
+            autoPlayTask = Task { @MainActor in
+                do {
+                    try await Task.sleep(nanoseconds: 500_000_000)
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled, isViewActive, scenePhase == .active, !engine.snapshot.isPlaying else {
+                    return
+                }
+                audioEngine.startIfNeeded()
+                engine.play()
+                autoPlayTask = nil
+            }
         }
     }
 
     private func teardown() {
+        isViewActive = false
+        cancelAutoPlay()
         UIApplication.shared.isIdleTimerDisabled = false
         releaseAllManualNotes()
         engine.stop()
@@ -1005,5 +1044,24 @@ struct VisualizerView: View {
             manualPedal = false
             engine.setManualPedal(false)
         }
+    }
+}
+
+private struct MaxWidthHuggingLayout: Layout {
+    let maxWidth: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let cappedWidth = min(proposal.width ?? maxWidth, maxWidth)
+        let measured = child.sizeThatFits(ProposedViewSize(width: cappedWidth, height: proposal.height))
+        return CGSize(width: min(measured.width, cappedWidth), height: measured.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let child = subviews.first else { return }
+        child.place(
+            at: bounds.origin,
+            proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
+        )
     }
 }

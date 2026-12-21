@@ -40,6 +40,7 @@ def generate_pbxproj() -> str:
     app_group_id = stable_id("group:PianoVis")
     sources_group_id = stable_id("group:Sources")
     resources_group_id = stable_id("group:Resources")
+    frameworks_group_id = stable_id("group:Frameworks")
     products_group_id = stable_id("group:Products")
     target_id = stable_id("target:PianoVis")
     product_ref_id = stable_id("product:PianoVis.app")
@@ -59,6 +60,7 @@ def generate_pbxproj() -> str:
     build_files: list[str] = []
     file_refs: list[str] = []
     source_build_entries: list[str] = []
+    framework_build_entries: list[str] = []
     resource_build_entries: list[str] = []
 
     # Organize Sources into deterministic nested PBXGroups
@@ -175,6 +177,20 @@ def generate_pbxproj() -> str:
     )
     resource_build_entries.append(f'{native_data_bfile} /* NativeData in Resources */')
 
+    # System libraries
+    sqlite_fref = stable_id("fref:libsqlite3.tbd")
+    sqlite_bfile = stable_id("bfile:libsqlite3.tbd")
+    file_refs.append(
+        f'\t\t{sqlite_fref} /* libsqlite3.tbd */ = {{isa = PBXFileReference; '
+        f'lastKnownFileType = "sourcecode.text-based-dylib-definition"; '
+        f'name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; }};'
+    )
+    build_files.append(
+        f'\t\t{sqlite_bfile} /* libsqlite3.tbd in Frameworks */ = {{isa = PBXBuildFile; '
+        f'fileRef = {sqlite_fref} /* libsqlite3.tbd */; }};'
+    )
+    framework_build_entries.append(f'{sqlite_bfile} /* libsqlite3.tbd in Frameworks */')
+
     # Product reference
     file_refs.append(
         f'\t\t{product_ref_id} /* PianoVis.app */ = {{isa = PBXFileReference; '
@@ -188,6 +204,7 @@ def generate_pbxproj() -> str:
         f'\t\t\tisa = PBXGroup;\n'
         f'\t\t\tchildren = (\n'
         f'\t\t\t\t{app_group_id} /* PianoVis */,\n'
+        f'\t\t\t\t{frameworks_group_id} /* Frameworks */,\n'
         f'\t\t\t\t{products_group_id} /* Products */,\n'
         f'\t\t\t);\n'
         f'\t\t\tsourceTree = "<group>";\n'
@@ -212,6 +229,14 @@ def generate_pbxproj() -> str:
         f'\t\t\t\t{native_data_fref} /* NativeData */,\n'
         f'\t\t\t);\n'
         f'\t\t\tpath = Resources;\n'
+        f'\t\t\tsourceTree = "<group>";\n'
+        f'\t\t}};',
+        f'\t\t{frameworks_group_id} /* Frameworks */ = {{\n'
+        f'\t\t\tisa = PBXGroup;\n'
+        f'\t\t\tchildren = (\n'
+        f'\t\t\t\t{sqlite_fref} /* libsqlite3.tbd */,\n'
+        f'\t\t\t);\n'
+        f'\t\t\tname = Frameworks;\n'
         f'\t\t\tsourceTree = "<group>";\n'
         f'\t\t}};',
         f'\t\t{products_group_id} /* Products */ = {{\n'
@@ -245,7 +270,8 @@ def generate_pbxproj() -> str:
         '\t\t\t\tCODE_SIGN_STYLE = Automatic;\n'
         '\t\t\t\tCURRENT_PROJECT_VERSION = 1;\n'
         '\t\t\t\tDEVELOPMENT_TEAM = W26WBSVK66;\n'
-        '\t\t\t\tENABLE_PREVIEWS = YES;\n'
+        '\t\t\t\tENABLE_DEBUG_DYLIB = NO;\n'
+        '\t\t\t\tENABLE_PREVIEWS = NO;\n'
         '\t\t\t\tGENERATE_INFOPLIST_FILE = NO;\n'
         '\t\t\t\tINFOPLIST_FILE = PianoVis/Info.plist;\n'
         '\t\t\t\tINFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;\n'
@@ -269,6 +295,7 @@ def generate_pbxproj() -> str:
     file_refs_block = "\n".join(file_refs)
     groups_block = "\n".join(groups_section)
     sources_entries_block = format_list(source_build_entries)
+    frameworks_entries_block = format_list(framework_build_entries)
     resources_entries_block = format_list(resource_build_entries)
 
     return f"""// !$*UTF8*$!
@@ -292,7 +319,7 @@ def generate_pbxproj() -> str:
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-			);
+{frameworks_entries_block}			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
 /* End PBXFrameworksBuildPhase section */

@@ -169,7 +169,9 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
     private var renderSampleClock: Int64 = 0
     private var voiceSequence: UInt64 = 0
     private var masterVolume: Float = 0.85
-    private var sustainPedalActive: Bool = false
+    private var manualPedalDown: Bool = false
+    private var scorePedalDown: Bool = false
+    private var effectivePedalDownLocked: Bool { manualPedalDown || scorePedalDown }
 
     private var isEngineRunning: Bool = false
     private var isEngineStarting: Bool = false
@@ -234,19 +236,38 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
     }
 
     func setSustainPedal(_ active: Bool) {
+        setScorePedal(active)
+    }
+
+    func setScorePedal(_ active: Bool) {
         renderLock.withLock {
-            let wasActive = sustainPedalActive
-            sustainPedalActive = active
-            if wasActive && !active {
-                let sampleRate = outputSampleRate
-                let releaseFactor = Float(exp(-1.0 / (PianoAudioEngine.damperReleaseTauSec * sampleRate)))
-                for idx in 0..<PianoAudioEngine.maxVoices {
-                    if voices[idx].isActive && voices[idx].heldByPedal {
-                        voices[idx].heldByPedal = false
-                        voices[idx].isReleasing = true
-                        voices[idx].releaseDecayFactor = releaseFactor
-                    }
-                }
+            let wasEffective = effectivePedalDownLocked
+            scorePedalDown = active
+            if wasEffective && !effectivePedalDownLocked {
+                releaseSustainedVoicesLocked()
+            }
+        }
+    }
+
+    func setManualPedal(_ active: Bool) {
+        renderLock.withLock {
+            guard manualPedalDown != active else { return }
+            let wasEffective = effectivePedalDownLocked
+            manualPedalDown = active
+            if wasEffective && !effectivePedalDownLocked {
+                releaseSustainedVoicesLocked()
+            }
+        }
+    }
+
+    private func releaseSustainedVoicesLocked() {
+        let sampleRate = outputSampleRate
+        let releaseFactor = Float(exp(-1.0 / (PianoAudioEngine.damperReleaseTauSec * sampleRate)))
+        for idx in 0..<PianoAudioEngine.maxVoices {
+            if voices[idx].isActive && voices[idx].heldByPedal {
+                voices[idx].heldByPedal = false
+                voices[idx].isReleasing = true
+                voices[idx].releaseDecayFactor = releaseFactor
             }
         }
     }
@@ -388,7 +409,7 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
                 guard voices[idx].isActive && voices[idx].midi == clampedMidi else { continue }
                 if voices[idx].isReleasing { continue }
                 voices[idx].hasAutoRelease = false
-                if sustainPedalActive {
+                if effectivePedalDownLocked {
                     voices[idx].heldByPedal = true
                 } else {
                     voices[idx].isReleasing = true
@@ -400,7 +421,7 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
 
     func stopAll() {
         renderLock.withLock {
-            sustainPedalActive = false
+            scorePedalDown = false
             let sampleRate = outputSampleRate
             let fastFactor = Float(exp(-1.0 / (PianoAudioEngine.stopAllReleaseTauSec * sampleRate)))
             for idx in 0..<PianoAudioEngine.maxVoices {
@@ -701,7 +722,7 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
                 if voices[voiceIndex].hasAutoRelease && !voices[voiceIndex].isReleasing {
                     if blockEndFrame >= voices[voiceIndex].autoReleaseFrame {
                         voices[voiceIndex].hasAutoRelease = false
-                        if sustainPedalActive {
+                        if effectivePedalDownLocked {
                             voices[voiceIndex].heldByPedal = true
                         } else {
                             let releaseTau = voices[voiceIndex].midi >= 84 ? 0.20 : PianoAudioEngine.damperReleaseTauSec
