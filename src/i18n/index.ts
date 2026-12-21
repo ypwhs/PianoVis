@@ -312,7 +312,11 @@ export interface UiTextBundle {
   settingsDrawer: {
     title: string;
     closeAria: string;
+    sectionPresets: string;
+    resetDefaultsBtn: string;
+    presetChoices: Readonly<{ value: 'practice' | 'sightRead' | 'concert'; label: string }[]>;
     sectionStage: string;
+    waterfallOnlyBadge: string;
     cameraLabel: string;
     cameraResetBtn: string;
     cameraResetHint: string;
@@ -333,8 +337,7 @@ export interface UiTextBundle {
     fixedDoOption: string;
     movableDoOption: string;
     vocalModeLabel: string;
-    vocalModeHint: string;
-    vocalChoices: Readonly<{ value: 'off' | 'fixed' | 'movable'; label: string }[]>;
+    vocalModeDesc: (system: 'fixed' | 'movable') => string;
     vocalVolumeLabel: string;
     sectionAudio: string;
     masterVolumeLabel: string;
@@ -345,6 +348,7 @@ export interface UiTextBundle {
     engineLoading: (loaded: number, total: number) => string;
     engineSynth: string;
     sectionKeyboardGuide: string;
+    keyboardGuideSummary: string;
     keyboardGuideAria: string;
     keyboardGuideNote: string;
     shortcutPlayPause: string;
@@ -527,7 +531,15 @@ const UI_TEXT_ZH: UiTextBundle = {
   settingsDrawer: {
     title: '演奏与显示设置',
     closeAria: '关闭设置',
+    sectionPresets: '场景预设',
+    resetDefaultsBtn: '恢复默认',
+    presetChoices: [
+      { value: 'practice', label: '练琴' },
+      { value: 'sightRead', label: '视奏' },
+      { value: 'concert', label: '欣赏' },
+    ],
     sectionStage: '3D 舞台与视角',
+    waterfallOnlyBadge: '瀑布流视图生效',
     cameraLabel: '镜头视角',
     cameraResetBtn: '恢复默认视角',
     cameraResetHint: '点击当前已选视角或右侧按钮可立即重置相机角度',
@@ -542,18 +554,14 @@ const UI_TEXT_ZH: UiTextBundle = {
     dynamicsDesc: '随触键轻重（pp–ff）显示按键发光与波纹',
     pedalDesc: '自动触发并显示踏板与止音器联动',
     showLyricsBarLabel: '唱名歌词条',
-    showLyricsBarDesc: '显示分句高亮的主旋律唱名跟唱条',
+    showLyricsBarDesc: '显示分句高亮的主旋律唱名跟唱条（瀑布流视图）',
     sectionVocalLyrics: '唱名与人声跟唱',
     solfegeSystemLabel: '唱名体系',
     fixedDoOption: '固定调',
     movableDoOption: '首调',
     vocalModeLabel: '人声唱名领唱',
-    vocalModeHint: '仅跟唱主旋律单音，不叠唱和弦',
-    vocalChoices: [
-      { value: 'off', label: '关闭' },
-      { value: 'fixed', label: '固定调' },
-      { value: 'movable', label: '首调' },
-    ],
+    vocalModeDesc: (system) =>
+      `跟随当前${system === 'fixed' ? '固定调' : '首调'}主旋律领唱，不叠唱和弦`,
     vocalVolumeLabel: '人声音量',
     sectionAudio: '音频引擎',
     masterVolumeLabel: '主音量',
@@ -564,6 +572,7 @@ const UI_TEXT_ZH: UiTextBundle = {
     engineLoading: (loaded, total) => `采样加载中 (${loaded}/${total})`,
     engineSynth: '物理谐波合成',
     sectionKeyboardGuide: '键盘自由弹奏',
+    keyboardGuideSummary: 'A–L · Space · R · Shift · Esc',
     keyboardGuideAria: '电脑键盘对应琴键示意图',
     keyboardGuideNote: '用电脑键盘 A–L / ;（白键）与 W E T Y U O P（黑键）弹奏，或直接点击 / 滑动下方 3D 琴键。',
     shortcutPlayPause: '播放 / 暂停',
@@ -760,7 +769,15 @@ const UI_TEXT_EN: UiTextBundle = {
   settingsDrawer: {
     title: 'Playback Settings',
     closeAria: 'Close settings',
+    sectionPresets: 'Quick Presets',
+    resetDefaultsBtn: 'Reset',
+    presetChoices: [
+      { value: 'practice', label: 'Practice' },
+      { value: 'sightRead', label: 'Sight-Read' },
+      { value: 'concert', label: 'Concert' },
+    ],
     sectionStage: '3D Stage & Camera',
+    waterfallOnlyBadge: 'Waterfall view',
     cameraLabel: 'Camera Preset',
     cameraResetBtn: 'Reset View',
     cameraResetHint: 'Click the active preset or Reset View to restore camera angle',
@@ -775,18 +792,14 @@ const UI_TEXT_EN: UiTextBundle = {
     dynamicsDesc: 'Key glow and ripples respond to touch velocity (pp–ff)',
     pedalDesc: 'Apply and visualize damper pedal events',
     showLyricsBarLabel: 'Solfège Ribbon',
-    showLyricsBarDesc: 'Show phrase-grouped melody solfège bar above the waterfall',
+    showLyricsBarDesc: 'Show phrase-grouped melody solfège bar (waterfall view)',
     sectionVocalLyrics: 'Solfege & Vocal Guide',
     solfegeSystemLabel: 'Solfege System',
     fixedDoOption: 'Fixed-Do',
     movableDoOption: 'Movable-Do',
-    vocalModeLabel: 'Vocal Solfege',
-    vocalModeHint: 'Sings the lead melody line only, without chord stacking',
-    vocalChoices: [
-      { value: 'off', label: 'Off' },
-      { value: 'fixed', label: 'Fixed' },
-      { value: 'movable', label: 'Movable' },
-    ],
+    vocalModeLabel: 'Vocal Solfege Guide',
+    vocalModeDesc: (system) =>
+      `Sings the lead melody in ${system === 'fixed' ? 'Fixed-Do' : 'Movable-Do'} without chords`,
     vocalVolumeLabel: 'Vocal Volume',
     sectionAudio: 'Audio Engine',
     masterVolumeLabel: 'Master Volume',
@@ -797,6 +810,7 @@ const UI_TEXT_EN: UiTextBundle = {
     engineLoading: (loaded, total) => `Loading (${loaded}/${total})`,
     engineSynth: 'Harmonic Synth',
     sectionKeyboardGuide: 'Keyboard Free Play',
+    keyboardGuideSummary: 'A–L · Space · R · Shift · Esc',
     keyboardGuideAria: 'Computer keyboard to piano key mapping',
     keyboardGuideNote: 'Play with A–L / ; (white) and W E T Y U O P (black), or click / slide on the 3D keys.',
     shortcutPlayPause: 'Play / Pause',
