@@ -593,17 +593,14 @@ interface HandPose {
 
 // Use new attacks, not held keys, to locate musical groups. A suggestion is
 // scored once at onset. Held fingers and anatomical reach still take priority.
-function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, bpm: number): Map<string, number> {
-  const hints = new Map<string, number>();
+function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, bpm: number): Map<string, FingerNumber> {
+  const hints = new Map<string, FingerNumber>();
   const attacks = poses.map((p, i) => p.notes[attackIndex[i]]);
   const pitch = (i: number) => attacks[i]?.midi ?? NaN;
   const step = (i: number) => pitch(i + 1) - pitch(i);
-  const fast = (i: number) => {
-    if (i + 1 >= poses.length) return false;
-    const dt = poses[i + 1].beat - poses[i].beat;
-    return dt <= 0.28 && dt * 60 <= 0.18 * bpm;
-  };
-  const suggest = (i: number, digits: number[]) => {
+  const rapid = (i: number) => i + 1 < poses.length && (poses[i + 1].beat - poses[i].beat) * 60 <= 0.18 * bpm;
+  const fast = (i: number) => rapid(i) && poses[i + 1].beat - poses[i].beat <= 0.28;
+  const suggest = (i: number, digits: FingerNumber[]) => {
     digits.forEach((f, j) => hints.set(attacks[i + j]!.id, f));
   };
   for (let i = 0; i < poses.length; i++) {
@@ -616,23 +613,28 @@ function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, b
       const inner = Math.abs(step(i)) < 9 ? 2 : 1;
       suggest(i, step(i) * sign > 0 ? [inner,5,inner] : [5,inner,5]);
     }
-    if (!fast(i)) continue;
-    if (step(i) === 0) {
+    if (step(i) === 0 && rapid(i)) {
       let end = i + 1;
-      while (step(end) === 0 && fast(end)) end++;
+      while (step(end) === 0 && rapid(end)) end++;
       const count = end - i + 1;
       if (count >= 3) {
-        // Leave the thumb free over a held bass or between separated groups.
-        const reserved = poses[i].notes.length > 1 ||
+        // Start on 4 between separated groups. Only rotate onto 1 after
+        // the inner voice has released, even when a group lasts four notes.
+        const grouped = poses[i].notes.length > 1 ||
           (step(i - 1) === 0 && poses[i].beat - poses[i - 1].beat <= 0.55) ||
           (step(end) === 0 && poses[end + 1].beat - poses[end].beat <= 0.55);
-        const cycle = count % 3 === 0 && (!reserved || count === 3) ? 3 : 4;
-        const first = cycle === 3 && !reserved ? 3 : 4;
-        suggest(i, Array.from({ length: count }, (_, k) => first - k % cycle));
+        const rotation: FingerNumber[] = count % 3 === 0 && !grouped ? [3,2,1] : [4,3,2,1];
+        let index = 0;
+        for (let k = i; k <= end; k++) {
+          if (rotation[index] === 1 && poses[k].notes.some(m => (n.midi - m.midi) * sign > 0)) index = 0;
+          hints.set(attacks[k].id, rotation[index]);
+          index = (index + 1) % rotation.length;
+        }
         i = end;
         continue;
       }
     }
+    if (!fast(i)) continue;
     // Interleaved chromatic descent: retain the outer voice under 5/4,
     // using 3 when the two voices converge and releasing 1 for the bass.
     if (sign === 1 && pitch(i) - pitch(i+2) === 1 && pitch(i+2) - pitch(i+4) === 1) {
@@ -640,7 +642,7 @@ function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, b
       while (fast(end) && step(end) <= -3 && step(end) >= -12 &&
           (end === i || (fast(end-1) && pitch(end-2) - pitch(end) === 1))) end += 2;
       if (end - i >= 6) {
-        let outer = 5;
+        let outer: FingerNumber = 5;
         for (let k = i; k < end; k += 2) {
           const span = -step(k);
           if (pitch(k+1) === pitch(k-1) && span >= 7) outer = 5;
@@ -668,7 +670,7 @@ function phraseFingers(poses: HandPose[], attackIndex: number[], sign: number, b
     if (span >= 12 && span <= 24 && [0,1,2].every(k => gap(k) >= 3 && gap(k) <= 9)) {
       const marked = attacks.slice(i, i+4).map(a => a.finger).join('');
       const compatible = outward ? /^12[34]5$/.test(marked) : /^5[34]21$/.test(marked);
-      if (compatible) suggest(i, Array.from(marked, Number));
+      if (compatible) suggest(i, Array.from(marked, f => Number(f) as FingerNumber));
       else suggest(i, outward ? [1,2,gap(2) <= 3 ? 4 : 3,5] : [5,gap(0) <= 3 ? 4 : 3,2,1]);
       i += 3;
       continue;
@@ -4341,7 +4343,6 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
     // A clamped joint may not follow the wall normal. Search the remaining
     // white-key width at the candidate depths before accepting a collision.
     if (bestPen > 0.0114) {
-      if (!allowApronJump) candZs.push(BLACK_KEY_FRONT_Z + rZ + 0.02);
       for (const z of candZs) {
         for (const fraction of [0, 0.5, -0.5, 1, -1]) {
           const x = specX + fraction * maxShiftX;

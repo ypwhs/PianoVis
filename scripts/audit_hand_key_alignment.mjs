@@ -2706,7 +2706,6 @@ function refineActiveWhiteKeyAlleyAudit(state, f, keySpecs, physKey, C, allowApr
   // A clamped joint may not follow the wall normal. Search the remaining
   // white-key width at the candidate depths before accepting a collision.
   if (bestPen > 0.0114) {
-    if (!allowApronJump) candZs.push(C.KEY_BACK_Z + C.BLACK_KEY_DEPTH + rZ + 0.02);
     for (const z of candZs) {
       for (const fraction of [0, 0.5, -0.5, 1, -1]) {
         const x = spec.x + fraction * maxShiftX;
