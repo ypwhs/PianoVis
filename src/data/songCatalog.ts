@@ -19,6 +19,7 @@ import { PD_BURG_CZERNY_CATALOG } from './catalog/pdBurgCzernyCatalog';
 import { PD_BEYER_HANON_CATALOG } from './catalog/pdBeyerHanonCatalog';
 import { POP_CATALOG } from './catalog/popCatalog';
 import { POP_EXTRA_CATALOG } from './catalog/popExtraCatalog';
+import { MODERN_POP_EXPAND_CATALOG } from './catalog/modernPopExpandCatalog';
 import { CLASSICAL_EXTRA_CATALOG } from './catalog/classicalExtraCatalog';
 import { CLASSICAL_MORE_CATALOG } from './catalog/classicalMoreCatalog';
 import { MODERN_PIANO_CATALOG } from './catalog/modernPianoCatalog';
@@ -31,6 +32,7 @@ import { ETUDE_SONG_DETAILS } from './songDetailsEtude';
 import { PD_BURG_CZERNY_SONG_DETAILS } from './songDetailsPdBurgCzerny';
 import { PD_BEYER_HANON_SONG_DETAILS } from './songDetailsPdBeyerHanon';
 import { POP_EXTRA_SONG_DETAILS } from './songDetailsPopExtra';
+import { MODERN_POP_EXPAND_SONG_DETAILS } from './songDetailsModernPopExpand';
 import { CLASSICAL_EXTRA_SONG_DETAILS } from './songDetailsClassicalExtra';
 import { CLASSICAL_MORE_SONG_DETAILS } from './songDetailsClassicalMore';
 import { MODERN_PIANO_SONG_DETAILS } from './songDetailsModernPiano';
@@ -82,6 +84,7 @@ const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
   ...MODERN_PIANO_SONG_DETAILS,
   ...PD_BACH_SONG_DETAILS,
   ...POP_EXTRA_SONG_DETAILS,
+  ...MODERN_POP_EXPAND_SONG_DETAILS,
 };
 
 const MAX_PREVIEW_NOTES = 72;
@@ -237,6 +240,10 @@ function buildCatalog(): SongCatalogEntry[] {
   }
 
   for (const entry of POP_EXTRA_CATALOG) {
+    pushUnique(entry);
+  }
+
+  for (const entry of MODERN_POP_EXPAND_CATALOG) {
     pushUnique(entry);
   }
 

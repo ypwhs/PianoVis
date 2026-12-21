@@ -8,17 +8,17 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1392 首** 曲目（5 首内置启蒙乐曲 + 1387 份独立 JSON 乐谱）：
+当前版本共收录 **1436 首** 曲目（5 首内置启蒙乐曲 + 1431 份独立 JSON 乐谱）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
 | 启蒙音乐（Beginner） | 115 | 5 首内置编配 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 13 首 + `hsdllcw/everyonepiano-music-database` 53 首 + `EndeavorYen/Rexiano` 13 首 + `HOAI-droid/Pianooo` 10 首 + Mutopia Project 9 首 |
 | 练习曲（Etude） | 420 | `ya-luotao/dacapo` + `EndeavorYen/Rexiano` + Mutopia Project + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `inq-OS/pianor` + `wwelder/fur-elise` + `kimyir111/PPP` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` |
 | 古典音乐（Classical） | 366 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 134 首 + Mutopia Project 4 首 + `hsdllcw/everyonepiano-music-database` 14 首 + `humdrum-tools/bach-wtc` 92 乐章 |
-| 现代钢琴（Modern Piano） | 46 | `musetrainer/library` 4 首（《梦中的婚礼》两版、《匈牙利奏鸣曲》、乔治·温斯顿版《卡农变奏曲》）+ 石进、理查德·克莱德曼、李闰珉、鲁多维科·艾奥迪、DJ Okawari、班得瑞、坂本龙一独奏曲等 42 首 |
-| 影视原声（OST） | 99 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database` + 《爱乐之城》3 首 + 《螺丝机器人工厂 2：十大世界音阶版》1 首（电影、剧集、动漫与游戏原声） |
-| 华语与欧美流行（Pop） | 346 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 135 首 + `quangvu16/Piano-Led` 6 首 |
-| **合计** | **1392** | **内置 5 首 + `public/scores/*.json` 1387 份** |
+| 现代钢琴（Modern Piano） | 56 | `musetrainer/library` 4 首 + 石进、理查德·克莱德曼、李闰珉、鲁多维科·艾奥迪、劳尔·迪·布拉西奥、林海、神秘园、喜多郎、DJ Okawari、班得瑞、坂本龙一独奏曲等 52 首（`everyonepiano-music-database` + `lucasnfe/adl-piano-midi` + `Lynri-Watts/midi-model-fork`） |
+| 影视原声（OST） | 108 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database`（含《不能说的秘密》《海上钢琴师》《你的名字。》《言叶之庭》《爱乐之城》等原生钢琴影视动漫配乐） |
+| 华语与欧美流行（Pop） | 371 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 154 首 + `quangvu16/Piano-Led` 6 首 + `lucasnfe/adl-piano-midi` 6 首 |
+| **合计** | **1436** | **内置 5 首 + `public/scores/*.json` 1431 份** |
 
 ---
 
@@ -239,6 +239,14 @@ SOFTWARE.
   - **欧美经典（6 首，源自 [`quangvu16/Piano-Led`](https://github.com/quangvu16/Piano-Led) 原调双轨 MIDI）**：Whitney Houston《I Will Always Love You》（`whitney-i-will-always-love-you`）、OneRepublic《Apologize》（`onerepublic-apologize`）、Adele《Hello》（`adele-hello`）、Adele《All I Ask》（`adele-all-i-ask`）、Sia《Unstoppable》（`sia-unstoppable`）、Lady Gaga《Always Remember Us This Way》（`lady-gaga-always-remember-us-this-way`）。
   - **欧美经典（2 首，源自 [`hsdllcw/everyonepiano-music-database`](https://github.com/hsdllcw/everyonepiano-music-database) 经 [`emizuki/eop2midi`](https://github.com/emizuki/eop2midi) 无损解码，0.00% 网格漂移原调）**：Oasis《Don't Look Back in Anger》（`oasis-dont-look-back-in-anger`）、Rihanna ft. Mikky Ekko《Stay》（`rihanna-stay`）。
   - **严格淘汰项**：网格漂移 >= 2% 的《爱》（2.97%）、《我的歌声里》（2.58%）、《独家记忆》（2.00%），以及左手响度高于右手的《In the End》等均已剔除。
+
+### 5. 现代独奏钢琴、原生钢琴影视原声与钢琴流行扩充（44 首）
+
+- **目录与文件**：`public/scores/{mod-ext,ost-piano,pop-ext}-*.json`、`src/data/catalog/modernPopExpandCatalog.ts`、`src/data/songDetailsModernPopExpand.ts`、`src/data/songMetaEnModernPopExpand.ts`
+- **来源仓库与分类明细（共 44 首：现代钢琴 10 首 + 原生钢琴影视原声 9 首 + 钢琴流行 25 首）**：
+  - [`hsdllcw/everyonepiano-music-database`](https://github.com/hsdllcw/everyonepiano-music-database)（MIT License，经 `emizuki/eop2midi` 规范解码，33 首）：包括艾奥迪《清晨》、克莱德曼《杜兰的微笑》《乡愁》、劳尔·迪·布拉西奥《童心》、林海《欢沁》、神秘园《诺言》，电影《海上钢琴师》《不能说的秘密》（5 首原生钢琴曲）、《你的名字。》《三叶的主题》与《言叶之庭》原生钢琴配乐，以及《Piano Man》《The Scientist》《Clocks》《If I Ain't Got You》《The Sound of Silence》《Easy on Me》《以父之名》《下一站天后》《漠河舞厅》等中外钢琴流行代表作（严格剔除非原生钢琴配乐《脚踏车》）。
+  - [`lucasnfe/adl-piano-midi`](https://github.com/lucasnfe/adl-piano-midi)（精编双轨钢琴库，9 首）：艾奥迪《另一段人生》《美丽之夜》、喜多郎《喜悦》，披头士《Let It Be》《Yesterday》《Blackbird》、埃尔顿·约翰《Can You Feel the Love Tonight》《Circle of Life》、比利·乔尔《Honesty》。
+  - [`Lynri-Watts/midi-model-fork`](https://github.com/Lynri-Watts/midi-model-fork)（Apache-2.0 License，双轨钢琴独奏谱，2 首）：李闰珉《Reason》、《你的名字。》插曲《黄昏之时》。
 
 ---
 
