@@ -13,7 +13,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-may-song-1",
@@ -22,7 +23,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-may-song-2",
@@ -976,5 +978,6 @@
       "labelZh": "A 大调 (3♯)",
       "labelEn": "A Major (3♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

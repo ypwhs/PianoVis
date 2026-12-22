@@ -13,7 +13,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-song-of-the-wind-1",
@@ -130,7 +131,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-song-of-the-wind-14",
@@ -175,7 +177,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-song-of-the-wind-19",
@@ -310,7 +313,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-song-of-the-wind-34",
@@ -1010,5 +1014,6 @@
       "labelZh": "A 大调 (3♯)",
       "labelEn": "A Major (3♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

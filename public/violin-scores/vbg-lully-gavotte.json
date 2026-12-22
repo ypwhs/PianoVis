@@ -13,7 +13,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-1",
@@ -22,7 +24,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-2",
@@ -58,7 +62,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 1
     },
     {
       "id": "vbg-lully-gavotte-6",
@@ -67,7 +73,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-7",
@@ -202,7 +210,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-22",
@@ -211,7 +220,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-23",
@@ -247,7 +257,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-lully-gavotte-27",
@@ -256,7 +267,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-28",
@@ -292,7 +305,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-32",
@@ -301,7 +315,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-33",
@@ -310,7 +325,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-34",
@@ -328,7 +344,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-36",
@@ -338,7 +355,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-37",
@@ -356,7 +374,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-39",
@@ -366,7 +385,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "natural"
+      "accidental": "natural",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-40",
@@ -394,7 +414,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 3
     },
     {
       "id": "vbg-lully-gavotte-43",
@@ -403,7 +424,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-lully-gavotte-44",
@@ -413,7 +435,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 4
     },
     {
       "id": "vbg-lully-gavotte-45",
@@ -422,7 +445,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-lully-gavotte-46",
@@ -431,7 +455,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-lully-gavotte-47",
@@ -440,7 +465,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-lully-gavotte-48",
@@ -449,7 +475,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-lully-gavotte-49",
@@ -458,7 +485,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-lully-gavotte-50",
@@ -467,7 +495,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-lully-gavotte-51",
@@ -477,7 +506,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 7
     },
     {
       "id": "vbg-lully-gavotte-52",
@@ -486,7 +516,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-lully-gavotte-53",
@@ -522,7 +553,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-57",
@@ -531,7 +564,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-58",
@@ -613,7 +648,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-67",
@@ -622,7 +658,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-68",
@@ -703,7 +740,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-77",
@@ -712,7 +750,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-78",
@@ -748,7 +787,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-lully-gavotte-82",
@@ -757,7 +797,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-83",
@@ -829,7 +871,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-lully-gavotte-91",
@@ -838,7 +881,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-lully-gavotte-92",
@@ -892,7 +936,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-lully-gavotte-98",
@@ -901,7 +946,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-lully-gavotte-99",
@@ -910,7 +956,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-lully-gavotte-100",
@@ -1561,7 +1608,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-lully-gavotte-171",
@@ -1571,7 +1619,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 10
     },
     {
       "id": "vbg-lully-gavotte-172",
@@ -1688,7 +1737,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-lully-gavotte-185",
@@ -1697,7 +1747,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-lully-gavotte-186",
@@ -1706,7 +1757,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-lully-gavotte-187",
@@ -1715,7 +1767,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-188",
@@ -1724,7 +1778,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-189",
@@ -1760,7 +1815,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-lully-gavotte-193",
@@ -1769,7 +1825,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-194",
@@ -1904,7 +1962,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-209",
@@ -1913,7 +1972,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-210",
@@ -1949,7 +2009,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-lully-gavotte-214",
@@ -1958,7 +2019,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-215",
@@ -1994,7 +2057,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-219",
@@ -2003,7 +2067,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-220",
@@ -2012,7 +2077,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-221",
@@ -2030,7 +2096,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-223",
@@ -2040,7 +2107,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-224",
@@ -2058,7 +2126,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-226",
@@ -2068,7 +2137,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "natural"
+      "accidental": "natural",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-227",
@@ -2096,7 +2166,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-lully-gavotte-230",
@@ -2105,7 +2176,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-lully-gavotte-231",
@@ -2115,7 +2187,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 14
     },
     {
       "id": "vbg-lully-gavotte-232",
@@ -2124,7 +2197,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-lully-gavotte-233",
@@ -2133,7 +2207,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-lully-gavotte-234",
@@ -2142,7 +2217,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-lully-gavotte-235",
@@ -2151,7 +2227,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-lully-gavotte-236",
@@ -2160,7 +2237,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-lully-gavotte-237",
@@ -2169,7 +2247,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-lully-gavotte-238",
@@ -2179,7 +2258,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 17
     },
     {
       "id": "vbg-lully-gavotte-239",
@@ -2188,7 +2268,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-lully-gavotte-240",
@@ -2224,7 +2305,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-244",
@@ -2233,7 +2316,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-245",
@@ -2315,7 +2400,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-254",
@@ -2324,7 +2410,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-255",
@@ -2405,7 +2492,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-264",
@@ -2414,7 +2502,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-265",
@@ -2450,7 +2539,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-lully-gavotte-269",
@@ -2459,7 +2549,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-lully-gavotte-270",
@@ -2531,7 +2623,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-lully-gavotte-278",
@@ -2540,7 +2633,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-lully-gavotte-279",
@@ -2585,7 +2679,8 @@
       "durationBeats": 3.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-lully-gavotte-284",
@@ -2594,7 +2689,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-lully-gavotte-285",
@@ -2603,7 +2699,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     }
   ],
   "pedalEvents": [],
@@ -3368,5 +3465,6 @@
       "labelZh": "g 小调 (2♭)",
       "labelEn": "G Minor (2♭)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

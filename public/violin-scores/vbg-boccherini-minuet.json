@@ -13,7 +13,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-boccherini-minuet-1",
@@ -49,7 +50,9 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-5",
@@ -58,7 +61,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-6",
@@ -67,7 +71,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-boccherini-minuet-7",
@@ -76,7 +81,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-boccherini-minuet-8",
@@ -85,7 +91,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-boccherini-minuet-9",
@@ -94,7 +101,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-boccherini-minuet-10",
@@ -112,7 +120,9 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 3
     },
     {
       "id": "vbg-boccherini-minuet-12",
@@ -121,7 +131,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-boccherini-minuet-13",
@@ -130,7 +141,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-boccherini-minuet-14",
@@ -139,7 +151,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-boccherini-minuet-15",
@@ -157,7 +170,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-17",
@@ -166,7 +180,9 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-18",
@@ -175,7 +191,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-boccherini-minuet-19",
@@ -184,7 +201,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-boccherini-minuet-20",
@@ -193,7 +211,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-boccherini-minuet-21",
@@ -211,7 +230,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 6
     },
     {
       "id": "vbg-boccherini-minuet-23",
@@ -220,7 +241,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-24",
@@ -229,7 +252,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-boccherini-minuet-25",
@@ -239,7 +263,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 7
     },
     {
       "id": "vbg-boccherini-minuet-26",
@@ -248,7 +273,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-27",
@@ -257,7 +283,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-28",
@@ -266,7 +293,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 8
     },
     {
       "id": "vbg-boccherini-minuet-29",
@@ -275,7 +304,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-30",
@@ -284,7 +315,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-boccherini-minuet-31",
@@ -294,7 +326,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 9
     },
     {
       "id": "vbg-boccherini-minuet-32",
@@ -303,7 +336,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-33",
@@ -312,7 +346,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-34",
@@ -321,7 +356,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 10
     },
     {
       "id": "vbg-boccherini-minuet-35",
@@ -330,7 +367,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-36",
@@ -339,7 +378,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-boccherini-minuet-37",
@@ -348,7 +388,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-boccherini-minuet-38",
@@ -357,7 +398,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-39",
@@ -366,7 +408,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-40",
@@ -384,7 +427,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-boccherini-minuet-42",
@@ -393,7 +438,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-boccherini-minuet-43",
@@ -402,7 +449,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-boccherini-minuet-44",
@@ -411,7 +460,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-boccherini-minuet-45",
@@ -421,7 +472,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "natural"
+      "accidental": "natural",
+      "bowDirection": "up",
+      "slurGroupId": 14
     },
     {
       "id": "vbg-boccherini-minuet-46",
@@ -430,7 +483,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-boccherini-minuet-47",
@@ -439,7 +493,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-boccherini-minuet-48",
@@ -448,7 +503,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-boccherini-minuet-49",
@@ -457,7 +513,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-50",
@@ -466,7 +523,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-51",
@@ -475,7 +533,8 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-boccherini-minuet-52",
@@ -484,7 +543,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-boccherini-minuet-53",
@@ -493,7 +553,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-boccherini-minuet-54",
@@ -502,7 +563,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-boccherini-minuet-55",
@@ -511,7 +573,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-56",
@@ -520,7 +583,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-57",
@@ -530,7 +594,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 18
     },
     {
       "id": "vbg-boccherini-minuet-58",
@@ -539,7 +604,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-boccherini-minuet-59",
@@ -548,7 +614,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-boccherini-minuet-60",
@@ -557,7 +624,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-boccherini-minuet-61",
@@ -566,7 +634,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-62",
@@ -575,7 +644,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-63",
@@ -584,7 +654,8 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-boccherini-minuet-64",
@@ -593,7 +664,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-boccherini-minuet-65",
@@ -602,7 +674,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-boccherini-minuet-66",
@@ -611,7 +684,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-boccherini-minuet-67",
@@ -620,7 +694,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-68",
@@ -629,7 +704,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-69",
@@ -674,7 +750,9 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-74",
@@ -683,7 +761,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-75",
@@ -692,7 +771,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-boccherini-minuet-76",
@@ -701,7 +781,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-boccherini-minuet-77",
@@ -710,7 +791,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-boccherini-minuet-78",
@@ -719,7 +801,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-boccherini-minuet-79",
@@ -737,7 +820,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-boccherini-minuet-81",
@@ -746,7 +830,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-boccherini-minuet-82",
@@ -755,7 +840,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-boccherini-minuet-83",
@@ -764,7 +850,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-boccherini-minuet-84",
@@ -782,7 +869,8 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-86",
@@ -791,7 +879,9 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-87",
@@ -800,7 +890,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-boccherini-minuet-88",
@@ -809,7 +900,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-boccherini-minuet-89",
@@ -818,7 +910,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-boccherini-minuet-90",
@@ -836,7 +929,8 @@
       "durationBeats": 0.75,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-boccherini-minuet-92",
@@ -845,7 +939,9 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 27,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-93",
@@ -854,7 +950,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-boccherini-minuet-94",
@@ -863,7 +960,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-boccherini-minuet-95",
@@ -872,7 +970,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-96",
@@ -881,7 +980,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-97",
@@ -890,7 +990,9 @@
       "durationBeats": 0.75,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 29
     },
     {
       "id": "vbg-boccherini-minuet-98",
@@ -899,7 +1001,9 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 29,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-99",
@@ -908,7 +1012,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-boccherini-minuet-100",
@@ -917,7 +1022,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-boccherini-minuet-101",
@@ -926,7 +1032,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-102",
@@ -935,7 +1042,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-103",
@@ -944,7 +1052,8 @@
       "durationBeats": 0.75,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-boccherini-minuet-104",
@@ -953,7 +1062,9 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-105",
@@ -962,7 +1073,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-boccherini-minuet-106",
@@ -971,7 +1083,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-boccherini-minuet-107",
@@ -980,7 +1093,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-108",
@@ -989,7 +1103,8 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-109",
@@ -1007,7 +1122,9 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 33
     },
     {
       "id": "vbg-boccherini-minuet-111",
@@ -1016,7 +1133,9 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 33
     },
     {
       "id": "vbg-boccherini-minuet-112",
@@ -1026,7 +1145,9 @@
       "velocity": 0.62,
       "hand": "right",
       "finger": 2,
-      "accidental": "natural"
+      "accidental": "natural",
+      "bowDirection": "up",
+      "slurGroupId": 34
     },
     {
       "id": "vbg-boccherini-minuet-113",
@@ -1035,7 +1156,8 @@
       "durationBeats": 0.25,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-boccherini-minuet-114",
@@ -1044,7 +1166,9 @@
       "durationBeats": 1,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 35
     },
     {
       "id": "vbg-boccherini-minuet-115",
@@ -1053,7 +1177,9 @@
       "durationBeats": 0.5,
       "velocity": 0.62,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 35
     },
     {
       "id": "vbg-boccherini-minuet-116",
@@ -1062,7 +1188,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-117",
@@ -1071,7 +1199,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-118",
@@ -1080,7 +1209,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-119",
@@ -1089,7 +1219,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-120",
@@ -1098,7 +1229,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-121",
@@ -1107,7 +1239,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-122",
@@ -1116,7 +1249,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-123",
@@ -1125,7 +1259,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-124",
@@ -1134,7 +1269,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-125",
@@ -1143,7 +1279,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-boccherini-minuet-126",
@@ -1152,7 +1289,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-boccherini-minuet-127",
@@ -1161,7 +1299,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-128",
@@ -1170,7 +1309,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-boccherini-minuet-129",
@@ -1179,7 +1319,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-boccherini-minuet-130",
@@ -1188,7 +1329,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-131",
@@ -1197,7 +1339,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-boccherini-minuet-132",
@@ -1206,7 +1349,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-boccherini-minuet-133",
@@ -1224,7 +1368,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-boccherini-minuet-135",
@@ -1233,7 +1378,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-boccherini-minuet-136",
@@ -1278,7 +1424,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-141",
@@ -1287,7 +1434,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-142",
@@ -1305,7 +1453,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-boccherini-minuet-144",
@@ -1314,7 +1463,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-boccherini-minuet-145",
@@ -1332,7 +1482,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-boccherini-minuet-147",
@@ -1341,7 +1492,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-boccherini-minuet-148",
@@ -1359,7 +1511,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-150",
@@ -1368,7 +1521,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-151",
@@ -1377,7 +1531,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-152",
@@ -1386,7 +1541,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-153",
@@ -1395,7 +1551,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-154",
@@ -1404,7 +1561,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-155",
@@ -1413,7 +1571,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-156",
@@ -1422,7 +1581,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-157",
@@ -1431,7 +1591,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-158",
@@ -1440,7 +1601,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-159",
@@ -1449,7 +1611,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-160",
@@ -1458,7 +1621,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-161",
@@ -1467,7 +1631,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-boccherini-minuet-162",
@@ -1476,7 +1641,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-boccherini-minuet-163",
@@ -1485,7 +1651,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-164",
@@ -1494,7 +1661,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-165",
@@ -1503,7 +1671,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-boccherini-minuet-166",
@@ -1512,7 +1681,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-boccherini-minuet-167",
@@ -1530,7 +1700,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 44
     },
     {
       "id": "vbg-boccherini-minuet-169",
@@ -1539,7 +1711,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 44,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-170",
@@ -1548,7 +1722,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-171",
@@ -1557,7 +1732,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-172",
@@ -1566,7 +1742,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 45
     },
     {
       "id": "vbg-boccherini-minuet-173",
@@ -1575,7 +1753,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 45,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-174",
@@ -1584,7 +1764,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-175",
@@ -1593,7 +1774,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-176",
@@ -1602,7 +1784,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 46
     },
     {
       "id": "vbg-boccherini-minuet-177",
@@ -1611,7 +1795,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-178",
@@ -1620,7 +1806,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-179",
@@ -1629,7 +1816,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-180",
@@ -1638,7 +1826,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-181",
@@ -1647,7 +1836,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-182",
@@ -1656,7 +1846,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-183",
@@ -1665,7 +1856,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-184",
@@ -1674,7 +1866,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-185",
@@ -1683,7 +1876,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 47
     },
     {
       "id": "vbg-boccherini-minuet-186",
@@ -1692,7 +1887,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 47,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-187",
@@ -1701,7 +1898,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-188",
@@ -1710,7 +1908,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-189",
@@ -1719,7 +1918,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 48
     },
     {
       "id": "vbg-boccherini-minuet-190",
@@ -1728,7 +1929,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 48,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-191",
@@ -1737,7 +1940,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-192",
@@ -1746,7 +1950,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-193",
@@ -1755,7 +1960,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 49
     },
     {
       "id": "vbg-boccherini-minuet-194",
@@ -1764,7 +1971,9 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-195",
@@ -1773,7 +1982,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-196",
@@ -1782,7 +1992,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-197",
@@ -1791,7 +2002,8 @@
       "durationBeats": 0.5,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-198",
@@ -1800,7 +2012,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-199",
@@ -1809,7 +2022,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-200",
@@ -1818,7 +2033,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-201",
@@ -1827,7 +2043,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-202",
@@ -1836,7 +2053,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-203",
@@ -1845,7 +2063,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-204",
@@ -1854,7 +2073,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-205",
@@ -1863,7 +2083,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-206",
@@ -1872,7 +2093,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-207",
@@ -1881,7 +2103,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-208",
@@ -1890,7 +2114,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 50
     },
     {
       "id": "vbg-boccherini-minuet-209",
@@ -1899,7 +2125,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 50
     },
     {
       "id": "vbg-boccherini-minuet-210",
@@ -1908,7 +2135,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-211",
@@ -1917,7 +2145,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-boccherini-minuet-212",
@@ -1926,7 +2155,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-boccherini-minuet-213",
@@ -1935,7 +2165,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-214",
@@ -1944,7 +2175,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-boccherini-minuet-215",
@@ -1953,7 +2185,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-boccherini-minuet-216",
@@ -1962,7 +2195,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-boccherini-minuet-217",
@@ -1971,7 +2205,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 53
     },
     {
       "id": "vbg-boccherini-minuet-218",
@@ -1980,7 +2216,8 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 53
     },
     {
       "id": "vbg-boccherini-minuet-219",
@@ -2025,7 +2262,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-224",
@@ -2034,7 +2273,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-225",
@@ -2043,7 +2283,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-226",
@@ -2052,7 +2294,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 54
     },
     {
       "id": "vbg-boccherini-minuet-227",
@@ -2061,7 +2305,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-boccherini-minuet-228",
@@ -2070,7 +2315,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-229",
@@ -2079,7 +2325,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-230",
@@ -2088,7 +2335,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-231",
@@ -2097,7 +2345,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-232",
@@ -2106,7 +2355,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-233",
@@ -2115,7 +2365,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-234",
@@ -2124,7 +2375,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-235",
@@ -2133,7 +2385,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-236",
@@ -2142,7 +2395,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-237",
@@ -2151,7 +2405,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-238",
@@ -2160,7 +2415,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-239",
@@ -2169,7 +2425,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-240",
@@ -2178,7 +2435,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-boccherini-minuet-241",
@@ -2187,7 +2445,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-242",
@@ -2196,7 +2455,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-243",
@@ -2205,7 +2465,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-244",
@@ -2214,7 +2475,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-boccherini-minuet-245",
@@ -2223,7 +2485,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-boccherini-minuet-246",
@@ -2232,7 +2495,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-247",
@@ -2241,7 +2505,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-248",
@@ -2250,7 +2515,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-249",
@@ -2259,7 +2525,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-boccherini-minuet-250",
@@ -2268,7 +2535,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     }
   ],
   "pedalEvents": [],
@@ -3069,5 +3337,6 @@
       "labelZh": "A 大调 (3♯)",
       "labelEn": "A Major (3♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

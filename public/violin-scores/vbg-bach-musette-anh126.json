@@ -13,7 +13,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-musette-anh126-1",
@@ -94,7 +95,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-musette-anh126-10",
@@ -103,7 +105,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-musette-anh126-11",
@@ -211,7 +214,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-musette-anh126-23",
@@ -220,7 +224,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-musette-anh126-24",
@@ -274,7 +279,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-musette-anh126-30",
@@ -283,7 +289,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-musette-anh126-31",
@@ -292,7 +299,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-musette-anh126-32",
@@ -301,7 +309,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-musette-anh126-33",
@@ -310,7 +319,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-musette-anh126-34",
@@ -319,7 +329,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-musette-anh126-35",
@@ -328,7 +339,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-musette-anh126-36",
@@ -337,7 +350,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-musette-anh126-37",
@@ -364,7 +378,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-musette-anh126-40",
@@ -373,7 +389,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-musette-anh126-41",
@@ -400,7 +417,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-bach-musette-anh126-44",
@@ -409,7 +427,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-bach-musette-anh126-45",
@@ -427,7 +446,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-musette-anh126-47",
@@ -436,7 +456,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-musette-anh126-48",
@@ -490,7 +511,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-bach-musette-anh126-54",
@@ -499,7 +521,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-bach-musette-anh126-55",
@@ -508,7 +531,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-musette-anh126-56",
@@ -517,7 +541,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-musette-anh126-57",
@@ -526,7 +551,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-musette-anh126-58",
@@ -535,7 +562,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-musette-anh126-59",
@@ -562,7 +590,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-musette-anh126-62",
@@ -571,7 +601,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-musette-anh126-63",
@@ -598,7 +629,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-musette-anh126-66",
@@ -607,7 +640,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-musette-anh126-67",
@@ -634,7 +668,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-musette-anh126-70",
@@ -643,7 +679,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-musette-anh126-71",
@@ -652,7 +689,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-musette-anh126-72",
@@ -661,7 +699,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-musette-anh126-73",
@@ -670,7 +709,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-musette-anh126-74",
@@ -679,7 +719,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-musette-anh126-75",
@@ -760,7 +801,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-musette-anh126-84",
@@ -769,7 +812,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-musette-anh126-85",
@@ -778,7 +822,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-musette-anh126-86",
@@ -787,7 +833,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-musette-anh126-87",
@@ -796,7 +843,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-musette-anh126-88",
@@ -805,7 +853,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-musette-anh126-89",
@@ -814,7 +863,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-musette-anh126-90",
@@ -823,7 +874,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-musette-anh126-91",
@@ -832,7 +884,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-musette-anh126-92",
@@ -841,7 +894,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-musette-anh126-93",
@@ -850,7 +904,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-musette-anh126-94",
@@ -859,7 +915,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-musette-anh126-95",
@@ -868,7 +925,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-musette-anh126-96",
@@ -877,7 +935,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-musette-anh126-97",
@@ -886,7 +945,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     }
   ],
   "pedalEvents": [],
@@ -1663,5 +1723,6 @@
       "labelZh": "D 大调 (2♯)",
       "labelEn": "D Major (2♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

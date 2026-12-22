@@ -13,7 +13,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-1",
@@ -22,7 +23,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-handel-judas-maccabaeus-2",
@@ -31,7 +33,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-handel-judas-maccabaeus-3",
@@ -58,7 +61,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-6",
@@ -67,7 +71,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-7",
@@ -76,7 +81,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-8",
@@ -85,7 +91,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-9",
@@ -94,7 +101,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-10",
@@ -103,7 +112,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-11",
@@ -112,7 +123,8 @@
       "durationBeats": 3,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-12",
@@ -121,7 +133,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 4
     },
     {
       "id": "vbg-handel-judas-maccabaeus-13",
@@ -130,7 +144,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-handel-judas-maccabaeus-14",
@@ -139,7 +154,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-handel-judas-maccabaeus-15",
@@ -148,7 +164,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-handel-judas-maccabaeus-16",
@@ -157,7 +174,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 5,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-17",
@@ -166,7 +185,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 5,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-18",
@@ -175,7 +196,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-19",
@@ -184,7 +206,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-20",
@@ -193,7 +216,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-21",
@@ -202,7 +226,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-22",
@@ -211,7 +236,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-handel-judas-maccabaeus-23",
@@ -220,7 +246,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-handel-judas-maccabaeus-24",
@@ -229,7 +256,8 @@
       "durationBeats": 3,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-25",
@@ -238,7 +266,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 7
     },
     {
       "id": "vbg-handel-judas-maccabaeus-26",
@@ -247,7 +277,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-handel-judas-maccabaeus-27",
@@ -256,7 +287,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-handel-judas-maccabaeus-28",
@@ -265,7 +297,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-handel-judas-maccabaeus-29",
@@ -274,7 +307,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-30",
@@ -283,7 +318,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-31",
@@ -292,7 +329,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-32",
@@ -301,7 +339,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-33",
@@ -310,7 +349,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-34",
@@ -319,7 +359,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-35",
@@ -328,7 +369,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-36",
@@ -337,7 +379,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-37",
@@ -346,7 +389,8 @@
       "durationBeats": 3,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-38",
@@ -355,7 +399,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 9
     },
     {
       "id": "vbg-handel-judas-maccabaeus-39",
@@ -365,7 +411,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 9
     },
     {
       "id": "vbg-handel-judas-maccabaeus-40",
@@ -374,7 +421,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-handel-judas-maccabaeus-41",
@@ -383,7 +431,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-handel-judas-maccabaeus-42",
@@ -392,7 +441,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-43",
@@ -401,7 +452,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-44",
@@ -410,7 +463,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-45",
@@ -419,7 +473,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-46",
@@ -428,7 +483,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-47",
@@ -437,7 +493,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-48",
@@ -447,7 +504,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-49",
@@ -457,7 +515,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-handel-judas-maccabaeus-50",
@@ -466,7 +525,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-handel-judas-maccabaeus-51",
@@ -475,7 +535,8 @@
       "durationBeats": 3,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-52",
@@ -484,7 +545,9 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-53",
@@ -493,7 +556,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-handel-judas-maccabaeus-54",
@@ -502,7 +566,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-handel-judas-maccabaeus-55",
@@ -511,7 +576,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-56",
@@ -520,7 +586,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-handel-judas-maccabaeus-57",
@@ -529,7 +596,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-58",
@@ -538,7 +606,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-59",
@@ -547,7 +616,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-60",
@@ -556,7 +626,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-61",
@@ -565,7 +636,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 14,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-62",
@@ -574,7 +647,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-63",
@@ -583,7 +658,8 @@
       "durationBeats": 3,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-64",
@@ -592,7 +668,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 15
     },
     {
       "id": "vbg-handel-judas-maccabaeus-65",
@@ -601,7 +679,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-handel-judas-maccabaeus-66",
@@ -610,7 +689,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-handel-judas-maccabaeus-67",
@@ -619,7 +699,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-handel-judas-maccabaeus-68",
@@ -628,7 +709,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-69",
@@ -637,7 +720,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-handel-judas-maccabaeus-70",
@@ -646,7 +731,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-71",
@@ -655,7 +741,8 @@
       "durationBeats": 2,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-72",
@@ -664,7 +751,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-73",
@@ -673,7 +761,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-handel-judas-maccabaeus-74",
@@ -682,7 +771,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-handel-judas-maccabaeus-75",
@@ -691,7 +781,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-handel-judas-maccabaeus-76",
@@ -700,7 +791,8 @@
       "durationBeats": 3,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     }
   ],
   "pedalEvents": [],
@@ -1464,5 +1556,6 @@
       "labelZh": "G 大调 (1♯)",
       "labelEn": "G Major (1♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

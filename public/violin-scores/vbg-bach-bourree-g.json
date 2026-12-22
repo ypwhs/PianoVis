@@ -13,7 +13,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-1",
@@ -40,7 +41,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-bourree-g-4",
@@ -49,7 +51,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-bourree-g-5",
@@ -157,7 +160,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-bourree-g-17",
@@ -166,7 +170,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-bourree-g-18",
@@ -193,7 +198,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-bourree-g-21",
@@ -202,7 +208,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-bourree-g-22",
@@ -211,7 +218,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-bourree-g-23",
@@ -220,7 +228,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-bourree-g-24",
@@ -265,7 +274,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-29",
@@ -274,7 +284,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-bourree-g-30",
@@ -283,7 +294,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-bourree-g-31",
@@ -292,7 +304,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-bourree-g-32",
@@ -311,7 +324,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-bourree-g-34",
@@ -320,7 +334,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-bourree-g-35",
@@ -329,7 +344,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-bourree-g-36",
@@ -347,7 +363,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-bourree-g-38",
@@ -356,7 +373,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-bourree-g-39",
@@ -365,7 +383,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-bourree-g-40",
@@ -420,7 +439,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-46",
@@ -447,7 +467,10 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-49",
@@ -457,7 +480,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-50",
@@ -466,7 +491,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-51",
@@ -475,7 +501,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-52",
@@ -484,7 +513,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-53",
@@ -493,7 +525,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-54",
@@ -520,7 +553,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-bourree-g-57",
@@ -529,7 +563,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-bourree-g-58",
@@ -557,7 +592,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-bourree-g-61",
@@ -566,7 +602,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-bourree-g-62",
@@ -648,7 +685,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-bourree-g-71",
@@ -657,7 +695,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-bourree-g-72",
@@ -684,7 +723,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-bourree-g-75",
@@ -693,7 +733,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-bourree-g-76",
@@ -749,7 +790,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-82",
@@ -758,7 +800,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-bourree-g-83",
@@ -768,7 +812,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-bourree-g-84",
@@ -777,7 +822,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-bourree-g-85",
@@ -840,7 +886,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-bourree-g-92",
@@ -849,7 +896,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-bourree-g-93",
@@ -903,7 +951,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-bourree-g-99",
@@ -912,7 +961,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-bourree-g-100",
@@ -967,7 +1017,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-bourree-g-106",
@@ -976,7 +1027,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-107",
@@ -985,7 +1038,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-108",
@@ -1013,7 +1067,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-bourree-g-111",
@@ -1022,7 +1077,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-bourree-g-112",
@@ -1031,7 +1087,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-113",
@@ -1040,7 +1097,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-114",
@@ -1049,7 +1107,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-bach-bourree-g-115",
@@ -1058,7 +1117,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-bach-bourree-g-116",
@@ -1114,7 +1174,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-bach-bourree-g-122",
@@ -1123,7 +1184,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-bach-bourree-g-123",
@@ -1150,7 +1212,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-bourree-g-126",
@@ -1159,7 +1222,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-bourree-g-127",
@@ -1186,7 +1250,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-bach-bourree-g-130",
@@ -1195,7 +1260,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-bach-bourree-g-131",
@@ -1249,7 +1315,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 22
     },
     {
       "id": "vbg-bach-bourree-g-137",
@@ -1258,7 +1326,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-bach-bourree-g-138",
@@ -1285,7 +1354,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-bach-bourree-g-141",
@@ -1294,7 +1364,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-bach-bourree-g-142",
@@ -1321,7 +1392,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-bach-bourree-g-145",
@@ -1330,7 +1402,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-bach-bourree-g-146",
@@ -1357,7 +1430,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-bach-bourree-g-149",
@@ -1366,7 +1440,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-bach-bourree-g-150",
@@ -1393,7 +1468,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-bach-bourree-g-153",
@@ -1402,7 +1478,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-bach-bourree-g-154",
@@ -1411,7 +1488,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-bourree-g-155",
@@ -1420,7 +1498,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-156",
@@ -1429,7 +1508,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-bach-bourree-g-157",
@@ -1438,7 +1518,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-bach-bourree-g-158",
@@ -1447,7 +1528,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-159",
@@ -1456,7 +1538,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-bourree-g-160",
@@ -1465,7 +1548,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 28
     },
     {
       "id": "vbg-bach-bourree-g-161",
@@ -1474,7 +1559,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-bach-bourree-g-162",
@@ -1483,7 +1569,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 29
     },
     {
       "id": "vbg-bach-bourree-g-163",
@@ -1492,7 +1579,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 29
     },
     {
       "id": "vbg-bach-bourree-g-164",
@@ -1501,7 +1589,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-bourree-g-165",
@@ -1510,7 +1599,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-bourree-g-166",
@@ -1519,7 +1609,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-167",
@@ -1528,7 +1620,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-168",
@@ -1537,7 +1631,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-bourree-g-169",
@@ -1546,7 +1641,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-bourree-g-170",
@@ -1555,7 +1651,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-bourree-g-171",
@@ -1573,7 +1670,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-bourree-g-173",
@@ -1582,7 +1680,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-bourree-g-174",
@@ -1591,7 +1690,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-bourree-g-175",
@@ -1609,7 +1709,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-bach-bourree-g-177",
@@ -1618,7 +1719,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-bach-bourree-g-178",
@@ -1627,7 +1729,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-bach-bourree-g-179",
@@ -1681,7 +1784,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-185",
@@ -1708,7 +1812,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 35,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-188",
@@ -1717,7 +1824,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 35,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-bourree-g-189",
@@ -1726,7 +1836,8 @@
       "durationBeats": 3,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-190",
@@ -1735,7 +1846,8 @@
       "durationBeats": 3,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-191",
@@ -1744,7 +1856,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-192",
@@ -1762,7 +1875,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-bach-bourree-g-194",
@@ -1771,7 +1885,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-bach-bourree-g-195",
@@ -1780,7 +1895,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-bach-bourree-g-196",
@@ -1790,7 +1906,9 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 37,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-197",
@@ -1799,7 +1917,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 37,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-198",
@@ -1808,7 +1928,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-bach-bourree-g-199",
@@ -1817,7 +1938,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-bach-bourree-g-200",
@@ -1827,7 +1949,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 38
     },
     {
       "id": "vbg-bach-bourree-g-201",
@@ -1882,7 +2005,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-bourree-g-207",
@@ -1891,7 +2015,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-bourree-g-208",
@@ -1900,7 +2025,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-bourree-g-209",
@@ -1909,7 +2035,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-bourree-g-210",
@@ -1918,7 +2045,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-bourree-g-211",
@@ -1927,7 +2055,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-bourree-g-212",
@@ -1936,7 +2065,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-bourree-g-213",
@@ -1945,7 +2075,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-bourree-g-214",
@@ -1954,7 +2085,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-bach-bourree-g-215",
@@ -1964,7 +2096,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 41
     },
     {
       "id": "vbg-bach-bourree-g-216",
@@ -1973,7 +2106,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-bach-bourree-g-217",
@@ -2028,7 +2162,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-bach-bourree-g-223",
@@ -2037,7 +2172,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-bach-bourree-g-224",
@@ -2046,7 +2182,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-bach-bourree-g-225",
@@ -2055,7 +2192,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 43,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-226",
@@ -2064,7 +2203,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-227",
@@ -2073,7 +2214,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-bach-bourree-g-228",
@@ -2082,7 +2224,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-bach-bourree-g-229",
@@ -2091,7 +2234,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-bach-bourree-g-230",
@@ -2145,7 +2289,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-bach-bourree-g-236",
@@ -2154,7 +2299,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-bach-bourree-g-237",
@@ -2163,7 +2309,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-bach-bourree-g-238",
@@ -2172,7 +2319,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-bourree-g-239",
@@ -2181,7 +2330,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-bourree-g-240",
@@ -2190,7 +2340,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-bourree-g-241",
@@ -2199,7 +2350,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-bourree-g-242",
@@ -2217,7 +2370,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-244",
@@ -2244,7 +2398,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-bach-bourree-g-247",
@@ -2253,7 +2408,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-bach-bourree-g-248",
@@ -2262,7 +2418,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-249",
@@ -2272,7 +2429,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-250",
@@ -2281,7 +2439,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-bourree-g-251",
@@ -2291,7 +2450,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-bourree-g-252",
@@ -2300,7 +2460,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-bourree-g-253",
@@ -2363,7 +2524,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-260",
@@ -2373,7 +2535,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-261",
@@ -2382,7 +2545,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-262",
@@ -2391,7 +2555,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-263",
@@ -2400,7 +2565,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-264",
@@ -2409,7 +2575,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-265",
@@ -2418,7 +2585,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-bourree-g-266",
@@ -2427,7 +2595,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 50
     },
     {
       "id": "vbg-bach-bourree-g-267",
@@ -2437,7 +2606,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 50
     },
     {
       "id": "vbg-bach-bourree-g-268",
@@ -2474,7 +2644,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-272",
@@ -2501,7 +2672,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-bach-bourree-g-275",
@@ -2510,7 +2682,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-bach-bourree-g-276",
@@ -2519,7 +2692,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-277",
@@ -2528,7 +2703,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-278",
@@ -2537,7 +2714,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-bach-bourree-g-279",
@@ -2547,7 +2725,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 52
     },
     {
       "id": "vbg-bach-bourree-g-280",
@@ -2574,7 +2753,10 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 53,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-283",
@@ -2583,7 +2765,10 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 53,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-284",
@@ -2592,7 +2777,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-bourree-g-285",
@@ -2602,7 +2788,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-bourree-g-286",
@@ -2612,7 +2799,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-bourree-g-287",
@@ -2621,7 +2809,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-bourree-g-288",
@@ -2630,7 +2819,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-bourree-g-289",
@@ -2639,7 +2829,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-bourree-g-290",
@@ -2648,7 +2839,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-bourree-g-291",
@@ -2658,7 +2850,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-bourree-g-292",
@@ -2676,7 +2869,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 56,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-294",
@@ -2685,7 +2881,10 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 56,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-bach-bourree-g-295",
@@ -2694,7 +2893,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-296",
@@ -2703,7 +2903,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-bourree-g-297",
@@ -2712,7 +2913,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-bourree-g-298",
@@ -2721,7 +2923,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-bourree-g-299",
@@ -2730,7 +2933,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-bourree-g-300",
@@ -2739,7 +2943,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-bourree-g-301",
@@ -2749,7 +2954,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-bourree-g-302",
@@ -2758,7 +2964,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-bourree-g-303",
@@ -2767,7 +2974,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-bourree-g-304",
@@ -2776,7 +2984,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-bourree-g-305",
@@ -2785,7 +2994,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-bourree-g-306",
@@ -2794,7 +3004,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-bourree-g-307",
@@ -2803,7 +3014,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-bourree-g-308",
@@ -2812,7 +3024,8 @@
       "durationBeats": 2.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-bourree-g-309",
@@ -2822,7 +3035,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 60
     },
     {
       "id": "vbg-bach-bourree-g-310",
@@ -2831,7 +3045,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-bach-bourree-g-311",
@@ -2840,7 +3055,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-bach-bourree-g-312",
@@ -2849,7 +3065,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 61
     },
     {
       "id": "vbg-bach-bourree-g-313",
@@ -2858,7 +3076,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 61
     },
     {
       "id": "vbg-bach-bourree-g-314",
@@ -2876,7 +3095,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-bourree-g-316",
@@ -2950,7 +3170,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-bourree-g-324",
@@ -2959,7 +3180,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-bach-bourree-g-325",
@@ -2968,7 +3190,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-bach-bourree-g-326",
@@ -2977,7 +3200,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 63
     },
     {
       "id": "vbg-bach-bourree-g-327",
@@ -2986,7 +3210,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 63
     },
     {
       "id": "vbg-bach-bourree-g-328",
@@ -2995,7 +3220,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-bach-bourree-g-329",
@@ -3004,7 +3230,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-bach-bourree-g-330",
@@ -3013,7 +3240,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-bourree-g-331",
@@ -3022,7 +3250,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-bourree-g-332",
@@ -3031,7 +3260,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-bourree-g-333",
@@ -3041,7 +3271,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-bourree-g-334",
@@ -3051,7 +3282,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-bourree-g-335",
@@ -3105,7 +3337,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-bourree-g-341",
@@ -3114,7 +3347,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-bourree-g-342",
@@ -3123,7 +3357,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-bourree-g-343",
@@ -3132,7 +3367,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-bourree-g-344",
@@ -3141,7 +3377,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-bourree-g-345",
@@ -3150,7 +3388,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-bourree-g-346",
@@ -3159,7 +3398,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-bourree-g-347",
@@ -3169,7 +3409,9 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "bowDirection": "down",
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-bourree-g-348",
@@ -3984,5 +4226,6 @@
       "labelZh": "G 大调 (1♯)",
       "labelEn": "G Major (1♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

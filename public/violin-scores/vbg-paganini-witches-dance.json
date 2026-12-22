@@ -13,7 +13,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 1
     },
     {
       "id": "vbg-paganini-witches-dance-1",
@@ -22,7 +24,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-2",
@@ -31,7 +35,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 2
     },
     {
       "id": "vbg-paganini-witches-dance-3",
@@ -40,7 +46,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-4",
@@ -58,7 +66,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-6",
@@ -67,7 +77,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 3
     },
     {
       "id": "vbg-paganini-witches-dance-7",
@@ -76,7 +88,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-8",
@@ -85,7 +99,8 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-paganini-witches-dance-9",
@@ -95,7 +110,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-10",
@@ -113,7 +130,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-12",
@@ -122,7 +140,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 5
     },
     {
       "id": "vbg-paganini-witches-dance-13",
@@ -131,7 +151,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 5,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-14",
@@ -140,7 +162,8 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-paganini-witches-dance-15",
@@ -149,7 +172,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 6,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-16",
@@ -203,7 +228,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-paganini-witches-dance-22",
@@ -239,7 +265,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 7
     },
     {
       "id": "vbg-paganini-witches-dance-26",
@@ -248,7 +276,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-27",
@@ -257,7 +287,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-paganini-witches-dance-28",
@@ -266,7 +297,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-29",
@@ -284,7 +317,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-31",
@@ -293,7 +328,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-paganini-witches-dance-32",
@@ -302,7 +338,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-33",
@@ -311,7 +349,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-paganini-witches-dance-34",
@@ -321,7 +360,9 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-35",
@@ -339,7 +380,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-37",
@@ -348,7 +390,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-paganini-witches-dance-38",
@@ -357,7 +401,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-39",
@@ -366,7 +412,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-paganini-witches-dance-40",
@@ -375,7 +422,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-41",
@@ -465,7 +514,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-paganini-witches-dance-51",
@@ -528,7 +578,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-paganini-witches-dance-58",
@@ -591,7 +642,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-paganini-witches-dance-65",
@@ -728,7 +780,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 13
     },
     {
       "id": "vbg-paganini-witches-dance-80",
@@ -737,7 +791,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-paganini-witches-dance-81",
@@ -747,7 +802,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 14
     },
     {
       "id": "vbg-paganini-witches-dance-82",
@@ -756,7 +812,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-83",
@@ -776,7 +834,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "natural"
+      "accidental": "natural",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-paganini-witches-dance-85",
@@ -786,7 +845,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 3,
-      "accidental": "flat"
+      "accidental": "flat",
+      "slurGroupId": 15
     },
     {
       "id": "vbg-paganini-witches-dance-86",
@@ -795,7 +855,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 15,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-87",
@@ -804,7 +866,8 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-paganini-witches-dance-88",
@@ -813,7 +876,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-89",
@@ -841,7 +906,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 17
     },
     {
       "id": "vbg-paganini-witches-dance-92",
@@ -850,7 +916,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-93",
@@ -859,7 +927,8 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-paganini-witches-dance-94",
@@ -868,7 +937,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-95",
@@ -904,7 +975,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 19
     },
     {
       "id": "vbg-paganini-witches-dance-99",
@@ -913,7 +986,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-100",
@@ -922,7 +997,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-paganini-witches-dance-101",
@@ -931,7 +1007,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 20,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-102",
@@ -949,7 +1027,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-104",
@@ -958,7 +1037,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 21
     },
     {
       "id": "vbg-paganini-witches-dance-105",
@@ -967,7 +1048,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-106",
@@ -976,7 +1059,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-paganini-witches-dance-107",
@@ -986,7 +1070,9 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-108",
@@ -1004,7 +1090,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-paganini-witches-dance-110",
@@ -1013,7 +1100,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 23
     },
     {
       "id": "vbg-paganini-witches-dance-111",
@@ -1022,7 +1111,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-112",
@@ -1031,7 +1122,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-paganini-witches-dance-113",
@@ -1040,7 +1132,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 24,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-114",
@@ -1049,7 +1143,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-paganini-witches-dance-115",
@@ -1058,7 +1153,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-paganini-witches-dance-116",
@@ -1067,7 +1164,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-paganini-witches-dance-117",
@@ -1076,7 +1174,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-paganini-witches-dance-118",
@@ -1085,7 +1184,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-paganini-witches-dance-119",
@@ -1094,7 +1194,8 @@
       "durationBeats": 0.3333,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-paganini-witches-dance-120",
@@ -1256,7 +1357,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     }
   ],
   "pedalEvents": [],
@@ -2024,5 +2126,6 @@
       "labelZh": "D 大调 (2♯)",
       "labelEn": "D Major (2♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

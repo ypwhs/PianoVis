@@ -13,7 +13,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 1
     },
     {
       "id": "vbg-weber-country-dance-1",
@@ -22,7 +24,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-2",
@@ -31,7 +35,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-3",
@@ -49,7 +55,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-5",
@@ -58,7 +66,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-6",
@@ -67,7 +77,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-7",
@@ -76,7 +88,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-8",
@@ -85,7 +98,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-9",
@@ -94,7 +109,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-10",
@@ -103,7 +120,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-11",
@@ -112,7 +131,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-12",
@@ -121,7 +141,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-13",
@@ -130,7 +152,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-14",
@@ -139,7 +163,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-15",
@@ -157,7 +183,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-weber-country-dance-17",
@@ -193,7 +220,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-weber-country-dance-21",
@@ -202,7 +230,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-weber-country-dance-22",
@@ -211,7 +240,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-23",
@@ -220,7 +250,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-weber-country-dance-24",
@@ -229,7 +260,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-weber-country-dance-25",
@@ -247,7 +279,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-27",
@@ -256,7 +289,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-28",
@@ -265,7 +300,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-29",
@@ -274,7 +311,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-30",
@@ -283,7 +322,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 8,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-31",
@@ -292,7 +333,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-weber-country-dance-32",
@@ -301,7 +343,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-33",
@@ -310,7 +354,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-34",
@@ -319,7 +365,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-35",
@@ -328,7 +376,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-36",
@@ -337,7 +387,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-37",
@@ -346,7 +398,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-38",
@@ -355,7 +409,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-39",
@@ -364,7 +420,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-40",
@@ -373,7 +431,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-41",
@@ -382,7 +442,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-42",
@@ -392,7 +454,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-weber-country-dance-43",
@@ -401,7 +464,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-weber-country-dance-44",
@@ -410,7 +474,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-45",
@@ -419,7 +485,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-46",
@@ -428,7 +496,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-47",
@@ -437,7 +507,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 12,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-48",
@@ -446,7 +518,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-weber-country-dance-49",
@@ -455,7 +528,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-weber-country-dance-50",
@@ -464,7 +538,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-51",
@@ -473,7 +549,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-52",
@@ -482,7 +560,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-53",
@@ -491,7 +571,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-54",
@@ -500,7 +582,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-weber-country-dance-55",
@@ -509,7 +592,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-weber-country-dance-56",
@@ -518,7 +602,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-57",
@@ -527,7 +612,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-58",
@@ -536,7 +623,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-59",
@@ -545,7 +634,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-60",
@@ -554,7 +645,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-61",
@@ -563,7 +656,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-62",
@@ -572,7 +667,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-63",
@@ -581,7 +678,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-64",
@@ -590,7 +689,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-65",
@@ -599,7 +700,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-66",
@@ -608,7 +711,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-weber-country-dance-67",
@@ -617,7 +721,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-weber-country-dance-68",
@@ -626,7 +731,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-69",
@@ -635,7 +742,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-70",
@@ -644,7 +753,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-71",
@@ -653,7 +764,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-72",
@@ -671,7 +784,10 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 19,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-74",
@@ -680,7 +796,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-75",
@@ -689,7 +807,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-76",
@@ -698,7 +818,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 20,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-77",
@@ -707,7 +829,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-weber-country-dance-78",
@@ -716,7 +839,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-79",
@@ -725,7 +850,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 21,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-80",
@@ -734,7 +861,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 21,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-81",
@@ -743,7 +872,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-82",
@@ -752,7 +883,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-83",
@@ -761,7 +894,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-84",
@@ -770,7 +905,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-85",
@@ -779,7 +916,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-86",
@@ -788,7 +927,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-87",
@@ -797,7 +938,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 22,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-88",
@@ -807,7 +950,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 23
     },
     {
       "id": "vbg-weber-country-dance-89",
@@ -816,7 +960,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-weber-country-dance-90",
@@ -825,7 +970,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 24,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-91",
@@ -834,7 +981,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-92",
@@ -843,7 +992,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 24,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-93",
@@ -852,7 +1003,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-94",
@@ -861,7 +1014,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-weber-country-dance-95",
@@ -870,7 +1024,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-weber-country-dance-96",
@@ -879,7 +1034,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 26,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-97",
@@ -888,7 +1045,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 26,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-98",
@@ -897,7 +1056,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 26,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-99",
@@ -906,7 +1067,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 26,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-100",
@@ -915,7 +1078,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-weber-country-dance-101",
@@ -924,7 +1088,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-weber-country-dance-102",
@@ -933,7 +1098,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-103",
@@ -942,7 +1108,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-104",
@@ -951,7 +1119,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-105",
@@ -960,7 +1130,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-106",
@@ -969,7 +1141,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-107",
@@ -978,7 +1152,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-108",
@@ -987,7 +1163,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-109",
@@ -996,7 +1174,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-110",
@@ -1005,7 +1185,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-111",
@@ -1014,7 +1196,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-112",
@@ -1023,7 +1207,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-113",
@@ -1032,7 +1217,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-114",
@@ -1041,7 +1227,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-115",
@@ -1050,7 +1237,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-116",
@@ -1059,7 +1247,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-117",
@@ -1068,7 +1257,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-118",
@@ -1086,7 +1276,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 29
     },
     {
       "id": "vbg-weber-country-dance-120",
@@ -1095,7 +1287,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 29,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-121",
@@ -1104,7 +1298,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 30
     },
     {
       "id": "vbg-weber-country-dance-122",
@@ -1113,7 +1309,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 30,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-123",
@@ -1122,7 +1320,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 31
     },
     {
       "id": "vbg-weber-country-dance-124",
@@ -1131,7 +1331,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 31,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-125",
@@ -1140,7 +1342,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-weber-country-dance-126",
@@ -1149,7 +1352,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-127",
@@ -1158,7 +1363,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-weber-country-dance-128",
@@ -1167,7 +1373,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-129",
@@ -1176,7 +1384,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-weber-country-dance-130",
@@ -1185,7 +1394,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 34,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-131",
@@ -1194,7 +1405,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 35
     },
     {
       "id": "vbg-weber-country-dance-132",
@@ -1203,7 +1415,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 35,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-133",
@@ -1212,7 +1426,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-weber-country-dance-134",
@@ -1221,7 +1436,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 36,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-135",
@@ -1230,7 +1447,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-weber-country-dance-136",
@@ -1239,7 +1457,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 37,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-137",
@@ -1248,7 +1468,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-weber-country-dance-138",
@@ -1257,7 +1478,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 38,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-139",
@@ -1266,7 +1489,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 39
     },
     {
       "id": "vbg-weber-country-dance-140",
@@ -1275,7 +1500,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-weber-country-dance-141",
@@ -1284,7 +1510,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-142",
@@ -1293,7 +1521,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-weber-country-dance-143",
@@ -1302,7 +1531,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 41
     },
     {
       "id": "vbg-weber-country-dance-144",
@@ -1311,7 +1542,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 41,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-145",
@@ -1320,7 +1553,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-weber-country-dance-146",
@@ -1329,7 +1563,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 42,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-147",
@@ -1338,7 +1574,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-weber-country-dance-148",
@@ -1347,7 +1584,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 43,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-149",
@@ -1356,7 +1595,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-weber-country-dance-150",
@@ -1365,7 +1605,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 44,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-151",
@@ -1374,7 +1616,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-weber-country-dance-152",
@@ -1383,7 +1626,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 45,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-153",
@@ -1392,7 +1637,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-weber-country-dance-154",
@@ -1401,7 +1647,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-155",
@@ -1410,7 +1658,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-weber-country-dance-156",
@@ -1419,7 +1668,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 47,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-157",
@@ -1428,7 +1679,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-weber-country-dance-158",
@@ -1437,7 +1689,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 48,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-159",
@@ -1446,7 +1700,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-weber-country-dance-160",
@@ -1455,7 +1710,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-161",
@@ -1464,7 +1721,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 50
     },
     {
       "id": "vbg-weber-country-dance-162",
@@ -1473,7 +1731,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 50,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-163",
@@ -1482,7 +1742,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-weber-country-dance-164",
@@ -1491,7 +1752,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-165",
@@ -1500,7 +1763,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-166",
@@ -1509,7 +1774,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 51,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-167",
@@ -1518,7 +1785,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-weber-country-dance-168",
@@ -1527,7 +1795,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-weber-country-dance-169",
@@ -1536,7 +1805,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 53,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-170",
@@ -1545,7 +1816,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 53,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-171",
@@ -1554,7 +1827,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 53,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-172",
@@ -1563,7 +1838,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 53,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-173",
@@ -1572,7 +1849,10 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 54,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-174",
@@ -1581,7 +1861,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-weber-country-dance-175",
@@ -1590,7 +1871,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-176",
@@ -1600,7 +1883,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 55,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-177",
@@ -1609,7 +1894,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-178",
@@ -1618,7 +1905,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 56,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-179",
@@ -1628,7 +1917,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 56
     },
     {
       "id": "vbg-weber-country-dance-180",
@@ -1637,7 +1927,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-181",
@@ -1647,7 +1939,9 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 57,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-182",
@@ -1656,7 +1950,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-183",
@@ -1665,7 +1961,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 58,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-184",
@@ -1675,7 +1973,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 3,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 58
     },
     {
       "id": "vbg-weber-country-dance-185",
@@ -1684,7 +1983,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 59,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-186",
@@ -1693,7 +1994,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 59,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-187",
@@ -1702,7 +2005,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 59,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-188",
@@ -1711,7 +2016,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-weber-country-dance-189",
@@ -1720,7 +2026,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-weber-country-dance-190",
@@ -1729,7 +2036,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 61,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-191",
@@ -1738,7 +2047,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 61,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-192",
@@ -1747,7 +2058,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 61,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-193",
@@ -1756,7 +2069,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 61,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-194",
@@ -1765,7 +2080,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 62,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-195",
@@ -1774,7 +2091,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-weber-country-dance-196",
@@ -1783,7 +2101,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 63,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-197",
@@ -1793,7 +2113,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 63,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-198",
@@ -1802,7 +2124,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 63,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-199",
@@ -1811,7 +2135,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 64,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-200",
@@ -1821,7 +2147,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 64
     },
     {
       "id": "vbg-weber-country-dance-201",
@@ -1830,7 +2157,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 65,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-202",
@@ -1840,7 +2169,9 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 65,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-203",
@@ -1849,7 +2180,9 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 65,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-204",
@@ -1859,7 +2192,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 40
     },
     {
       "id": "vbg-weber-country-dance-205",
@@ -1869,7 +2203,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 40
     },
     {
       "id": "vbg-weber-country-dance-206",
@@ -1878,7 +2213,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-weber-country-dance-207",
@@ -1887,7 +2223,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 66,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-208",
@@ -1896,7 +2234,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-weber-country-dance-209",
@@ -1905,7 +2244,10 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "bowDirection": "up",
+      "slurGroupId": 67,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-210",
@@ -1914,7 +2256,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-weber-country-dance-211",
@@ -1923,7 +2266,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 68,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-212",
@@ -1932,7 +2277,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 69
     },
     {
       "id": "vbg-weber-country-dance-213",
@@ -1941,7 +2287,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 69,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-214",
@@ -1950,7 +2298,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 70
     },
     {
       "id": "vbg-weber-country-dance-215",
@@ -1959,7 +2309,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 70,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-216",
@@ -1968,7 +2320,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 71
     },
     {
       "id": "vbg-weber-country-dance-217",
@@ -1977,7 +2331,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 71,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-218",
@@ -1986,7 +2342,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 72
     },
     {
       "id": "vbg-weber-country-dance-219",
@@ -1995,7 +2352,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 72,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-220",
@@ -2004,7 +2363,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 73
     },
     {
       "id": "vbg-weber-country-dance-221",
@@ -2013,7 +2373,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 73,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-222",
@@ -2022,7 +2384,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 74
     },
     {
       "id": "vbg-weber-country-dance-223",
@@ -2031,7 +2394,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 74,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-224",
@@ -2040,7 +2405,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-weber-country-dance-225",
@@ -2049,7 +2415,9 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-226",
@@ -2058,7 +2426,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 76
     },
     {
       "id": "vbg-weber-country-dance-227",
@@ -2067,7 +2436,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 76
     },
     {
       "id": "vbg-weber-country-dance-228",
@@ -2076,7 +2446,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-229",
@@ -2085,7 +2457,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-230",
@@ -2094,7 +2467,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 78
     },
     {
       "id": "vbg-weber-country-dance-231",
@@ -2103,7 +2477,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 78,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-232",
@@ -2112,7 +2488,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 79
     },
     {
       "id": "vbg-weber-country-dance-233",
@@ -2121,7 +2498,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 79,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-234",
@@ -2130,7 +2509,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 80
     },
     {
       "id": "vbg-weber-country-dance-235",
@@ -2139,7 +2519,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 80,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-236",
@@ -2148,7 +2530,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 81
     },
     {
       "id": "vbg-weber-country-dance-237",
@@ -2157,7 +2540,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 81,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-238",
@@ -2166,7 +2551,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 82
     },
     {
       "id": "vbg-weber-country-dance-239",
@@ -2175,7 +2561,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 82,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-240",
@@ -2184,7 +2572,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 83
     },
     {
       "id": "vbg-weber-country-dance-241",
@@ -2193,7 +2582,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 83,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-242",
@@ -2202,7 +2593,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 84
     },
     {
       "id": "vbg-weber-country-dance-243",
@@ -2211,7 +2603,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 84,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-244",
@@ -2220,7 +2614,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-weber-country-dance-245",
@@ -2229,7 +2624,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 85,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-246",
@@ -2238,7 +2635,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 86
     },
     {
       "id": "vbg-weber-country-dance-247",
@@ -2247,7 +2645,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 86,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-248",
@@ -2256,7 +2656,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 87
     },
     {
       "id": "vbg-weber-country-dance-249",
@@ -2265,7 +2666,9 @@
       "durationBeats": 0.75,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 87,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-250",
@@ -2274,7 +2677,8 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-251",
@@ -2283,7 +2687,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 88
     },
     {
       "id": "vbg-weber-country-dance-252",
@@ -2292,7 +2698,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 88,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-253",
@@ -2301,7 +2709,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 88,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-254",
@@ -2310,7 +2720,9 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-255",
@@ -2319,7 +2731,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 89,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-256",
@@ -2328,7 +2742,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 89,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-257",
@@ -2337,7 +2753,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 89,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-258",
@@ -2346,7 +2764,9 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-259",
@@ -2355,7 +2775,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 90,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-260",
@@ -2364,7 +2786,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 90,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-261",
@@ -2373,7 +2797,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 90,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-262",
@@ -2382,7 +2808,9 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-263",
@@ -2391,7 +2819,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 91,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-264",
@@ -2400,7 +2830,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 91,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-265",
@@ -2409,7 +2841,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 91,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-266",
@@ -2418,7 +2852,8 @@
       "durationBeats": 3,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-267",
@@ -2427,7 +2862,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "bowDirection": "down",
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-268",
@@ -2436,7 +2873,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-269",
@@ -2445,7 +2883,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-270",
@@ -2454,7 +2893,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-271",
@@ -2463,7 +2903,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-weber-country-dance-272",
@@ -2472,7 +2913,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-weber-country-dance-273",
@@ -2481,7 +2923,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-274",
@@ -2490,7 +2934,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-weber-country-dance-275",
@@ -2499,7 +2944,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-weber-country-dance-276",
@@ -2508,7 +2954,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-277",
@@ -2517,7 +2964,9 @@
       "durationBeats": 1.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-278",
@@ -2526,7 +2975,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 94,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-279",
@@ -2535,7 +2986,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-280",
@@ -2544,7 +2997,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-281",
@@ -2553,7 +3008,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 95,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-282",
@@ -2562,7 +3019,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 95
     },
     {
       "id": "vbg-weber-country-dance-283",
@@ -2571,7 +3029,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 96,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-284",
@@ -2580,7 +3040,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 96,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-285",
@@ -2589,7 +3051,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 96,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-286",
@@ -2598,7 +3062,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 96,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-287",
@@ -2607,7 +3073,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-288",
@@ -2616,7 +3084,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-289",
@@ -2625,7 +3095,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-290",
@@ -2634,7 +3106,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-291",
@@ -2643,7 +3117,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-292",
@@ -2652,7 +3128,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 97,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-293",
@@ -2662,7 +3140,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 98
     },
     {
       "id": "vbg-weber-country-dance-294",
@@ -2671,7 +3150,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 98
     },
     {
       "id": "vbg-weber-country-dance-295",
@@ -2680,7 +3160,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 99,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-296",
@@ -2689,7 +3171,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 99,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-297",
@@ -2698,7 +3182,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 99,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-298",
@@ -2707,7 +3193,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 99,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-299",
@@ -2716,7 +3204,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-weber-country-dance-300",
@@ -2725,7 +3214,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-weber-country-dance-301",
@@ -2734,7 +3224,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 101,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-302",
@@ -2743,7 +3235,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 101,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-303",
@@ -2752,7 +3246,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 101,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-304",
@@ -2761,7 +3257,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 101,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-305",
@@ -2770,7 +3268,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-weber-country-dance-306",
@@ -2779,7 +3278,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-weber-country-dance-307",
@@ -2788,7 +3288,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-308",
@@ -2797,7 +3299,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-309",
@@ -2806,7 +3310,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-310",
@@ -2815,7 +3321,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-311",
@@ -2824,7 +3332,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-312",
@@ -2833,7 +3343,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-313",
@@ -2842,7 +3354,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-314",
@@ -2851,7 +3365,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-315",
@@ -2860,7 +3376,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-316",
@@ -2869,7 +3387,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 103,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-317",
@@ -2878,7 +3398,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-weber-country-dance-318",
@@ -2887,7 +3408,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-weber-country-dance-319",
@@ -2896,7 +3418,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-320",
@@ -2905,7 +3429,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-321",
@@ -2914,7 +3440,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-322",
@@ -2923,7 +3451,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-323",
@@ -2932,7 +3462,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-weber-country-dance-324",
@@ -2941,7 +3472,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 106,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-325",
@@ -2950,7 +3483,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 106,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-326",
@@ -2959,7 +3494,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 106,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-327",
@@ -2968,7 +3505,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 107,
+      "articulation": "accent"
     },
     {
       "id": "vbg-weber-country-dance-328",
@@ -2977,7 +3516,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 107
     },
     {
       "id": "vbg-weber-country-dance-329",
@@ -2986,7 +3526,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 108,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-330",
@@ -2995,7 +3537,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 108,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-331",
@@ -3004,7 +3548,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 108,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-332",
@@ -3013,7 +3559,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 108,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-333",
@@ -3022,7 +3570,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-334",
@@ -3031,7 +3581,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-335",
@@ -3040,7 +3592,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-336",
@@ -3049,7 +3603,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-337",
@@ -3058,7 +3614,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-338",
@@ -3067,7 +3625,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 109,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-339",
@@ -3077,7 +3637,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 110
     },
     {
       "id": "vbg-weber-country-dance-340",
@@ -3086,7 +3647,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 110
     },
     {
       "id": "vbg-weber-country-dance-341",
@@ -3095,7 +3657,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 111,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-342",
@@ -3104,7 +3668,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 111,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-343",
@@ -3113,7 +3679,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 111,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-344",
@@ -3122,7 +3690,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 111,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-345",
@@ -3131,7 +3701,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 112
     },
     {
       "id": "vbg-weber-country-dance-346",
@@ -3140,7 +3711,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 112
     },
     {
       "id": "vbg-weber-country-dance-347",
@@ -3149,7 +3721,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 113,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-348",
@@ -3158,7 +3732,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 113,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-349",
@@ -3167,7 +3743,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 113,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-350",
@@ -3176,7 +3754,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 113,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-351",
@@ -3185,7 +3765,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 114
     },
     {
       "id": "vbg-weber-country-dance-352",
@@ -3194,7 +3775,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 114
     },
     {
       "id": "vbg-weber-country-dance-353",
@@ -3203,7 +3785,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-354",
@@ -3212,7 +3796,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-355",
@@ -3221,7 +3807,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-356",
@@ -3230,7 +3818,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-357",
@@ -3239,7 +3829,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-358",
@@ -3248,7 +3840,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-359",
@@ -3257,7 +3851,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-360",
@@ -3266,7 +3862,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-361",
@@ -3275,7 +3873,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-362",
@@ -3284,7 +3884,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 115,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-363",
@@ -3293,7 +3895,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-364",
@@ -3302,7 +3906,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-365",
@@ -3311,7 +3917,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-366",
@@ -3320,7 +3928,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-367",
@@ -3329,7 +3939,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-368",
@@ -3338,7 +3950,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 77,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-weber-country-dance-369",
@@ -3347,7 +3961,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77
     }
   ],
   "pedalEvents": [],
@@ -4164,5 +4779,6 @@
       "labelZh": "D 大调 (2♯)",
       "labelEn": "D Major (2♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

@@ -13,7 +13,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-o-come-little-children-1",
@@ -22,7 +23,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-o-come-little-children-2",
@@ -121,7 +123,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-o-come-little-children-13",
@@ -211,7 +214,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-o-come-little-children-23",
@@ -220,7 +224,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-o-come-little-children-24",
@@ -310,7 +315,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-o-come-little-children-34",
@@ -319,7 +325,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-o-come-little-children-35",
@@ -969,5 +976,6 @@
       "labelZh": "A 大调 (3♯)",
       "labelEn": "A Major (3♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

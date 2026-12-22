@@ -13,7 +13,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-gavotte-gm-1",
@@ -22,7 +24,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-gavotte-gm-2",
@@ -31,7 +34,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-gavotte-gm-3",
@@ -40,7 +44,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-bach-gavotte-gm-4",
@@ -49,7 +54,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-gavotte-gm-5",
@@ -58,7 +65,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-gavotte-gm-6",
@@ -67,7 +75,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-bach-gavotte-gm-7",
@@ -76,7 +85,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-gavotte-gm-8",
@@ -85,7 +95,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-gavotte-gm-9",
@@ -94,7 +105,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-bach-gavotte-gm-10",
@@ -103,7 +115,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-gavotte-gm-11",
@@ -112,7 +125,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-bach-gavotte-gm-12",
@@ -130,7 +144,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-gavotte-gm-14",
@@ -139,7 +155,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-bach-gavotte-gm-15",
@@ -148,7 +165,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-gavotte-gm-16",
@@ -157,7 +175,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-bach-gavotte-gm-17",
@@ -166,7 +185,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-bach-gavotte-gm-18",
@@ -175,7 +195,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-bach-gavotte-gm-19",
@@ -184,7 +205,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-bach-gavotte-gm-20",
@@ -193,7 +215,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-bach-gavotte-gm-21",
@@ -202,7 +225,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-gavotte-gm-22",
@@ -211,7 +235,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-bach-gavotte-gm-23",
@@ -220,7 +245,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-gavotte-gm-24",
@@ -229,7 +255,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-bach-gavotte-gm-25",
@@ -238,7 +265,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-gavotte-gm-26",
@@ -248,7 +277,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-gavotte-gm-27",
@@ -258,7 +288,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-gavotte-gm-28",
@@ -267,7 +298,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-bach-gavotte-gm-29",
@@ -276,7 +308,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-gavotte-gm-30",
@@ -285,7 +319,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-gavotte-gm-31",
@@ -294,7 +329,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-gavotte-gm-32",
@@ -303,7 +339,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-bach-gavotte-gm-33",
@@ -312,7 +349,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-gavotte-gm-34",
@@ -321,7 +359,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-gavotte-gm-35",
@@ -330,7 +369,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-bach-gavotte-gm-36",
@@ -339,7 +379,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-gavotte-gm-37",
@@ -348,7 +389,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-gavotte-gm-38",
@@ -357,7 +399,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-bach-gavotte-gm-39",
@@ -366,7 +409,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-gavotte-gm-40",
@@ -375,7 +419,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-bach-gavotte-gm-41",
@@ -393,7 +438,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-gavotte-gm-43",
@@ -402,7 +449,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-bach-gavotte-gm-44",
@@ -411,7 +459,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-gavotte-gm-45",
@@ -420,7 +469,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-bach-gavotte-gm-46",
@@ -429,7 +479,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-bach-gavotte-gm-47",
@@ -438,7 +489,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-bach-gavotte-gm-48",
@@ -447,7 +499,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-49",
@@ -456,7 +510,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-50",
@@ -465,7 +521,9 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 19
     },
     {
       "id": "vbg-bach-gavotte-gm-51",
@@ -474,7 +532,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-bach-gavotte-gm-52",
@@ -492,7 +551,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-gavotte-gm-54",
@@ -501,7 +562,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-gavotte-gm-55",
@@ -510,7 +572,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-gavotte-gm-56",
@@ -519,7 +582,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-bach-gavotte-gm-57",
@@ -528,7 +592,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-bach-gavotte-gm-58",
@@ -537,7 +602,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-bach-gavotte-gm-59",
@@ -546,7 +612,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-bach-gavotte-gm-60",
@@ -555,7 +622,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-bach-gavotte-gm-61",
@@ -564,7 +632,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-bach-gavotte-gm-62",
@@ -573,7 +642,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-bach-gavotte-gm-63",
@@ -582,7 +652,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-bach-gavotte-gm-64",
@@ -591,7 +662,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-bach-gavotte-gm-65",
@@ -609,7 +681,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 24
     },
     {
       "id": "vbg-bach-gavotte-gm-67",
@@ -618,7 +692,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-bach-gavotte-gm-68",
@@ -627,7 +702,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-bach-gavotte-gm-69",
@@ -636,7 +712,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-bach-gavotte-gm-70",
@@ -645,7 +722,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-bach-gavotte-gm-71",
@@ -654,7 +732,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-bach-gavotte-gm-72",
@@ -663,7 +742,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-bach-gavotte-gm-73",
@@ -672,7 +752,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-bach-gavotte-gm-74",
@@ -681,7 +762,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-bach-gavotte-gm-75",
@@ -690,7 +772,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-bach-gavotte-gm-76",
@@ -699,7 +782,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 29
     },
     {
       "id": "vbg-bach-gavotte-gm-77",
@@ -708,7 +792,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 29
     },
     {
       "id": "vbg-bach-gavotte-gm-78",
@@ -717,7 +802,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-gavotte-gm-79",
@@ -727,7 +813,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-gavotte-gm-80",
@@ -737,7 +824,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-gavotte-gm-81",
@@ -746,7 +834,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-bach-gavotte-gm-82",
@@ -755,7 +844,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 31
     },
     {
       "id": "vbg-bach-gavotte-gm-83",
@@ -764,7 +855,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-bach-gavotte-gm-84",
@@ -773,7 +865,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-bach-gavotte-gm-85",
@@ -782,7 +875,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-bach-gavotte-gm-86",
@@ -791,7 +885,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-gavotte-gm-87",
@@ -800,7 +895,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-gavotte-gm-88",
@@ -809,7 +905,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-bach-gavotte-gm-89",
@@ -818,7 +915,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-gavotte-gm-90",
@@ -827,7 +925,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-gavotte-gm-91",
@@ -836,7 +935,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-bach-gavotte-gm-92",
@@ -845,7 +945,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-bach-gavotte-gm-93",
@@ -854,7 +955,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-bach-gavotte-gm-94",
@@ -872,7 +974,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 35
     },
     {
       "id": "vbg-bach-gavotte-gm-96",
@@ -881,7 +985,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 35
     },
     {
       "id": "vbg-bach-gavotte-gm-97",
@@ -890,7 +995,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-bach-gavotte-gm-98",
@@ -899,7 +1005,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-bach-gavotte-gm-99",
@@ -908,7 +1015,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-bach-gavotte-gm-100",
@@ -917,7 +1025,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-bach-gavotte-gm-101",
@@ -926,7 +1035,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-102",
@@ -935,7 +1045,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-103",
@@ -944,7 +1055,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-bach-gavotte-gm-104",
@@ -953,7 +1065,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-bach-gavotte-gm-105",
@@ -971,7 +1084,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-gavotte-gm-107",
@@ -980,7 +1095,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-gavotte-gm-108",
@@ -989,7 +1105,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-gavotte-gm-109",
@@ -998,7 +1115,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-bach-gavotte-gm-110",
@@ -1007,7 +1125,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-111",
@@ -1016,7 +1136,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-112",
@@ -1025,7 +1147,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-gavotte-gm-113",
@@ -1034,7 +1158,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-gavotte-gm-114",
@@ -1043,7 +1168,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-gavotte-gm-115",
@@ -1052,7 +1178,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-bach-gavotte-gm-116",
@@ -1061,7 +1188,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 41,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-117",
@@ -1070,7 +1199,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 41,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-118",
@@ -1079,7 +1210,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-gavotte-gm-119",
@@ -1088,7 +1220,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 42
     },
     {
       "id": "vbg-bach-gavotte-gm-120",
@@ -1097,7 +1231,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-bach-gavotte-gm-121",
@@ -1106,7 +1241,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 43
     },
     {
       "id": "vbg-bach-gavotte-gm-122",
@@ -1115,7 +1252,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-bach-gavotte-gm-123",
@@ -1124,7 +1262,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-bach-gavotte-gm-124",
@@ -1133,7 +1272,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-bach-gavotte-gm-125",
@@ -1142,7 +1282,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-bach-gavotte-gm-126",
@@ -1151,7 +1292,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-bach-gavotte-gm-127",
@@ -1160,7 +1302,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-gavotte-gm-128",
@@ -1169,7 +1312,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-bach-gavotte-gm-129",
@@ -1178,7 +1322,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-bach-gavotte-gm-130",
@@ -1187,7 +1332,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-bach-gavotte-gm-131",
@@ -1196,7 +1342,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-gavotte-gm-132",
@@ -1205,7 +1353,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-gavotte-gm-133",
@@ -1214,7 +1363,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-gavotte-gm-134",
@@ -1223,7 +1373,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-bach-gavotte-gm-135",
@@ -1232,7 +1383,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-136",
@@ -1241,7 +1393,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-137",
@@ -1250,7 +1403,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-gavotte-gm-138",
@@ -1259,7 +1413,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-gavotte-gm-139",
@@ -1268,7 +1423,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-gavotte-gm-140",
@@ -1277,7 +1433,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-bach-gavotte-gm-141",
@@ -1286,7 +1443,10 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 50,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-142",
@@ -1295,7 +1455,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 50,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-143",
@@ -1304,7 +1466,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 51
     },
     {
       "id": "vbg-bach-gavotte-gm-144",
@@ -1313,7 +1477,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-bach-gavotte-gm-145",
@@ -1322,7 +1487,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-bach-gavotte-gm-146",
@@ -1331,7 +1497,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-bach-gavotte-gm-147",
@@ -1340,7 +1507,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 53
     },
     {
       "id": "vbg-bach-gavotte-gm-148",
@@ -1349,7 +1517,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 53
     },
     {
       "id": "vbg-bach-gavotte-gm-149",
@@ -1358,7 +1527,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-150",
@@ -1367,7 +1538,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-151",
@@ -1376,7 +1549,9 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-gavotte-gm-152",
@@ -1385,7 +1560,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-bach-gavotte-gm-153",
@@ -1403,7 +1579,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-gavotte-gm-155",
@@ -1412,7 +1590,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-gavotte-gm-156",
@@ -1421,7 +1600,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-gavotte-gm-157",
@@ -1430,7 +1610,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-bach-gavotte-gm-158",
@@ -1439,7 +1620,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 56
     },
     {
       "id": "vbg-bach-gavotte-gm-159",
@@ -1448,7 +1631,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 56
     },
     {
       "id": "vbg-bach-gavotte-gm-160",
@@ -1457,7 +1641,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 56
     },
     {
       "id": "vbg-bach-gavotte-gm-161",
@@ -1466,7 +1651,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-gavotte-gm-162",
@@ -1475,7 +1661,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-gavotte-gm-163",
@@ -1484,7 +1671,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-bach-gavotte-gm-164",
@@ -1493,7 +1681,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-gavotte-gm-165",
@@ -1502,7 +1691,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-bach-gavotte-gm-166",
@@ -1520,7 +1710,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-gavotte-gm-168",
@@ -1529,7 +1721,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-bach-gavotte-gm-169",
@@ -1538,7 +1731,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-bach-gavotte-gm-170",
@@ -1547,7 +1741,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-bach-gavotte-gm-171",
@@ -1556,7 +1751,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 61
     },
     {
       "id": "vbg-bach-gavotte-gm-172",
@@ -1565,7 +1761,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 61
     },
     {
       "id": "vbg-bach-gavotte-gm-173",
@@ -1574,7 +1771,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-bach-gavotte-gm-174",
@@ -1583,7 +1781,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-bach-gavotte-gm-175",
@@ -1592,7 +1791,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 63
     },
     {
       "id": "vbg-bach-gavotte-gm-176",
@@ -1601,7 +1801,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 63
     },
     {
       "id": "vbg-bach-gavotte-gm-177",
@@ -1610,7 +1811,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-bach-gavotte-gm-178",
@@ -1619,7 +1821,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-bach-gavotte-gm-179",
@@ -1628,7 +1831,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-gavotte-gm-180",
@@ -1638,7 +1843,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-gavotte-gm-181",
@@ -1648,7 +1854,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-gavotte-gm-182",
@@ -1657,7 +1864,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-bach-gavotte-gm-183",
@@ -1666,7 +1874,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-gavotte-gm-184",
@@ -1675,7 +1885,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-gavotte-gm-185",
@@ -1684,7 +1895,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-gavotte-gm-186",
@@ -1693,7 +1905,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-bach-gavotte-gm-187",
@@ -1702,7 +1915,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-gavotte-gm-188",
@@ -1711,7 +1925,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-gavotte-gm-189",
@@ -1720,7 +1935,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-bach-gavotte-gm-190",
@@ -1729,7 +1945,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-gavotte-gm-191",
@@ -1738,7 +1955,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-gavotte-gm-192",
@@ -1747,7 +1965,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-bach-gavotte-gm-193",
@@ -1756,7 +1975,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 69
     },
     {
       "id": "vbg-bach-gavotte-gm-194",
@@ -1765,7 +1985,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 69
     },
     {
       "id": "vbg-bach-gavotte-gm-195",
@@ -1783,7 +2004,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 70
     },
     {
       "id": "vbg-bach-gavotte-gm-197",
@@ -1792,7 +2014,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 70
     },
     {
       "id": "vbg-bach-gavotte-gm-198",
@@ -1801,7 +2024,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 71
     },
     {
       "id": "vbg-bach-gavotte-gm-199",
@@ -1810,7 +2034,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 71
     },
     {
       "id": "vbg-bach-gavotte-gm-200",
@@ -1819,7 +2044,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 72
     },
     {
       "id": "vbg-bach-gavotte-gm-201",
@@ -1828,7 +2054,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 72
     },
     {
       "id": "vbg-bach-gavotte-gm-202",
@@ -1837,7 +2064,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-203",
@@ -1846,7 +2074,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-204",
@@ -1855,7 +2084,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 73
     },
     {
       "id": "vbg-bach-gavotte-gm-205",
@@ -1864,7 +2094,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 73
     },
     {
       "id": "vbg-bach-gavotte-gm-206",
@@ -1882,7 +2113,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-gavotte-gm-208",
@@ -1891,7 +2123,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-gavotte-gm-209",
@@ -1901,7 +2134,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 74
     },
     {
       "id": "vbg-bach-gavotte-gm-210",
@@ -1910,7 +2144,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 74
     },
     {
       "id": "vbg-bach-gavotte-gm-211",
@@ -1919,7 +2155,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-bach-gavotte-gm-212",
@@ -1929,7 +2166,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "bowDirection": "up"
     },
     {
       "id": "vbg-bach-gavotte-gm-213",
@@ -1947,7 +2185,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-215",
@@ -1956,7 +2195,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 76
     },
     {
       "id": "vbg-bach-gavotte-gm-216",
@@ -1966,7 +2206,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 76
     },
     {
       "id": "vbg-bach-gavotte-gm-217",
@@ -1975,7 +2216,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-218",
@@ -1984,7 +2226,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 77
     },
     {
       "id": "vbg-bach-gavotte-gm-219",
@@ -1993,7 +2237,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-bach-gavotte-gm-220",
@@ -2002,7 +2247,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 78
     },
     {
       "id": "vbg-bach-gavotte-gm-221",
@@ -2011,7 +2257,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 78
     },
     {
       "id": "vbg-bach-gavotte-gm-222",
@@ -2020,7 +2267,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 79
     },
     {
       "id": "vbg-bach-gavotte-gm-223",
@@ -2030,7 +2278,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 79
     },
     {
       "id": "vbg-bach-gavotte-gm-224",
@@ -2039,7 +2288,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 80
     },
     {
       "id": "vbg-bach-gavotte-gm-225",
@@ -2048,7 +2298,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 80
     },
     {
       "id": "vbg-bach-gavotte-gm-226",
@@ -2057,7 +2309,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 81
     },
     {
       "id": "vbg-bach-gavotte-gm-227",
@@ -2066,7 +2319,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 81
     },
     {
       "id": "vbg-bach-gavotte-gm-228",
@@ -2075,7 +2329,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 82
     },
     {
       "id": "vbg-bach-gavotte-gm-229",
@@ -2084,7 +2339,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 82
     },
     {
       "id": "vbg-bach-gavotte-gm-230",
@@ -2094,7 +2350,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-231",
@@ -2104,7 +2361,8 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 83
     },
     {
       "id": "vbg-bach-gavotte-gm-232",
@@ -2113,7 +2371,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 83
     },
     {
       "id": "vbg-bach-gavotte-gm-233",
@@ -2122,7 +2381,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-234",
@@ -2131,7 +2391,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-235",
@@ -2141,7 +2402,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 84
     },
     {
       "id": "vbg-bach-gavotte-gm-236",
@@ -2150,7 +2412,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 84
     },
     {
       "id": "vbg-bach-gavotte-gm-237",
@@ -2159,7 +2422,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-238",
@@ -2169,7 +2434,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-239",
@@ -2178,7 +2444,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-bach-gavotte-gm-240",
@@ -2187,7 +2454,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-241",
@@ -2196,7 +2464,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 86
     },
     {
       "id": "vbg-bach-gavotte-gm-242",
@@ -2206,7 +2476,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 86
     },
     {
       "id": "vbg-bach-gavotte-gm-243",
@@ -2215,7 +2486,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-244",
@@ -2224,7 +2497,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 87
     },
     {
       "id": "vbg-bach-gavotte-gm-245",
@@ -2234,7 +2509,9 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "bowDirection": "up",
+      "slurGroupId": 87
     },
     {
       "id": "vbg-bach-gavotte-gm-246",
@@ -2243,7 +2520,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 88
     },
     {
       "id": "vbg-bach-gavotte-gm-247",
@@ -2252,7 +2530,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 88
     },
     {
       "id": "vbg-bach-gavotte-gm-248",
@@ -2261,7 +2540,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 89
     },
     {
       "id": "vbg-bach-gavotte-gm-249",
@@ -2271,7 +2551,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 89
     },
     {
       "id": "vbg-bach-gavotte-gm-250",
@@ -2280,7 +2561,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-251",
@@ -2290,7 +2572,9 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "bowDirection": "down",
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-252",
@@ -2299,7 +2583,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 90
     },
     {
       "id": "vbg-bach-gavotte-gm-253",
@@ -2308,7 +2593,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 90
     },
     {
       "id": "vbg-bach-gavotte-gm-254",
@@ -2317,7 +2603,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-255",
@@ -2326,7 +2613,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 91
     },
     {
       "id": "vbg-bach-gavotte-gm-256",
@@ -2335,7 +2623,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 91
     },
     {
       "id": "vbg-bach-gavotte-gm-257",
@@ -2344,7 +2634,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 91
     },
     {
       "id": "vbg-bach-gavotte-gm-258",
@@ -2353,7 +2645,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 91
     },
     {
       "id": "vbg-bach-gavotte-gm-259",
@@ -2362,7 +2655,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-bach-gavotte-gm-260",
@@ -2371,7 +2665,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 92
     },
     {
       "id": "vbg-bach-gavotte-gm-261",
@@ -2380,7 +2676,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-bach-gavotte-gm-262",
@@ -2389,7 +2686,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-bach-gavotte-gm-263",
@@ -2398,7 +2696,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-bach-gavotte-gm-264",
@@ -2407,7 +2706,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-bach-gavotte-gm-265",
@@ -2416,7 +2716,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94
     },
     {
       "id": "vbg-bach-gavotte-gm-266",
@@ -2425,7 +2726,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94
     },
     {
       "id": "vbg-bach-gavotte-gm-267",
@@ -2434,7 +2736,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-268",
@@ -2443,7 +2746,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 95
     },
     {
       "id": "vbg-bach-gavotte-gm-269",
@@ -2452,7 +2756,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 95
     },
     {
       "id": "vbg-bach-gavotte-gm-270",
@@ -2461,7 +2766,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 96
     },
     {
       "id": "vbg-bach-gavotte-gm-271",
@@ -2470,7 +2776,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 96
     },
     {
       "id": "vbg-bach-gavotte-gm-272",
@@ -2479,7 +2786,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 97
     },
     {
       "id": "vbg-bach-gavotte-gm-273",
@@ -2488,7 +2796,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 97
     },
     {
       "id": "vbg-bach-gavotte-gm-274",
@@ -2497,7 +2806,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 98
     },
     {
       "id": "vbg-bach-gavotte-gm-275",
@@ -2506,7 +2816,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 98
     },
     {
       "id": "vbg-bach-gavotte-gm-276",
@@ -2515,7 +2827,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 99
     },
     {
       "id": "vbg-bach-gavotte-gm-277",
@@ -2524,7 +2837,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 99
     },
     {
       "id": "vbg-bach-gavotte-gm-278",
@@ -2533,7 +2847,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-bach-gavotte-gm-279",
@@ -2542,7 +2857,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-bach-gavotte-gm-280",
@@ -2551,7 +2867,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 101
     },
     {
       "id": "vbg-bach-gavotte-gm-281",
@@ -2561,7 +2878,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 101
     },
     {
       "id": "vbg-bach-gavotte-gm-282",
@@ -2571,7 +2889,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 101
     },
     {
       "id": "vbg-bach-gavotte-gm-283",
@@ -2580,7 +2899,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 101
     },
     {
       "id": "vbg-bach-gavotte-gm-284",
@@ -2589,7 +2909,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-bach-gavotte-gm-285",
@@ -2598,7 +2919,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-bach-gavotte-gm-286",
@@ -2607,7 +2929,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-bach-gavotte-gm-287",
@@ -2616,7 +2939,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-bach-gavotte-gm-288",
@@ -2625,7 +2949,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 103
     },
     {
       "id": "vbg-bach-gavotte-gm-289",
@@ -2634,7 +2959,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 103
     },
     {
       "id": "vbg-bach-gavotte-gm-290",
@@ -2643,7 +2969,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 103
     },
     {
       "id": "vbg-bach-gavotte-gm-291",
@@ -2652,7 +2979,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-bach-gavotte-gm-292",
@@ -2661,7 +2989,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "slurGroupId": 104
     },
     {
       "id": "vbg-bach-gavotte-gm-293",
@@ -2670,7 +3000,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-bach-gavotte-gm-294",
@@ -2679,7 +3010,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105
     },
     {
       "id": "vbg-bach-gavotte-gm-295",
@@ -2688,7 +3020,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105
     },
     {
       "id": "vbg-bach-gavotte-gm-296",
@@ -2697,7 +3030,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-bach-gavotte-gm-297",
@@ -2706,7 +3040,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 106
     },
     {
       "id": "vbg-bach-gavotte-gm-298",
@@ -2715,7 +3050,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 106
     },
     {
       "id": "vbg-bach-gavotte-gm-299",
@@ -2724,7 +3060,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 107
     },
     {
       "id": "vbg-bach-gavotte-gm-300",
@@ -2733,7 +3070,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 107
     },
     {
       "id": "vbg-bach-gavotte-gm-301",
@@ -2742,7 +3080,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 108
     },
     {
       "id": "vbg-bach-gavotte-gm-302",
@@ -2751,7 +3090,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 108
     },
     {
       "id": "vbg-bach-gavotte-gm-303",
@@ -2760,7 +3100,9 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 85,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-304",
@@ -2769,7 +3111,10 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "slurGroupId": 85,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-bach-gavotte-gm-305",
@@ -2778,7 +3123,8 @@
       "durationBeats": 1.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 109
     },
     {
       "id": "vbg-bach-gavotte-gm-306",
@@ -2787,7 +3133,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 109
     },
     {
       "id": "vbg-bach-gavotte-gm-307",
@@ -2796,7 +3143,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 85
     }
   ],
   "pedalEvents": [],
@@ -3613,5 +3961,6 @@
       "labelZh": "g 小调 (2♭)",
       "labelEn": "G Minor (2♭)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

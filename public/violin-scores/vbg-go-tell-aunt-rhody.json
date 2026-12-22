@@ -13,7 +13,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-go-tell-aunt-rhody-1",
@@ -1266,5 +1267,6 @@
       "labelZh": "A 大调 (3♯)",
       "labelEn": "A Major (3♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

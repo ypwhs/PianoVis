@@ -13,7 +13,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-1",
@@ -22,7 +23,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-dvorak-humoresque-2",
@@ -31,7 +33,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1
     },
     {
       "id": "vbg-dvorak-humoresque-3",
@@ -40,7 +43,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-dvorak-humoresque-4",
@@ -49,7 +53,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 2
     },
     {
       "id": "vbg-dvorak-humoresque-5",
@@ -58,7 +63,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-dvorak-humoresque-6",
@@ -67,7 +73,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-dvorak-humoresque-7",
@@ -76,7 +83,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-dvorak-humoresque-8",
@@ -85,7 +93,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-dvorak-humoresque-9",
@@ -94,7 +103,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-dvorak-humoresque-10",
@@ -103,7 +113,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-dvorak-humoresque-11",
@@ -112,7 +123,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-dvorak-humoresque-12",
@@ -121,7 +133,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-dvorak-humoresque-13",
@@ -130,7 +143,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-dvorak-humoresque-14",
@@ -139,7 +153,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-dvorak-humoresque-15",
@@ -148,7 +163,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-dvorak-humoresque-16",
@@ -157,7 +173,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-dvorak-humoresque-17",
@@ -166,7 +183,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-dvorak-humoresque-18",
@@ -175,7 +193,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-dvorak-humoresque-19",
@@ -184,7 +203,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-dvorak-humoresque-20",
@@ -193,7 +213,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-dvorak-humoresque-21",
@@ -202,7 +223,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-dvorak-humoresque-22",
@@ -211,7 +233,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-dvorak-humoresque-23",
@@ -229,7 +252,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-dvorak-humoresque-25",
@@ -238,7 +262,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-dvorak-humoresque-26",
@@ -247,7 +273,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-dvorak-humoresque-27",
@@ -256,7 +283,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-dvorak-humoresque-28",
@@ -265,7 +293,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-dvorak-humoresque-29",
@@ -274,7 +303,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-dvorak-humoresque-30",
@@ -283,7 +313,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-dvorak-humoresque-31",
@@ -292,7 +323,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-dvorak-humoresque-32",
@@ -301,7 +333,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-dvorak-humoresque-33",
@@ -310,7 +343,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-dvorak-humoresque-34",
@@ -319,7 +353,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-dvorak-humoresque-35",
@@ -328,7 +363,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-dvorak-humoresque-36",
@@ -337,7 +373,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-dvorak-humoresque-37",
@@ -346,7 +383,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-dvorak-humoresque-38",
@@ -355,7 +393,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-dvorak-humoresque-39",
@@ -364,7 +403,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 19
     },
     {
       "id": "vbg-dvorak-humoresque-40",
@@ -373,7 +413,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-dvorak-humoresque-41",
@@ -382,7 +423,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 20
     },
     {
       "id": "vbg-dvorak-humoresque-42",
@@ -391,7 +433,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-dvorak-humoresque-43",
@@ -400,7 +443,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 21
     },
     {
       "id": "vbg-dvorak-humoresque-44",
@@ -409,7 +453,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22
     },
     {
       "id": "vbg-dvorak-humoresque-45",
@@ -418,7 +463,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 22,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-46",
@@ -427,7 +474,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-47",
@@ -445,7 +493,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-49",
@@ -454,7 +503,8 @@
       "durationBeats": 0.375,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-dvorak-humoresque-50",
@@ -463,7 +513,8 @@
       "durationBeats": 0.125,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 23
     },
     {
       "id": "vbg-dvorak-humoresque-51",
@@ -472,7 +523,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-52",
@@ -481,7 +533,8 @@
       "durationBeats": 0.5,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-53",
@@ -490,7 +543,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-54",
@@ -499,7 +553,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-dvorak-humoresque-55",
@@ -508,7 +563,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 24
     },
     {
       "id": "vbg-dvorak-humoresque-56",
@@ -607,7 +663,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-67",
@@ -625,7 +682,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-69",
@@ -634,7 +692,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-dvorak-humoresque-70",
@@ -643,7 +702,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 25
     },
     {
       "id": "vbg-dvorak-humoresque-71",
@@ -652,7 +712,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-72",
@@ -661,7 +722,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-73",
@@ -670,7 +732,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-74",
@@ -679,7 +742,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-dvorak-humoresque-75",
@@ -688,7 +752,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 26
     },
     {
       "id": "vbg-dvorak-humoresque-76",
@@ -715,7 +780,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 27
     },
     {
       "id": "vbg-dvorak-humoresque-79",
@@ -724,7 +791,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 27
     },
     {
       "id": "vbg-dvorak-humoresque-80",
@@ -733,7 +801,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-dvorak-humoresque-81",
@@ -742,7 +811,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 28
     },
     {
       "id": "vbg-dvorak-humoresque-82",
@@ -751,7 +821,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up",
+      "slurGroupId": 29
     },
     {
       "id": "vbg-dvorak-humoresque-83",
@@ -760,7 +832,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 29
     },
     {
       "id": "vbg-dvorak-humoresque-84",
@@ -787,7 +860,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-87",
@@ -797,7 +871,9 @@
       "velocity": 0.86,
       "hand": "right",
       "finger": 2,
-      "accidental": "natural"
+      "accidental": "natural",
+      "bowDirection": "up",
+      "slurGroupId": 30
     },
     {
       "id": "vbg-dvorak-humoresque-88",
@@ -806,7 +882,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 30
     },
     {
       "id": "vbg-dvorak-humoresque-89",
@@ -815,7 +892,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-90",
@@ -824,7 +902,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-dvorak-humoresque-91",
@@ -833,7 +912,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 31
     },
     {
       "id": "vbg-dvorak-humoresque-92",
@@ -842,7 +922,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-dvorak-humoresque-93",
@@ -851,7 +932,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 32
     },
     {
       "id": "vbg-dvorak-humoresque-94",
@@ -860,7 +942,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-dvorak-humoresque-95",
@@ -869,7 +952,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 33
     },
     {
       "id": "vbg-dvorak-humoresque-96",
@@ -878,7 +962,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-dvorak-humoresque-97",
@@ -887,7 +972,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 34
     },
     {
       "id": "vbg-dvorak-humoresque-98",
@@ -896,7 +982,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 35
     },
     {
       "id": "vbg-dvorak-humoresque-99",
@@ -905,7 +992,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 35
     },
     {
       "id": "vbg-dvorak-humoresque-100",
@@ -914,7 +1002,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-dvorak-humoresque-101",
@@ -923,7 +1012,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 36
     },
     {
       "id": "vbg-dvorak-humoresque-102",
@@ -932,7 +1022,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-dvorak-humoresque-103",
@@ -941,7 +1032,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 37
     },
     {
       "id": "vbg-dvorak-humoresque-104",
@@ -950,7 +1042,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-dvorak-humoresque-105",
@@ -959,7 +1052,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 38
     },
     {
       "id": "vbg-dvorak-humoresque-106",
@@ -968,7 +1062,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-dvorak-humoresque-107",
@@ -977,7 +1072,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 39
     },
     {
       "id": "vbg-dvorak-humoresque-108",
@@ -986,7 +1082,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-dvorak-humoresque-109",
@@ -995,7 +1092,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 40
     },
     {
       "id": "vbg-dvorak-humoresque-110",
@@ -1004,7 +1102,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-dvorak-humoresque-111",
@@ -1013,7 +1112,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 41
     },
     {
       "id": "vbg-dvorak-humoresque-112",
@@ -1031,7 +1131,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 42
     },
     {
       "id": "vbg-dvorak-humoresque-114",
@@ -1040,7 +1141,9 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 42
     },
     {
       "id": "vbg-dvorak-humoresque-115",
@@ -1049,7 +1152,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-dvorak-humoresque-116",
@@ -1058,7 +1162,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 43
     },
     {
       "id": "vbg-dvorak-humoresque-117",
@@ -1067,7 +1172,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-dvorak-humoresque-118",
@@ -1076,7 +1182,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 44
     },
     {
       "id": "vbg-dvorak-humoresque-119",
@@ -1085,7 +1192,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-dvorak-humoresque-120",
@@ -1094,7 +1202,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 45
     },
     {
       "id": "vbg-dvorak-humoresque-121",
@@ -1103,7 +1212,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-dvorak-humoresque-122",
@@ -1112,7 +1222,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 46
     },
     {
       "id": "vbg-dvorak-humoresque-123",
@@ -1121,7 +1232,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-dvorak-humoresque-124",
@@ -1130,7 +1242,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 47
     },
     {
       "id": "vbg-dvorak-humoresque-125",
@@ -1139,7 +1252,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-dvorak-humoresque-126",
@@ -1148,7 +1262,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 48
     },
     {
       "id": "vbg-dvorak-humoresque-127",
@@ -1157,7 +1272,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-dvorak-humoresque-128",
@@ -1166,7 +1282,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 49
     },
     {
       "id": "vbg-dvorak-humoresque-129",
@@ -1175,7 +1292,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 50
     },
     {
       "id": "vbg-dvorak-humoresque-130",
@@ -1184,7 +1302,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 50
     },
     {
       "id": "vbg-dvorak-humoresque-131",
@@ -1193,7 +1312,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 51
     },
     {
       "id": "vbg-dvorak-humoresque-132",
@@ -1203,7 +1323,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 51
     },
     {
       "id": "vbg-dvorak-humoresque-133",
@@ -1212,7 +1333,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 52
     },
     {
       "id": "vbg-dvorak-humoresque-134",
@@ -1222,7 +1344,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 52
     },
     {
       "id": "vbg-dvorak-humoresque-135",
@@ -1232,7 +1355,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 53
     },
     {
       "id": "vbg-dvorak-humoresque-136",
@@ -1241,7 +1365,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 53
     },
     {
       "id": "vbg-dvorak-humoresque-137",
@@ -1250,7 +1375,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-dvorak-humoresque-138",
@@ -1259,7 +1385,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 54
     },
     {
       "id": "vbg-dvorak-humoresque-139",
@@ -1268,7 +1395,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 55
     },
     {
       "id": "vbg-dvorak-humoresque-140",
@@ -1277,7 +1406,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 55
     },
     {
       "id": "vbg-dvorak-humoresque-141",
@@ -1331,7 +1461,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 56,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-147",
@@ -1340,7 +1472,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 56,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-148",
@@ -1349,7 +1483,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-dvorak-humoresque-149",
@@ -1358,7 +1493,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 57
     },
     {
       "id": "vbg-dvorak-humoresque-150",
@@ -1367,7 +1503,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 58
     },
     {
       "id": "vbg-dvorak-humoresque-151",
@@ -1376,7 +1514,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 58
     },
     {
       "id": "vbg-dvorak-humoresque-152",
@@ -1457,7 +1596,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 59
     },
     {
       "id": "vbg-dvorak-humoresque-161",
@@ -1466,7 +1607,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 59
     },
     {
       "id": "vbg-dvorak-humoresque-162",
@@ -1520,7 +1662,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-dvorak-humoresque-168",
@@ -1529,7 +1672,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 60
     },
     {
       "id": "vbg-dvorak-humoresque-169",
@@ -1556,7 +1700,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 61
     },
     {
       "id": "vbg-dvorak-humoresque-172",
@@ -1565,7 +1710,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 61
     },
     {
       "id": "vbg-dvorak-humoresque-173",
@@ -1574,7 +1720,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "slurGroupId": 62
     },
     {
       "id": "vbg-dvorak-humoresque-174",
@@ -1583,7 +1731,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 62
     },
     {
       "id": "vbg-dvorak-humoresque-175",
@@ -1637,7 +1786,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-181",
@@ -1646,7 +1796,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-182",
@@ -1655,7 +1806,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-183",
@@ -1664,7 +1816,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 63
     },
     {
       "id": "vbg-dvorak-humoresque-184",
@@ -1673,7 +1827,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 63
     },
     {
       "id": "vbg-dvorak-humoresque-185",
@@ -1727,7 +1882,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-dvorak-humoresque-191",
@@ -1736,7 +1892,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-dvorak-humoresque-192",
@@ -1745,7 +1902,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 64
     },
     {
       "id": "vbg-dvorak-humoresque-193",
@@ -1772,7 +1930,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-dvorak-humoresque-196",
@@ -1781,7 +1940,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-dvorak-humoresque-197",
@@ -1790,7 +1950,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 65
     },
     {
       "id": "vbg-dvorak-humoresque-198",
@@ -1799,7 +1960,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 66
     },
     {
       "id": "vbg-dvorak-humoresque-199",
@@ -1808,7 +1971,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 66
     },
     {
       "id": "vbg-dvorak-humoresque-200",
@@ -1835,7 +1999,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-dvorak-humoresque-203",
@@ -1844,7 +2009,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 67
     },
     {
       "id": "vbg-dvorak-humoresque-204",
@@ -1889,7 +2055,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-dvorak-humoresque-209",
@@ -1898,7 +2065,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-dvorak-humoresque-210",
@@ -1907,7 +2075,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 68
     },
     {
       "id": "vbg-dvorak-humoresque-211",
@@ -1916,7 +2085,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 69
     },
     {
       "id": "vbg-dvorak-humoresque-212",
@@ -1925,7 +2096,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 69
     },
     {
       "id": "vbg-dvorak-humoresque-213",
@@ -1979,7 +2151,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 70
     },
     {
       "id": "vbg-dvorak-humoresque-219",
@@ -1988,7 +2161,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 70
     },
     {
       "id": "vbg-dvorak-humoresque-220",
@@ -1997,7 +2171,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 70
     },
     {
       "id": "vbg-dvorak-humoresque-221",
@@ -2024,7 +2199,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 71
     },
     {
       "id": "vbg-dvorak-humoresque-224",
@@ -2033,7 +2209,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 71
     },
     {
       "id": "vbg-dvorak-humoresque-225",
@@ -2042,7 +2219,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 71
     },
     {
       "id": "vbg-dvorak-humoresque-226",
@@ -2051,7 +2229,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down",
+      "slurGroupId": 72
     },
     {
       "id": "vbg-dvorak-humoresque-227",
@@ -2060,7 +2240,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 72
     },
     {
       "id": "vbg-dvorak-humoresque-228",
@@ -2087,7 +2268,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 73
     },
     {
       "id": "vbg-dvorak-humoresque-231",
@@ -2096,7 +2278,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 73
     },
     {
       "id": "vbg-dvorak-humoresque-232",
@@ -2123,7 +2306,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-235",
@@ -2132,7 +2316,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 4
+      "finger": 4,
+      "slurGroupId": 74
     },
     {
       "id": "vbg-dvorak-humoresque-236",
@@ -2141,7 +2326,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 74
     },
     {
       "id": "vbg-dvorak-humoresque-237",
@@ -2159,7 +2345,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-239",
@@ -2168,7 +2355,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-dvorak-humoresque-240",
@@ -2177,7 +2365,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 75
     },
     {
       "id": "vbg-dvorak-humoresque-241",
@@ -2186,7 +2375,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 76
     },
     {
       "id": "vbg-dvorak-humoresque-242",
@@ -2195,7 +2385,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 76
     },
     {
       "id": "vbg-dvorak-humoresque-243",
@@ -2204,7 +2395,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-dvorak-humoresque-244",
@@ -2213,7 +2405,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 77
     },
     {
       "id": "vbg-dvorak-humoresque-245",
@@ -2222,7 +2415,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 78
     },
     {
       "id": "vbg-dvorak-humoresque-246",
@@ -2231,7 +2425,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 78
     },
     {
       "id": "vbg-dvorak-humoresque-247",
@@ -2240,7 +2435,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 79
     },
     {
       "id": "vbg-dvorak-humoresque-248",
@@ -2249,7 +2445,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 79
     },
     {
       "id": "vbg-dvorak-humoresque-249",
@@ -2258,7 +2455,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 80
     },
     {
       "id": "vbg-dvorak-humoresque-250",
@@ -2267,7 +2465,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 80
     },
     {
       "id": "vbg-dvorak-humoresque-251",
@@ -2276,7 +2475,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 81
     },
     {
       "id": "vbg-dvorak-humoresque-252",
@@ -2285,7 +2485,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 81
     },
     {
       "id": "vbg-dvorak-humoresque-253",
@@ -2294,7 +2495,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 82
     },
     {
       "id": "vbg-dvorak-humoresque-254",
@@ -2303,7 +2505,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 82
     },
     {
       "id": "vbg-dvorak-humoresque-255",
@@ -2312,7 +2515,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 83
     },
     {
       "id": "vbg-dvorak-humoresque-256",
@@ -2321,7 +2525,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 83
     },
     {
       "id": "vbg-dvorak-humoresque-257",
@@ -2330,7 +2535,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 84
     },
     {
       "id": "vbg-dvorak-humoresque-258",
@@ -2339,7 +2545,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 84
     },
     {
       "id": "vbg-dvorak-humoresque-259",
@@ -2348,7 +2555,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-dvorak-humoresque-260",
@@ -2357,7 +2565,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 85
     },
     {
       "id": "vbg-dvorak-humoresque-261",
@@ -2375,7 +2584,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 86
     },
     {
       "id": "vbg-dvorak-humoresque-263",
@@ -2384,7 +2594,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 86
     },
     {
       "id": "vbg-dvorak-humoresque-264",
@@ -2393,7 +2604,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 87
     },
     {
       "id": "vbg-dvorak-humoresque-265",
@@ -2402,7 +2614,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 87
     },
     {
       "id": "vbg-dvorak-humoresque-266",
@@ -2411,7 +2624,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 88
     },
     {
       "id": "vbg-dvorak-humoresque-267",
@@ -2420,7 +2634,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 88
     },
     {
       "id": "vbg-dvorak-humoresque-268",
@@ -2429,7 +2644,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 89
     },
     {
       "id": "vbg-dvorak-humoresque-269",
@@ -2438,7 +2654,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 89
     },
     {
       "id": "vbg-dvorak-humoresque-270",
@@ -2447,7 +2664,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 90
     },
     {
       "id": "vbg-dvorak-humoresque-271",
@@ -2456,7 +2674,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 90
     },
     {
       "id": "vbg-dvorak-humoresque-272",
@@ -2465,7 +2684,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 91
     },
     {
       "id": "vbg-dvorak-humoresque-273",
@@ -2474,7 +2694,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 91
     },
     {
       "id": "vbg-dvorak-humoresque-274",
@@ -2483,7 +2704,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-dvorak-humoresque-275",
@@ -2492,7 +2714,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 92
     },
     {
       "id": "vbg-dvorak-humoresque-276",
@@ -2501,7 +2724,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-dvorak-humoresque-277",
@@ -2510,7 +2734,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 93
     },
     {
       "id": "vbg-dvorak-humoresque-278",
@@ -2519,7 +2744,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94
     },
     {
       "id": "vbg-dvorak-humoresque-279",
@@ -2528,7 +2754,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 94
     },
     {
       "id": "vbg-dvorak-humoresque-280",
@@ -2537,7 +2764,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 95
     },
     {
       "id": "vbg-dvorak-humoresque-281",
@@ -2547,7 +2775,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 95
     },
     {
       "id": "vbg-dvorak-humoresque-282",
@@ -2556,7 +2785,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 96
     },
     {
       "id": "vbg-dvorak-humoresque-283",
@@ -2566,7 +2796,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 3,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "slurGroupId": 96
     },
     {
       "id": "vbg-dvorak-humoresque-284",
@@ -2576,7 +2807,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 97
     },
     {
       "id": "vbg-dvorak-humoresque-285",
@@ -2585,7 +2817,8 @@
       "durationBeats": 0.25,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 97
     },
     {
       "id": "vbg-dvorak-humoresque-286",
@@ -2594,7 +2827,8 @@
       "durationBeats": 0.125,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 98
     },
     {
       "id": "vbg-dvorak-humoresque-287",
@@ -2603,7 +2837,8 @@
       "durationBeats": 2,
       "velocity": 0.34,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 98
     },
     {
       "id": "vbg-dvorak-humoresque-288",
@@ -2612,7 +2847,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-289",
@@ -2621,7 +2858,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 99
     },
     {
       "id": "vbg-dvorak-humoresque-290",
@@ -2630,7 +2868,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 99
     },
     {
       "id": "vbg-dvorak-humoresque-291",
@@ -2639,7 +2878,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-292",
@@ -2648,7 +2888,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-293",
@@ -2657,7 +2898,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-294",
@@ -2666,7 +2908,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-dvorak-humoresque-295",
@@ -2675,7 +2918,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 100
     },
     {
       "id": "vbg-dvorak-humoresque-296",
@@ -2774,7 +3018,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-dvorak-humoresque-307",
@@ -2783,7 +3028,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-dvorak-humoresque-308",
@@ -2801,7 +3047,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 101
     },
     {
       "id": "vbg-dvorak-humoresque-310",
@@ -2810,7 +3057,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 101
     },
     {
       "id": "vbg-dvorak-humoresque-311",
@@ -2819,7 +3067,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-312",
@@ -2828,7 +3077,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-313",
@@ -2837,7 +3087,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-dvorak-humoresque-314",
@@ -2846,7 +3097,8 @@
       "durationBeats": 0.375,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-dvorak-humoresque-315",
@@ -2855,7 +3107,8 @@
       "durationBeats": 0.125,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 102
     },
     {
       "id": "vbg-dvorak-humoresque-316",
@@ -2882,7 +3135,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 103
     },
     {
       "id": "vbg-dvorak-humoresque-319",
@@ -2891,7 +3145,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 103
     },
     {
       "id": "vbg-dvorak-humoresque-320",
@@ -2900,7 +3155,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-dvorak-humoresque-321",
@@ -2909,7 +3165,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 104
     },
     {
       "id": "vbg-dvorak-humoresque-322",
@@ -2918,7 +3175,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 105
     },
     {
       "id": "vbg-dvorak-humoresque-323",
@@ -2927,7 +3185,8 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 105
     },
     {
       "id": "vbg-dvorak-humoresque-324",
@@ -3760,5 +4019,6 @@
       "labelZh": "G 大调 (1♯)",
       "labelEn": "G Major (1♯)"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }

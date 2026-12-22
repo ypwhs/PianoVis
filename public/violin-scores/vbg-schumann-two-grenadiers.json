@@ -13,7 +13,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-1",
@@ -22,7 +23,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-2",
@@ -31,7 +33,9 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 1
     },
     {
       "id": "vbg-schumann-two-grenadiers-3",
@@ -40,7 +44,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 1,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-4",
@@ -114,7 +120,8 @@
       "velocity": 0.75,
       "hand": "right",
       "finger": 1,
-      "accidental": "natural"
+      "accidental": "natural",
+      "slurGroupId": 2
     },
     {
       "id": "vbg-schumann-two-grenadiers-12",
@@ -123,7 +130,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 2,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-13",
@@ -141,7 +150,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-15",
@@ -159,7 +169,8 @@
       "durationBeats": 0.75,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 3
     },
     {
       "id": "vbg-schumann-two-grenadiers-17",
@@ -168,7 +179,9 @@
       "durationBeats": 0.25,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 3,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-18",
@@ -204,7 +217,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-22",
@@ -249,7 +263,9 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-27",
@@ -258,7 +274,8 @@
       "durationBeats": 2,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-28",
@@ -267,7 +284,8 @@
       "durationBeats": 1,
       "velocity": 0.75,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-29",
@@ -276,7 +294,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4
     },
     {
       "id": "vbg-schumann-two-grenadiers-30",
@@ -285,7 +304,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 4,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-31",
@@ -312,7 +333,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-schumann-two-grenadiers-34",
@@ -321,7 +343,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 5
     },
     {
       "id": "vbg-schumann-two-grenadiers-35",
@@ -348,7 +371,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6
     },
     {
       "id": "vbg-schumann-two-grenadiers-38",
@@ -357,7 +381,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 6,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-39",
@@ -366,7 +392,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7
     },
     {
       "id": "vbg-schumann-two-grenadiers-40",
@@ -375,7 +402,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 7,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-41",
@@ -384,7 +413,9 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down",
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-42",
@@ -393,7 +424,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-43",
@@ -402,7 +434,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-44",
@@ -438,7 +471,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 8
     },
     {
       "id": "vbg-schumann-two-grenadiers-48",
@@ -447,7 +481,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 8,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-49",
@@ -474,7 +510,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9
     },
     {
       "id": "vbg-schumann-two-grenadiers-52",
@@ -483,7 +520,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 9,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-53",
@@ -519,7 +558,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10
     },
     {
       "id": "vbg-schumann-two-grenadiers-57",
@@ -528,7 +568,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "slurGroupId": 10,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-58",
@@ -547,7 +589,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-60",
@@ -556,7 +599,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-61",
@@ -565,7 +609,8 @@
       "durationBeats": 1.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11
     },
     {
       "id": "vbg-schumann-two-grenadiers-62",
@@ -574,7 +619,9 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 11,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-63",
@@ -583,7 +630,8 @@
       "durationBeats": 0.5,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-64",
@@ -620,7 +668,8 @@
       "velocity": 0.48,
       "hand": "right",
       "finger": 2,
-      "accidental": "sharp"
+      "accidental": "sharp",
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-68",
@@ -629,7 +678,8 @@
       "durationBeats": 2,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-69",
@@ -638,7 +688,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-70",
@@ -711,7 +762,8 @@
       "durationBeats": 1,
       "velocity": 0.48,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-78",
@@ -783,7 +835,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-schumann-two-grenadiers-86",
@@ -837,7 +890,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-92",
@@ -909,7 +963,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-schumann-two-grenadiers-100",
@@ -963,7 +1018,9 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up",
+      "slurGroupId": 12
     },
     {
       "id": "vbg-schumann-two-grenadiers-106",
@@ -972,7 +1029,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 12
     },
     {
       "id": "vbg-schumann-two-grenadiers-107",
@@ -990,7 +1048,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13
     },
     {
       "id": "vbg-schumann-two-grenadiers-109",
@@ -999,7 +1058,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 13,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-110",
@@ -1053,7 +1114,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14
     },
     {
       "id": "vbg-schumann-two-grenadiers-116",
@@ -1062,7 +1124,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 14,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-117",
@@ -1071,7 +1135,8 @@
       "durationBeats": 1,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-118",
@@ -1080,7 +1145,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-schumann-two-grenadiers-119",
@@ -1089,7 +1155,8 @@
       "durationBeats": 0.5,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 15
     },
     {
       "id": "vbg-schumann-two-grenadiers-120",
@@ -1107,7 +1174,8 @@
       "durationBeats": 0.75,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16
     },
     {
       "id": "vbg-schumann-two-grenadiers-122",
@@ -1116,7 +1184,9 @@
       "durationBeats": 0.25,
       "velocity": 0.86,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 16,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-123",
@@ -1170,7 +1240,8 @@
       "durationBeats": 0.75,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17
     },
     {
       "id": "vbg-schumann-two-grenadiers-129",
@@ -1179,7 +1250,9 @@
       "durationBeats": 0.25,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "slurGroupId": 17,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-130",
@@ -1197,7 +1270,8 @@
       "durationBeats": 1,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "up"
     },
     {
       "id": "vbg-schumann-two-grenadiers-132",
@@ -1260,7 +1334,8 @@
       "durationBeats": 1,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-139",
@@ -1269,7 +1344,8 @@
       "durationBeats": 2,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-140",
@@ -1278,7 +1354,9 @@
       "durationBeats": 1,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 1
+      "finger": 1,
+      "bowDirection": "up",
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-schumann-two-grenadiers-141",
@@ -1323,7 +1401,8 @@
       "durationBeats": 1.5,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "bowDirection": "down"
     },
     {
       "id": "vbg-schumann-two-grenadiers-146",
@@ -1350,7 +1429,8 @@
       "durationBeats": 1,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 3
+      "finger": 3,
+      "articulation": "tenuto"
     },
     {
       "id": "vbg-schumann-two-grenadiers-149",
@@ -1368,7 +1448,8 @@
       "durationBeats": 0.75,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 18
     },
     {
       "id": "vbg-schumann-two-grenadiers-151",
@@ -1377,7 +1458,9 @@
       "durationBeats": 0.25,
       "velocity": 0.94,
       "hand": "right",
-      "finger": 2
+      "finger": 2,
+      "slurGroupId": 18,
+      "articulation": "staccato"
     },
     {
       "id": "vbg-schumann-two-grenadiers-152",
@@ -2173,5 +2256,6 @@
       "labelZh": "a 小调",
       "labelEn": "A Minor"
     }
-  }
+  },
+  "bowingSource": "authoritative"
 }
