@@ -151,7 +151,7 @@ export const DrumSettingsDrawer: React.FC<DrumSettingsDrawerProps> = React.memo(
               {modified && (
                 <button
                   type="button"
-                  className="drawer-reset-btn"
+                  className="drawer-reset-all-btn is-modified"
                   onClick={() => onUpdateSettings(getDrumResetPatch())}
                 >
                   <RotateCcw size={12} />

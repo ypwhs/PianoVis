@@ -77,7 +77,7 @@ export const GuitarSettingsDrawer: React.FC<GuitarSettingsDrawerProps> = React.m
               {settingsModified && (
                 <button
                   type="button"
-                  className="drawer-reset-btn"
+                  className="drawer-reset-all-btn is-modified"
                   onClick={() => onUpdateSettings(getGuitarResetPatch())}
                 >
                   <RotateCcw size={12} />
