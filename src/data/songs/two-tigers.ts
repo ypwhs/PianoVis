@@ -37,61 +37,6 @@ function n(
   return { midi, startBeat, durationBeats, velocity, hand, finger, ...extra };
 }
 
-/** Places one full 8-measure Frère Jacques voice starting at `offset` in octave root `base`. */
-function frereJacquesVoice(
-  offset: number,
-  base: number,
-  hand: Hand,
-  vel: number,
-  crossoverFirstBar = false,
-): NoteDraft[] {
-  const r = base;
-  return [
-    // Bar 1: C D E C
-    n(r + 0, offset + 0, 0.85, vel, hand, hand === 'right' ? 1 : 5, {
-      isCrossover: crossoverFirstBar || undefined,
-    }),
-    n(r + 2, offset + 1, 0.85, vel - 0.02, hand, hand === 'right' ? 2 : 4),
-    n(r + 4, offset + 2, 0.85, vel, hand, hand === 'right' ? 3 : 3),
-    n(r + 0, offset + 3, 0.85, vel - 0.04, hand, hand === 'right' ? 1 : 5),
-    // Bar 2: C D E C
-    n(r + 0, offset + 4, 0.85, vel, hand, hand === 'right' ? 1 : 5),
-    n(r + 2, offset + 5, 0.85, vel - 0.02, hand, hand === 'right' ? 2 : 4),
-    n(r + 4, offset + 6, 0.85, vel, hand, hand === 'right' ? 3 : 3),
-    n(r + 0, offset + 7, 0.85, vel - 0.04, hand, hand === 'right' ? 1 : 5),
-    // Bar 3: E F G-
-    n(r + 4, offset + 8, 0.85, vel + 0.02, hand, hand === 'right' ? 3 : 3),
-    n(r + 5, offset + 9, 0.85, vel + 0.04, hand, hand === 'right' ? 4 : 2),
-    n(r + 7, offset + 10, 1.75, vel + 0.06, hand, hand === 'right' ? 5 : 1),
-    // Bar 4: E F G-
-    n(r + 4, offset + 12, 0.85, vel + 0.02, hand, hand === 'right' ? 3 : 3),
-    n(r + 5, offset + 13, 0.85, vel + 0.04, hand, hand === 'right' ? 4 : 2),
-    n(r + 7, offset + 14, 1.75, vel + 0.06, hand, hand === 'right' ? 5 : 1),
-    // Bar 5: G A G F E C
-    n(r + 7, offset + 16, 0.44, vel + 0.04, hand, hand === 'right' ? 4 : 2),
-    n(r + 9, offset + 16.5, 0.44, vel + 0.06, hand, hand === 'right' ? 5 : 1),
-    n(r + 7, offset + 17, 0.44, vel + 0.02, hand, hand === 'right' ? 4 : 2),
-    n(r + 5, offset + 17.5, 0.44, vel, hand, hand === 'right' ? 3 : 3),
-    n(r + 4, offset + 18, 0.85, vel, hand, hand === 'right' ? 2 : 4),
-    n(r + 0, offset + 19, 0.85, vel - 0.04, hand, hand === 'right' ? 1 : 5),
-    // Bar 6: G A G F E C
-    n(r + 7, offset + 20, 0.44, vel + 0.04, hand, hand === 'right' ? 4 : 2),
-    n(r + 9, offset + 20.5, 0.44, vel + 0.06, hand, hand === 'right' ? 5 : 1),
-    n(r + 7, offset + 21, 0.44, vel + 0.02, hand, hand === 'right' ? 4 : 2),
-    n(r + 5, offset + 21.5, 0.44, vel, hand, hand === 'right' ? 3 : 3),
-    n(r + 4, offset + 22, 0.85, vel, hand, hand === 'right' ? 2 : 4),
-    n(r + 0, offset + 23, 0.85, vel - 0.04, hand, hand === 'right' ? 1 : 5),
-    // Bar 7: C G_ C-
-    n(r + 0, offset + 24, 0.85, vel, hand, hand === 'right' ? 2 : 2),
-    n(r - 5, offset + 25, 0.85, vel - 0.02, hand, hand === 'right' ? 1 : 5),
-    n(r + 0, offset + 26, 1.75, vel + 0.04, hand, hand === 'right' ? 2 : 2),
-    // Bar 8: C G_ C-
-    n(r + 0, offset + 28, 0.85, vel, hand, hand === 'right' ? 2 : 2),
-    n(r - 5, offset + 29, 0.85, vel - 0.02, hand, hand === 'right' ? 1 : 5),
-    n(r + 0, offset + 30, 1.75, vel + 0.06, hand, hand === 'right' ? 2 : 2),
-  ];
-}
-
 const d: NoteDraft[] = [];
 
 // ===================== SECTION 1: ALTERNATING-HAND CALL & RESPONSE (M1-M8, beats 0..32) =====================
@@ -111,7 +56,7 @@ d.push(
   n(60, 4, 0.85, 0.7, 'left', 5, { isCrossover: true }),
   n(62, 5, 0.85, 0.68, 'left', 4),
   n(64, 6, 0.85, 0.72, 'left', 3),
-  n(60, 7, 0.85, 0.66, 'left', 5),
+  n(60, 7, 0.85, 0.66, 'left', 1),
   n(72, 4, 1.7, 0.4, 'right', 1),
   n(76, 6, 1.7, 0.4, 'right', 3),
 );
@@ -128,11 +73,11 @@ d.push(
 
 // M4 (12..16): LH echoes ("跑得快")!
 d.push(
-  n(64, 12, 0.85, 0.74, 'left', 3, { isCrossover: true }),
+  n(64, 12, 0.85, 0.74, 'left', 1, { isCrossover: true }),
   n(65, 13, 0.85, 0.76, 'left', 2),
   n(67, 14, 1.75, 0.78, 'left', 1),
   n(76, 12, 1.8, 0.42, 'right', 3),
-  n(79, 14, 1.8, 0.42, 'right', 5),
+  n(79, 14, 1.8, 0.42, 'right', 4),
 );
 
 // M5 (16..20): RH playful eighth-note run
@@ -164,25 +109,87 @@ d.push(
   n(72, 24, 0.85, 0.72, 'right', 2, { isCrossover: true }),
   n(67, 25, 0.85, 0.68, 'right', 1),
   n(72, 26, 1.75, 0.74, 'right', 2),
-  n(48, 24, 0.9, 0.46, 'left', 5),
+  n(48, 24, 0.9, 0.46, 'left', 4),
   n(43, 25, 0.9, 0.46, 'left', 5),
-  n(48, 26, 1.8, 0.48, 'left', 2),
+  n(48, 26, 1.8, 0.48, 'left', 4),
 );
 
 // M8 (28..32): LH answers bell bounce (C4 G3 C4) leading straight into canon!
 d.push(
-  n(60, 28, 0.85, 0.74, 'left', 2, { isCrossover: true }),
+  n(60, 28, 0.85, 0.74, 'left', 1, { isCrossover: true }),
   n(55, 29, 0.85, 0.7, 'left', 5),
-  n(60, 30, 1.75, 0.76, 'left', 2),
-  n(72, 28, 0.9, 0.44, 'right', 3),
+  n(60, 30, 1.75, 0.76, 'left', 1),
+  n(72, 28, 0.9, 0.44, 'right', 2),
   n(67, 29, 0.9, 0.42, 'right', 1),
   n(72, 30, 1.7, 0.46, 'right', 3),
 );
 
 // ===================== SECTION 2: TRUE TWO-HAND CANON (M9 - M18, beats 32..72) =====================
 // RH enters at beat 32 (C5 octave); LH enters 2 measures later at beat 40 (C3 octave)!
-d.push(...frereJacquesVoice(32, 72, 'right', 0.74, false));
-d.push(...frereJacquesVoice(40, 48, 'left', 0.7, true));
+d.push(n(72, 32, 0.85, 0.74, 'right', 3),
+n(74, 33, 0.85, 0.72, 'right', 1),
+n(76, 34, 0.85, 0.74, 'right', 3),
+n(72, 35, 0.85, 0.7, 'right', 1),
+n(72, 36, 0.85, 0.74, 'right', 1),
+n(74, 37, 0.85, 0.72, 'right', 2),
+n(76, 38, 0.85, 0.74, 'right', 3),
+n(72, 39, 0.85, 0.7, 'right', 1),
+n(76, 40, 0.85, 0.76, 'right', 3),
+n(77, 41, 0.85, 0.78, 'right', 4),
+n(79, 42, 1.75, 0.8, 'right', 5),
+n(76, 44, 0.85, 0.76, 'right', 3),
+n(77, 45, 0.85, 0.78, 'right', 4),
+n(79, 46, 1.75, 0.8, 'right', 5),
+n(79, 48, 0.44, 0.78, 'right', 4),
+n(81, 48.5, 0.44, 0.8, 'right', 5),
+n(79, 49, 0.44, 0.76, 'right', 4),
+n(77, 49.5, 0.44, 0.74, 'right', 3),
+n(76, 50, 0.85, 0.74, 'right', 2),
+n(72, 51, 0.85, 0.7, 'right', 1),
+n(79, 52, 0.44, 0.78, 'right', 4),
+n(81, 52.5, 0.44, 0.8, 'right', 5),
+n(79, 53, 0.44, 0.76, 'right', 4),
+n(77, 53.5, 0.44, 0.74, 'right', 3),
+n(76, 54, 0.85, 0.74, 'right', 2),
+n(72, 55, 0.85, 0.7, 'right', 1),
+n(72, 56, 0.85, 0.74, 'right', 2),
+n(67, 57, 0.85, 0.72, 'right', 1),
+n(72, 58, 1.75, 0.78, 'right', 2),
+n(72, 60, 0.85, 0.74, 'right', 2),
+n(67, 61, 0.85, 0.72, 'right', 1),
+n(72, 62, 1.75, 0.8, 'right', 2));
+d.push(n(48, 40, 0.85, 0.7, 'left', 5, { isCrossover: true }),
+n(50, 41, 0.85, 0.68, 'left', 4),
+n(52, 42, 0.85, 0.7, 'left', 3),
+n(48, 43, 0.85, 0.66, 'left', 5),
+n(48, 44, 0.85, 0.7, 'left', 5),
+n(50, 45, 0.85, 0.68, 'left', 4),
+n(52, 46, 0.85, 0.7, 'left', 3),
+n(48, 47, 0.85, 0.66, 'left', 5),
+n(52, 48, 0.85, 0.72, 'left', 3),
+n(53, 49, 0.85, 0.74, 'left', 2),
+n(55, 50, 1.75, 0.76, 'left', 1),
+n(52, 52, 0.85, 0.72, 'left', 3),
+n(53, 53, 0.85, 0.74, 'left', 2),
+n(55, 54, 1.75, 0.76, 'left', 1),
+n(55, 56, 0.44, 0.74, 'left', 2),
+n(57, 56.5, 0.44, 0.76, 'left', 1),
+n(55, 57, 0.44, 0.72, 'left', 2),
+n(53, 57.5, 0.44, 0.7, 'left', 3),
+n(52, 58, 0.85, 0.7, 'left', 4),
+n(48, 59, 0.85, 0.66, 'left', 5),
+n(55, 60, 0.44, 0.74, 'left', 2),
+n(57, 60.5, 0.44, 0.76, 'left', 1),
+n(55, 61, 0.44, 0.72, 'left', 2),
+n(53, 61.5, 0.44, 0.7, 'left', 3),
+n(52, 62, 0.85, 0.7, 'left', 4),
+n(48, 63, 0.85, 0.66, 'left', 5),
+n(48, 64, 0.85, 0.7, 'left', 3),
+n(43, 65, 0.85, 0.68, 'left', 5),
+n(48, 66, 1.75, 0.74, 'left', 2),
+n(48, 68, 0.85, 0.7, 'left', 2),
+n(43, 69, 0.85, 0.68, 'left', 5),
+n(48, 70, 1.75, 0.76, 'left', 2));
 
 // Light bass pulse in M9-M10 before LH canon voice enters at M11
 d.push(
@@ -194,15 +201,15 @@ d.push(
 
 // Playful RH bell ostinato in M17-M18 (beats 64..72) while LH completes the canon
 d.push(
-  n(72, 64, 0.85, 0.62, 'right', 1),
+  n(72, 64, 0.85, 0.62, 'right', 2),
   n(67, 65, 0.85, 0.56, 'right', 1, { isCrossover: true }),
   n(72, 66, 1.7, 0.64, 'right', 3),
-  n(72, 68, 0.85, 0.62, 'right', 1),
-  n(76, 68, 0.85, 0.64, 'right', 3),
-  n(67, 69, 0.85, 0.58, 'right', 1),
+  n(72, 68, 0.85, 0.62, 'right', 3),
+  n(76, 68, 0.85, 0.64, 'right', 5),
+  n(67, 69, 0.85, 0.58, 'right', 2),
   // Final unison-framed C major landing!
   n(64, 70, 1.85, 0.68, 'right', 1),
-  n(67, 70, 1.85, 0.72, 'right', 2),
+  n(67, 70, 1.85, 0.72, 'right', 3),
   n(72, 70, 1.85, 0.82, 'right', 5),
 );
 
