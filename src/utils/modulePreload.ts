@@ -1008,6 +1008,9 @@ export async function preloadViolinAssets(
       moduleTask,
       runPreloadModels(),
       ...(runPreloadCatalog ? [runPreloadCatalog()] : []),
+      ...(typeof window !== 'undefined' && !saveData && (!options?.preloadModels || options?.fetchFn)
+        ? [preloadHandModels(options?.fetchFn)]
+        : []),
     ]);
     const shouldPreloadAudio =
       options?.preloadAudio ?? (typeof window !== 'undefined' && !saveData);
@@ -2049,6 +2052,7 @@ export function scheduleIdleViolinPreload(options: IdlePreloadOptions = {}): () 
   if (
     cachedViolinPlayerModule &&
     areViolinModelsCached() &&
+    handModelsWarmed &&
     violinAudioWarmed &&
     !options.onLoad
   ) {
