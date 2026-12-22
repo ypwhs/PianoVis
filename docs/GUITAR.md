@@ -18,7 +18,7 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 深色模式 · 中文首页（290 首曲库与瀑布流封面） | 浅色模式 · 英文首页（按需懒加载英文详介，零中文残留） |
 | :---: | :---: |
-| ![吉他专区深色中文首页](https://github.com/user-attachments/assets/111f40b7-c018-4169-8033-11a926294928) | ![吉他专区浅色英文首页](https://github.com/user-attachments/assets/c7cd119b-b810-44ff-9c13-6c8d7e3c41c4) |
+| ![吉他专区深色中文首页](https://github.com/user-attachments/assets/fc0bf9bb-a934-4ed8-a80a-43611c9e3683) | ![吉他专区浅色英文首页](https://github.com/user-attachments/assets/44f41ecf-8101-4626-bcc1-db143a6086bc) |
 
 ### 四大三维演奏视角与暂停即刻阻尼（阿尔贝尼斯《阿斯图里亚斯（传奇）》实机演示）
 
@@ -26,15 +26,15 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 第三视角 · 舞台全貌、半透明双手与 VII 品六弦大横按（深色） | 第一视角 · 坐姿右手持琴俯视视角（高音 e1 居上对应 TAB，深色） |
 | :---: | :---: |
-| ![第三视角舞台全貌与六弦大横按](https://github.com/user-attachments/assets/2149a513-838e-42bb-8fc2-8bf46eb2517f) | ![第一视角坐姿右手持琴视角](https://github.com/user-attachments/assets/64439477-ae97-4179-9144-5d39b5322e8e) |
+| ![第三视角舞台全貌与半透明双手大横按](https://github.com/user-attachments/assets/06f012d9-c0ee-4aa3-a8bb-c3f31d66a501) | ![第一视角坐姿右手持琴视角](https://github.com/user-attachments/assets/c949b4a4-6f58-461d-8121-392c51a6cab9) |
 
 | 拨弦特写 · 雕花音孔、右手拨弦指法与脉冲环对齐（播放态） | 拨弦特写 · 暂停态琴弦与扫弦脉冲立即阻尼静止（暂停态） |
 | :---: | :---: |
-| ![播放态拨弦与音孔特写](https://github.com/user-attachments/assets/39afeda7-f990-4e22-80a3-7c037eb159a9) | ![暂停态琴弦立即阻尼静止](https://github.com/user-attachments/assets/3bb02e14-79c5-4820-82e2-9a8040f6308e) |
+| ![播放态拨弦与音孔特写](https://github.com/user-attachments/assets/f47153c3-35ed-484d-b62c-a5194622c362) | ![暂停态琴弦立即阻尼静止](https://github.com/user-attachments/assets/3bb02e14-79c5-4820-82e2-9a8040f6308e) |
 
 | 指板特写 · 日间 20 品金属品丝、左手大横按与指号徽章（浅色） | 第三视角 · 《爱的罗曼史》分解和弦左右手协同（深色） |
 | :---: | :---: |
-| ![日间指板品丝与半透明左手大横按特写](https://github.com/user-attachments/assets/d96f0e13-07f2-453f-8314-647098cd8c66) | ![爱的罗曼史分解和弦左右手协同](https://github.com/user-attachments/assets/39afeda7-f990-4e22-80a3-7c037eb159a9) |
+| ![日间指板品丝与半透明左手大横按特写](https://github.com/user-attachments/assets/1f12b494-7dd2-49ab-82e4-daa52169be86) | ![爱的罗曼史分解和弦左右手协同](https://github.com/user-attachments/assets/3abe14d7-936a-4a31-9e71-c57508d49ead) |
 
 ### 高音八度移调（Treble 8vb）五线谱与六线谱 TAB 同步排版
 
@@ -48,7 +48,7 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 曲目介绍抽屉（复用 `SongInfoDrawer` + 和弦统计徽章） | 吉他演奏设置抽屉（`GuitarSettingsDrawer` 四机位与三态谱面） |
 | :---: | :---: |
-| ![吉他曲目介绍抽屉](https://github.com/user-attachments/assets/a535aee9-4436-4e22-a6de-12876fd11d45) | ![吉他演奏设置抽屉](https://github.com/user-attachments/assets/78771429-8200-4275-8074-1762d75f1d66) |
+| ![吉他曲目介绍抽屉](https://github.com/user-attachments/assets/a535aee9-4436-4e22-a6de-12876fd11d45) | ![吉他演奏设置抽屉](https://github.com/user-attachments/assets/91d415f6-15d1-4095-b67d-c9e2aa48e485) |
 
 ---
 

@@ -36,11 +36,11 @@
 
 ### 吉他专区（`/guitar`）
 
-![吉他专区首页曲库（290 首）](https://github.com/user-attachments/assets/111f40b7-c018-4169-8033-11a926294928)
+![吉他专区首页曲库（290 首）](https://github.com/user-attachments/assets/fc0bf9bb-a934-4ed8-a80a-43611c9e3683)
 
 | 第三视角舞台全貌（《阿斯图里亚斯》半透明双手与 VII 品大横按） | 第一视角坐姿右手持琴俯视视角（e1 居上对齐 TAB） |
 | :---: | :---: |
-| ![吉他第三视角舞台全貌与半透明双手大横按](https://github.com/user-attachments/assets/2149a513-838e-42bb-8fc2-8bf46eb2517f) | ![吉他第一视角坐姿右手持琴](https://github.com/user-attachments/assets/64439477-ae97-4179-9144-5d39b5322e8e) |
+| ![吉他第三视角舞台全貌与半透明双手大横按](https://github.com/user-attachments/assets/06f012d9-c0ee-4aa3-a8bb-c3f31d66a501) | ![吉他第一视角坐姿右手持琴](https://github.com/user-attachments/assets/c949b4a4-6f58-461d-8121-392c51a6cab9) |
 
 ![高音 8vb 五线谱与六线谱 TAB 同步排版](https://github.com/user-attachments/assets/ba592617-82ee-40f0-873a-d8c2de82d463)
 
