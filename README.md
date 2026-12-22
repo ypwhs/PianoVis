@@ -5,6 +5,8 @@
 
 基于 **React + TypeScript + Three.js + Web Audio API** 打造的开源沉浸式 3D 钢琴可视化演奏与指法教学应用，内置 **1579 首**经人体工学跨度、左右手分离、前导空白清理与指法校验的完整曲目（覆盖启蒙音乐、经典练习曲、世界古典名曲、现代钢琴纯音乐、影视原声以及华语与欧美流行钢琴曲）。
 
+> **iOS 应用**：已提供适配 iPhone、iPhone Duo（折叠与展开双形态）及 iPad 的 SwiftUI + SceneKit / Metal 独立应用，详见 **[docs/IOS_APP.md](docs/IOS_APP.md)**。
+
 ## 界面预览
 
 ![首页曲库（1579 首）](https://github.com/user-attachments/assets/9980a4f0-16b3-4551-bc0a-17b474a5f9fe)
@@ -60,3 +62,4 @@ npm run qa:check     # 曲库一致性、文档计数与文案套话静态检查
 - 本项目基于 [MIT License](LICENSE) 开源（Copyright © 2026 ypwhs）。仓库地址：<https://github.com/ypwhs/PianoVis>
 - 曲目与开源资源来源详见 [docs/SCORE_SOURCES.md](docs/SCORE_SOURCES.md)。
 - 乐曲谱子录入、清洗与验收流程详见 [docs/SCORE_INGESTION_GUIDE.md](docs/SCORE_INGESTION_GUIDE.md)。
+- iOS 应用图文介绍与构建说明详见 [docs/IOS_APP.md](docs/IOS_APP.md)。
