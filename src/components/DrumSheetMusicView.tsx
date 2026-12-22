@@ -1244,17 +1244,10 @@ const DrumSystemSvg: React.FC<DrumSystemSvgProps> = React.memo(
                         />
                       )}
                       {hit.isGhost && showDynamics && (
-                        <text
-                          x={chord.x}
-                          y={ny + 3.4}
-                          fontSize="11.5"
-                          fontWeight="500"
-                          fill={noteColor}
-                          textAnchor="middle"
-                          letterSpacing="8"
-                        >
-                          ( )
-                        </text>
+                        <g fill={noteColor} fontSize="11" fontWeight="500" textAnchor="middle">
+                          <text x={chord.x - 8.2} y={ny + 3.4}>(</text>
+                          <text x={chord.x + 8.6} y={ny + 3.4}>)</text>
+                        </g>
                       )}
                       <DrumNoteheadGlyph
                         kind={hit.spec.head}

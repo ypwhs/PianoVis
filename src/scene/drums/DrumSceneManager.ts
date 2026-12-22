@@ -90,28 +90,28 @@ function getCameraPresetFraming(preset: DrumCameraPreset): {
   switch (preset) {
     case 'first-person':
       return {
-        pos: new THREE.Vector3(0.0, 1.38, 0.72),
-        lookAt: new THREE.Vector3(0.0, 0.72, -0.14),
-        fov: 52,
+        pos: new THREE.Vector3(0.0, 1.44, 0.80),
+        lookAt: new THREE.Vector3(0.0, 0.64, -0.14),
+        fov: 55,
       };
     case 'overhead':
       return {
-        pos: new THREE.Vector3(0.0, 2.48, 0.24),
-        lookAt: new THREE.Vector3(0.0, 0.56, -0.06),
-        fov: 40,
+        pos: new THREE.Vector3(0.0, 2.98, 0.28),
+        lookAt: new THREE.Vector3(0.0, 0.44, -0.02),
+        fov: 46,
       };
     case 'pedals':
       return {
-        pos: new THREE.Vector3(0.46, 0.42, 0.76),
-        lookAt: new THREE.Vector3(-0.20, 0.14, 0.04),
-        fov: 42,
+        pos: new THREE.Vector3(0.54, 0.56, 1.02),
+        lookAt: new THREE.Vector3(-0.16, 0.16, 0.04),
+        fov: 44,
       };
     case 'third-person':
     default:
       return {
-        pos: new THREE.Vector3(1.66, 1.54, 1.18),
-        lookAt: new THREE.Vector3(-0.02, 0.62, -0.06),
-        fov: 40,
+        pos: new THREE.Vector3(1.92, 1.76, 1.56),
+        lookAt: new THREE.Vector3(-0.02, 0.46, 0.0),
+        fov: 44,
       };
   }
 }

@@ -756,7 +756,7 @@ function createLabelSprite(text: string, accentHex: number): THREE.Sprite {
     opacity: 0.9,
   });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(0.28, 0.07, 1);
+  sprite.scale.set(0.21, 0.0525, 1);
   sprite.renderOrder = 25;
   return sprite;
 }

@@ -29,7 +29,7 @@ export const DRUM_CLASSICAL_CATALOG: DrumSongCatalogEntry[] = [
     },
     "totalBeats": 408,
     "noteCount": 791,
-    "description": "伴随卡农声部逐层叠加而盛开的鼓组编配：静默开篇 -> 鼓边 -> 踩镲 -> 明亮叮叮镲高潮。",
+    "description": "伴随卡农声部逐层叠加而盛开的鼓组编配：静默开篇 → 鼓边 → 踩镲 → 明亮叮叮镲高潮。",
     "techniqueFocus": [
       "渐进式层次构建",
       "古典流行融合",

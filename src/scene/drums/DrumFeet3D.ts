@@ -133,6 +133,7 @@ vLegHeight = position.y;`,
         `#include <common>
 uniform float uRimBoost;
 uniform vec3 uRimColor;
+uniform float uOpacity;
 varying float vLegHeight;`,
       )
       .replace(
