@@ -18,7 +18,7 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 深色模式 · 中文首页（290 首曲库与瀑布流封面） | 浅色模式 · 英文首页（按需懒加载英文详介，零中文残留） |
 | :---: | :---: |
-| ![吉他专区深色中文首页](__SHOT_guitar_home_dark__) | ![吉他专区浅色英文首页](__SHOT_guitar_home_light_en__) |
+| ![吉他专区深色中文首页](https://github.com/user-attachments/assets/111f40b7-c018-4169-8033-11a926294928) | ![吉他专区浅色英文首页](https://github.com/user-attachments/assets/c7cd119b-b810-44ff-9c13-6c8d7e3c41c4) |
 
 ### 四大三维演奏视角与暂停即刻阻尼（阿尔贝尼斯《阿斯图里亚斯（传奇）》实机演示）
 
@@ -26,21 +26,21 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 第三视角 · 舞台全貌、VII 品六弦大横按与底部六线引导带（深色） | 第一视角 · 坐姿右手持琴俯视视角（低音 E6 居近眼上侧，深色） |
 | :---: | :---: |
-| ![第三视角舞台全貌与六弦大横按](__SHOT_guitar_third_person_dark__) | ![第一视角坐姿右手持琴视角](__SHOT_guitar_first_person_dark__) |
+| ![第三视角舞台全貌与六弦大横按](https://github.com/user-attachments/assets/2149a513-838e-42bb-8fc2-8bf46eb2517f) | ![第一视角坐姿右手持琴视角](https://github.com/user-attachments/assets/64439477-ae97-4179-9144-5d39b5322e8e) |
 
 | 拨弦特写 · 雕花音孔、六弦零错位同心重合与扫弦脉冲（播放态） | 拨弦特写 · 暂停态琴弦与扫弦脉冲立即阻尼静止（暂停态） |
 | :---: | :---: |
-| ![播放态拨弦与音孔特写](__SHOT_guitar_picking_closeup_dark__) | ![暂停态琴弦立即阻尼静止](__SHOT_guitar_paused_damped_dark__) |
+| ![播放态拨弦与音孔特写](https://github.com/user-attachments/assets/39afeda7-f990-4e22-80a3-7c037eb159a9) | ![暂停态琴弦立即阻尼静止](https://github.com/user-attachments/assets/3bb02e14-79c5-4820-82e2-9a8040f6308e) |
 
 | 指板特写 · 日间 20 品金属品丝实测对齐与紧贴指板的大横按 / 指号徽章（浅色） |
 | :---: |
-| ![日间指板品丝与大横按特写](__SHOT_guitar_fretboard_light__) |
+| ![日间指板品丝与大横按特写](https://github.com/user-attachments/assets/d96f0e13-07f2-453f-8314-647098cd8c66) |
 
 ### 高音八度移调（Treble 8vb）五线谱与六线谱 TAB 同步排版
 
 谱面视图基于共享 SVG 排版内核 `src/utils/sheetEngraving.ts` 构建，遵循古典与指弹吉他标准记谱惯例：上方为带八度下移标识 `8` 的 **高音八度移调五线谱（Treble 8vb，记谱比实音高一个八度）**，下方为垂直逐拍对齐的 **六线谱（`T A B`，1 弦居顶、6 弦居底，白底镂空品格数字）**，同步标注大横按括号（如 `C II`、`C VII`）、右手拨弦指法（`p / i / m / a`）与扫弦方向箭头（`↓ / ↑`），支持 **五线谱 + TAB**、**仅六线谱 TAB**、**仅五线谱** 三态一键切换及点击任意拍位跳转。
 
-![日间高音 8vb 五线谱与六线谱 TAB 同步排版](__SHOT_guitar_sheet_tab_light__)
+![日间高音 8vb 五线谱与六线谱 TAB 同步排版](https://github.com/user-attachments/assets/ba592617-82ee-40f0-873a-d8c2de82d463)
 
 ### 曲目介绍与吉他演奏设置抽屉
 
@@ -48,7 +48,7 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 
 | 曲目介绍抽屉（复用 `SongInfoDrawer` + 和弦统计徽章） | 吉他演奏设置抽屉（`GuitarSettingsDrawer` 四机位与三态谱面） |
 | :---: | :---: |
-| ![吉他曲目介绍抽屉](__SHOT_guitar_info_drawer_dark__) | ![吉他演奏设置抽屉](__SHOT_guitar_settings_drawer_dark__) |
+| ![吉他曲目介绍抽屉](https://github.com/user-attachments/assets/a535aee9-4436-4e22-a6de-12876fd11d45) | ![吉他演奏设置抽屉](https://github.com/user-attachments/assets/78771429-8200-4275-8074-1762d75f1d66) |
 
 ---
 

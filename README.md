@@ -36,13 +36,13 @@
 
 ### 吉他专区（`/guitar`）
 
-![吉他专区首页曲库（290 首）](__SHOT_guitar_home_dark__)
+![吉他专区首页曲库（290 首）](https://github.com/user-attachments/assets/111f40b7-c018-4169-8033-11a926294928)
 
 | 第三视角舞台全貌（《阿斯图里亚斯》VII 品六弦大横按） | 第一视角坐姿右手持琴俯视视角 |
 | :---: | :---: |
-| ![吉他第三视角舞台全貌与六弦大横按](__SHOT_guitar_third_person_dark__) | ![吉他第一视角坐姿右手持琴](__SHOT_guitar_first_person_dark__) |
+| ![吉他第三视角舞台全貌与六弦大横按](https://github.com/user-attachments/assets/2149a513-838e-42bb-8fc2-8bf46eb2517f) | ![吉他第一视角坐姿右手持琴](https://github.com/user-attachments/assets/64439477-ae97-4179-9144-5d39b5322e8e) |
 
-![高音 8vb 五线谱与六线谱 TAB 同步排版](__SHOT_guitar_sheet_tab_light__)
+![高音 8vb 五线谱与六线谱 TAB 同步排版](https://github.com/user-attachments/assets/ba592617-82ee-40f0-873a-d8c2de82d463)
 
 更多多视角特写（雕花音孔拨弦特写、暂停态即刻阻尼对比、日间 20 品金属品丝与大横按特写、浅色英文首页、曲目介绍与设置抽屉）请见 **[docs/GUITAR.md（吉他专区使用文档与界面画廊）](docs/GUITAR.md)**。
 
