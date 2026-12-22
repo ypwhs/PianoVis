@@ -104,7 +104,8 @@ npm run dev          # 默认 http://localhost:5173
 npm run build        # TypeScript 检查后生成生产构建 dist/
 npm run preview      # 本地预览 dist/ 构建产物
 npm test             # 运行钢琴、小提琴与吉他全量单元测试
-npm run check:hands  # 全库钢琴手键几何位置核验
+npm run check:hands        # 全库钢琴手键几何位置核验
+npm run check:guitar-hands # 全库 290 首吉他 3D 双手碰撞与指间间距审计
 npm run qa:check     # 钢琴曲库一致性、文档计数与文案套话静态检查
 npm run qa:violin    # 小提琴曲库溯源、音域、网格精度、速度与复调统计核验
 npm run qa:guitar    # 吉他曲库溯源、音域、网格精度、速度与多弦复调统计核验

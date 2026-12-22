@@ -116,9 +116,10 @@ PianoVis 吉他专区（[`/guitar`](https://piano.ypw.io/guitar)）与 3D 钢琴
 ### 本地验证命令
 
 ```bash
-npm run qa:guitar   # 290 首吉他曲库、溯源字段、音域、网格精度、速度与多弦复调统计核验
-npm test            # 含吉他指法/大横按、音频同弦重拨、五线谱+TAB 解析与缓存隔离在内的全量单元测试
-npm run build       # TypeScript 类型检查与生产构建
+npm run qa:guitar          # 290 首吉他曲库、溯源字段、音域、网格精度、速度与多弦复调统计核验
+npm run check:guitar-hands # 全库 290 首 3D 双手三维碰撞、指骨与指间间距审计（含实时 WebGL 钩子）
+npm test                   # 含吉他指法/大横按、手部碰撞、音频同弦重拨、五线谱+TAB 解析与缓存隔离在内的全量单元测试
+npm run build              # TypeScript 类型检查与生产构建
 ```
 
 ### 三维模型与实录音频署名
