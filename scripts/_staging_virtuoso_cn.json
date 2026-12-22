@@ -1,0 +1,1022 @@
+{
+  "catalogEntries": [
+    {
+      "id": "vcl-sarasate-zigeunerweisen",
+      "slug": "sarasate-zigeunerweisen-op20-violin",
+      "instrument": "violin",
+      "titleZh": "流浪者之歌（Zigeunerweisen）",
+      "titleEn": "Zigeunerweisen, Op. 20",
+      "composer": "巴勃罗·德·萨拉萨蒂 Pablo de Sarasate",
+      "category": "classical",
+      "difficulty": 10,
+      "difficultyLabel": "10 级",
+      "bpm": 66,
+      "tempoMarking": "Moderato - Lento - Allegro molto vivace",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "minor",
+        "sharps": -3,
+        "labelZh": "c 小调 (3♭)",
+        "labelEn": "C Minor (3♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 539.5,
+      "noteCount": 1745,
+      "description": "萨拉萨蒂最负盛名的小提琴炫技代表作，以庄严悲怆的 c 小调引子、如泣如诉的慢板哀歌与疾风骤雨般的终曲快板展现极致弓指技巧。",
+      "techniqueFocus": [
+        "三、四音和弦柱式拨奏与强奏滚弓的戏剧化张力对比",
+        "高把位极速十六分音符跳弓（Spiccato）与左手拨弦衔接",
+        "慢板弱音器般如歌揉弦与自由华彩乐句的弹性速度掌控"
+      ],
+      "accentColor": "#dc2626",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-sarasate-zigeunerweisen.json",
+      "maxPolyphony": 4,
+      "chordCount": 89,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 98,
+      "names": {
+        "officialZh": "流浪者之歌",
+        "officialEn": "Zigeunerweisen",
+        "original": "Zigeunerweisen, Op. 20",
+        "originalLang": "German"
+      },
+      "year": "1878",
+      "eraOrStyle": "浪漫派炫技小提琴独奏 · Romantic Virtuoso Showpiece",
+      "detailedIntro": "《流浪者之歌》（Zigeunerweisen，Op. 20，又译《吉普赛之歌》）由西班牙小提琴大师巴勃罗·德·萨拉萨蒂于 1878 年创作，全曲融汇匈牙利查尔达什舞曲先慢后快的戏剧结构与吉普赛民间旋律神韵。本独奏谱完整保留逾 1,700 音与多声部三、四音和弦，从开篇铿锵的 c 小调宣叙调、缠绵哀婉的慢板歌唱，一路推向令人屏息的快板跳弓与高把位华彩终章。",
+      "practiceTips": [
+        "开篇庄板的三音与四音和弦须在弓根附近迅速抓弦发力，让低音弦共鸣撑起整个 c 小调悲壮气势。",
+        "中段慢板采用贴弦慢弓配以细腻渐进的揉弦，在大跨度上行换把时保留自然微小的滑音过渡以体现吉普赛韵味。",
+        "终曲快板先用原速 60% 稳定十六分音符均匀度，将弓段收束在中弓平衡点附近以利连续小跳弓与快速换弦。"
+      ]
+    },
+    {
+      "id": "vcl-saint-saens-rondo-capriccioso",
+      "slug": "saint-saens-introduction-and-rondo-capriccioso-violin",
+      "instrument": "violin",
+      "titleZh": "引子与回旋随想曲（Op. 28）",
+      "titleEn": "Introduction and Rondo Capriccioso, Op. 28",
+      "composer": "卡米尔·圣-桑 Camille Saint-Saëns",
+      "category": "classical",
+      "difficulty": 10,
+      "difficultyLabel": "10 级",
+      "bpm": 104,
+      "tempoMarking": "Andante - Allegro ma non troppo",
+      "timeSignature": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "A",
+        "mode": "minor",
+        "sharps": 0,
+        "labelZh": "a 小调",
+        "labelEn": "A Minor"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 962,
+      "noteCount": 2821,
+      "description": "圣-桑为萨拉萨蒂量身谱写的法式浪漫派小提琴炫技瑰宝，忧郁优雅的 a 小调引子之后展开轻盈灵动且张力十足的切分回旋曲与辉煌 A 大调尾声。",
+      "techniqueFocus": [
+        "标志性切分回旋主题的轻盈顿弓与高把位泛音般通透音色",
+        "超过百处双音与三音和弦的精准八度及三六度纯律把位控制",
+        "急板尾声连续跨弦琶音与三连音飞速跑动的右腕弹性"
+      ],
+      "accentColor": "#b45309",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-saint-saens-rondo-capriccioso.json",
+      "maxPolyphony": 3,
+      "chordCount": 113,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 97,
+      "names": {
+        "officialZh": "引子与回旋随想曲",
+        "officialEn": "Introduction and Rondo Capriccioso",
+        "original": "Introduction et Rondo capriccioso, Op. 28",
+        "originalLang": "French"
+      },
+      "year": "1863",
+      "eraOrStyle": "法国浪漫派协奏炫技曲 · French Romantic Virtuoso",
+      "detailedIntro": "《引子与回旋随想曲》（Op. 28）由法国作曲家圣-桑于 1863 年专为年仅十九岁的西班牙小提琴神童萨拉萨蒂创作，同时也是经典音乐动画《四月是你的谎言》中极具感染力的核心演奏曲目。全谱长达 2,800 余音并完整保留逾百处真实双音与三音和弦，将忧郁婉转的 a 小调引子、俏皮灵动的西班牙风回旋曲与灿烂夺目的 A 大调急板尾声一气呵成。",
+      "practiceTips": [
+        "开篇忧郁的 a 小调引子避免过度用力压弦，保持舒展连贯的弓速与略带克制的法式歌唱揉弦。",
+        "进入回旋曲切分主题时，用中弓偏上半弓的轻盈弹跳带出西班牙舞曲般的机智重音，切勿拉得沉重呆板。",
+        "尾声转入 A 大调急板前先分段慢练双音三度与高把位换弦音阶，确保左手提前落指框架稳定。"
+      ]
+    },
+    {
+      "id": "vet-paganini-op1-05",
+      "slug": "paganini-caprice-5-in-a-minor-op-1-no-5",
+      "instrument": "violin",
+      "titleZh": "帕格尼尼第 5 号随想曲（a 小调 Op. 1 No. 5）",
+      "titleEn": "Caprice No. 5 in A Minor, Op. 1 No. 5",
+      "composer": "尼科洛·帕格尼尼 Niccolò Paganini",
+      "category": "etude",
+      "difficulty": 10,
+      "difficultyLabel": "10 级",
+      "bpm": 108,
+      "tempoMarking": "Agitato",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "A",
+        "mode": "minor",
+        "sharps": 0,
+        "labelZh": "a 小调",
+        "labelEn": "A Minor"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 355.75,
+      "noteCount": 1582,
+      "description": "帕格尼尼《24 首随想曲》中最著名的弓法试金石之一，以横跨四根琴弦的飞速三连音/十六分音符急板与标志性首尾急速音阶琶音著称。",
+      "techniqueFocus": [
+        "首尾标志性极速上行/下行音阶与三音和弦收束的精准把位衔接",
+        "中段连绵不绝的急板快速分弓与抛弓（Ricochet）控制",
+        "a 小调转 A 大调再回归 a 小调的高密度半音手指独立性"
+      ],
+      "accentColor": "#d97706",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vet-paganini-op1-05.json",
+      "maxPolyphony": 3,
+      "chordCount": 10,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 94,
+      "names": {
+        "officialZh": "帕格尼尼第 5 号随想曲",
+        "officialEn": "Caprice No. 5 in A Minor, Op. 1 No. 5",
+        "original": "Capriccio No. 5 in la minore, Op. 1",
+        "originalLang": "Italian"
+      },
+      "year": "1820",
+      "eraOrStyle": "帕格尼尼无伴奏炫技随想曲 · Virtuoso Caprice",
+      "detailedIntro": "《a 小调第 5 号随想曲》（Op. 1 No. 5）是帕格尼尼《24 首无伴奏随想曲》中极具舞台爆发力的炫技名篇，首尾由横扫 G 弦至 E 弦极高把位的华彩音阶琶音与三音和弦夹护，主体则是长达一千五百余音的急板（Agitato）不间断十六分音符风暴，历来是检验职业小提琴家抛弓与快速分弓控制力的经典试金石。",
+      "practiceTips": [
+        "开篇与结尾的高速音阶华彩务必提前标定换把锚点音，用连贯的整弓一口气带出辉煌气势。",
+        "主体急板段落先用中弓紧凑分弓慢练确保每四个十六分音符颗粒均等，熟练后再尝试原谱经典的四音抛弓（Ricochet）。",
+        "进入中段 A 大调明亮段落时注意及时修正升 C、升 F、升 G 的高位指距，防止手型疲惫导致音准下沉。"
+      ]
+    },
+    {
+      "id": "vcl-chopin-nocturne-20-violin",
+      "slug": "chopin-nocturne-20-c-sharp-minor-violin",
+      "instrument": "violin",
+      "titleZh": "升 c 小调第 20 号夜曲（Op. posth.）",
+      "titleEn": "Nocturne No. 20 in C-sharp Minor, Op. posth.",
+      "composer": "弗雷德里克·肖邦 / 纳坦·米尔斯坦改编 Chopin / arr. Milstein",
+      "category": "classical",
+      "difficulty": 7,
+      "difficultyLabel": "7 级",
+      "bpm": 66,
+      "tempoMarking": "Lento con gran espressione",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C#",
+        "mode": "minor",
+        "sharps": 4,
+        "labelZh": "升 C 小调 (4♯)",
+        "labelEn": "C♯ Minor (4♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 204,
+      "noteCount": 478,
+      "description": "肖邦深沉隽永的升 c 小调夜曲经小提琴大师米尔斯坦改编为小提琴音乐会返场经典，在四升号暗郁调色中流淌出宛若人声叹息的长线条歌唱与如丝华彩。",
+      "techniqueFocus": [
+        "四升号（升 c 小调）半音音准与 G、D 弦低音区暗涌共鸣塑造",
+        "超过三十处抒情双音与尾声飞速音阶华彩的丝滑连弓衔接",
+        "超长乐句中的无痕换弓与深情揉弦幅度梯度设计"
+      ],
+      "accentColor": "#6366f1",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-chopin-nocturne-20-violin.json",
+      "maxPolyphony": 2,
+      "chordCount": 34,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 96,
+      "names": {
+        "officialZh": "升 c 小调第 20 号夜曲",
+        "officialEn": "Nocturne No. 20 in C-sharp Minor",
+        "original": "Nocturne in C-sharp minor, Op. posth.",
+        "originalLang": "French"
+      },
+      "year": "1830",
+      "eraOrStyle": "浪漫派抒情小提琴改编名曲 · Romantic Lyric Transcription",
+      "detailedIntro": "肖邦 1830 年创作的《升 c 小调夜曲》（遗作）经二十世纪小提琴大师纳坦·米尔斯坦（Nathan Milstein）改编后，成为与《泰伊斯冥想曲》齐名的小提琴独奏音乐会返场圣曲，并因电影《钢琴家》而广为流传。本小提琴独奏谱共 479 音并含双音和声，完整保留凄美深沉的歌唱主调、细腻的装饰音颤音以及尾声直入云霄的音阶华彩与升 C 大调释然收尾。",
+      "practiceTips": [
+        "主题初现时尽量采用长连弓配合略微偏近指板的温润触弦点，呈现夜色般静谧深沉的提琴音色。",
+        "面对升 c 小调频繁出现的重升 F、升 G 与升 D 导音，以空弦与纯五度共鸣为基准细心校对指距。",
+        "尾声标志性的轻盈上升与下行音阶华彩保持右手腕完全松弛，像呼出一口长气般自然落回平静尾音。"
+      ]
+    },
+    {
+      "id": "vcl-franck-violin-sonata-1",
+      "slug": "franck-violin-sonata-in-a-major-1-violin",
+      "instrument": "violin",
+      "titleZh": "A 大调小提琴奏鸣曲（第一乐章）",
+      "titleEn": "Violin Sonata in A Major: I. Allegretto ben moderato",
+      "composer": "塞萨尔·弗兰克 César Franck",
+      "category": "classical",
+      "difficulty": 8,
+      "difficultyLabel": "8 级",
+      "bpm": 78,
+      "tempoMarking": "Allegretto ben moderato",
+      "timeSignature": {
+        "numerator": 9,
+        "denominator": 8
+      },
+      "keySignature": {
+        "tonic": "A",
+        "mode": "major",
+        "sharps": 3,
+        "labelZh": "A 大调 (3♯)",
+        "labelEn": "A Major (3♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 507,
+      "noteCount": 311,
+      "description": "弗兰克献给小提琴巨匠伊萨伊的新婚厚礼，第一乐章在 9/8 拍如梦似幻的柔和摇曳中以标志性下行三度动机缓缓绽放法式浪漫诗意。",
+      "techniqueFocus": [
+        "9/8 复三拍子长线条附点摇曳律动的圆润连弓控制",
+        "频繁转调与临时升降半音（含重升 F）的细腻纯律指距调整",
+        "从轻柔极弱（pp）渐推至炽热高把位歌唱的弓速与音色层次"
+      ],
+      "accentColor": "#0284c7",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-franck-violin-sonata-1.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "baojie/violin",
+      "bowingSource": "unverified",
+      "popularityScore": 93,
+      "names": {
+        "officialZh": "A 大调小提琴奏鸣曲第一乐章",
+        "officialEn": "Violin Sonata in A Major: I",
+        "original": "Sonate pour violon et piano en la majeur",
+        "originalLang": "French"
+      },
+      "year": "1886",
+      "eraOrStyle": "法比学派浪漫派室内乐巅峰 · Franco-Belgian Romantic Sonata",
+      "detailedIntro": "《A 大调小提琴奏鸣曲》是比利时裔法国作曲家塞萨尔·弗兰克于 1886 年为小提琴大师欧仁·伊萨伊（Eugène Ysaÿe）创作的结婚贺礼，被公认为十九世纪最伟大的室内乐杰作之一。第一乐章《中庸的小快板》采用 9/8 拍柔和摇摆的复拍子律动，小提琴在静谧朦胧的和声雾气中以标志性的大三度下行动机悄然吟唱，全乐章以循环主题结构织就如梦似幻的抒情画卷。",
+      "practiceTips": [
+        "始终以每小节三大拍（附点四分音符）的宽广呼吸推进 9/8 拍乐句，避免把每个八分音符拉得零碎呆板。",
+        "中段色彩斑斓的半音转调段落提前预读临时变音记号，左手保持柔和流畅的导指换把以维持法式优雅线条。",
+        "高潮乐句不要仅靠猛压弓毛增亮音量，而应通过加快弓速与更贴近琴马的触弦点释放通透辉煌的共鸣。"
+      ]
+    },
+    {
+      "id": "vcl-bach-bwv1007-prelude-violin",
+      "slug": "bach-cello-suite-1-bwv1007-prelude-violin",
+      "instrument": "violin",
+      "titleZh": "第一无伴奏大提琴组曲前奏曲（BWV 1007）",
+      "titleEn": "Cello Suite No. 1, BWV 1007: I. Prelude",
+      "composer": "约翰·塞巴斯蒂安·巴赫 J. S. Bach",
+      "category": "classical",
+      "difficulty": 6,
+      "difficultyLabel": "6 级",
+      "bpm": 76,
+      "tempoMarking": "Moderato",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "major",
+        "sharps": 2,
+        "labelZh": "D 大调 (2♯)",
+        "labelEn": "D Major (2♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 168,
+      "noteCount": 656,
+      "description": "巴赫家喻户晓的《G 大调第一无伴奏大提琴组曲前奏曲》按纯五度定弦完美移调至小提琴 D 大调，656 个流动十六分音符尽展四弦跨弦共鸣与巴洛克建筑美感。",
+      "techniqueFocus": [
+        "连绵不绝的十六分音符跨弦分解和弦（Bariolage）与右臂弧线平滑过渡",
+        "利用空弦 D 与 A 的持续低音支点凸显复调隐伏声部走向",
+        "后半段属音持续低音（Pedal Point）渐强推进至三音和弦终结的句法张力"
+      ],
+      "accentColor": "#b45309",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-bach-bwv1007-prelude-violin.json",
+      "maxPolyphony": 3,
+      "chordCount": 1,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "第一无伴奏大提琴组曲前奏曲",
+        "officialEn": "Cello Suite No. 1: I. Prelude",
+        "original": "Prélude from Suite No. 1, BWV 1007",
+        "originalLang": "German"
+      },
+      "year": "1720",
+      "eraOrStyle": "巴洛克无伴奏分解和声名曲 · Baroque Solo Prelude",
+      "detailedIntro": "巴赫《第一无伴奏大提琴组曲》BWV 1007 的开篇《前奏曲》凭借如流水般澄澈流畅的分解和弦织体，成为古典音乐史上最具辨识度的独奏名篇之一。由于小提琴（G–D–A–E）比大提琴（C–G–D–A）高一个纯五度再加一个八度，将其按原指法结构移调至 D 大调（2♯）演奏，不仅完整保留 656 个分解和声音符与尾声三音和弦，更充分唤醒小提琴空弦的明澈泛音共鸣。",
+      "practiceTips": [
+        "右肘随四根琴弦高度做柔顺的小幅波浪运动，切忌生硬折腕导致相邻弦碰擦杂音。",
+        "在每组十六分音符分解和弦中轻托最低的低音根音与最高旋律支点，让单声部自然浮现出三声部和声层次。",
+        "后半段反复回到空弦 A 的持续音爬坡乐句由轻渐强稳步推进，直至结尾庄严的三音和弦圆满收束。"
+      ]
+    },
+    {
+      "id": "vcl-schubert-ave-maria-d839",
+      "slug": "schubert-ave-maria-d839-violin",
+      "instrument": "violin",
+      "titleZh": "圣母颂（舒伯特 D. 839）",
+      "titleEn": "Ave Maria, D. 839",
+      "composer": "弗朗茨·舒伯特 Franz Schubert",
+      "category": "classical",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 56,
+      "tempoMarking": "Adagio",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "F",
+        "mode": "major",
+        "sharps": -1,
+        "labelZh": "F 大调 (1♭)",
+        "labelEn": "F Major (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 214.0833,
+      "noteCount": 240,
+      "description": "舒伯特 1825 年创作的传世圣咏名曲，经威廉密改编为小提琴独奏后成为音乐会与庄严典礼最动人的祈祷篇章，以 F 大调温暖纯净的长弓歌唱抚慰人心。",
+      "techniqueFocus": [
+        "超慢板长音中的匀速慢弓分配与无痕换弓控制",
+        "优雅三连音附点装饰句的柔和气口与自然律动呼吸",
+        "F 大调中高把位纯净如人声的温暖揉弦音色"
+      ],
+      "accentColor": "#38bdf8",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-schubert-ave-maria-d839.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "bitmidi.com",
+      "bowingSource": "none",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "舒伯特圣母颂",
+        "officialEn": "Ave Maria (Schubert, D. 839)",
+        "original": "Ellens dritter Gesang, D. 839",
+        "originalLang": "German"
+      },
+      "year": "1825",
+      "eraOrStyle": "浪漫派古典艺术歌曲改编 · Romantic Sacred Aria",
+      "detailedIntro": "《爱伦的第三首诗——圣母颂》（D. 839，Op. 52 No. 6）由奥地利作曲家弗朗茨·舒伯特于 1825 年据沃尔特·司各特长诗《湖上夫人》谱曲而成，经德国小提琴家奥古斯特·威廉密改编后与巴赫/古诺版并称小提琴文献中最著名的两大《圣母颂》。本谱取自管弦乐第一小提琴主旋律声部（F 大调，240 音），以澄澈宁静的柔板旋律铺展深挚虔诚的歌唱线条。",
+      "practiceTips": [
+        "每句长音起弓前先轻柔贴弦再平稳送弓，避免弓根起音生硬打破圣咏般宁静的声场氛围。",
+        "三连音与附点装饰音群应轻巧如气息微澜，切忌抢拍破坏 56 BPM 舒缓宽广的律动底盘。",
+        "善用连贯温暖的手臂-手腕混合揉弦在乐句高点微微绽放，尾音则以放慢弓速自然渐隐收束。"
+      ]
+    },
+    {
+      "id": "vmp-devil-went-down-to-georgia",
+      "slug": "devil-went-down-to-georgia-violin",
+      "instrument": "violin",
+      "titleZh": "魔鬼来到佐治亚（The Devil Went Down to Georgia）",
+      "titleEn": "The Devil Went Down to Georgia",
+      "composer": "查理·丹尼尔斯乐队 The Charlie Daniels Band",
+      "category": "modern",
+      "difficulty": 9,
+      "difficultyLabel": "9 级",
+      "bpm": 138,
+      "tempoMarking": "Allegro con brio",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "minor",
+        "sharps": -1,
+        "labelZh": "d 小调 (1♭)",
+        "labelEn": "D Minor (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 518.5,
+      "noteCount": 1007,
+      "description": "1979 年格莱美获奖传世炫技乡村小提琴名曲，以酣畅淋漓的 d 小调双音切分、171 处双音/三音和弦与风驰电掣的“斗琴”华彩闻名全球。",
+      "techniqueFocus": [
+        "171 处美式乡村小提琴双音（Double Stops）与空弦持续低音切分律动",
+        "高速十六分音符过弦扫弓（Shuffle Bowing）与强重音爆发",
+        "魔鬼斗琴与强尼反击两段高燃华彩的精准节奏切分"
+      ],
+      "accentColor": "#f97316",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-devil-went-down-to-georgia.json",
+      "maxPolyphony": 3,
+      "chordCount": 171,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "bowingSource": "none",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "魔鬼来到佐治亚",
+        "officialEn": "The Devil Went Down to Georgia",
+        "original": "The Devil Went Down to Georgia",
+        "originalLang": "English"
+      },
+      "year": "1979",
+      "eraOrStyle": "美式乡村摇滚炫技小提琴 · Country Rock Fiddle Showpiece",
+      "detailedIntro": "《魔鬼来到佐治亚》（The Devil Went Down to Georgia）由查理·丹尼尔斯乐队于 1979 年推出并斩获格莱美最佳乡村声乐组合奖，讲述佐治亚少年强尼与魔鬼以金小提琴为赌注展开惊心动魄“斗琴”对决的传奇故事。本独奏谱完整保留 1,007 音与高达 171 处双音及三音和弦，兼具凌厉的 d 小调强拍切分、美式乡村推弓律动与燃爆全场的极速炫技独奏。",
+      "practiceTips": [
+        "乡村小提琴双音讲究利落饱满的弓毛抓弦，将右臂稳定在双弦平衡平面上以保持连续重拍切分的强劲推力。",
+        "快速十六分音符斗琴段使用紧凑的中弓手腕分弓与推拉组合（Nashville Shuffle），切忌大臂僵硬拖拍。",
+        "遇到高把位滑音与重音切分时果断给出干脆的弓速爆发，突出摇滚与乡村跨界的舞台张力。"
+      ]
+    },
+    {
+      "id": "vcl-ma-sicong-nostalgia",
+      "slug": "ma-sicong-nostalgia-sixiangqu-violin",
+      "instrument": "violin",
+      "titleZh": "思乡曲（《内蒙组曲》第二首）",
+      "titleEn": "Nostalgia (Sixiangqu)",
+      "composer": "马思聪 Ma Sicong",
+      "category": "classical",
+      "difficulty": 6,
+      "difficultyLabel": "6 级",
+      "bpm": 68,
+      "tempoMarking": "Andante espressivo",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "major",
+        "sharps": 0,
+        "labelZh": "C 大调",
+        "labelEn": "C Major"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 197.5,
+      "noteCount": 373,
+      "description": "中国小提琴泰斗马思聪 1937 年以绥远民歌《城墙上跑马》为素材创作的不朽独奏名篇，以深沉苍凉而又绵延不绝的歌唱线条倾诉游子思乡情怀。",
+      "techniqueFocus": [
+        "G 弦至 E 弦宽广音域内的如歌连弓与深沉揉弦音色变化",
+        "五声性民歌旋律变奏中的滑音韵味与细腻气口断句",
+        "中段情绪升华的弓速渐强控制与再现部高八度清澈泛音般歌唱"
+      ],
+      "accentColor": "#be123c",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-ma-sicong-nostalgia.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "eat-sleep-code-repeat-it/mumupu",
+      "bowingSource": "unverified",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "思乡曲",
+        "officialEn": "Nostalgia (Sixiangqu)",
+        "original": "思乡曲（《内蒙组曲》第二首）",
+        "originalLang": "Chinese"
+      },
+      "year": "1937",
+      "eraOrStyle": "中国近现代小提琴独奏经典 · Chinese Modern Violin Classic",
+      "detailedIntro": "《思乡曲》创作于 1937 年，是中国著名小提琴家、作曲家马思聪代表作《内蒙组曲》（原名《绥远组曲》）的第二首，以苍凉悠远的内蒙古民歌《城墙上跑马》为旋律基调，成为中国小提琴专业教学与海内外音乐会保留曲目的经典基石。全曲共 373 音，以三部曲式将低沉如诉的初呈、激情澎湃的中段变奏与高音区悠远回响的尾声层层铺展。",
+      "practiceTips": [
+        "第一段主题在低中音区奏出深沉浑厚的歌唱感，触弦点保持沉稳均匀，换弓衔接做到润物无声。",
+        "中段节奏渐趋紧凑、音区上扬时，逐步加宽揉弦振幅并加快弓速，将思乡情绪由幽怨推向激昂倾诉。",
+        "再现部转入高把位安静吟唱时减轻右手下压力，以轻盈通透的慢弓勾勒出余音袅袅的远山意境。"
+      ]
+    },
+    {
+      "id": "vcl-fishermens-song-at-dusk",
+      "slug": "fishermens-song-at-dusk-yuzhou-changwan-violin",
+      "instrument": "violin",
+      "titleZh": "渔舟唱晚",
+      "titleEn": "Fishermen’s Song at Dusk (Yuzhou Changwan)",
+      "composer": "娄树华 / 黎国荃改编 Lou Shuhua / arr. Li Guoquan",
+      "category": "classical",
+      "difficulty": 6,
+      "difficultyLabel": "6 级",
+      "bpm": 72,
+      "tempoMarking": "Andante - Allegro",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "major",
+        "sharps": 0,
+        "labelZh": "C 大调",
+        "labelEn": "C Major"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 357,
+      "noteCount": 486,
+      "description": "取意唐代王勃《滕王阁序》“渔舟唱晚，响穷彭蠡之滨”的传世国乐名篇，经黎国荃改编为小提琴独奏后兼具夕阳晚唱的静谧诗意与桨声渐疾的欢快律动。",
+      "techniqueFocus": [
+        "开篇自由散板引子的水墨涟漪式快速三十二分音符琶音流畅度",
+        "五声音阶抒情歌唱段的圆润连弓与滑音式细腻换把",
+        "后半段模仿渔舟竞归的紧凑十六分音符分弓递增推进"
+      ],
+      "accentColor": "#0d9488",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-fishermens-song-at-dusk.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "eat-sleep-code-repeat-it/mumupu",
+      "bowingSource": "unverified",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "渔舟唱晚",
+        "officialEn": "Fishermen’s Song at Dusk",
+        "original": "渔舟唱晚",
+        "originalLang": "Chinese"
+      },
+      "year": "1936",
+      "eraOrStyle": "中国传统古典名曲小提琴改编 · Chinese Classical Masterpiece",
+      "detailedIntro": "《渔舟唱晚》由古筝大师娄树华于二十世纪三十年代据古曲《归去来辞》整理创作，后由小提琴家黎国荃改编为风靡海内外的小提琴独奏经典，并因长期作为中央电视台《天气预报》背景音乐而家喻户晓。全谱 486 音完整呈现暮色江面的散板涟漪引子、悠然恬静的晚唱主题、渐趋欢快热烈的归舟桨声以及余韵悠长的静谧尾声。",
+      "practiceTips": [
+        "开篇仿古筝刮奏的快速三十二分音符音群保持左手松弛顺滑，用轻盈飘逸的连弓带出湖面波光粼粼之感。",
+        "主体慢板旋律突出中国五声音阶（宫商角徵羽）的温润起落，长音处加以柔和克制的揉弦点缀。",
+        "后段快板归舟段落控制中弓紧凑分弓，由弱渐强稳步拉起节奏张力，结尾再迅速沉静下来回归晚霞宁静。"
+      ]
+    },
+    {
+      "id": "vcl-liu-tianhua-liangxiao",
+      "slug": "liu-tianhua-liangxiao-beautiful-evening-violin",
+      "instrument": "violin",
+      "titleZh": "良宵（除夜小唱）",
+      "titleEn": "Beautiful Evening (Liangxiao)",
+      "composer": "刘天华 Liu Tianhua",
+      "category": "classical",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 64,
+      "tempoMarking": "Andante con moto",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "major",
+        "sharps": 2,
+        "labelZh": "D 大调 (2♯)",
+        "labelEn": "D Major (2♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 130,
+      "noteCount": 231,
+      "description": "中国近代民族弓弦乐奠基人刘天华于 1928 年除夕夜即兴挥就的清新小品，在明亮温暖的 D 大调五声旋律中洋溢着辞旧迎新的喜悦与儒雅诗意。",
+      "techniqueFocus": [
+        "D 大调（2♯）温暖清亮的 A、E 弦歌唱音色与连弓气口呼吸",
+        "波浪起伏的十六分音符装饰回旋乐句的左手灵活度",
+        "弓段由弱到强（p → f）自然展开的新春抒情层次感"
+      ],
+      "accentColor": "#f59e0b",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-liu-tianhua-liangxiao.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "eat-sleep-code-repeat-it/mumupu",
+      "bowingSource": "unverified",
+      "popularityScore": 91,
+      "names": {
+        "officialZh": "良宵",
+        "officialEn": "Beautiful Evening (Liangxiao)",
+        "original": "良宵（原名《除夜小唱》）",
+        "originalLang": "Chinese"
+      },
+      "year": "1928",
+      "eraOrStyle": "中国近现代弓弦独奏名作 · Chinese Bowed-String Classic",
+      "detailedIntro": "《良宵》（原名《除夜小唱》）是国乐大师刘天华于 1928 年农历除夕与友人欢聚守岁时即兴创作的弓弦独奏经典，与《病中吟》《空山鸟语》同为中国弓弦文献的璀璨明珠。全谱采用明朗清新的 D 大调（231 音），流畅婉转的旋律兼顾二胡与小提琴的共同弓弦语汇，将冬夜围炉的温情与迎春的欢欣凝练于纤尘不染的乐句之间。",
+      "practiceTips": [
+        "开篇中强（mf）乐句以舒展饱满的中上半弓唱出新春喜悦，连弓内部的换弦动作保持圆润柔和。",
+        "遇到连续四个十六分音符的五声回旋经过句时，左手抬落干脆轻巧，避免手指粘滞拖慢律动。",
+        "中段弱奏（p）转入渐强（f）时通过逐渐增加弓速与用弓长度铺开温暖明亮的抒情高潮。"
+      ]
+    },
+    {
+      "id": "vcl-teng-bang-chhun-hong",
+      "slug": "teng-yu-hsien-bang-chhun-hong-violin",
+      "instrument": "violin",
+      "titleZh": "望春风",
+      "titleEn": "Bāng Chhun-hong (Longing for the Spring Breeze)",
+      "composer": "邓雨贤 Yu-hsien Teng",
+      "category": "classical",
+      "difficulty": 4,
+      "difficultyLabel": "4 级",
+      "bpm": 76,
+      "tempoMarking": "Andante",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "Ab",
+        "mode": "major",
+        "sharps": -4,
+        "labelZh": "降 A 大调 (4♭)",
+        "labelEn": "A♭ Major (4♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 140,
+      "noteCount": 195,
+      "description": "“台湾歌谣之父”邓雨贤 1933 年创作的传世名曲，取自专业小提琴把位指法语料库的降 A 大调完整独奏版，柔美温润、婉转隽永。",
+      "techniqueFocus": [
+        "降 A 大调（4♭）中低把位纯律音准与柔和温暖音色塑造",
+        "附点四分加八分音符的摇曳歌谣律动与长弓连奏",
+        "第三、第四把位圆润换把与细腻歌唱揉弦"
+      ],
+      "accentColor": "#10b981",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-teng-bang-chhun-hong.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "Tsung-Ping/Violin-Fingering-Generation",
+      "bowingSource": "none",
+      "popularityScore": 91,
+      "names": {
+        "officialZh": "望春风",
+        "officialEn": "Longing for the Spring Breeze",
+        "original": "望春風 (Bāng Chhun-hong)",
+        "originalLang": "Chinese"
+      },
+      "year": "1933",
+      "eraOrStyle": "经典华语民谣小提琴独奏 · Taiwanese Folk Violin Classic",
+      "detailedIntro": "《望春风》（Bāng Chhun-hong）由“台湾歌谣之父”邓雨贤作曲、李临秋填词于 1933 年问世，以含蓄柔美的五声音阶旋律传唱近一个世纪，是华语世界最具代表性的抒情民谣之一。本版源自台北艺术大学小提琴指法学术语料库（TNUA Violin Fingering Dataset）实录乐谱（降 A 大调，195 音），把位布局与歌唱呼吸高度贴合小提琴独奏演奏习惯。",
+      "practiceTips": [
+        "降 A 大调包含四个降号（B♭、E♭、A♭、D♭），练习时多留意低 1 指与紧凑半音指距，保持五声旋律温润纯净。",
+        "标志性的附点四分加八分音符乐句须在长音后半拍自然送气，避免把附点拉成生硬的切分停顿。",
+        "第二遍乐段上行至高把位时保持左手虎口放松，用柔和均匀的手腕揉弦烘托含蓄温情。"
+      ]
+    },
+    {
+      "id": "vcl-teng-u-ia-hue",
+      "slug": "teng-yu-hsien-u-ia-hue-violin",
+      "instrument": "violin",
+      "titleZh": "雨夜花",
+      "titleEn": "Ú-iā-hue (Rainy Night Flower)",
+      "composer": "邓雨贤 Yu-hsien Teng",
+      "category": "classical",
+      "difficulty": 4,
+      "difficultyLabel": "4 级",
+      "bpm": 72,
+      "tempoMarking": "Andante espressivo",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "G",
+        "mode": "major",
+        "sharps": 1,
+        "labelZh": "G 大调 (1♯)",
+        "labelEn": "G Major (1♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 174,
+      "noteCount": 226,
+      "description": "邓雨贤 1934 年创作的传世抒情民谣名作，取自 TNUA 专业小提琴指法语料库的 G 大调独奏变奏版，以婉约细腻的运弓描绘雨夜落花的凄美诗境。",
+      "techniqueFocus": [
+        "G 大调（1♯）自然流畅的歌唱旋律与中高级把位抒情变奏",
+        "细密八分与十六分装饰音群的柔顺连弓处理",
+        "乐句尾音渐弱（Diminuendo）与轻盈弓尖呼吸控制"
+      ],
+      "accentColor": "#06b6d4",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-teng-u-ia-hue.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "Tsung-Ping/Violin-Fingering-Generation",
+      "bowingSource": "none",
+      "popularityScore": 90,
+      "names": {
+        "officialZh": "雨夜花",
+        "officialEn": "Rainy Night Flower",
+        "original": "雨夜花 (Ú-iā-hue)",
+        "originalLang": "Chinese"
+      },
+      "year": "1934",
+      "eraOrStyle": "经典华语民谣小提琴独奏 · Taiwanese Folk Violin Classic",
+      "detailedIntro": "《雨夜花》（Ú-iā-hue）由邓雨贤作曲、周添旺填词于 1934 年发表，以简练深情的四句体五声旋律诉说雨夜落花的哀婉情思，曾被多国交响乐团与小提琴家改编搬上音乐会舞台。本独奏谱取自 TNUA 专业小提琴学术语料库（G 大调，226 音），完整呈现朴素深情的主题与富有提琴色彩的高把位装饰变奏。",
+      "practiceTips": [
+        "主题呈现时以平稳细腻的全弓连奏突出哀而不伤的叙事语调，善用 G 大调空弦共鸣使中音区通透圆润。",
+        "变奏段音区攀升至 E 弦高把位时，注意提前规划换把导指并控制右手接触点偏近琴马以维持清晰聚焦。",
+        "每个乐句收尾适当减轻弓毛压力并放慢弓速，展现如雨丝轻落般的诗意留白。"
+      ]
+    },
+    {
+      "id": "vcl-huang-haihuai-horse-racing",
+      "slug": "horse-racing-saima-violin",
+      "instrument": "violin",
+      "titleZh": "赛马",
+      "titleEn": "Horse Racing (Saima)",
+      "composer": "黄海怀 Huang Haihuai",
+      "category": "classical",
+      "difficulty": 8,
+      "difficultyLabel": "8 级",
+      "bpm": 156,
+      "tempoMarking": "Allegro con brio",
+      "timeSignature": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "F",
+        "mode": "major",
+        "sharps": -1,
+        "labelZh": "F 大调 (1♭)",
+        "labelEn": "F Major (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 237.875,
+      "noteCount": 545,
+      "description": "黄海怀 1964 年创作的中国民族弓弦炫技巅峰之作，全谱 545 音天然落于小提琴音域（D4–F6）并含 47 处双音，以奔腾如马蹄疾驰的十六分音符与欢腾草原长调震撼全场。",
+      "techniqueFocus": [
+        "高速十六分音符快弓（Détaché）与马蹄律动切分重音的右腕爆发力",
+        "47 处奔放饱满的双音和弦（Double Stops）的干脆起振控制",
+        "中段悠扬蒙古长调歌唱与终段冲刺急板之间的情绪急剧切换"
+      ],
+      "accentColor": "#ea580c",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-huang-haihuai-horse-racing.json",
+      "maxPolyphony": 2,
+      "chordCount": 47,
+      "sourceRepo": "hsdllcw/everyonepiano-music-database",
+      "bowingSource": "none",
+      "popularityScore": 97,
+      "names": {
+        "officialZh": "赛马",
+        "officialEn": "Horse Racing (Saima)",
+        "original": "赛马",
+        "originalLang": "Chinese"
+      },
+      "year": "1964",
+      "eraOrStyle": "中国民族弓弦炫技经典 · Chinese Virtuoso String Showpiece",
+      "detailedIntro": "《赛马》由中国著名二胡演奏家、作曲家黄海怀于 1964 年创作，取材自内蒙古草原那达慕盛会万马奔腾的热烈场景，因其极具感染力的节奏推进与弓法表现力，亦成为小提琴独奏舞台广受欢迎的中国炫技名曲。本版采用 F 大调（1♭），全部 545 个音符天然落于小提琴 D4–F6 黄金音域，完整保留 47 处双音、疾驰马蹄切分、抒情草原中段与白热化冲刺尾声。",
+      "practiceTips": [
+        "主部奔腾主题在 156 BPM 下保持中弓紧凑分弓，重拍附点音果断抓弦加速以勾勒骏马飞驰的颗粒律动。",
+        "47 处双音段落保持右臂高度贴合双弦平面，确保高音旋律与和声支持同时清晰发声。",
+        "进入中段草原长调时立刻转为宽广舒展的连弓歌唱，为终段再次加速冲刺蓄满戏剧反差。"
+      ]
+    },
+    {
+      "id": "vcl-abing-erquan-yingyue",
+      "slug": "abing-erquan-yingyue-violin",
+      "instrument": "violin",
+      "titleZh": "二泉映月",
+      "titleEn": "Moon Reflected on the Second Spring (Erquan Yingyue)",
+      "composer": "阿炳（华彦钧） Abing (Hua Yanjun)",
+      "category": "classical",
+      "difficulty": 6,
+      "difficultyLabel": "6 级",
+      "bpm": 62,
+      "tempoMarking": "Adagio",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "major",
+        "sharps": 0,
+        "labelZh": "C 大调",
+        "labelEn": "C Major"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 157.4167,
+      "noteCount": 209,
+      "description": "民间音乐家阿炳（华彦钧）传世绝唱，被小泽征尔誉为“应该跪下来听的音乐”，以低回苍凉的叹息动机与层层递进的变奏诉尽人生沧桑。",
+      "techniqueFocus": [
+        "低中音区深沉沧桑的贴弦慢弓与压抑式克制揉弦",
+        "标志性下行叹息动机与多变变奏句式的气口呼吸拿捏",
+        "由低回幽咽渐推至悲愤呐喊的弓速与触弦点层次变化"
+      ],
+      "accentColor": "#475569",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vcl-abing-erquan-yingyue.json",
+      "maxPolyphony": 3,
+      "chordCount": 22,
+      "sourceRepo": "hsdllcw/everyonepiano-music-database",
+      "bowingSource": "none",
+      "popularityScore": 96,
+      "names": {
+        "officialZh": "二泉映月",
+        "officialEn": "Moon Reflected on the Second Spring",
+        "original": "二泉映月",
+        "originalLang": "Chinese"
+      },
+      "year": "1950",
+      "eraOrStyle": "中国传统民族弓弦巅峰 · Chinese Bowed-String Masterpiece",
+      "detailedIntro": "《二泉映月》由无锡民间音乐家华彦钧（阿炳）创作并于 1950 年由杨荫浏抢救性录音留存于世，现已成为享誉世界乐坛的东方弦乐史诗，并多次被改编为小提琴独奏与弦乐合奏版本。全曲围绕一个低回婉转的五声叹息动机展开多段递进变奏，从清冷月色下的幽咽低诉一路推向感天动地的激情倾泻，最终归于苍茫沉静的余韵。",
+      "practiceTips": [
+        "以贴近琴弦的沉稳臂重缓慢送弓，模仿阿炳沉郁沧桑的拉弦质感，切忌音色单薄轻飘。",
+        "在标志性下行乐句与长音转折处适当融入缓慢而深沉的揉弦，展现悲而不溃的东方风骨。",
+        "随各段变奏音区逐步抬高，通过拉宽用弓长度与适度靠近琴马逐步积蓄情感爆发力。"
+      ]
+    },
+    {
+      "id": "vmp-jay-chou-blue-white-porcelain",
+      "slug": "jay-chou-blue-and-white-porcelain-violin",
+      "instrument": "violin",
+      "titleZh": "青花瓷",
+      "titleEn": "Blue and White Porcelain (Qing Hua Ci)",
+      "composer": "周杰伦 Jay Chou",
+      "category": "pop",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 78,
+      "tempoMarking": "Andante",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "major",
+        "sharps": 0,
+        "labelZh": "C 大调",
+        "labelEn": "C Major"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 205.25,
+      "noteCount": 856,
+      "description": "周杰伦与方文山联手打造的华语“中国风”巅峰金曲，温润典雅的五声性主歌与婉转深情的副歌旋律搭配灵动双音点缀，在小提琴上宛若江南烟雨入画。",
+      "techniqueFocus": [
+        "古筝意象前奏十六分音符轻巧分弓与跳弓颗粒感",
+        "五声性中国风副歌长乐句的柔润连弓与流行切分呼吸",
+        "双音和声点缀下的平稳换弦与清新通透中高音区音色"
+      ],
+      "accentColor": "#2563eb",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-jay-chou-blue-white-porcelain.json",
+      "maxPolyphony": 3,
+      "chordCount": 192,
+      "sourceRepo": "hsdllcw/everyonepiano-music-database",
+      "bowingSource": "none",
+      "popularityScore": 97,
+      "names": {
+        "officialZh": "青花瓷",
+        "officialEn": "Blue and White Porcelain",
+        "original": "青花瓷",
+        "originalLang": "Chinese"
+      },
+      "year": "2007",
+      "eraOrStyle": "华语中国风流行小提琴 · Mandopop Chinese-Style Violin",
+      "detailedIntro": "《青花瓷》由周杰伦作曲、方文山填词，收录于 2007 年专辑《我很忙》并斩获第 19 届金曲奖年度最佳歌曲、最佳作曲与最佳作词三项大奖，是华语“中国风”流行音乐的标杆之作。本小提琴演奏版（C 大调，78 BPM）完整保留清脆如古筝拨弦的经典前奏、温婉细腻的主歌吟唱以及脍炙人口的副歌高潮，兼具流行律动感与东方写意柔情。",
+      "practiceTips": [
+        "经典前奏的连续十六分音符用上半弓轻盈短促的弹性运弓奏出清脆水滴质感，切忌拉得厚重粘连。",
+        "副歌“天青色等烟雨”切分乐句注意保留流行人声特有的轻柔气口，长音尾端辅以清雅细腻的手腕揉弦。",
+        "遇到双音和弦陪衬段落时让高音旋律弦略占音量主导，保持整体如瓷器般澄澈温润的听觉层次。"
+      ]
+    }
+  ],
+  "metaEn": {
+    "vcl-sarasate-zigeunerweisen": {
+      "detailedIntroEn": "Composed in 1878 by Spanish violin legend Pablo de Sarasate, Zigeunerweisen (Gypsy Airs), Op. 20 stands as one of the supreme showpieces of the Romantic violin canon. Spanning over 1,700 notes with authentic multi-stop chords up to quadruple stops, this solo violin edition traces the full Hungarian csárdás arc—from brooding C-minor declamatory chords and lamenting cantabile passages to the electrifying whirlwind finale.",
+      "practiceTipsEn": [
+        "Attack the opening C-minor triple and quadruple stops decisively near the frog so low-string resonance anchors the heroic declamation.",
+        "In the central Lento lament, sustain warm, clinging slow bows and tasteful expressive shifts to capture the vocal gypsy pathos.",
+        "Build the closing Allegro molto vivace from 60% tempo with crisp middle-bow spiccato so rapid string crossings stay sparkling and clean."
+      ]
+    },
+    "vcl-saint-saens-rondo-capriccioso": {
+      "detailedIntroEn": "Written in 1863 for the nineteen-year-old Pablo de Sarasate and beloved by a new generation through Your Lie in April, Camille Saint-Saëns’s Introduction and Rondo Capriccioso, Op. 28 pairs wistful French elegance with dazzling Spanish flair. Preserving over 2,800 notes and more than a hundred authentic double- and triple-stop events, this solo violin edition sweeps from the melancholic A-minor Introduction through the syncopated Rondo into its blazing A-major coda.",
+      "practiceTipsEn": [
+        "Shape the opening A-minor Introduction with poised, singing bow speed and restrained vibrato rather than heavy arm weight.",
+        "Give the syncopated Rondo theme a nimble, witty lift slightly above the middle of the bow to highlight its Spanish rhythmic sparkle.",
+        "Isolate the double-stop thirds and dazzling A-major coda arpeggios slowly so left-hand frames anticipate every high-position string crossing."
+      ]
+    },
+    "vet-paganini-op1-05": {
+      "detailedIntroEn": "Framed by breathtaking four-string scale flourishes and resonant three-note chords, Niccolò Paganini’s Caprice No. 5 in A Minor, Op. 1 No. 5 is one of the most exhilarating bow-technique showpieces ever written for solo violin. Across 1,582 relentless notes moving from fiery A minor through radiant A major and back, its Agitato moto perpetuo is famed for rapid saltando and ricochet bowing.",
+      "practiceTipsEn": [
+        "Anchor every position shift inside the opening and closing scale flourishes before accelerating so the dramatic four-string sweeps remain razor-sharp.",
+        "Master the central Agitato first with compact middle-bow détaché to equalize every sixteenth note before introducing Paganini’s signature ricochet bounce.",
+        "Adjust high C♯, F♯, and G♯ finger spacing immediately in the A-major middle section so intonation stays bright even under rapid endurance demands."
+      ]
+    },
+    "vcl-chopin-nocturne-20-violin": {
+      "detailedIntroEn": "Transcribed for violin by master virtuoso Nathan Milstein from Frédéric Chopin’s 1830 posthumous masterpiece, the Nocturne No. 20 in C-sharp Minor has become one of the most beloved encore works in the violin repertoire. Spanning 479 notes with lyrical double stops, this solo violin edition captures the haunting four-sharp cantabile line, delicate ornamental trills, gossamer closing scale runs, and transcendent C-sharp major resolution.",
+      "practiceTipsEn": [
+        "Draw slow, velvety bows slightly closer to the fingerboard on the opening theme to evoke an intimate nocturnal timbre.",
+        "Tune the expressive leading tones (B♯, D♯, and G♯) carefully within the four-sharp key frame to preserve harmonic poignancy.",
+        "Keep the right wrist weightless through the gossamer closing scale flourishes so they float effortlessly into the serene final Picardy cadence."
+      ]
+    },
+    "vcl-franck-violin-sonata-1": {
+      "detailedIntroEn": "Composed in 1886 as a wedding gift for Belgian virtuoso Eugène Ysaÿe, César Franck’s Violin Sonata in A Major stands at the pinnacle of Romantic chamber music. Its opening Allegretto ben moderato floats in a dreamy 9/8 compound meter, introducing the cyclic falling-third motif in hushed intimacy before blooming through luminous chromatic modulations into soaring lyrical warmth.",
+      "practiceTipsEn": [
+        "Feel the 9/8 meter in three spacious dotted-quarter pulses per measure so the floating cantabile phrases never fragment into choppy eighth notes.",
+        "Anticipate Franck’s rich chromatic modulations and double-sharp accidentals by planning clean guide-finger shifts ahead of each harmonic turn.",
+        "Build the soaring climaxes with generous bow speed and bridge-side resonance rather than heavy downward pressure."
+      ]
+    },
+    "vcl-bach-bwv1007-prelude-violin": {
+      "detailedIntroEn": "One of the most recognizable solo string preludes ever written, J. S. Bach’s Prelude from Cello Suite No. 1, BWV 1007 translates naturally to solo violin in bright D major (2♯), mirroring the exact open-string fifth tuning geometry of the cello. Across 656 flowing sixteenth notes culminating in a resonant three-note chord, it showcases seamless Baroque string-crossing resonance and implied polyphony.",
+      "practiceTipsEn": [
+        "Guide the right elbow in a smooth, continuous arc across adjacent string planes so flowing arpeggios never sound angular.",
+        "Gently lean into the bass root and upper voice-leading peaks within each sixteenth-note wave to reveal Bach’s hidden multi-voice harmony.",
+        "Pace the extended open-A pedal-point bariolage with a patient crescendo leading all the way to the radiant final chord."
+      ]
+    },
+    "vcl-schubert-ave-maria-d839": {
+      "detailedIntroEn": "Composed in 1825 by Franz Schubert as Ellens dritter Gesang, D. 839 and immortalized for violinists through August Wilhelmj’s famous concert transcription, Schubert’s Ave Maria stands alongside the Bach/Gounod setting as one of the supreme lyric prayers of the violin literature. Drawn from the Violin I lead voice in warm F major (240 notes), it unfolds in luminous, unbroken cantabile arches.",
+      "practiceTipsEn": [
+        "Set the bow hair gently onto the string before drawing each long phrase so openings emerge with vocal serenity rather than harsh attack.",
+        "Keep dotted and triplet vocal ornaments unhurried and weightless inside the broad 56 BPM Adagio pulse.",
+        "Bloom gently with warm vibrato at phrase peaks and taper bow speed smoothly into every cadence."
+      ]
+    },
+    "vmp-devil-went-down-to-georgia": {
+      "detailedIntroEn": "Released in 1979 by The Charlie Daniels Band and winner of the Grammy Award, The Devil Went Down to Georgia tells the legendary tale of a blazing violin duel in rural Georgia for a fiddle of gold. Packing 1,007 notes and an electrifying 171 double- and triple-stop events in driving D minor, this solo violin edition delivers every snarling rhythmic chop, soaring fiddle break, and fiery showdown run.",
+      "practiceTipsEn": [
+        "Lock the right arm onto balanced two-string planes for the 171 country-fiddle double stops so every driving rhythmic accent bites cleanly.",
+        "Use compact middle-bow wrist strokes and brisk Nashville shuffle bowings to keep the blazing sixteenth-note showdown breaks crisp.",
+        "Lean boldly into accented syncopations and dramatic string crossings to capture the raw stage energy of the fiddle duel."
+      ]
+    },
+    "vcl-ma-sicong-nostalgia": {
+      "detailedIntroEn": "Composed in 1937 by pioneering Chinese violinist-composer Ma Sicong as the centerpiece of his Inner Mongolia Suite, Nostalgia (Sixiangqu) weaves the haunting folk melody “Galloping Horses on the City Wall” into a timeless solo violin elegy. Across 373 singing notes, this edition unfolds from shadowed lower-string reflection through passionate thematic variation to a luminous, bittersweet high-register reprise.",
+      "practiceTipsEn": [
+        "Anchor the opening folk theme with warm, steady bow weight in the lower and middle registers so every phrase breathes like an intimate lament.",
+        "Widen vibrato and increase bow speed steadily through the impassioned middle variation as the tessitura climbs.",
+        "Lighten right-arm weight in the serene high-register return to draw a translucent, lingering tone toward the fading close."
+      ]
+    },
+    "vcl-fishermens-song-at-dusk": {
+      "detailedIntroEn": "Inspired by the Tang-dynasty poetic image of fishermen singing across dusk-lit waters, Lou Shuhua’s 1936 masterpiece Fishermen’s Song at Dusk (Yuzhou Changwan) became a beloved violin concert staple through Li Guoquan’s classic solo adaptation. Across 486 expressive notes, this edition moves from shimmering rippling prelude arpeggios and serene pentatonic song into bustling oar-stroke figuration before fading into twilight calm.",
+      "practiceTipsEn": [
+        "Play the opening guzheng-inspired thirty-second-note ripples with a weightless, fluid slur to paint shimmering water reflections.",
+        "Highlight the warm pentatonic contours of the central singing melody with subtle, vocal vibrato on sustained tones.",
+        "Use crisp middle-bow détaché to build momentum through the lively rowing-home episode before tapering gracefully back into stillness."
+      ]
+    },
+    "vcl-liu-tianhua-liangxiao": {
+      "detailedIntroEn": "Improvised on Chinese New Year’s Eve in 1928 by pioneering bowed-string master Liu Tianhua, Beautiful Evening (Liangxiao) radiates warmth, poetic grace, and festive optimism. Set in luminous D major across 231 singing notes, its fluid pentatonic phrasing translates effortlessly onto the violin’s A and E strings, capturing the intimate glow of a winter celebration.",
+      "practiceTipsEn": [
+        "Shape the opening D-major melody with generous, unhurried bows and smooth string crossings that mirror vocal phrasing.",
+        "Articulate the lilting sixteenth-note pentatonic turns with crisp, relaxed left-hand finger action.",
+        "Expand bow speed and length gradually from the hushed piano passage into the radiant forte climax."
+      ]
+    },
+    "vcl-teng-bang-chhun-hong": {
+      "detailedIntroEn": "Composed in 1933 by Yu-hsien Teng, Bāng Chhun-hong (Longing for the Spring Breeze) is one of the most cherished lyric melodies in Chinese folk heritage. Drawn directly from the Taipei National University of the Arts (TNUA) solo violin dataset in warm A-flat major (195 notes), this authentic violin edition pairs tender pentatonic phrasing with graceful mid-position lyricism.",
+      "practiceTipsEn": [
+        "Keep low first-finger placements and compact semitone frames accurate across the four-flat key signature so the pentatonic intervals sing purely.",
+        "Sustain bow flow through every dotted-quarter rhythm so the lyrical vocal lilt never stiffens.",
+        "Stay relaxed in the left thumb as the melody rises into higher positions, coloring sustained tones with gentle wrist vibrato."
+      ]
+    },
+    "vcl-teng-u-ia-hue": {
+      "detailedIntroEn": "Written in 1934 by Yu-hsien Teng, Ú-iā-hue (Rainy Night Flower) is an enduring gem of twentieth-century Chinese lyric song, frequently performed in concert violin transcriptions. Sourced directly from the TNUA solo violin fingering dataset in G major (226 notes), this edition pairs the tender pentatonic theme with expressive upper-register violin ornamentation.",
+      "practiceTipsEn": [
+        "Draw smooth, unhurried full bows on the opening G-major statement to evoke the poignant folk narrative.",
+        "Plan guide-finger shifts cleanly before the expressive high-position variation on the E string, keeping the sounding point focused.",
+        "Taper bow speed and pressure gently at each phrase ending to capture the delicate stillness of falling rain."
+      ]
+    },
+    "vcl-huang-haihuai-horse-racing": {
+      "detailedIntroEn": "Composed in 1964 by Huang Haihuai to depict the exhilarating Naadam horse races of the Mongolian grasslands, Horse Racing (Saima) is one of China’s most electrifying bowed-string showpieces and a favorite concert encore for violinists. Naturally spanning D4 to F6 across 545 notes with 47 vibrant double stops in F major, it gallops from driving sixteenth-note hoofbeat rhythms through a soaring steppe melody to a breathless photo-finish finale.",
+      "practiceTipsEn": [
+        "Keep bow strokes compact and energetic near the balance point at 156 BPM, accenting syncopated downbeats to mimic galloping hoofbeats.",
+        "Hold a steady dual-string right-arm plane across the 47 double stops so rhythmic harmonies ring cleanly without scratching.",
+        "Open into broad, lyrical full bows during the central Mongolian long-song episode to maximize contrast with the blazing final sprint."
+      ]
+    },
+    "vcl-abing-erquan-yingyue": {
+      "detailedIntroEn": "Recorded in 1950 from blind folk master Hua Yanjun (Abing) of Wuxi and famously hailed by Seiji Ozawa as music to be heard on one’s knees, Moon Reflected on the Second Spring (Erquan Yingyue) is a towering pillar of Chinese string repertoire widely performed on solo violin. Built as a cycle of haunting variations around a single sighing pentatonic motif, it rises from hushed nocturnal grief to searing intensity before dissolving into quiet reflection.",
+      "practiceTipsEn": [
+        "Sink warm, grounded weight into the string with slow, clinging bows to capture the dark, vocal gravity of Abing’s phrasing.",
+        "Use measured, soulful vibrato at downward sighing turns to convey restrained sorrow rather than glossy sentimentality.",
+        "Broaden bow length and shift closer to the bridge as successive variations climb in register to build authentic tragic power."
+      ]
+    },
+    "vmp-jay-chou-blue-white-porcelain": {
+      "detailedIntroEn": "Composed by Jay Chou with poetic lyrics by Vincent Fang for his 2007 album On the Run and winner of Song of the Year at the Golden Melody Awards, Blue and White Porcelain (Qing Hua Ci) is the defining benchmark of Chinese-style Mandopop. Set in luminous C major at 78 BPM, this violin edition preserves the iconic guzheng-like sixteenth-note intro, flowing pentatonic verses, and soaring chorus enriched with delicate double-stop harmonies.",
+      "practiceTipsEn": [
+        "Play the famous sixteenth-note prelude with crisp, feather-light upper-half strokes to evoke plucked guzheng droplets.",
+        "Breathe naturally into the syncopated chorus phrasing like a pop vocalist, adding refined wrist vibrato on sustained peaks.",
+        "Voice the upper melodic string slightly forward whenever double-stop harmonies enter so the porcelain-clear tone stays transparent."
+      ]
+    }
+  },
+  "sourceRows": [
+    "| [`Lynri-Watts/midi-model-fork`](https://github.com/Lynri-Watts/midi-model-fork) | +6 | `.mid` | 开源学术研究数据集（GM 40 独奏小提琴轨） | `classical` / `etude` / `modern`：萨拉萨蒂《流浪者之歌》Op. 20、圣-桑《引子与回旋随想曲》Op. 28、帕格尼尼《第 5 号随想曲》Op. 1 No. 5、肖邦/米尔斯坦《升 c 小调第 20 号夜曲》、巴赫《第一无伴奏大提琴组曲前奏曲（BWV 1007）》与查理·丹尼尔斯《魔鬼来到佐治亚》 |",
+    "| [`baojie/violin`](https://github.com/baojie/violin) | 1 | `.abc` | 公有领域古典小提琴 ABC 谱库 | `classical`：塞萨尔·弗兰克《A 大调小提琴奏鸣曲》第一乐章（9/8 拍，311 音） |",
+    "| `bitmidi.com` | 1 | `.mid` | 公开社区标准 MIDI 档案（`Violin 1` 独立轨） | `classical`：舒伯特《圣母颂》D. 839（F 大调第一小提琴主旋律，240 音） |",
+    "| [`eat-sleep-code-repeat-it/mumupu`](https://github.com/eat-sleep-code-repeat-it/mumupu) | +3 | `.jps` (简谱符号谱) | 开源社区数字乐谱仓库 | `classical`：马思聪《思乡曲》（1937）、娄树华《渔舟唱晚》、刘天华《良宵》 |",
+    "| [`Tsung-Ping/Violin-Fingering-Generation`](https://github.com/Tsung-Ping/Violin-Fingering-Generation) | +2 | 符号小提琴指法集 `.csv` | 开源小提琴指法学术数据集（TNUA） | `classical`：邓雨贤《望春风》（降 A 大调独奏）与《雨夜花》（G 大调独奏） |",
+    "| [`hsdllcw/everyonepiano-music-database`](https://github.com/hsdllcw/everyonepiano-music-database) | +3 | `.eop` (经公开规范无损解码) | MIT License | `classical` / `pop`：黄海怀《赛马》（545 音天然落于 D4–F6 含 47 处双音）、阿炳《二泉映月》、周杰伦《青花瓷》小提琴版 |"
+  ]
+}

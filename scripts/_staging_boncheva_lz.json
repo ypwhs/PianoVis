@@ -4,8 +4,8 @@
       "id": "vcl-butterfly-lovers",
       "slug": "butterfly-lovers-violin",
       "instrument": "violin",
-      "titleZh": "梁祝小提琴协奏曲（爱情主题与化蝶全段）",
-      "titleEn": "The Butterfly Lovers Violin Concerto (Love Theme & Adagio Cantabile)",
+      "titleZh": "梁祝小提琴协奏曲",
+      "titleEn": "The Butterfly Lovers Violin Concerto",
       "composer": "何占豪 / 陈钢 He Zhanhao & Chen Gang",
       "category": "classical",
       "difficulty": 7,
@@ -59,7 +59,7 @@
       "id": "vmp-boncheva-purple-passion",
       "slug": "diana-boncheva-purple-passion-violin",
       "instrument": "violin",
-      "titleZh": "紫色激情（Purple Passion · 电小提琴名曲）",
+      "titleZh": "紫色激情（Purple Passion）",
       "titleEn": "Purple Passion",
       "composer": "戴安娜·邦切娃 Diana Boncheva",
       "category": "modern",
@@ -113,6 +113,8 @@
   ],
   "updates": {
     "vmp-beethoven-virus": {
+      "titleZh": "贝多芬病毒（Beethoven Virus）",
+      "titleEn": "Beethoven Virus",
       "composer": "戴安娜·邦切娃 Diana Boncheva / BanYa (改编自贝多芬)",
       "keySignature": {
         "tonic": "A",
