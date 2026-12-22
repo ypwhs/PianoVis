@@ -167,20 +167,20 @@ export function computeSingleStickPose(
   let peakLiftRad: number;
   let peakWristRiseM: number;
   if (clampedVel <= 0.42) {
-    // Ghost note tap: tiny wrist rotation, nearly flat wrist
+    // Ghost note tap: subtle wrist rotation
     const t = clampedVel / 0.42;
-    peakLiftRad = 0.26 + t * 0.13; // ~15°..22°
-    peakWristRiseM = 0.005 + t * 0.005; // 0.5..1.0 cm
+    peakLiftRad = 0.24 + t * 0.14; // ~14°..22°
+    peakWristRiseM = 0.005 + t * 0.004; // 0.5..0.9 cm
   } else if (clampedVel <= 0.80 && !targetIsCrash) {
-    // Normal rock/pop groove: relaxed wrist-driven 30°..45° stroke
+    // Normal rock/pop groove: relaxed wrist-driven 26°..42° stroke
     const t = (clampedVel - 0.42) / 0.38;
-    peakLiftRad = 0.52 + t * 0.26; // ~30°..45°
-    peakWristRiseM = 0.009 + t * 0.011; // 0.9..2.0 cm
+    peakLiftRad = 0.45 + t * 0.28; // ~26°..42°
+    peakWristRiseM = 0.008 + t * 0.010; // 0.8..1.8 cm
   } else {
-    // Strong accent or crash cymbal: fuller whip 55°..75° with Moeller rise 3..5 cm
+    // Strong accent or crash cymbal: controlled whip 48°..60° with subtle Moeller rise
     const t = Math.max(0, Math.min(1, (clampedVel - 0.80) / 0.20));
-    peakLiftRad = targetIsCrash ? 1.02 + t * 0.26 : 0.96 + t * 0.30; // ~55°..73°
-    peakWristRiseM = targetIsCrash ? 0.036 + t * 0.016 : 0.028 + t * 0.018; // 2.8..5.2 cm
+    peakLiftRad = targetIsCrash ? 0.86 + t * 0.18 : 0.82 + t * 0.18; // ~47°..60°
+    peakWristRiseM = targetIsCrash ? 0.028 + t * 0.014 : 0.022 + t * 0.014; // 2.2..4.2 cm
   }
 
   // Exact contact window (±12 ms around strike beat clamps tip cleanly onto surface)
@@ -238,8 +238,8 @@ export function computeSingleStickPose(
       wristRiseM = prepWave * peakWristRiseM * 0.8;
       // Gentle rim-clearance arc only on wide cross-kit fills
       if (travelDist > 0.24) {
-        wristRiseM += prepWave * Math.min(0.045, travelDist * 0.08);
-        liftRad = Math.min(1.25, liftRad + prepWave * 0.16);
+        wristRiseM += prepWave * Math.min(0.038, travelDist * 0.07);
+        liftRad = Math.min(1.02, liftRad + prepWave * 0.12);
       }
     }
   } else if (next) {
@@ -352,8 +352,8 @@ function writeWristPivotStickPose(
   );
 
   // Stick rotates upward around its fulcrum pivot by `liftRad`!
-  // Positive `elevation` = tip higher than fulcrum; negative = tip lower than fulcrum.
-  const elevation = THREE.MathUtils.clamp(-impactPitch + liftRad, -0.55, 1.18);
+  // Positive `elevation` = tip higher than fulcrum; capped at ~52 deg for relaxed natural silhouette.
+  const elevation = THREE.MathUtils.clamp(-impactPitch + liftRad, -0.50, 0.90);
   const cosE = Math.cos(elevation);
   const sinE = Math.sin(elevation);
 

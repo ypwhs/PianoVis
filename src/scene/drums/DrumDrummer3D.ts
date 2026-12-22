@@ -258,6 +258,7 @@ export class DrumDrummer3D {
 
   private readonly modelRoot = new THREE.Group();
   private rig: DrummerRig | null = null;
+  private topMat: THREE.MeshStandardMaterial | null = null;
   private readonly disposables: Array<{ dispose: () => void }> = [];
   private readonly onLoaded?: () => void;
   private disposed = false;
@@ -334,13 +335,38 @@ export class DrumDrummer3D {
             headMeshes.push(node);
           }
 
-          // Slightly soften skin/fabric glare for studio drum stage lighting while keeping original PBR textures
+          // Restyle outfit to modern studio musician attire while keeping original normal/roughness maps for realistic wrinkles
           const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const m of mats) {
             if (m && (m as THREE.MeshStandardMaterial).isMeshStandardMaterial) {
               const sm = m as THREE.MeshStandardMaterial;
               if (sm.name === 'Wolf3D_Skin' || sm.name === 'Wolf3D_Body') {
                 sm.roughness = Math.max(sm.roughness, 0.58);
+              } else if (sm.name === 'Wolf3D_Outfit_Top') {
+                sm.map = null;
+                sm.color.setHex(0x2c3545);
+                sm.roughness = 0.80;
+                sm.metalness = 0.04;
+                sm.needsUpdate = true;
+                this.topMat = sm;
+              } else if (sm.name === 'Wolf3D_Outfit_Bottom') {
+                sm.map = null;
+                sm.color.setHex(0x1b2230);
+                sm.roughness = 0.88;
+                sm.metalness = 0.02;
+                sm.needsUpdate = true;
+              } else if (sm.name === 'Wolf3D_Outfit_Footwear') {
+                sm.map = null;
+                sm.color.setHex(0x1e232c);
+                sm.roughness = 0.62;
+                sm.metalness = 0.08;
+                sm.needsUpdate = true;
+              } else if (sm.name === 'Wolf3D_Headwear') {
+                sm.map = null;
+                sm.color.setHex(0x1f242c);
+                sm.roughness = 0.86;
+                sm.metalness = 0.04;
+                sm.needsUpdate = true;
               }
             }
           }
@@ -536,6 +562,22 @@ export class DrumDrummer3D {
       curlHandTowardPalm(leftHandNode, leftMid1Node, leftBackHint, leftFingers, true);
       curlHandTowardPalm(rightHandNode, rightMid1Node, rightBackHint, rightFingers, false);
 
+      // Attach dark matte ankle sock sleeves so no skin triangle peeks between trouser cuffs and sneakers
+      const sockGeo = new THREE.CylinderGeometry(0.046, 0.050, 0.095, 16);
+      const sockMat = new THREE.MeshStandardMaterial({
+        color: 0x151922,
+        roughness: 0.90,
+        metalness: 0.02,
+      });
+      this.disposables.push(sockGeo, sockMat);
+      for (const footBone of [leftFootNode, rightFootNode]) {
+        const sockMesh = new THREE.Mesh(sockGeo, sockMat);
+        sockMesh.position.set(0, 0.012, 0.0);
+        sockMesh.castShadow = true;
+        sockMesh.receiveShadow = true;
+        footBone.add(sockMesh);
+      }
+
       this.setHeadVisibility(!this.hideHeadForPov);
       this.loaded = true;
       this.group.updateMatrixWorld(true);
@@ -604,8 +646,10 @@ export class DrumDrummer3D {
     this.manualHiHatAgeSec = 0;
   }
 
-  public setTheme(_theme: 'dark' | 'light'): void {
-    // Original realistic PBR textures adapt naturally under both studio lighting rigs
+  public setTheme(theme: 'dark' | 'light'): void {
+    if (this.topMat) {
+      this.topMat.color.setHex(theme === 'light' ? 0x344052 : 0x2c3545);
+    }
   }
 
   public setCameraPreset(preset: DrumCameraPreset): void {
