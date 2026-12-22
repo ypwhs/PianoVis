@@ -1,0 +1,728 @@
+{
+  "batch": "violin-garrett",
+  "count": 10,
+  "catalogEntries": [
+    {
+      "id": "vmp-garrett-monti-csardas",
+      "slug": "monti-csardas-violin",
+      "instrument": "violin",
+      "titleZh": "查尔达什舞曲",
+      "titleEn": "Csárdás",
+      "composer": "维托里奥·蒙蒂 Vittorio Monti",
+      "category": "classical",
+      "difficulty": 8,
+      "difficultyLabel": "8 级",
+      "bpm": 96,
+      "tempoMarking": "Lento — Allegro vivo",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "minor",
+        "sharps": -1,
+        "labelZh": "d 小调 (1♭)",
+        "labelEn": "D Minor (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 389,
+      "noteCount": 1017,
+      "description": "意大利作曲家蒙蒂 1904 年不朽小提琴名作，大卫·加勒特（David Garrett）《Virtuoso》专辑与世界巡演最具代表性的炫技返场曲，横跨深沉慢板、疾风快板与空灵泛音段落。",
+      "techniqueFocus": [
+        "慢板拉苏（Lassú）深沉 G 弦滑音与自由弹性节奏呼吸",
+        "快板弗里斯（Friss）高速十六分音符跳弓与 18 处双音及三音和弦",
+        "高把位人工泛音与终段急板（Allegro vivace）连续换把冲刺"
+      ],
+      "accentColor": "#ef4444",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-monti-csardas.json",
+      "maxPolyphony": 3,
+      "chordCount": 18,
+      "sourceRepo": "thewildwestmidis/midis",
+      "popularityScore": 97,
+      "names": {
+        "officialZh": "查尔达什舞曲",
+        "officialEn": "Csárdás",
+        "original": "Csárdás",
+        "originalLang": "Hungarian"
+      },
+      "year": "1904",
+      "eraOrStyle": "吉普赛浪漫炫技小品 · Gypsy Virtuoso Showpiece",
+      "detailedIntro": "《查尔达什舞曲》（Csárdás）由意大利作曲家兼小提琴家维托里奥·蒙蒂创作于 1904 年，取材自匈牙利传统民间舞曲“先慢后快”的戏剧结构。大卫·加勒特（David Garrett）在 2007 年跨界成名专辑《Virtuoso》与柏林露天音乐会等无数舞台上以炽烈张力演绎此曲，使其成为当代小提琴跨界与古典舞台最深入人心的返场压轴之一。本谱源自完整独奏小提琴声部（1,017 音，含 18 处双音与三音和弦），忠实呈现从 d 小调哀婉慢板、急促切分快板到如泣如诉的高把位抒情中段与狂飙终曲的完整炫技旅程。",
+      "practiceTips": [
+        "开篇慢板（Lassú）以 G 弦和 D 弦饱满臂重贴弦发声，配合宽幅揉弦与轻微自由速度伸缩，塑造吉普赛小提琴的沧桑张力。",
+        "切入 Allegro vivo 十六分音符快板时立即将弓段收束至中弓平衡点附近，利用弓杆自然回弹完成轻盈锐利的跳弓，切忌大臂僵硬甩动。",
+        "中段抒情主题向高把位与泛音过渡时提前松弛左手拇指，确保高音区音准通透，再为结尾三音和弦与极速冲刺留足右臂耐力。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-flight-of-the-bumblebee",
+      "slug": "flight-of-the-bumblebee-violin",
+      "instrument": "violin",
+      "titleZh": "野蜂飞舞",
+      "titleEn": "Flight of the Bumblebee",
+      "composer": "尼古拉·里姆斯基-科萨科夫 Nikolai Rimsky-Korsakov",
+      "category": "classical",
+      "difficulty": 9,
+      "difficultyLabel": "9 级",
+      "bpm": 176,
+      "tempoMarking": "Vivace — Presto",
+      "timeSignature": {
+        "numerator": 2,
+        "denominator": 4
+      },
+      "timeSignatureChanges": [
+        {
+          "beat": 100,
+          "numerator": 1,
+          "denominator": 4
+        },
+        {
+          "beat": 111,
+          "numerator": 2,
+          "denominator": 4
+        }
+      ],
+      "keySignature": {
+        "tonic": "A",
+        "mode": "minor",
+        "sharps": 0,
+        "labelZh": "a 小调",
+        "labelEn": "A Minor"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 223.5,
+      "noteCount": 846,
+      "description": "里姆斯基-科萨科夫歌剧《萨尔丹沙皇的故事》传世常动曲，大卫·加勒特（David Garrett）以此曲创下 66.56 秒吉尼斯世界纪录并收录于专辑《Virtuoso》，846 个密集半音十六分音符疾驰不息。",
+      "techniqueFocus": [
+        "极限速度下的半音阶十六分音符紧凑颗粒分弓（Sautillé / Détaché）",
+        "连续半音滑移与密集半音指距（贴指排列）的超高精度音准控制",
+        "四弦快速跨越中的渐强渐弱立体蜂群声场雕塑"
+      ],
+      "accentColor": "#f59e0b",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-flight-of-the-bumblebee.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "popularityScore": 98,
+      "names": {
+        "officialZh": "野蜂飞舞",
+        "officialEn": "Flight of the Bumblebee",
+        "original": "Полёт шмеля",
+        "originalLang": "Russian"
+      },
+      "year": "1900",
+      "eraOrStyle": "俄罗斯民族乐派炫技常动曲 · Russian Virtuoso Moto Perpetuo",
+      "detailedIntro": "《野蜂飞舞》（Полёт шмеля）原为俄国作曲家尼古拉·里姆斯基-科萨科夫 1900 年歌剧《萨尔丹沙皇的故事》第三幕管弦乐间奏，经海菲兹等小提琴大师改编后成为检验极致运指速度的试金石。大卫·加勒特（David Garrett）不仅将其收录于代表专辑《Virtuoso》，更于 2008 年以 66.56 秒的惊人速度创下当时“世界最快小提琴手”吉尼斯纪录。本谱采用独立独奏小提琴原轨（846 音，横跨 A♭3 至 F6），几乎由无间断的半音阶十六分音符织就，在高速奔涌中展现令人屏息的技巧锋芒。",
+      "practiceTips": [
+        "先以 60% 速度配合节拍器拆分为四音一组附点与反附点节奏慢练，确保每一个半音落指都干脆贴弦、绝不粘连。",
+        "右手弓幅控制在约 3 至 5 厘米的中弓弹性区，以小臂与手腕的细密震动带动 Sautillé 自然跳弓，肩膀和手肘切忌僵硬上抬。",
+        "高速半音跑动极易拉成平淡的机械音流，须严格遵循乐句起伏做出由远及近、忽明忽暗的动态渐强渐弱，方能听出野蜂盘旋的立体画面感。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-danse-macabre",
+      "slug": "saint-saens-danse-macabre-violin",
+      "instrument": "violin",
+      "titleZh": "骷髅之舞（Op. 40）",
+      "titleEn": "Danse Macabre, Op. 40",
+      "composer": "卡米尔·圣桑 Camille Saint-Saëns",
+      "category": "classical",
+      "difficulty": 7,
+      "difficultyLabel": "7 级",
+      "bpm": 140,
+      "tempoMarking": "Mouvement modéré de Valse",
+      "timeSignature": {
+        "numerator": 3,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "G",
+        "mode": "minor",
+        "sharps": -2,
+        "labelZh": "g 小调 (2♭)",
+        "labelEn": "G Minor (2♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 337,
+      "noteCount": 527,
+      "description": "圣桑 1874 年传世交响诗的独奏小提琴领衔声部，亦是大卫·加勒特（David Garrett）音乐会常演的暗黑浪漫派炫技名曲，开篇标志性 A–E♭ 魔鬼三全音双音与 54 处锋利双弦圆舞曲张力拉满。",
+      "techniqueFocus": [
+        "开篇标志性增四度三全音（A4–E♭5）双音的干脆抓弦与阴郁音色",
+        "3/4 拍狂野圆舞曲重音切分与 54 处强力度双音共鸣",
+        "连弓诡谲半音主题与跳跃顿弓之间的剧场化性格对比"
+      ],
+      "accentColor": "#a855f7",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-danse-macabre.json",
+      "maxPolyphony": 2,
+      "chordCount": 54,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "popularityScore": 93,
+      "names": {
+        "officialZh": "骷髅之舞",
+        "officialEn": "Danse Macabre, Op. 40",
+        "original": "Danse macabre, Op. 40",
+        "originalLang": "French",
+        "catalogOpus": "Op. 40"
+      },
+      "year": "1874",
+      "eraOrStyle": "法国浪漫派交响诗独奏 · French Romantic Symphonic Poem",
+      "detailedIntro": "《骷髅之舞》（Danse Macabre, Op. 40）由法国作曲家卡米尔·圣桑创作于 1874 年，以午夜十二声钟响后死神拉响独奏小提琴唤起幽灵共舞的奇幻叙事闻名于世。作品戏剧感与摇滚式暗黑张力并存，深受大卫·加勒特（David Garrett）等当代跨界与古典小提琴家青睐并频繁登上音乐会舞台。本谱取自独立独奏小提琴声部（527 音），完整保留开篇震慑人心的增四度“魔鬼三全音”（A4–E♭5）以及全曲 54 处双音和弦，在 3/4 拍诡谲而狂热的圆舞曲律动中层层推向黎明前的狂欢顶点。",
+      "practiceTips": [
+        "开篇标志性的 A4–E♭5 三全音双音可用偏近琴码的弓位果断咬弦起奏，让不协和泛音带出锋利而充满戏剧张力的暗黑音色。",
+        "全曲贯穿 3/4 拍圆舞曲律动，第一拍给出干脆利落的下弓支撑，第二、三拍弹性收束，切忌拖泥带水削弱舞蹈推进感。",
+        "面对全曲 54 处双音重音段落，左手提前预摆双指框架并保持指尖垂直落弦，确保两条弦同时清晰共鸣。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-mountain-king",
+      "slug": "grieg-hall-of-the-mountain-king-violin",
+      "instrument": "violin",
+      "titleZh": "山魔王的宫殿（选自《培尔·金特》）",
+      "titleEn": "In the Hall of the Mountain King",
+      "composer": "爱德华·格里格 Edvard Grieg",
+      "category": "classical",
+      "difficulty": 4,
+      "difficultyLabel": "4 级",
+      "bpm": 120,
+      "tempoMarking": "Alla marcia e molto marcato",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "minor",
+        "sharps": -1,
+        "labelZh": "d 小调 (1♭)",
+        "labelEn": "D Minor (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 112,
+      "noteCount": 160,
+      "description": "格里格《培尔·金特》第一组曲最具辨识度的戏剧名段，大卫·加勒特（David Garrett）在《Rock Symphonies》中以摇滚交响改编令其燃爆全场，展现从轻盈顿弓到炽烈强奏的阶梯式张力累积。",
+      "techniqueFocus": [
+        "反复出现的短促八分音符进行曲动机的清晰颗粒顿弓（Staccato / Spiccato）",
+        "从 pp 潜行低语到 ff 震撼高潮的大跨度长程渐强规划",
+        "小调特征变音与附点重音在加速推进中的稳健拍感"
+      ],
+      "accentColor": "#fb923c",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-mountain-king.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "popularityScore": 92,
+      "names": {
+        "officialZh": "山魔王的宫殿",
+        "officialEn": "In the Hall of the Mountain King",
+        "original": "I Dovregubbens hall",
+        "originalLang": "Norwegian"
+      },
+      "year": "1875",
+      "eraOrStyle": "挪威民族浪漫派戏剧配乐 · Norwegian Romantic Incidental Music",
+      "detailedIntro": "《山魔王的宫殿》（I Dovregubbens hall）出自挪威作曲家爱德华·格里格 1875 年为易卜生诗剧《培尔·金特》谱写的配乐。全曲以一条极具魔性的小调潜行主题不断反复升华，从幽暗谨慎的低回步履一路狂飙为山崩地裂般的群魔乱舞。大卫·加勒特（David Garrett）在 2010 年专辑《Rock Symphonies》与全球巡演中将其改编为电声与管弦轰鸣的摇滚小提琴名曲，极大拓宽了这首北欧经典的当代影响力。本谱取自独立独奏小提琴轨（160 音，涵盖拨弦、分弓与震音层次），结构精炼紧凑，极适合练习长线条渐强与弹性跳弓。",
+      "practiceTips": [
+        "开篇主题保持极轻的弓毛贴弦与偏短的弓段，把音量刻意压在 pp 至 p 区间，为后续逐轮升级预留充足的动态爆发空间。",
+        "每句末尾的二分音符或四分重音给予干脆的食指咬弦，再迅速回归轻巧灵动的八分音符潜行步伐，凸显诙谐又紧张的剧场画面。",
+        "随着乐段反复逐步增加弓速并把触弦点向琴码靠拢，末段用饱满有力的下半弓强奏收束全曲。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-bitter-sweet-symphony",
+      "slug": "bitter-sweet-symphony-violin",
+      "instrument": "violin",
+      "titleZh": "苦甜交响曲",
+      "titleEn": "Bitter Sweet Symphony",
+      "composer": "神韵乐队 The Verve",
+      "category": "modern",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 85,
+      "tempoMarking": "Moderato maestoso",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "E",
+        "mode": "major",
+        "sharps": 4,
+        "labelZh": "E 大调 (4♯)",
+        "labelEn": "E Major (4♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 363.75,
+      "noteCount": 437,
+      "description": "英伦摇滚史诗《Bitter Sweet Symphony》标志性高音小提琴动机完整弦乐声部，大卫·加勒特（David Garrett）收录于《Explosive》与《Rock Revolution》专辑的必演跨界名曲，内含 51 处宽广双音和声。",
+      "techniqueFocus": [
+        "E 大调高把位（A/E 弦）标志性循环小提琴动机的明亮穿透音色",
+        "51 处弦乐双音长线条与震音和声底色的饱满融合",
+        "四和弦循环（E–Bm7–D–A）中保持稳定律动与情感层层递进"
+      ],
+      "accentColor": "#38bdf8",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-bitter-sweet-symphony.json",
+      "maxPolyphony": 2,
+      "chordCount": 51,
+      "sourceRepo": "bitmidi.com",
+      "popularityScore": 96,
+      "names": {
+        "officialZh": "苦甜交响曲",
+        "officialEn": "Bitter Sweet Symphony",
+        "original": "Bitter Sweet Symphony",
+        "originalLang": "English"
+      },
+      "year": "1997",
+      "eraOrStyle": "英伦摇滚弦乐跨界 · Britpop Symphonic Strings",
+      "detailedIntro": "《苦甜交响曲》（Bitter Sweet Symphony）由英国乐队 The Verve 发行于 1997 年，其贯穿全曲、源自安德鲁·卢格·奥尔德姆管弦乐团改编滚石乐队《The Last Time》的标志性小提琴循环动机，被公认为流行摇滚史上最具史诗感的小提琴旋律之一。大卫·加勒特（David Garrett）先后在 2015 年专辑《Explosive》与 2017 年专辑《Rock Revolution》及全球体育馆巡演中以炽热弦乐重新诠释此曲。本谱整合原多轨编配中的主弦乐组与震音弦乐声部（437 音，含 51 处双音），在 E 大调 85 BPM 庄严行进的律动中尽展宽阔苍茫的英伦交响气魄。",
+      "practiceTips": [
+        "E 大调包含四个升号（F♯、C♯、G♯、D♯），进入 E 弦高把位核心动机前先确认高 3 指与 4 指的明亮倾向音准，避免循环乐句听起来偏暗。",
+        "全曲核心动机依赖长短切分与干净连弓的鲜明对比，主音高点给予充沛弓速，随后连音保持手腕平顺延展。",
+        "演奏 51 处双音与低声部持续长音衔接时，保持两弦平衡贴合与开阔的全弓呼吸，模拟大型弦乐团齐奏的澎湃纵深感。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-kashmir",
+      "slug": "led-zeppelin-kashmir-violin",
+      "instrument": "violin",
+      "titleZh": "克什米尔（摇滚交响小提琴版）",
+      "titleEn": "Kashmir",
+      "composer": "齐柏林飞艇 Led Zeppelin",
+      "category": "modern",
+      "difficulty": 6,
+      "difficultyLabel": "6 级",
+      "bpm": 80,
+      "tempoMarking": "Pesante ma con fuoco",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "D",
+        "mode": "major",
+        "sharps": 2,
+        "labelZh": "D 大调 (2♯)",
+        "labelEn": "D Major (2♯)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 624.5,
+      "noteCount": 697,
+      "description": "齐柏林飞艇 1975 年东方调式摇滚史诗，大卫·加勒特（David Garrett）《Rock Symphonies》核心主打曲目，融汇原版管弦弦乐、独奏小提琴对位与磅礴主旋律（697 音、31 处双音）。",
+      "techniqueFocus": [
+        "沉重宏大的摇滚交响重弓（Pesante / Marcato）与东方半音阶下行色彩",
+        "独奏小提琴对位声部与宽广主旋律交织的 31 处双音张力",
+        "80 BPM 巨幅史诗结构中的弓压耐力与音色粗粝感控制"
+      ],
+      "accentColor": "#f97316",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-kashmir.json",
+      "maxPolyphony": 2,
+      "chordCount": 31,
+      "sourceRepo": "bitmidi.com",
+      "popularityScore": 94,
+      "names": {
+        "officialZh": "克什米尔",
+        "officialEn": "Kashmir",
+        "original": "Kashmir",
+        "originalLang": "English"
+      },
+      "year": "1975",
+      "eraOrStyle": "经典硬摇滚管弦跨界 · Symphonic Hard Rock Crossover",
+      "detailedIntro": "《克什米尔》（Kashmir）出自摇滚传奇乐队齐柏林飞艇（Led Zeppelin）1975 年双专辑《Physical Graffiti》，原曲本就大量运用中东调式色彩的管弦弦乐与铜管，营造出大漠行军般的磅礴史诗气质。大卫·加勒特（David Garrett）在 2010 年白金跨界专辑《Rock Symphonies》中以极具爆发力的摇滚小提琴重构全曲，使其成为跨界交响摇滚最具代表性的现场名作。本谱汇集原版弦乐组、小提琴声部与主旋律线条（697 音，含 31 处双音），在 80 BPM 沉稳炽热的步伐中完整呈现标志性半音阶弦乐下行与狂放高潮段落。",
+      "practiceTips": [
+        "全曲重在沉重如磐石的律动感，下半弓果断施加自然臂重并贴近琴码运弓，让每一记长音和重音都具备摇滚弦乐的穿透颗粒。",
+        "演奏具有东方色彩的半音阶上行与下行经过句时，左手保持紧致的手指滑移与炽热揉弦，强化沙漠风沙般的异域戏剧张力。",
+        "在长达七分余的宏大篇幅中合理分配体力，副段间歇处放松右肩与握弓手指，确保后半程双音高潮依旧饱满凌厉。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-mission-impossible",
+      "slug": "mission-impossible-theme-violin",
+      "instrument": "violin",
+      "titleZh": "碟中谍主题曲",
+      "titleEn": "Mission: Impossible Theme",
+      "composer": "拉罗·希夫林 Lalo Schifrin",
+      "category": "ost",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 176,
+      "tempoMarking": "Allegro con brio",
+      "timeSignature": {
+        "numerator": 5,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "G",
+        "mode": "minor",
+        "sharps": -2,
+        "labelZh": "g 小调 (2♭)",
+        "labelEn": "G Minor (2♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 215,
+      "noteCount": 138,
+      "description": "拉罗·希夫林 1966 年缔造的 5/4 拍谍战影视配乐传奇，大卫·加勒特（David Garrett）《Encore》专辑与全球巡演标志性燃场曲，在 3+3+2+2 不对称拍点间迸发凌厉切分张力。",
+      "techniqueFocus": [
+        "标志性 5/4 拍（3+3+2+2 八分音符重音分组）的不对称节拍掌控",
+        "g 小调高把位大跳下行动机（B♭5–G5–D5 / C♯5 / C5）的利落断弓",
+        "高速 176 BPM 下的短促重音抓弦与跨小节延留长音张力"
+      ],
+      "accentColor": "#06b6d4",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-mission-impossible.json",
+      "maxPolyphony": 1,
+      "chordCount": 0,
+      "sourceRepo": "Lynri-Watts/midi-model-fork",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "碟中谍主题曲",
+        "officialEn": "Mission: Impossible Theme",
+        "original": "Theme from Mission: Impossible",
+        "originalLang": "English"
+      },
+      "year": "1966",
+      "eraOrStyle": "经典谍战影视配乐 · Action Film Theme (5/4 Meter)",
+      "detailedIntro": "《碟中谍主题曲》（Theme from Mission: Impossible）由阿根廷裔电影配乐大师拉罗·希夫林创作于 1966 年，凭借罕见而洗脑的 5/4 拍不对称律动斩获格莱美最佳器乐主题奖并风靡逾半个世纪。大卫·加勒特（David Garrett）将其收录于 2008 年专辑《Encore》并在世界巡演中频频作为高能开场与重头戏演绎，用凌厉弓法把爵士铜管与弦乐谍战悬疑推向沸点。本谱完整保留原版 g 小调与 5/4 拍记谱（138 音），清晰呈现招牌下行悬疑动机与极具冲击力的切分主旋律。",
+      "practiceTips": [
+        "练习 5/4 拍时在心中按“1-2-3、1-2-3、1-2、1-2”的十个八分音符内部分组默数，彻底摆脱传统 4/4 拍的方正惯性。",
+        "招牌下行动机（B♭5–G5–D5 及随后的半音下行 C♯5、C5）前两音干脆短促，第三音延留长音保持紧绷的弓速与锐利揉弦，营造谍战紧迫感。",
+        "进入主旋律连续重音切分段落时锁定中弓偏下半弓位置，每个重音起拍瞬间用食指利落咬弦，令 176 BPM 的疾走节奏干脆利落。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-nothing-else-matters",
+      "slug": "metallica-nothing-else-matters-violin",
+      "instrument": "violin",
+      "titleZh": "无事关紧要（Nothing Else Matters）",
+      "titleEn": "Nothing Else Matters",
+      "composer": "金属乐队 Metallica",
+      "category": "pop",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 60,
+      "tempoMarking": "Andante espressivo",
+      "timeSignature": {
+        "numerator": 6,
+        "denominator": 8
+      },
+      "timeSignatureChanges": [
+        {
+          "beat": 6,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 10.5,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 118.5,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 123,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 204,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 208.5,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 277.5,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 282,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 291,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 295.5,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 304.5,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 309,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 318,
+          "numerator": 9,
+          "denominator": 8
+        },
+        {
+          "beat": 322.5,
+          "numerator": 6,
+          "denominator": 8
+        },
+        {
+          "beat": 328.5,
+          "numerator": 1,
+          "denominator": 8
+        },
+        {
+          "beat": 329,
+          "numerator": 6,
+          "denominator": 8
+        }
+      ],
+      "keySignature": {
+        "tonic": "D",
+        "mode": "minor",
+        "sharps": -1,
+        "labelZh": "d 小调 (1♭)",
+        "labelEn": "D Minor (1♭)"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 332,
+      "noteCount": 428,
+      "description": "金属乐队 Metallica 1992 年殿堂级摇滚抒情史诗，大卫·加勒特（David Garrett）《Virtuoso》与《Encore》最催泪的弦乐摇滚代表作，以 6/8 拍如歌连弓诠释深情主旋律与炽烈间奏。",
+      "techniqueFocus": [
+        "6/8 拍摇滚抒情慢板的摇曳呼吸与宽广连弓歌唱线条",
+        "d 小调中低音区低吟倾诉与副歌高把位爆发之间的音色反差",
+        "附点切分与三连音装饰在慢速长弓中的柔顺揉弦衔接"
+      ],
+      "accentColor": "#6366f1",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-nothing-else-matters.json",
+      "maxPolyphony": 2,
+      "chordCount": 2,
+      "sourceRepo": "bitmidi.com",
+      "popularityScore": 96,
+      "names": {
+        "officialZh": "无事关紧要",
+        "officialEn": "Nothing Else Matters",
+        "original": "Nothing Else Matters",
+        "originalLang": "English"
+      },
+      "year": "1992",
+      "eraOrStyle": "摇滚抒情弦乐跨界 · Symphonic Rock Ballad",
+      "detailedIntro": "《Nothing Else Matters》发行于 Metallica 1991 年同名黑专辑（1992 年单曲发行），以 6/8 拍荡气回肠的深情旋律打破重金属与古典管弦的界限。大卫·加勒特（David Garrett）在《Virtuoso》与《Encore》时期便将此曲奉为摇滚跨界小提琴的核心曲目，用人声般真挚泣诉的运弓赋予硬摇滚以室内乐般的细腻灵魂。本谱取自公开弦乐改编主旋律声部（428 音，d 小调 6/8 拍），从克制温柔的主歌倾诉一路推向感人至深的器乐高潮，极考验小提琴的抒情张力与长弓控制。",
+      "practiceTips": [
+        "以每小节两大拍（附点四分音符）来感受 6/8 拍摇曳律动，避免把六个八分音符逐拍拉得生硬刻板。",
+        "主歌低回乐句宜靠近指板侧（sul tasto）以柔和慢弓诉说，进入副歌与间奏高潮时果断将触弦点移向琴码并加宽揉弦幅度。",
+        "遇到人声风格的三连音装饰与跨越小节线的延留长音时，保持弓速均匀延展，在句尾自然渐弱收束情绪。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-november-rain",
+      "slug": "guns-n-roses-november-rain-violin",
+      "instrument": "violin",
+      "titleZh": "十一月的雨（November Rain）",
+      "titleEn": "November Rain",
+      "composer": "枪炮与玫瑰 Guns N' Roses",
+      "category": "pop",
+      "difficulty": 7,
+      "difficultyLabel": "7 级",
+      "bpm": 74,
+      "tempoMarking": "Andante maestoso",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "C",
+        "mode": "major",
+        "sharps": 0,
+        "labelZh": "C 大调",
+        "labelEn": "C Major"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 680,
+      "noteCount": 1423,
+      "description": "枪炮与玫瑰 1991 年近九分钟交响摇滚巅峰史诗，大卫·加勒特（David Garrett）《Rock Symphonies》最具戏剧张力的代表改编之一，融合震音弦乐、深情主旋律与炽烈独奏华彩（1,422 音、244 处和弦）。",
+      "techniqueFocus": [
+        "宏大交响摇滚织体中 244 处双音至四音和弦的宽厚弧形滚弓",
+        "抒情长线条歌唱段与高把位炽烈摇滚独奏乐句间的无缝切换",
+        "九分钟完整史诗结构里的动态布局与长弓耐力管理"
+      ],
+      "accentColor": "#ec4899",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-november-rain.json",
+      "maxPolyphony": 4,
+      "chordCount": 244,
+      "sourceRepo": "bitmidi.com",
+      "popularityScore": 95,
+      "names": {
+        "officialZh": "十一月的雨",
+        "officialEn": "November Rain",
+        "original": "November Rain",
+        "originalLang": "English"
+      },
+      "year": "1991",
+      "eraOrStyle": "史诗交响摇滚抒情曲 · Epic Symphonic Rock Ballad",
+      "detailedIntro": "《十一月的雨》（November Rain）收录于枪炮与玫瑰乐队（Guns N' Roses）1991 年经典专辑《Use Your Illusion I》，以堪比浪漫派交响诗的宏阔结构、层层铺陈的管弦弦乐与荡气回肠的器乐独奏载入摇滚史册。大卫·加勒特（David Garrett）在 2010 年专辑《Rock Symphonies》中以小提琴完整接棒人声与电吉他独奏，将这首摇滚史诗化为惊艳四座的交响炫技巨作。本谱完整合并原版震音弦乐、主旋律与独奏华彩声部（共 1,422 音、244 处多音和弦，最高四声部），零冗长空白间断，一气呵成呈现从温柔雨幕到风暴尾声的全景情绪起伏。",
+      "practiceTips": [
+        "遇到 244 处二至四音弦乐和弦时，采用由低弦向高弦流畅过渡的弧形滚弓（切勿生硬压死琴弦），让上方主旋律始终清晰浮现。",
+        "主歌抒情段落保持 74 BPM 沉着平稳的呼吸感，进入招牌高把位器乐独奏段时立刻增强弓速与手腕揉弦密度，拉出撕裂云层般的穿透力。",
+        "全曲篇幅超过九分钟，建议按“抒情引子—第一次独奏—交响高潮—风暴尾声”四段分层设计弓压和音色，避免过早耗尽左手指力。"
+      ]
+    },
+    {
+      "id": "vmp-garrett-who-wants-to-live-forever",
+      "slug": "queen-who-wants-to-live-forever-violin",
+      "instrument": "violin",
+      "titleZh": "谁愿永生（Who Wants to Live Forever）",
+      "titleEn": "Who Wants to Live Forever",
+      "composer": "皇后乐队 Queen",
+      "category": "pop",
+      "difficulty": 5,
+      "difficultyLabel": "5 级",
+      "bpm": 72,
+      "tempoMarking": "Adagio maestoso",
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "keySignature": {
+        "tonic": "A",
+        "mode": "minor",
+        "sharps": 0,
+        "labelZh": "a 小调",
+        "labelEn": "A Minor"
+      },
+      "pickupBeats": 0,
+      "totalBeats": 254.875,
+      "noteCount": 261,
+      "description": "皇后乐队 Queen 1986 年电影《高地人》悲壮交响摇滚名曲，大卫·加勒特（David Garrett）《Encore》专辑催泪跨界代表作，在 a 小调庄严慢板中融入 37 处宽阔和弦与高把位泣诉长音。",
+      "techniqueFocus": [
+        "Adagio maestoso（72 BPM）极慢长弓中的无痕换弓与深情揉弦",
+        "a 小调悲壮歌唱主旋律向 E 弦高音区爆发的音色纵深过渡",
+        "37 处厚重双音与多音和弦的圆润滚动共鸣"
+      ],
+      "accentColor": "#8b5cf6",
+      "previewNotes": [],
+      "scoreUrl": "/violin-scores/vmp-garrett-who-wants-to-live-forever.json",
+      "maxPolyphony": 4,
+      "chordCount": 37,
+      "sourceRepo": "bitmidi.com",
+      "popularityScore": 93,
+      "names": {
+        "officialZh": "谁愿永生",
+        "officialEn": "Who Wants to Live Forever",
+        "original": "Who Wants to Live Forever",
+        "originalLang": "English"
+      },
+      "year": "1986",
+      "eraOrStyle": "交响摇滚抒情经典 · Symphonic Rock Anthem",
+      "detailedIntro": "《谁愿永生》（Who Wants to Live Forever）由皇后乐队（Queen）吉他手布莱恩·梅为 1986 年电影《高地人》谱写，并与迈克尔·卡门指挥的国家爱乐乐团联合录制，天生流淌着歌剧与交响诗的崇高悲剧血脉。大卫·加勒特（David Garrett）在 2008 年畅销专辑《Encore》中以此曲向皇后乐队致敬，用泣诉而圣洁的独奏琴声打动无数听众。本谱保留原版 a 小调与 72 BPM 庄严慢板（261 音，含 37 处双音至四音和弦），每一句绵长弧线都如古典咏叹调般直击心灵。",
+      "practiceTips": [
+        "72 BPM 的庄严慢板极度考验全弓分配，长音前半拍刻意控制慢速储弓，待情绪推至句腹高点再顺势释放饱满共鸣。",
+        "上下弓转换瞬间依靠右手手腕与指关节的柔顺缓冲消除断痕，令乐句宛如弗雷迪·默丘里般一气呵成的宏阔歌喉。",
+        "中后段出现 37 处厚重多音和弦时，切忌向下生硬挤压，应以舒展弧线滚过琴弦让悲壮和声自然荡开。"
+      ]
+    }
+  ],
+  "metaEn": {
+    "vmp-garrett-monti-csardas": {
+      "detailedIntroEn": "Composed in 1904 by Italian violinist Vittorio Monti around the traditional Hungarian slow-to-fast dance arc, Csárdás is one of the most electrifying showpieces in the violin literature and a signature concert encore for David Garrett on Virtuoso (2007) and arena tours worldwide. Captured from an authentic solo violin part spanning 1,017 notes and 18 double- and triple-stop chords from G3 to D7, the score moves from brooding D-minor gypsy lament through blazing sixteenth-note spiccato fireworks to a radiant lyrical interlude and breathless finale.",
+      "practiceTipsEn": [
+        "Draw deep, concentrated weight into the G and D strings during the opening Lassú with generous vibrato and expressive rubato before launching the dance.",
+        "In the Allegro vivo sixteenth-note runs, keep strokes compact right at the bow balance point so natural stick rebound drives crisp spiccato without right-arm tension.",
+        "Relax left-thumb grip ahead of high-position shifts and harmonic passages so upper-register intonation stays glassy and poised before the final sprint."
+      ]
+    },
+    "vmp-garrett-flight-of-the-bumblebee": {
+      "detailedIntroEn": "Originally an orchestral interlude from Nikolai Rimsky-Korsakov’s 1900 opera The Tale of Tsar Saltan, Flight of the Bumblebee became an iconic violin showpiece—and famously earned David Garrett the 2008 Guinness World Record at 66.56 seconds alongside his Virtuoso album recording. Preserved from a dedicated solo violin track of 846 relentless chromatic sixteenth notes spanning A♭3 to F6, it tests razor-sharp left-hand semitone articulation and effortless right-wrist sautillé agility at concert speed.",
+      "practiceTipsEn": [
+        "Drill chromatic four-note cells at 60% tempo using dotted and reverse-dotted rhythmic groupings so every tight semitone lands crisply without smearing.",
+        "Keep bow travel within a tiny 3–5 cm pocket near the middle balance point, letting relaxed wrist and forearm momentum spark a clean sautillé.",
+        "Sculpt clear swells and sudden piano drops across ascending and descending waves so the relentless stream breathes with vivid swirling motion."
+      ]
+    },
+    "vmp-garrett-danse-macabre": {
+      "detailedIntroEn": "Written in 1874 by Camille Saint-Saëns as a theatrical tone poem where Death tunes up a solo fiddle at midnight, Danse Macabre, Op. 40 channels a dark, rock-inflected drama frequently championed in concert by David Garrett. Preserved from a dedicated solo violin track across 527 notes and 54 incisive double stops—opening directly on its famous A–E♭ tritone—this 3/4 macabre waltz sweeps from eerie chromatic slyness to a whirling orchestral frenzy.",
+      "practiceTipsEn": [
+        "Place the bow slightly closer to the bridge on the opening A4–E♭5 tritone double stops so the stark dissonant interval bites with theatrical edge.",
+        "Anchor the 3/4 waltz pulse with crisp downbeat weight and buoyant lift on beats two and three to preserve relentless dance momentum.",
+        "Prepare both left-hand fingers together ahead of the 54 double-stop attacks so lower and upper strings ignite evenly without breaking the waltz stride."
+      ]
+    },
+    "vmp-garrett-mountain-king": {
+      "detailedIntroEn": "Composed in 1875 for Henrik Ibsen’s play Peer Gynt, Edvard Grieg’s In the Hall of the Mountain King builds an unforgettable theatrical crescendo out of a single stealthy minor-key motif—later turned into an arena-shaking crossover anthem by David Garrett on Rock Symphonies (2010). Drawn from an explicit solo violin track of 160 notes in D minor spanning pizzicato stealth to fiery marcato drive, it offers an ideal study in crisp staccato articulation and long-range dynamic architecture.",
+      "practiceTipsEn": [
+        "Start genuinely hushed with short, whisper-light strokes so each subsequent repeat of the motif has ample headroom to grow in intensity.",
+        "Snap a playful accent on phrase-ending quarter and half notes while keeping running eighth notes crisp and buoyant near the balance point.",
+        "Gradually widen bow length and edge the contact point nearer the bridge on every repetition to deliver an explosive fortissimo climax."
+      ]
+    },
+    "vmp-garrett-bitter-sweet-symphony": {
+      "detailedIntroEn": "Anchored by one of modern music’s most unmistakable violin hooks—built on the Andrew Loog Oldham Orchestra’s sweeping string riff—The Verve’s 1997 Britpop anthem Bitter Sweet Symphony became a centerpiece of David Garrett’s Explosive (2015) and Rock Revolution (2017) crossover albums. Combining the lead string ensemble and tremolo string counter-voice across 437 notes and 51 rich double stops in E major at its original 85 BPM stride, the score captures both soaring upper-register brilliance and symphonic grandeur.",
+      "practiceTipsEn": [
+        "Check high-position E-major sharps (G♯, C♯, F♯, D♯) carefully against sympathetic open E and A overtones so the recurring hook gleams effortlessly.",
+        "Contrast crisp articulated attacks on the signature high-register leaps with broad, seamless legato bows across sustained bar-line ties.",
+        "Balance bow weight evenly across both strings on the 51 double-stop harmonies to project the spacious warmth of a full string section."
+      ]
+    },
+    "vmp-garrett-kashmir": {
+      "detailedIntroEn": "From Led Zeppelin’s 1975 double album Physical Graffiti, Kashmir already wove hypnotic modal orchestral strings into its colossal desert-march groove, making it a natural centerpiece for David Garrett’s landmark crossover album Rock Symphonies (2010). Combining the original string ensemble, dedicated violin line, and soaring lead across 697 notes and 31 double stops at 80 BPM, the score delivers heavy marcato authority alongside sinuous eastern chromatic flourishes.",
+      "practiceTipsEn": [
+        "Channel steady natural arm weight into the lower half of the bow near the bridge so rhythmic figures carry monumental rock-symphonic grit.",
+        "Highlight the signature chromatic string climbs and descents with tight left-hand semitone inflection and intense, focused vibrato.",
+        "Pace right-shoulder stamina across the expansive epic arc, releasing tension during sparser interludes so late double-stop climaxes blaze cleanly."
+      ]
+    },
+    "vmp-garrett-mission-impossible": {
+      "detailedIntroEn": "Crafted by Lalo Schifrin in 1966 around an iconic, razor-sharp 5/4 pulse, the Theme from Mission: Impossible became a high-voltage showcase for David Garrett on Encore (2008) and arena tours around the world. Preserved in authentic G minor and 5/4 meter at 176 BPM across 138 taut notes, it pairs the unmistakable descending chromatic suspense call (B♭5–G5–D5 / C♯5 / C5) with punchy asymmetrical accents.",
+      "practiceTipsEn": [
+        "Internalize the 5/4 meter as ten crisp eighth-note subdivisions grouped 3+3+2+2 so asymmetrical accents lock in effortlessly at 176 BPM.",
+        "Snap the two quick pick-up notes of each descending motif cleanly and sustain the long target pitch with tense, narrow vibrato for cinematic suspense.",
+        "Stay near the lower-middle zone of the bow during driving syncopated phrases so every accent speaks with crisp, percussive bite."
+      ]
+    },
+    "vmp-garrett-nothing-else-matters": {
+      "detailedIntroEn": "Released from Metallica’s landmark 1991 album, the 6/8 rock ballad Nothing Else Matters quickly transcended heavy metal to become one of David Garrett’s most beloved crossover showcases on Virtuoso (2007) and Encore (2008). Sourced from an authentic bowed-string arrangement lead spanning 428 notes in D minor at an unhurried 60 BPM, it weaves vocal-like cantabile phrasing with intense climactic swells across A3 to A5.",
+      "practiceTipsEn": [
+        "Feel the 6/8 meter in two spacious compound pulses per bar so the ballad sways naturally rather than chopping into six rigid eighth notes.",
+        "Draw a hushed, veiled tone closer to the fingerboard during introspective verses, then shift toward the bridge with generous bow speed as choruses soar.",
+        "Sustain tied bar-line notes with continuous, warm vibrato so lyrical triplet turns dissolve smoothly into each phrase resolution."
+      ]
+    },
+    "vmp-garrett-november-rain": {
+      "detailedIntroEn": "A towering nine-minute symphonic rock epic from Guns N’ Roses’ 1991 Use Your Illusion I, November Rain inspired one of David Garrett’s most dramatic arrangements on Rock Symphonies (2010), where solo violin takes command of both the sweeping vocal cantilena and the soaring solos. Combining the orchestral tremolo strings, lead melody, and solo voices across 1,422 notes and 244 double-, triple-, and quadruple-stop chords in C major at 74 BPM, this continuous score unfolds seamlessly from tender balladry to its tempestuous coda.",
+      "practiceTipsEn": [
+        "Roll the 244 multi-stop string chords cleanly from lower to upper strings with resonant bow speed so the top melodic voice rings freely above the harmony.",
+        "Hold an unhurried 74 BPM stride through lyrical verses, then shift closer to the bridge with vibrant vibrato when the soaring high-position solos enter.",
+        "Map out four distinct dynamic chapters across the nine-minute arch—opening ballad, first solo, orchestral peak, and stormy coda—to sustain left-hand endurance."
+      ]
+    },
+    "vmp-garrett-who-wants-to-live-forever": {
+      "detailedIntroEn": "Penned by Brian May for Queen’s 1986 album A Kind of Magic and originally recorded with the National Philharmonic Orchestra, Who Wants to Live Forever carries innate operatic grandeur—a natural highlight of David Garrett’s 2008 crossover album Encore. Preserved in solemn A minor at 72 BPM across 261 expressive notes and 37 multi-stop chords, its sweeping melodic arches invite noble full-bow legato and incandescent upper-register climaxes.",
+      "practiceTipsEn": [
+        "Conserve bow length carefully at the outset of slow 72 BPM long tones so each phrase can bloom naturally toward its expressive peak.",
+        "Cushion frog and tip bow changes with supple right-hand finger flexibility to emulate the unbroken vocal sweep of an operatic aria.",
+        "Roll the 37 rich multi-stop chords smoothly across the bridge with sustained core resonance rather than sharp downward crunch."
+      ]
+    }
+  },
+  "sourceRows": [
+    "| [`thewildwestmidis/midis`](https://github.com/thewildwestmidis/midis) | 1 | `.mid` | 开源 MIDI 公开曲库（独立 `Violin` 轨） | `classical`：蒙蒂《查尔达什舞曲》（Csárdás，1,017 音符 / 18 处双音及三音和弦，大卫·加勒特代表返场曲） |",
+    "| [`bitmidi.com`](https://bitmidi.com) | 5 | `.mid` | 公开 MIDI 归档库（独立弦乐与主旋律轨） | `modern`、`pop`：The Verve《苦甜交响曲》（51 处双音）、齐柏林飞艇《克什米尔》（31 处双音）、Metallica《Nothing Else Matters》、枪炮与玫瑰《November Rain》（1,422 音 / 244 处多音和弦）、Queen《Who Wants to Live Forever》（37 处和弦），均为大卫·加勒特跨界巡演代表曲目 |",
+    "| [`Lynri-Watts/midi-model-fork`](https://github.com/Lynri-Watts/midi-model-fork)（大卫·加勒特专题增补） | +4 | `.mid` | 开源学术研究数据集（GM 40/44/45 独奏小提琴轨） | `classical`、`ost`：里姆斯基-科萨科夫《野蜂飞舞》（846 音）、圣桑《骷髅之舞》Op. 40（54 处双音）、格里格《山魔王的宫殿》、拉罗·希夫林《碟中谍主题曲》（5/4 拍） |"
+  ]
+}
