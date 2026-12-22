@@ -19,8 +19,7 @@ import {
   type DrumKitHandles,
 } from './DrumGeometry3D';
 import { DrumSticks3D } from './DrumSticks3D';
-import { DrumHands3D } from './DrumHands3D';
-import { DrumFeet3D } from './DrumFeet3D';
+import { DrumDrummer3D } from './DrumDrummer3D';
 
 const USER_ZOOM_MIN = 0.42;
 const USER_ZOOM_MAX = 2.4;
@@ -90,27 +89,27 @@ function getCameraPresetFraming(preset: DrumCameraPreset): {
   switch (preset) {
     case 'first-person':
       return {
-        pos: new THREE.Vector3(0.0, 1.44, 0.80),
-        lookAt: new THREE.Vector3(0.0, 0.64, -0.14),
-        fov: 55,
+        pos: new THREE.Vector3(0.0, 1.50, 0.58),
+        lookAt: new THREE.Vector3(0.0, 0.68, -0.14),
+        fov: 58,
       };
     case 'overhead':
       return {
-        pos: new THREE.Vector3(0.0, 2.98, 0.28),
-        lookAt: new THREE.Vector3(0.0, 0.44, -0.02),
-        fov: 46,
+        pos: new THREE.Vector3(0.0, 3.22, 0.42),
+        lookAt: new THREE.Vector3(0.0, 0.54, 0.08),
+        fov: 48,
       };
     case 'pedals':
       return {
-        pos: new THREE.Vector3(0.18, 0.34, 0.48),
-        lookAt: new THREE.Vector3(-0.20, 0.11, 0.08),
+        pos: new THREE.Vector3(0.20, 0.38, 0.46),
+        lookAt: new THREE.Vector3(-0.20, 0.12, 0.08),
         fov: 56,
       };
     case 'third-person':
     default:
       return {
-        pos: new THREE.Vector3(1.92, 1.76, 1.56),
-        lookAt: new THREE.Vector3(-0.02, 0.46, 0.0),
+        pos: new THREE.Vector3(2.22, 1.92, 1.48),
+        lookAt: new THREE.Vector3(-0.04, 0.72, 0.08),
         fov: 44,
       };
   }
@@ -130,8 +129,7 @@ export class DrumSceneManager {
 
   private readonly kit: DrumKitHandles;
   private readonly sticks: DrumSticks3D;
-  private readonly hands: DrumHands3D;
-  private readonly feet: DrumFeet3D;
+  private readonly drummer: DrumDrummer3D;
 
   private readonly stageMesh: THREE.Mesh;
   private readonly stageGeo: THREE.CircleGeometry;
@@ -309,9 +307,11 @@ export class DrumSceneManager {
     const maxAnisotropy = Math.min(16, Math.max(1, this.renderer.capabilities.getMaxAnisotropy() || 4));
     this.kit = buildDrumKitMesh(this.currentTheme, maxAnisotropy);
     this.sticks = new DrumSticks3D();
-    this.hands = new DrumHands3D(() => this.requestRender());
-    this.feet = new DrumFeet3D();
-    this.scene.add(this.kit.root, this.sticks.group, this.hands.group, this.feet.group);
+    this.drummer = new DrumDrummer3D(() => {
+      this.drummer.setCameraPreset(this.latestSettings.cameraPreset);
+      this.requestRender();
+    });
+    this.scene.add(this.kit.root, this.sticks.group, this.drummer.group);
 
     this.cymbalWobbles = {
       hihat: {
@@ -527,12 +527,12 @@ export class DrumSceneManager {
     }
 
     this.kit.setTheme(theme);
-    this.hands.setTheme(theme);
-    this.feet.setTheme(theme);
+    this.drummer.setTheme(theme);
     this.requestRender();
   }
 
   private applyCameraPreset(preset: DrumCameraPreset, instant = false): void {
+    this.drummer.setCameraPreset(preset);
     const f = getCameraPresetFraming(preset);
     this.baseCamPos.copy(f.pos);
     this.baseLookAt.copy(f.lookAt);
@@ -593,9 +593,9 @@ export class DrumSceneManager {
     this.rippleStates[piece] = { ageSec: 0, durationSec: 0.34, intensity: vel };
 
     if (piece === 'kick' || limb === 'RF') {
-      this.feet.triggerManualKick();
+      this.drummer.triggerManualKick();
     } else if (piece === 'hihat-pedal' || limb === 'LF') {
-      this.feet.triggerManualHiHatPedal();
+      this.drummer.triggerManualHiHatPedal();
     } else {
       const hand: 'LH' | 'RH' =
         limb === 'LH' || limb === 'RH'
@@ -660,7 +660,7 @@ export class DrumSceneManager {
       this.lastPlansRef = plans;
       this.latestPlans = plans;
       this.sticks.setPlans(plans);
-      this.feet.setPlans(plans);
+      this.drummer.setPlans(plans);
       this.triggeredBeatIndex.clear();
     }
 
@@ -795,15 +795,18 @@ export class DrumSceneManager {
       isPlaying,
       this.latestSettings.showSticks,
     );
-    const handsAnim = this.hands.update(dt, this.sticks.state, this.latestSettings.showHands);
-    const feetAnim = this.feet.update(
+    const drummerVisible = this.latestSettings.showHands || this.latestSettings.showFeet;
+    const drummerAnim = this.drummer.update(
       dt,
       currentBeat,
       bpm,
       isPlaying,
-      this.latestSettings.showFeet,
+      drummerVisible,
       this.kit,
+      this.sticks.state,
     );
+    const handsAnim = drummerAnim;
+    const feetAnim = false;
 
     // Step 3D descending note highway guides
     this.updateNoteHighway(currentBeat, isPlaying);
@@ -1082,7 +1085,13 @@ export class DrumSceneManager {
 
   public getAuditSnapshot(): DrumKinematicsAuditSnapshot {
     const snap = this.snapshotRef?.current ?? this.latestSnapshot;
-    const binding = this.hands.getBindingSnapshot(this.sticks.state);
+    const loaded = this.drummer.isLoaded();
+    const binding = {
+      leftErrorM: this.drummer.leftHandWorld.distanceTo(this.sticks.state.left.fulcrumPos),
+      rightErrorM: this.drummer.rightHandWorld.distanceTo(this.sticks.state.right.fulcrumPos),
+      leftLoaded: loaded,
+      rightLoaded: loaded,
+    };
 
     const lt = getStrikeTarget(this.sticks.state.left.piece, 'center');
     const rt = getStrikeTarget(this.sticks.state.right.piece, 'center');
@@ -1109,13 +1118,13 @@ export class DrumSceneManager {
       },
       hands: binding,
       feet: {
-        kickDepress01: this.feet.state.kickDepress01,
-        hihatOpenness01: this.feet.state.hihatOpenness01,
-        rightFootContactErrorM: this.feet.state.rightFootWorld.distanceTo(
-          this.feet.state.kickPedalSurfaceWorld,
+        kickDepress01: this.drummer.state.kickDepress01,
+        hihatOpenness01: this.drummer.state.hihatOpenness01,
+        rightFootContactErrorM: this.drummer.state.rightFootWorld.distanceTo(
+          this.drummer.state.kickPedalSurfaceWorld,
         ),
-        leftFootContactErrorM: this.feet.state.leftFootWorld.distanceTo(
-          this.feet.state.hihatPedalSurfaceWorld,
+        leftFootContactErrorM: this.drummer.state.leftFootWorld.distanceTo(
+          this.drummer.state.hihatPedalSurfaceWorld,
         ),
       },
       maxCymbalWobbleAmp: maxWobble,
@@ -1146,8 +1155,7 @@ export class DrumSceneManager {
 
     this.kit.dispose();
     this.sticks.dispose();
-    this.hands.dispose();
-    this.feet.dispose();
+    this.drummer.dispose();
     this.highwayGeo.dispose();
     for (const h of this.highwayPool) h.mat.dispose();
     this.stageGeo.dispose();

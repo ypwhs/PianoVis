@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 
 export const DRUM_LEFT_HAND_MODEL_URL = '/models/hands/left.glb';
 export const DRUM_RIGHT_HAND_MODEL_URL = '/models/hands/right.glb';
+export const DRUM_DRUMMER_MODEL_URL = '/models/drums/drummer.glb';
 export const DRUM_HAND_MODEL_URLS = [
   DRUM_LEFT_HAND_MODEL_URL,
   DRUM_RIGHT_HAND_MODEL_URL,
@@ -39,6 +40,8 @@ let leftHandTemplate: THREE.Group | null = null;
 let leftHandTemplatePromise: Promise<THREE.Group> | null = null;
 let rightHandTemplate: THREE.Group | null = null;
 let rightHandTemplatePromise: Promise<THREE.Group> | null = null;
+let drummerTemplate: THREE.Group | null = null;
+let drummerTemplatePromise: Promise<THREE.Group> | null = null;
 let inFlightPreloadModelsPromise: Promise<void> | null = null;
 let swInvalidationListenerInstalled = false;
 
@@ -399,12 +402,43 @@ export function getCachedDrumHandTemplate(
   return promise;
 }
 
+/**
+ * Fetches `/models/drums/drummer.glb` from `pianovis-models-v1` CacheStorage
+ * (validating against HTML payloads) and parses it once into a singleton template.
+ */
+export function getCachedDrummerTemplate(
+  options?: LoadDrumModelOptions,
+): Promise<THREE.Group> {
+  if (drummerTemplate) {
+    return Promise.resolve(drummerTemplate);
+  }
+  if (drummerTemplatePromise) {
+    return drummerTemplatePromise;
+  }
+
+  const promise = Promise.all([
+    loadSkeletonCloneFn(),
+    loadModelTemplateOnce(DRUM_DRUMMER_MODEL_URL, options),
+  ])
+    .then(([, tpl]) => {
+      drummerTemplate = tpl;
+      return tpl;
+    })
+    .catch((err) => {
+      if (drummerTemplatePromise === promise) drummerTemplatePromise = null;
+      throw err;
+    });
+
+  drummerTemplatePromise = promise;
+  return promise;
+}
+
 export function areDrumModelsCached(): boolean {
-  return Boolean(leftHandTemplate && rightHandTemplate);
+  return Boolean(drummerTemplate);
 }
 
 /**
- * Deduplicated, silent background preloader for left/right hand GLB models.
+ * Deduplicated, silent background preloader for the full seated drummer GLB model.
  */
 export function preloadDrumModels(options?: PreloadDrumModelsOptions): Promise<void> {
   const saveData = options?.saveData ?? isSaveDataConnection();
@@ -415,10 +449,7 @@ export function preloadDrumModels(options?: PreloadDrumModelsOptions): Promise<v
     return inFlightPreloadModelsPromise;
   }
 
-  const task: Promise<void> = Promise.all([
-    getCachedDrumHandTemplate('left', options),
-    getCachedDrumHandTemplate('right', options),
-  ])
+  const task: Promise<void> = getCachedDrummerTemplate(options)
     .then(
       () => undefined,
       () => {

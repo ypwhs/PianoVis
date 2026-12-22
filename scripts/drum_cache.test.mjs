@@ -251,9 +251,10 @@ test('public/sw.js matches drum audio, score, hand model, and preview paths clea
   assert.equal(sw.DRUM_PREVIEW_PATH, '/previews/drum-previews.v1.bin');
   assert.equal(sw.DRUM_PREVIEW_META_URL, '/__pianovis_drum_preview_meta__');
 
-  // Shared hand models cover drums
+  // Shared hand models & full drummer model cover drums
   assert.equal(sw.isModelAssetPath('/models/hands/left.glb'), true);
   assert.equal(sw.isModelAssetPath('/models/hands/right.glb'), true);
+  assert.equal(sw.isModelAssetPath('/models/drums/drummer.glb'), true);
 
   // Audio
   for (const url of mod.DRUM_AUDIO_URLS) {

@@ -60,7 +60,7 @@ function isHashedStaticAsset(pathname) {
 }
 
 function isModelAssetPath(pathname) {
-  return /^\/models\/(?:violin|guitar|hands)\/[^/]+\.glb$/.test(pathname);
+  return /^\/models\/(?:violin|guitar|drums|hands)\/[^/]+\.glb$/.test(pathname);
 }
 
 function isScoreJsonPath(pathname) {

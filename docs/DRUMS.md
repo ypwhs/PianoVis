@@ -17,11 +17,11 @@ PianoVis 架子鼓专区（`/drums`）与 3D 钢琴、小提琴、吉他共享�
    - 14" 军鼓与三脚镀铬支架、10" 高音悬挂通鼓、12" 中音悬挂通鼓、16" 落地通鼓
    - 14" 上下两片联动踩镲与左脚踏板总成、16" 左吊镲、20" 叮叮镲（含凸起镲帽区分 `ride` / `ride-bell`）、18" 右吊镲，采用程序化同心车纹拉丝青铜 PBR 贴图
    - 鼓凳、防滑编织鼓毯与 4 机位预设（`第三视角` / `鼓手视角` / `俯拍全景` / `双脚踏板`），支持左键/单指 360° 自由旋转、右键/中键/双指平移缩放，点按任意鼓件可直接试打且不与拖拽冲突
-2. **鼓棒、双手握棒与双脚踏板联动**
+2. **完整坐姿 3D 鼓手与鼓棒、双手握棒、双脚踏板联动**
+   - 自托管 MIT 许可人形模型 `/models/drums/drummer.glb`（源自 Three.js 官方 `Xbot.glb`，约 1.72 m 成人比例，炭黑哑光服饰搭配石墨金属关节，深浅双主题均立体清晰）
    - 5A 美国胡桃木 3D 鼓棒（按握持支点驱动预备抬棒、准时落点触皮、回弹与跨鼓防碰撞抛物线弧线）
-   - 复用自托管 `/models/hands/left.glb` 与 `/models/hands/right.glb` 的半透明玻璃边缘光效双手，以对称握棒方式（Matched Grip）紧随鼓棒支点运动
-   - 立体半透明玻璃双脚、脚踝与小腿模型，右脚稳贴底鼓踏板驱动踩槌撞击底鼓皮，左脚贴合踩镲踏板并随 `hihatOpenness` 与踩踏事件实时升降上片踩镲
-   - 暂停或停止时所有镲片摇摆、鼓面涟漪与踏板动作立即阻尼归零并停止闲置重绘
+   - 基于 Mixamo 关节层级的双臂与双腿二段解析逆向运动学（IK）：肩→肘→腕实时追踪左右鼓棒支点，五指自然卷曲紧握鼓棒；髋→膝→踝→脚掌稳踩底鼓踏板（右脚）与踩镲踏板（左脚），实时联动底鼓踩槌与上片踩镲开合
+   - 第一视角自动隐藏头部节点以防遮挡视线；演奏时带克制律动微摆，暂停或停止时所有动作、镲片摇摆与鼓面涟漪立即静止归零并停止闲置重绘
 3. **20 份自托管实录采样与无峰直通总线**
    - 采样源于开源 `studiorack/salamander-drumkit`（CC BY-SA 3.0），经去直流、起音瞬态对齐、峰值归一化与尾部淡出转码为 44.1kHz CBR MP3，完整覆盖全部 13 种标准 GM 打击乐音色
    - 实录采样走无谐振峰直通总线（零二次共振峰滤镜），内置 25 ms 开闭镲止音组（`hihat-closed` / `hihat-pedal` 立即止音 `hihat-open`）、多层力度与轮循微幅音高/音量变化、鼓手视角声像定位及音乐厅卷积混响
@@ -84,11 +84,10 @@ PianoVis 架子鼓专区（`/drums`）与 3D 钢琴、小提琴、吉他共享�
 | `src/utils/drumPhysics.ts` | 打击动力学、抬棒预备、回弹衰减、开闭镲开度、镲片阻尼与踏板运动纯函数 |
 | `src/utils/drumSticking.ts` | GM 音高映射、鼓件元数据与自动左右手棒法/开闭镲状态规划 |
 | `src/audio/drumAudio.ts` | `DrumAudioEngine` 与单例 `drumAudio`，实录直通总线、止音组与合成回退 |
-| `src/utils/drumModelCache.ts` | 复用 `pianovis-models-v1` 的手部 GLB 单例模板解析与 64 首鼓谱内存 LRU |
+| `src/utils/drumModelCache.ts` | 复用 `pianovis-models-v1` 的鼓手 GLB 单例模板解析与 64 首鼓谱内存 LRU |
 | `src/scene/drums/DrumGeometry3D.ts` | 9 件套声学架子鼓 PBR 几何、车纹青铜贴图、鼓凳/鼓毯与踏板联动节点 |
 | `src/scene/drums/DrumSticks3D.ts` | 5A 胡桃木鼓棒建模、抛物线跨鼓轨迹与世界支点求解 |
-| `src/scene/drums/DrumHands3D.ts` | 对称握棒（Matched Grip）半透明玻璃双手驱动 |
-| `src/scene/drums/DrumFeet3D.ts` | 半透明玻璃双脚/脚踝/小腿驱动与底鼓/踩镲踏板联动 |
+| `src/scene/drums/DrumDrummer3D.ts` | 完整坐姿 3D 鼓手驱动、双臂双腿二段解析 IK、卷指握棒与踏板脚掌贴合 |
 | `src/scene/drums/DrumSceneManager.ts` | 4K 高清按需渲染舞台、双主题灯光、4 机位预设、点按试打与暂停静止控制 |
 | `src/components/DrumStage3D.tsx` | React 舞台挂载封装与外部控制句柄 |
 | `src/components/DrumSheetMusicView.tsx` | 标准 PAS 五线架子鼓谱（双声部独立连梁、图例、虚拟化与点击跳转） |
@@ -114,5 +113,6 @@ node --test scripts/drum_sticking.test.mjs scripts/drum_audio.test.mjs scripts/d
 ```
 
 - 音频采样来源与处理参数：`public/audio/drums/ATTRIBUTION.md`
+- 3D 鼓手人形模型来源与许可：`public/models/drums/ATTRIBUTION.md`
 - 曲库来源与编配说明：[架子鼓曲库来源与编配说明](DRUMS_SCORE_SOURCES.md)
 - 多乐器共用架构与分包体积表：[多乐器复用与架构规范](MULTI_INSTRUMENT_ARCHITECTURE.md)

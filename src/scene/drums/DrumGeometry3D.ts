@@ -83,9 +83,9 @@ export const HIHAT_PEDAL_LENGTH = 0.24;
 export const HIHAT_PEDAL_OPEN_ANGLE = 0.30; // pedal up when hi-hat is open
 export const HIHAT_PEDAL_CLOSED_ANGLE = 0.085; // pedal down when hi-hat is closed
 
-// Drum throne seat
+// Drum throne seat (positioned slightly back for comfortable adult drummer knee clearance)
 export const THRONE_POS_X = 0.0;
-export const THRONE_POS_Z = 0.61;
+export const THRONE_POS_Z = 0.67;
 export const THRONE_TOP_Y = 0.52;
 export const THRONE_RADIUS = 0.175;
 
