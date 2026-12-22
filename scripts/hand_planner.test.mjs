@@ -475,3 +475,395 @@ test('reassigning a sustained voice never interrupts the key with hands shown or
     }
   }
 });
+
+test('assignRolledVoices rescues split accompaniment dyads and 8th-note arpeggios under a held melody', () => {
+  // Sub-rule 2a: simultaneous split C4(L) + E4(R) under held louder A4(R)
+  const splitDyad = [
+    { id: 'mel', midi: 69, startBeat: 0, durationBeats: 3, hand: 'right', velocity: 0.78 },
+    { id: 'l1', midi: 60, startBeat: 1, durationBeats: 0.4, hand: 'left', velocity: 0.63 },
+    { id: 'r1', midi: 64, startBeat: 1, durationBeats: 0.4, hand: 'right', velocity: 0.63 },
+    { id: 'l2', midi: 60, startBeat: 1.5, durationBeats: 0.4, hand: 'left', velocity: 0.63 },
+    { id: 'r2', midi: 64, startBeat: 1.5, durationBeats: 0.4, hand: 'right', velocity: 0.63 },
+  ];
+  const fixedDyad = hands.assignRolledVoices(splitDyad);
+  assert.deepEqual(fixedDyad.map(n => n.hand), ['right', 'left', 'left', 'left', 'left']);
+  assert.deepEqual(hands.assignRolledVoices(fixedDyad), fixedDyad);
+
+  // Sub-rule 2b: continuous quiet ascending arpeggio F3-C4-F4-G4 under held louder A4(R)
+  const splitArp = [
+    { id: 'l0', midi: 53, startBeat: 0, durationBeats: 0.38, hand: 'left', velocity: 0.69 },
+    { id: 'mel', midi: 69, startBeat: 0, durationBeats: 1.98, hand: 'right', velocity: 0.83 },
+    { id: 'l1', midi: 60, startBeat: 0.5, durationBeats: 0.38, hand: 'left', velocity: 0.69 },
+    { id: 'r1', midi: 65, startBeat: 1.0, durationBeats: 0.38, hand: 'right', velocity: 0.63 },
+    { id: 'r2', midi: 67, startBeat: 1.5, durationBeats: 0.38, hand: 'right', velocity: 0.63 },
+    { id: 'r3', midi: 69, startBeat: 2.0, durationBeats: 1.0, hand: 'right', velocity: 0.66 },
+  ];
+  const fixedArp = hands.assignRolledVoices(splitArp);
+  assert.deepEqual(fixedArp.map(n => n.hand), ['left', 'right', 'left', 'left', 'left', 'right']);
+  assert.deepEqual(hands.assignRolledVoices(fixedArp), fixedArp);
+
+  // Sub-rule 2b: descending thirds chain E4+G4 -> D4+F#4 -> C4+E4 under held louder A4(R)
+  const splitThirds = [
+    { id: 'mel', midi: 69, startBeat: 0.5, durationBeats: 3.38, hand: 'right', velocity: 0.83 },
+    { id: 'l0', midi: 60, startBeat: 2.0, durationBeats: 0.38, hand: 'left', velocity: 0.66 },
+    { id: 'e4', midi: 64, startBeat: 2.5, durationBeats: 0.38, hand: 'right', velocity: 0.66 },
+    { id: 'g4', midi: 67, startBeat: 2.5, durationBeats: 0.38, hand: 'right', velocity: 0.66 },
+    { id: 'd4', midi: 62, startBeat: 3.0, durationBeats: 0.38, hand: 'right', velocity: 0.63 },
+    { id: 'fs4', midi: 66, startBeat: 3.0, durationBeats: 0.38, hand: 'right', velocity: 0.63 },
+    { id: 'c4', midi: 60, startBeat: 3.5, durationBeats: 0.38, hand: 'left', velocity: 0.63 },
+    { id: 'e4b', midi: 64, startBeat: 3.5, durationBeats: 0.38, hand: 'right', velocity: 0.63 },
+  ];
+  const fixedThirds = hands.assignRolledVoices(splitThirds);
+  assert.deepEqual(fixedThirds.map(n => n.hand), ['right', 'left', 'left', 'left', 'left', 'left', 'left', 'left']);
+
+  // Negative cases: equal velocity or missing held melody stay untouched
+  const equalVel = splitDyad.map(n => ({ ...n, velocity: 0.7 }));
+  assert.deepEqual(hands.assignRolledVoices(equalVel), equalVel);
+  const noHeld = splitArp.filter(n => n.id !== 'mel');
+  assert.deepEqual(hands.assignRolledVoices(noHeld), noHeld);
+
+  // Pass 2a non-crossing: LH cannot steal E4 over a lower rejected C4 in RH
+  const noSkipOver = [
+    { id: 'mel', midi: 72, startBeat: 0, durationBeats: 3, hand: 'right', velocity: 0.85 },
+    { id: 'l1', midi: 55, startBeat: 1, durationBeats: 0.4, hand: 'left', velocity: 0.60 },
+    { id: 'r1', midi: 60, startBeat: 1, durationBeats: 0.4, hand: 'right', velocity: 0.72 },
+    { id: 'r2', midi: 64, startBeat: 1, durationBeats: 0.4, hand: 'right', velocity: 0.60 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(noSkipOver).map(n => n.hand), ['right', 'left', 'right', 'right']);
+});
+
+test('assignRolledVoices Pass 3 rescues split sustained LH open-octave chords without stealing genuine RH chords', () => {
+  // Rolled open-octave G3-D4-G4 under active RH A5-B5-D5 (Let It Go m7)
+  const rolledOct = [
+    { id: 'g3', midi: 55, startBeat: 24.0, durationBeats: 3.88, hand: 'left', velocity: 0.72 },
+    { id: 'a5', midi: 81, startBeat: 24.0, durationBeats: 0.38, hand: 'right', velocity: 0.72 },
+    { id: 'd4', midi: 62, startBeat: 24.12, durationBeats: 3.77, hand: 'left', velocity: 0.72 },
+    { id: 'g4', midi: 67, startBeat: 24.23, durationBeats: 3.65, hand: 'right', velocity: 0.72 },
+    { id: 'b5', midi: 83, startBeat: 24.5, durationBeats: 0.38, hand: 'right', velocity: 0.72 },
+    { id: 'd5', midi: 74, startBeat: 25.0, durationBeats: 0.38, hand: 'right', velocity: 0.72 },
+  ];
+  const fixedRolled = hands.assignRolledVoices(rolledOct);
+  assert.deepEqual(fixedRolled.map(n => n.hand), ['left', 'right', 'left', 'left', 'right', 'right']);
+  assert.deepEqual(hands.assignRolledVoices(fixedRolled), fixedRolled);
+
+  // Simultaneous F3-A3-C4-F4 under active RH E5
+  const simOct = [
+    { id: 'f3', midi: 53, startBeat: 0, durationBeats: 1.5, hand: 'left', velocity: 0.72 },
+    { id: 'a3', midi: 57, startBeat: 0, durationBeats: 1.5, hand: 'left', velocity: 0.72 },
+    { id: 'c4', midi: 60, startBeat: 0, durationBeats: 1.5, hand: 'left', velocity: 0.72 },
+    { id: 'f4', midi: 65, startBeat: 0, durationBeats: 1.5, hand: 'right', velocity: 0.72 },
+    { id: 'e5', midi: 76, startBeat: 0.5, durationBeats: 0.5, hand: 'right', velocity: 0.72 },
+  ];
+  const fixedSim = hands.assignRolledVoices(simOct);
+  assert.deepEqual(fixedSim.map(n => n.hand), ['left', 'left', 'left', 'left', 'right']);
+  assert.deepEqual(hands.assignRolledVoices(fixedSim), fixedSim);
+
+  // Negative case: genuine RH triad C4-E4-G4 under high C5 stays intact
+  const rhTriad = [
+    { id: 'c3', midi: 48, startBeat: 0, durationBeats: 2, hand: 'left', velocity: 0.72 },
+    { id: 'c4', midi: 60, startBeat: 0, durationBeats: 2, hand: 'right', velocity: 0.72 },
+    { id: 'e4', midi: 64, startBeat: 0, durationBeats: 2, hand: 'right', velocity: 0.72 },
+    { id: 'g4', midi: 67, startBeat: 0, durationBeats: 2, hand: 'right', velocity: 0.72 },
+    { id: 'c5', midi: 72, startBeat: 0.5, durationBeats: 0.5, hand: 'right', velocity: 0.72 },
+    { id: 'c6', midi: 84, startBeat: 1.0, durationBeats: 0.5, hand: 'right', velocity: 0.72 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(rhTriad), rhTriad);
+});
+
+test('assignRolledVoices Pass 4 rescues sustained LH arpeggio top under moving higher RH', () => {
+  // Positive case: Jiangnan m4 (A3 -> E4 -> A4 sustained under B4 -> C5 -> E5+G5 -> D5+F#5 -> C5+E5)
+  const jiangnanM4 = [
+    { id: 'a3', midi: 57, startBeat: 12.0, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'a4-mel', midi: 69, startBeat: 12.0, durationBeats: 0.98, hand: 'right', velocity: 0.83 },
+    { id: 'e4', midi: 64, startBeat: 12.5, durationBeats: 0.375, hand: 'right', velocity: 0.69 },
+    { id: 'a4-arp', midi: 69, startBeat: 13.0, durationBeats: 2.875, hand: 'right', velocity: 0.63 },
+    { id: 'b4', midi: 71, startBeat: 13.5, durationBeats: 0.375, hand: 'right', velocity: 0.63 },
+    { id: 'c5', midi: 72, startBeat: 14.0, durationBeats: 0.375, hand: 'right', velocity: 0.66 },
+    { id: 'e5', midi: 76, startBeat: 14.5, durationBeats: 0.375, hand: 'right', velocity: 0.66 },
+    { id: 'g5', midi: 79, startBeat: 14.5, durationBeats: 0.375, hand: 'right', velocity: 0.66 },
+    { id: 'd5', midi: 74, startBeat: 15.0, durationBeats: 0.375, hand: 'right', velocity: 0.63 },
+    { id: 'fs5', midi: 78, startBeat: 15.0, durationBeats: 0.375, hand: 'right', velocity: 0.63 },
+    { id: 'c5-end', midi: 72, startBeat: 15.5, durationBeats: 0.375, hand: 'right', velocity: 0.63 },
+    { id: 'e5-end', midi: 76, startBeat: 15.5, durationBeats: 0.375, hand: 'right', velocity: 0.63 },
+  ];
+  const fixedM4 = hands.assignRolledVoices(jiangnanM4);
+  assert.deepEqual(
+    fixedM4.map(n => n.hand),
+    ['left', 'right', 'left', 'left', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right'],
+  );
+  assert.deepEqual(hands.assignRolledVoices(fixedM4), fixedM4);
+
+  // Negative case 1: simultaneous RH chord tone within 9 semitones keeps note in RH
+  const rhWithSimChord = [
+    { id: 'a3', midi: 57, startBeat: 0.0, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'e4', midi: 64, startBeat: 0.5, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'a4', midi: 69, startBeat: 1.0, durationBeats: 2.0, hand: 'right', velocity: 0.65 },
+    { id: 'c5-sim', midi: 72, startBeat: 1.0, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+    { id: 'e5', midi: 76, startBeat: 1.5, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+    { id: 'g5', midi: 79, startBeat: 2.0, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(rhWithSimChord), rhWithSimChord);
+
+  // Negative case 2: LH attacks again during the sustained note keeps note in RH
+  const lhBusyDuringSustain = [
+    { id: 'a3', midi: 57, startBeat: 0.0, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'e4', midi: 64, startBeat: 0.5, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'a4', midi: 69, startBeat: 1.0, durationBeats: 2.0, hand: 'right', velocity: 0.65 },
+    { id: 'a3-next', midi: 57, startBeat: 1.5, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'e5', midi: 76, startBeat: 1.5, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+    { id: 'g5', midi: 79, startBeat: 2.0, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(lhBusyDuringSustain), lhBusyDuringSustain);
+
+  // Negative case 3: only one upper RH note or max reach < +10 without chord keeps note in RH
+  const onlyOneUpper = [
+    { id: 'a3', midi: 57, startBeat: 0.0, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'e4', midi: 64, startBeat: 0.5, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'a4', midi: 69, startBeat: 1.0, durationBeats: 2.0, hand: 'right', velocity: 0.65 },
+    { id: 'g5', midi: 79, startBeat: 1.5, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(onlyOneUpper), onlyOneUpper);
+
+  const shallowUpper = [
+    { id: 'a3', midi: 57, startBeat: 0.0, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'e4', midi: 64, startBeat: 0.5, durationBeats: 0.375, hand: 'left', velocity: 0.69 },
+    { id: 'a4', midi: 69, startBeat: 1.0, durationBeats: 2.0, hand: 'right', velocity: 0.65 },
+    { id: 'c5', midi: 72, startBeat: 1.5, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+    { id: 'f5', midi: 77, startBeat: 2.0, durationBeats: 0.5, hand: 'right', velocity: 0.65 },
+  ];
+  assert.deepEqual(hands.assignRolledVoices(shallowUpper), shallowUpper);
+});
+
+async function createNodeHandsHarness() {
+  const T3 = await import('three');
+  const noop = () => {};
+  const grad = () => ({ addColorStop: noop });
+  const prevDoc = globalThis.document;
+  globalThis.document = {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => new Proxy({}, {
+        get: (_, k) => k === 'measureText' ? () => ({ width: 10 })
+          : (k === 'createLinearGradient' || k === 'createRadialGradient') ? grad : noop,
+      }),
+    }),
+  };
+  const { buildSync } = await import('esbuild');
+  const { fileURLToPath } = await import('node:url');
+  const { outputFiles } = buildSync({
+    stdin: {
+      resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
+      contents: `export { TranslucentHands3D } from './scene/TranslucentHands3D';
+                 export { assignRolledVoices, resolvePhysicalTwoHandNotes } from './utils/handReach';
+                 export { getCachedKeySpec } from './scene/PianoKeyboard3D';
+                 export { WHITE_KEY_TOP_Y, BLACK_KEY_HEIGHT, KEY_BACK_Z, BLACK_KEY_DEPTH, KEY_FRONT_Z, WHITE_KEY_PITCH } from './utils/musicTheory';`,
+    },
+    bundle: true, write: false, format: 'esm', platform: 'node',
+  });
+  const mod = await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0].contents).toString('base64')}`);
+  const origLoad = mod.TranslucentHands3D.prototype.loadHandGLB;
+  mod.TranslucentHands3D.prototype.loadHandGLB = noop;
+  const loadNodes = (rel) => {
+    const buf = readFileSync(new URL('../' + rel, import.meta.url));
+    return JSON.parse(buf.subarray(20, 20 + buf.readUInt32LE(12)).toString('utf8')).nodes || [];
+  };
+  const buildRigScene = (nodes) => {
+    const root = new T3.Group();
+    const bones = [];
+    for (const n of nodes) {
+      if (!n.name || n.name === 'Armature' || n.name.includes('Mesh') || n.name.includes('Hand')) continue;
+      const b = new T3.Bone();
+      b.name = n.name;
+      if (n.translation) b.position.set(...n.translation);
+      if (n.rotation) b.quaternion.set(...n.rotation);
+      bones.push(b);
+      root.add(b);
+    }
+    const sm = new T3.SkinnedMesh(new T3.BufferGeometry(), new T3.MeshBasicMaterial());
+    sm.skeleton = new T3.Skeleton(bones);
+    root.add(sm);
+    return root;
+  };
+  const kb = {
+    getKeyStrikePoint(midi, out) {
+      const spec = mod.getCachedKeySpec(midi);
+      const yBase = spec.isBlack ? mod.WHITE_KEY_TOP_Y + mod.BLACK_KEY_HEIGHT : mod.WHITE_KEY_TOP_Y;
+      const z = spec.isBlack ? mod.KEY_BACK_Z + mod.BLACK_KEY_DEPTH * 0.56 : mod.KEY_FRONT_Z - 0.34;
+      out.set(spec.x, yBase - 0.085, z);
+      return out;
+    },
+  };
+  const inst = new mod.TranslucentHands3D();
+  inst.setupRigFromGLTF(inst.leftRig, buildRigScene(loadNodes('public/models/hands/left.glb')));
+  inst.setupRigFromGLTF(inst.rightRig, buildRigScene(loadNodes('public/models/hands/right.glb')));
+  return {
+    mod,
+    inst,
+    kb,
+    dispose() {
+      mod.TranslucentHands3D.prototype.loadHandGLB = origLoad;
+      globalThis.document = prevDoc;
+    },
+  };
+}
+
+function countReversals(vals, threshold = 0.002) {
+  let r = 0, lastDir = 0;
+  for (let i = 1; i < vals.length; i++) {
+    const d = vals[i] - vals[i - 1];
+    if (Math.abs(d) <= threshold) continue;
+    const dir = Math.sign(d);
+    if (lastDir && dir !== lastDir) r++;
+    lastDir = dir;
+  }
+  return r;
+}
+
+test('Merry Christmas Mr. Lawrence m1-m12 sustained LH chords stay stable at 60Hz', async () => {
+  const harness = await createNodeHandsHarness();
+  try {
+    const { mod, inst, kb } = harness;
+    const score = JSON.parse(readFileSync(new URL('../public/scores/ost-merry-christmas-mr-lawrence.json', import.meta.url), 'utf8'));
+    const song = { ...score, id: 'ost-merry-christmas-mr-lawrence', bpm: 100, notes: mod.assignRolledVoices(score.notes) };
+    inst.setSong(song);
+    const settings = { showHands: true, showDynamics: true, handMode: 'both', noteBadgeMode: 'finger', solfegeSystem: 'fixed', playbackSpeed: 1.0 };
+    const dt = 1 / 60;
+    const totalSec = (48 / 100) * 60;
+    const segments = [];
+    let curSeg = null;
+    for (let t = 0; t <= totalSec; t += dt) {
+      const beat = (t * 100) / 60;
+      const activeNotes = song.notes.filter(n => n.startBeat <= beat && n.startBeat + n.durationBeats > beat);
+      const snap = inst.contactSnapshot({ isPlaying: true, currentBeat: beat, effectiveBpm: 100, activeNotes }, song, settings);
+      const rl = [], rr = [];
+      mod.resolvePhysicalTwoHandNotes(snap.activeNotes, rl, rr);
+      inst.update(dt, snap, settings, kb, song.keySignature, { left: rl, right: rr });
+      const rig = inst.leftRig;
+      const key = rig.activeNotes.map(n => n.id).sort().join(',');
+      if (rig.hasActive && rig.activeNotes.length >= 2 && key) {
+        if (!curSeg || curSeg.key !== key) {
+          if (curSeg && curSeg.frames.length >= 45) segments.push(curSeg);
+          curSeg = { key, frames: [] };
+        }
+        curSeg.frames.push({ x: rig.palmGroup.position.x, z: rig.palmGroup.position.z });
+      } else {
+        if (curSeg && curSeg.frames.length >= 45) segments.push(curSeg);
+        curSeg = null;
+      }
+    }
+    if (curSeg && curSeg.frames.length >= 45) segments.push(curSeg);
+    assert.ok(segments.length >= 10, `expected >= 10 sustained LH segments, got ${segments.length}`);
+    for (const seg of segments) {
+      const inner = seg.frames.slice(15, Math.max(16, seg.frames.length - 6));
+      const xs = inner.map(f => f.x), zs = inner.map(f => f.z);
+      assert.ok(Math.max(...xs) - Math.min(...xs) < 0.09, `LH X jitter on ${seg.key}`);
+      assert.ok(Math.max(...zs) - Math.min(...zs) < 0.04, `LH Z jitter on ${seg.key}`);
+      assert.ok(countReversals(xs) <= 2, `LH X reversals on ${seg.key}`);
+      assert.ok(countReversals(zs) <= 2, `LH Z reversals on ${seg.key}`);
+    }
+  } finally {
+    harness.dispose();
+  }
+});
+
+test('Jiangnan 00:04.5-00:10.5 keeps idle LH steady and assigns m4 A4 to LH', async () => {
+  const harness = await createNodeHandsHarness();
+  try {
+    const { mod, inst, kb } = harness;
+    const score = JSON.parse(readFileSync(new URL('../public/scores/pop-famous-jj-jiangnan.json', import.meta.url), 'utf8'));
+    const bpm = 112;
+    const song = { ...score, id: 'pop-famous-jj-jiangnan', bpm, notes: mod.assignRolledVoices(score.notes) };
+    inst.setSong(song);
+    const settings = { showHands: true, showDynamics: true, handMode: 'both', noteBadgeMode: 'finger', solfegeSystem: 'fixed', playbackSpeed: 1.0 };
+    const dt = 1 / 60;
+    const m3 = [];
+    const m5 = [];
+    let sawM4LhA4 = false;
+    let sawM4RhA4 = false;
+    for (let t = 0; t <= 11.0; t += dt) {
+      const beat = (t * bpm) / 60;
+      const activeNotes = song.notes.filter(n => n.startBeat <= beat && n.startBeat + n.durationBeats > beat);
+      const snap = inst.contactSnapshot({ isPlaying: true, currentBeat: beat, effectiveBpm: bpm, activeNotes }, song, settings);
+      const rl = [], rr = [];
+      mod.resolvePhysicalTwoHandNotes(snap.activeNotes, rl, rr);
+      inst.update(dt, snap, settings, kb, song.keySignature, { left: rl, right: rr });
+      const L = inst.leftRig;
+      const R = inst.rightRig;
+      const lx = L.palmGroup.position.x;
+      if (t >= 4.90 && t <= 6.20) m3.push({ t, x: lx, act: L.hasActive });
+      if (t >= 8.95 && t <= 10.45) m5.push({ t, x: lx, act: L.hasActive });
+      if (beat >= 13.05 && beat <= 15.80) {
+        if (L.activeNotes.some(n => n.midi === 69)) sawM4LhA4 = true;
+        if (R.activeNotes.some(n => n.midi === 69)) sawM4RhA4 = true;
+      }
+    }
+    assert.equal(sawM4LhA4, true, 'expected m4 sustained A4(69) on LH');
+    assert.equal(sawM4RhA4, false, 'expected m4 sustained A4(69) absent from RH');
+    assert.equal(m3.every(p => !p.act), true, 'expected LH idle in m3 window');
+    assert.equal(m5.every(p => !p.act), true, 'expected LH idle in m5 window');
+    assert.equal(countReversals(m3.map(p => p.x)), 0, 'expected 0 LH X reversals in m3');
+    assert.equal(countReversals(m5.map(p => p.x)), 0, 'expected 0 LH X reversals in m5');
+    const m3Settled = m3.filter(p => p.t >= 5.35 && p.t <= 6.15).map(p => p.x);
+    const m5Settled = m5.filter(p => p.t >= 9.10 && p.t <= 10.40).map(p => p.x);
+    assert.ok(Math.max(...m3Settled) - Math.min(...m3Settled) < 0.025, 'expected settled m3 LH span < 0.025');
+    assert.ok(Math.max(...m5Settled) - Math.min(...m5Settled) < 0.025, 'expected settled m5 LH span < 0.025');
+  } finally {
+    harness.dispose();
+  }
+});
+
+test('Jiangnan m8b4 keeps LH C4+E4 on 3-1 without thumb over-stretch and keeps RH idle thumb relaxed', async () => {
+  const harness = await createNodeHandsHarness();
+  try {
+    const { mod, inst, kb } = harness;
+    const score = JSON.parse(readFileSync(new URL('../public/scores/pop-famous-jj-jiangnan.json', import.meta.url), 'utf8'));
+    const bpm = 112;
+    const song = { ...score, id: 'pop-famous-jj-jiangnan', bpm, notes: mod.assignRolledVoices(score.notes) };
+    inst.setSong(song);
+    const settings = { showHands: true, showDynamics: true, handMode: 'both', noteBadgeMode: 'note', solfegeSystem: 'fixed', playbackSpeed: 1.0 };
+    const dt = 1 / 60;
+    const P = mod.WHITE_KEY_PITCH;
+    let checkedM2 = false;
+    let checkedM4 = false;
+    let checkedM8a = false;
+    let checkedM8b = false;
+    for (let t = 0; t <= 17.0; t += dt) {
+      const beat = (t * bpm) / 60;
+      const activeNotes = song.notes.filter(n => n.startBeat <= beat && n.startBeat + n.durationBeats > beat);
+      const snap = inst.contactSnapshot({ isPlaying: true, currentBeat: beat, effectiveBpm: bpm, activeNotes }, song, settings);
+      const rl = [], rr = [];
+      mod.resolvePhysicalTwoHandNotes(snap.activeNotes, rl, rr);
+      inst.update(dt, snap, settings, kb, song.keySignature, { left: rl, right: rr });
+      const L = inst.leftRig;
+      const R = inst.rightRig;
+      const lThumbDx = Math.abs(L.chains[0].lastTipWorld.x - L.palmCenter.x) / P;
+      const rThumbDx = Math.abs(R.chains[0].lastTipWorld.x - R.palmCenter.x) / P;
+      if (!checkedM2 && beat >= 5.60) {
+        checkedM2 = true;
+        assert.ok(lThumbDx <= 2.85, `expected m2 LH active thumb <= 2.85k, got ${lThumbDx.toFixed(2)}k`);
+        assert.ok(rThumbDx <= 2.85, `expected m2 RH active thumb <= 2.85k, got ${rThumbDx.toFixed(2)}k`);
+      }
+      if (!checkedM4 && beat >= 13.69) {
+        checkedM4 = true;
+        assert.ok(lThumbDx <= 2.85, `expected m4 LH active thumb <= 2.85k, got ${lThumbDx.toFixed(2)}k`);
+        assert.ok(rThumbDx <= 2.85, `expected m4 RH active thumb <= 2.85k, got ${rThumbDx.toFixed(2)}k`);
+      }
+      if ((!checkedM8a && beat >= 31.14) || (!checkedM8b && beat >= 31.64)) {
+        if (!checkedM8a && beat >= 31.14) checkedM8a = true;
+        else checkedM8b = true;
+        const c4 = L.activeNotes.find(n => n.midi === 60);
+        const e4 = L.activeNotes.find(n => n.midi === 64);
+        assert.equal(c4?.finger, 3, `expected LH C4 on finger 3 at beat ${beat.toFixed(2)}`);
+        assert.equal(e4?.finger, 1, `expected LH E4 on finger 1 at beat ${beat.toFixed(2)}`);
+        assert.ok(lThumbDx <= 2.75, `expected m8 LH active thumb <= 2.75k, got ${lThumbDx.toFixed(2)}k`);
+        assert.ok(L.palmCenter.z >= 1.92, `expected m8 LH palmZ >= 1.92, got ${L.palmCenter.z.toFixed(3)}`);
+        assert.ok(R.chains[0].lastTipWorld.y <= 0.39, `expected m8 RH idle thumb tipY <= 0.39, got ${R.chains[0].lastTipWorld.y.toFixed(3)}`);
+        assert.ok(R.chains[0].lastTheta0Deg <= 22, `expected m8 RH idle thumb theta0 <= 22°, got ${R.chains[0].lastTheta0Deg.toFixed(1)}°`);
+      }
+    }
+    assert.ok(checkedM2 && checkedM4 && checkedM8a && checkedM8b, 'expected all target beats to be visited');
+  } finally {
+    harness.dispose();
+  }
+});

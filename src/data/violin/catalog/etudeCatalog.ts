@@ -1,0 +1,3364 @@
+import type { ViolinSongCatalogEntry } from '../../../types/violin';
+
+/**
+ * Authentic public-domain Violin Etude & Caprice catalog (59 complete works).
+ *
+ * Sources:
+ * - MutopiaProject/MutopiaProject (Paganini Op. 1 Caprices & 1684 Playford Division Violin)
+ * - nctamer/violin-etudes (Paganini 24 Caprices Op. 1 complete polyphonic symbolic scores)
+ * - presto.fuzzylogic.co.za/etudes (Philipp Buettgenbach & Fuzzy Logic CC0/CC-BY-SA MusicXML 4.0:
+ *   Wohlfahrt Op. 45, Kayser Op. 20, Sitt Op. 32 Books 1-3, Mazas Op. 36 Books 1-3, Schradieck Book 1)
+ * - rajeshprasanth/Violin-Etudes (Charles Dancla Op. 84 Melodic Etudes from IMSLP #585323)
+ * - lemonzi/caprice-studio (Urtext transcriptions: Kreutzer 42 Etudes G. Schirmer 1894,
+ *   Jakob Dont Op. 37 G. Schirmer 1902, Enrico Polo 30 Double-Stop Studies Ricordi 1922)
+ */
+export const VIOLIN_ETUDE_CATALOG: ViolinSongCatalogEntry[] = [
+  {
+    "id": "vet-paganini-op1-01",
+    "slug": "paganini-caprice-1-in-e-major-op-1-no-1",
+    "instrument": "violin",
+    "titleZh": "E 大调第 1 号随想曲「琶音」Op. 1 No. 1",
+    "titleEn": "Caprice No. 1 in E Major, Op. 1 No. 1 (\"The Arpeggio\")",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 88,
+    "tempoMarking": "Andante (Quasi allegro)",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "major",
+      "sharps": 4,
+      "labelZh": "E 大调 (4♯)",
+      "labelEn": "E Major (4♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 153,
+    "noteCount": 1242,
+    "description": "帕格尼尼《24 首随想曲》开篇杰作，以连续横跨四根弦的飞跳抛弓（Ricochet）与高把位三度双音下行震慑乐坛。",
+    "techniqueFocus": [
+      "四弦连续自然抛弓（Ricochet）弹性控制",
+      "左手四弦同按和弦手型快速切换",
+      "高把位平行三度双音与半音转调音准"
+    ],
+    "accentColor": "#e11d48",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-01.json",
+    "maxPolyphony": 3,
+    "chordCount": 134,
+    "sourceRepo": "MutopiaProject/MutopiaProject",
+    "popularityScore": 95,
+    "names": {
+      "popular": [
+        "帕格尼尼第一随想曲",
+        "The Arpeggio Caprice"
+      ],
+      "officialZh": "E 大调第 1 号随想曲，作品 1 之 1",
+      "officialEn": "Caprice No. 1 in E Major, Op. 1 No. 1",
+      "original": "Capriccio n. 1 in mi maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 1, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "作为帕格尼尼《24 首无伴奏小提琴随想曲》（Op. 1，1820 年由米兰里科尔迪出版）的开山之作，《E 大调第 1 号随想曲》从第一小节起便将四弦抛弓（Ricochet）推向极致。全曲在 2/4 拍中以三十二分音符连绵横跨 G、D、A、E 四根琴弦，仿佛在独奏小提琴上同时奏响竖琴般的四声部柱式和声；中段频繁穿插高把位三度双音级进与远关系小调色彩转折，全谱保留 134 处多音和弦与双音结构。",
+    "practiceTips": [
+      "先省略抛弓，用稳健的分弓把每组四弦和弦像拉双音一样拉准，确认左手四个手指同时到位且不碰邻弦。",
+      "练习自然抛弓时将触弦点选在中上弓弹性最佳处，依靠大臂顺滑引导过弦弧线，避免手腕僵硬死压弓杆。",
+      "面对三度双音下行乐句，提前以低音手指为把位导引，保持指尖轻巧紧凑以稳固 E 大调高把位半音关系。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-02",
+    "slug": "paganini-caprice-2-in-b-minor-op-1-no-2",
+    "instrument": "violin",
+    "titleZh": "b 小调第 2 号随想曲 Op. 1 No. 2",
+    "titleEn": "Caprice No. 2 in B Minor, Op. 1 No. 2",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 108,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "B",
+      "mode": "minor",
+      "sharps": 2,
+      "labelZh": "b 小调 (2♯)",
+      "labelEn": "B Minor (2♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 352.5,
+    "noteCount": 1450,
+    "description": "6/8 拍暗涌的 b 小调跨弦大跳名篇，频繁跨越隔弦十度与双音半音进行，极度考验右手跳越邻弦的精准度。",
+    "techniqueFocus": [
+      "隔弦大跳（G 弦直跃 A/E 弦）的右臂平面切换",
+      "左手大跨度十度伸展与保留指支点",
+      "6/8 拍附点重音与双音半音声部线条"
+    ],
+    "accentColor": "#be123c",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-02.json",
+    "maxPolyphony": 4,
+    "chordCount": 85,
+    "sourceRepo": "MutopiaProject/MutopiaProject",
+    "popularityScore": 86,
+    "names": {
+      "officialZh": "b 小调第 2 号随想曲，作品 1 之 2",
+      "officialEn": "Caprice No. 2 in B Minor, Op. 1 No. 2",
+      "original": "Capriccio n. 2 in si minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 2, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《b 小调第 2 号随想曲》是一首专为征服极端隔弦大跳而写的试金石。在紧凑的 6/8 拍律动下，旋律不断在低音 G 弦与高音 A、E 弦之间做超过两个八度的闪电往返，右手必须在毫厘之间越过中间琴弦而不产生任何杂音；中段与再现部更融入密集双音与四音和弦支点（共 85 处和弦），展现出帕格尼尼阴郁而凌厉的戏剧张力。",
+    "practiceTips": [
+      "在跨过中间空闲琴弦的大跳处，尽量贴近两弦平面夹角中线做小幅手腕圆弧摆动，减少整条大臂的大幅上下颠簸。",
+      "左手保留低音弦上的支点手指作为框架锚点，用四指伸展触及高音弦而非频繁整手跳把。",
+      "将双音半音级进段落拆分为上下两个独立声部慢练，确保 b 小调导音 A♯ 与属和弦色彩纯净锐利。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-03",
+    "slug": "paganini-caprice-3-in-e-minor-op-1-no-3",
+    "instrument": "violin",
+    "titleZh": "e 小调第 3 号随想曲 Op. 1 No. 3",
+    "titleEn": "Caprice No. 3 in E Minor, Op. 1 No. 3",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 108,
+    "tempoMarking": "Sostenuto — Presto — Sostenuto",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "minor",
+      "sharps": 1,
+      "labelZh": "e 小调 (1♯)",
+      "labelEn": "E Minor (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 292,
+    "noteCount": 1506,
+    "description": "首尾由庄严连绵的八度与换指八度双音颤音拱卫，中段爆发疾风骤雨般的跨把连弓急板（共 400 处双音与和弦）。",
+    "techniqueFocus": [
+      "高把位连弓八度与换指八度（Fingered Octaves）双音音准",
+      "双音持续颤音下的左右手配重平衡",
+      "Presto 中段大幅度指板纵跃与长连弓气息"
+    ],
+    "accentColor": "#9f1239",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-03.json",
+    "maxPolyphony": 3,
+    "chordCount": 400,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "e 小调第 3 号随想曲，作品 1 之 3",
+      "officialEn": "Caprice No. 3 in E Minor, Op. 1 No. 3",
+      "original": "Capriccio n. 3 in mi minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 3, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《e 小调第 3 号随想曲》采用鲜明的三部曲式（Sostenuto – Presto – Sostenuto）：首尾两段以深沉宏大的双音八度与带颤音的十度/八度对位写成，要求左手在连续高把位滑移中保持浑然一体的管风琴音响；中间 Presto 乐段则化作狂飙的连弓琶音浪潮，在 G 弦深处与 E 弦极高音区之间大开大合，全曲完整保留 400 处双音与多音和弦。",
+    "practiceTips": [
+      "首尾 Sostenuto 八度乐段必须以一指作为精准听觉标尺，四指随把位升高自然微收指距，切忌虎口夹紧琴颈。",
+      "中段 Presto 长连弓内含频繁换把与换弦，需提前规划弓段分配，在波峰高音处留足弓速以防声音发虚。",
+      "双音颤音处让持音手指稳定落于指板内侧，颤动指保持小幅高频弹性起落。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-04",
+    "slug": "paganini-caprice-4-in-c-minor-op-1-no-4",
+    "instrument": "violin",
+    "titleZh": "c 小调第 4 号随想曲 Op. 1 No. 4",
+    "titleEn": "Caprice No. 4 in C Minor, Op. 1 No. 4",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 104,
+    "tempoMarking": "Maestoso",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "minor",
+      "sharps": -3,
+      "labelZh": "c 小调 (3♭)",
+      "labelEn": "C Minor (3♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 735,
+    "noteCount": 3045,
+    "description": "帕格尼尼篇幅最宏伟的复调巨构，3045 个音符中囊括惊人的 1111 处三度、六度、八度、十度双音与三四音和弦。",
+    "techniqueFocus": [
+      "长篇幅平行三度、六度与十度双音耐力与纯净度",
+      "持续低音上方或高音下方的独立双声部歌唱对位",
+      "c 小调与 C 大调交替中的三音、四音柱式和弦滚奏"
+    ],
+    "accentColor": "#7c3aed",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-04.json",
+    "maxPolyphony": 4,
+    "chordCount": 1111,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 88,
+    "names": {
+      "officialZh": "c 小调第 4 号随想曲，作品 1 之 4",
+      "officialEn": "Caprice No. 4 in C Minor, Op. 1 No. 4",
+      "original": "Capriccio n. 4 in do minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 4, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏复调炫技随想曲 · Polyphonic Caprice",
+    "detailedIntro": "《c 小调第 4 号随想曲》（Maestoso）是整套《24 首随想曲》中篇幅最庞大、复调密度最高的建筑杰作，常被小提琴家誉为浪漫派的“无伴奏赋格礼赞”。全曲多达 3,045 个音符中包含 1,111 处双音及三、四音和弦：悲怆庄严的平行三度与十度叹息主题、连绵不断的平行三度音阶流、以及宽广的三四弦和弦宣言交织成交响乐般的音响纵深。",
+    "practiceTips": [
+      "十度双音段落宜将手肘适度向右前方微旋，使一指后撤伸展与四指前探共同分担跨度，避免单靠小指硬撑。",
+      "面对成串平行三度十六分音阶，先放慢以分弓校准纯律差音（Tartini Tones），确认双弦共鸣丰满后再恢复连弓。",
+      "长篇复调演奏极耗体力，需在乐句呼吸处主动松开左手拇指并在三四音和弦过桥后迅速释放右肩重量。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-07",
+    "slug": "paganini-caprice-7-in-a-minor-op-1-no-7",
+    "instrument": "violin",
+    "titleZh": "a 小调第 7 号随想曲 Op. 1 No. 7",
+    "titleEn": "Caprice No. 7 in A Minor, Op. 1 No. 7",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 196,
+    "tempoMarking": "Posato",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "A",
+      "mode": "minor",
+      "sharps": 0,
+      "labelZh": "a 小调",
+      "labelEn": "A Minor"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 898,
+    "noteCount": 2544,
+    "description": "宽广深情的歌剧咏叹调式八度与和弦（522 处双音及和弦），与一弓连贯的飞顿弓（Staccato）炫技乐句交相辉映。",
+    "techniqueFocus": [
+      "Posato 歌唱性八度双音与大跨度十度和弦揉弦连接",
+      "一弓连续上弓连顿弓（Up-bow Staccato）颗粒控制",
+      "三四音和弦低音至高音贴码柔顺滚奏"
+    ],
+    "accentColor": "#9333ea",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-07.json",
+    "maxPolyphony": 4,
+    "chordCount": 522,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "a 小调第 7 号随想曲，作品 1 之 7",
+      "officialEn": "Caprice No. 7 in A Minor, Op. 1 No. 7",
+      "original": "Capriccio n. 7 in la minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 7, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《a 小调第 7 号随想曲》（Posato）完美融合了意大利美声歌剧的浓郁咏叹与魔鬼般的弓法技巧。乐曲以庄重哀婉的多音和弦与高把位八度双音缓缓铺陈，紧接着爆发出成串锋利清脆的一弓连顿弓与三十二分音符华彩走句；全谱共 2,544 个音符、522 处双音与三四音和弦，兼具戏剧张力与音响厚度。",
+    "practiceTips": [
+      "开篇 Posato 和弦切忌生硬砸弦，应贴近琴码以紧凑柔韧的右腕画出由低向高的圆润弧线，让旋律顶音悠长延绵。",
+      "一弓连顿弓练习时保持食指对弓杆的敏捷脉冲感，每颗音发声后立即释放压力以避免弓毛卡死。",
+      "八度高音旋律换把时维持持续而克制的弓速，用右手气息掩盖左手大跨度滑移痕迹。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-09",
+    "slug": "paganini-caprice-9-in-e-major-la-chasse",
+    "instrument": "violin",
+    "titleZh": "E 大调第 9 号随想曲「狩猎」Op. 1 No. 9",
+    "titleEn": "Caprice No. 9 in E Major, Op. 1 No. 9 (\"La Chasse / The Hunt\")",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 88,
+    "tempoMarking": "Allegretto",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "major",
+      "sharps": 4,
+      "labelZh": "E 大调 (4♯)",
+      "labelEn": "E Major (4♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 223.5,
+    "noteCount": 1119,
+    "description": "帕格尼尼最脍炙人口的双音标题名作（332 处双音与和弦），以 A/E 弦模仿清亮长笛、G/D 弦模仿浑厚猎号交替呼应。",
+    "techniqueFocus": [
+      "A/E 弦轻盈三度、六度双音模仿长笛（Sulla tastiera）音色",
+      "G/D 弦饱满双音重音模仿圆号号角（Sul G & D）共鸣",
+      "中段小调抛弓双音与快速和弦跳弓衔接"
+    ],
+    "accentColor": "#d97706",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-09.json",
+    "maxPolyphony": 4,
+    "chordCount": 332,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 94,
+    "names": {
+      "popular": [
+        "狩猎随想曲",
+        "La Chasse",
+        "The Hunt"
+      ],
+      "officialZh": "E 大调第 9 号随想曲「狩猎」，作品 1 之 9",
+      "officialEn": "Caprice No. 9 in E Major, Op. 1 No. 9 (\"The Hunt\")",
+      "original": "Capriccio n. 9 in mi maggiore (\"La caccia\"), Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 9, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派标题炫技随想曲 · Programmatic Caprice",
+    "detailedIntro": "《E 大调第 9 号随想曲「狩猎」》（La Chasse）曾被舒曼改编为著名的钢琴音乐会练习曲，是帕格尼尼最具画面感的双音杰作。原谱在 A、E 两弦上标示“模仿长笛”（Sulla tastiera），以甜美灵动的三度、五度与六度双音吹奏田园牧歌；随即跳至 G、D 两弦标示“模仿圆号”，奏出雄浑嘹亮的狩猎号角，全曲 1,119 个音符中蕴含 332 处双音与和弦对比。",
+    "practiceTips": [
+      "拉奏 A/E 弦“长笛”乐句时将触弦点移近指板末端，用轻快浮动的弓速营造通透清甜的木管音色。",
+      "切入 G/D 弦“猎号”双音时果断将琴弓拉近琴码并加深起弓咬弦，形成鲜明的铜管号角回声对比。",
+      "中段小调快速跳弓与和弦段落需保持弓毛紧贴中弓弹性点，使每个双音和声同步清脆发声。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-11",
+    "slug": "paganini-caprice-11-in-c-major-op-1-no-11",
+    "instrument": "violin",
+    "titleZh": "C 大调第 11 号随想曲 Op. 1 No. 11",
+    "titleEn": "Caprice No. 11 in C Major, Op. 1 No. 11",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 76,
+    "tempoMarking": "Andante — Presto — Tempo I",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 252,
+    "noteCount": 1121,
+    "description": "圣咏般肃穆的多声部四弦和弦行板序奏与尾声，夹裹着附点跳跃与六连音狂飙的 6/8 拍急板（共 109 处和弦）。",
+    "techniqueFocus": [
+      "首尾 Andante 多声部圣咏的平滑和弦连接与声部平衡",
+      "Presto 段落附点跳跃弓法与快速六连音过弦切换",
+      "高把位复调旋律声部的持续揉弦歌唱性"
+    ],
+    "accentColor": "#2563eb",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-11.json",
+    "maxPolyphony": 4,
+    "chordCount": 109,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 82,
+    "names": {
+      "officialZh": "C 大调第 11 号随想曲，作品 1 之 11",
+      "officialEn": "Caprice No. 11 in C Major, Op. 1 No. 11",
+      "original": "Capriccio n. 11 in do maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 11, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏复调炫技随想曲 · Polyphonic Caprice",
+    "detailedIntro": "《C 大调第 11 号随想曲》以温暖虔诚的多声部管风琴圣咏拉开帷幕：独奏小提琴通过细腻的三音、四音和弦与双音留音编织出宛如弦乐四重奏的和声织体；进入中段 Presto 后骤然化作充满活力的附点跳弓与旋转六连音炫技风暴，尾声重返宁静崇高的圣咏主题，全谱保留 109 处真实复调和弦。",
+    "practiceTips": [
+      "圣咏段的三四音和弦应以柔和长弓连贯折转，重点突出最高音域的主旋律歌唱线，避免断成干涩的切分块。",
+      "中段 Presto 附点十六分音符配三十二分音符切勿拖泥带水，利用手腕弹性让短音干净利落地贴入下一拍重音。",
+      "再现 Tempo I 时迅速平复右臂呼吸与弓速，恢复温暖宽厚的圣咏共鸣。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-13",
+    "slug": "paganini-caprice-13-in-b-flat-major-devils-laughter",
+    "instrument": "violin",
+    "titleZh": "降 B 大调第 13 号随想曲「魔鬼的笑声」Op. 1 No. 13",
+    "titleEn": "Caprice No. 13 in B-flat Major, Op. 1 No. 13 (\"The Devil's Laughter\")",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 112,
+    "tempoMarking": "Allegro",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "Bb",
+      "mode": "major",
+      "sharps": -2,
+      "labelZh": "降 B 大调 (2♭)",
+      "labelEn": "B♭ Major (2♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 264.0833,
+    "noteCount": 1050,
+    "description": "因连弓半音下行双音三度与八度酷似诡谲冷笑而得名「魔鬼的笑声」，全曲含 272 处高难度双音与和弦。",
+    "techniqueFocus": [
+      "连弓半音下行平行三度与六度双音的无痕指法滑移",
+      "高把位快速双音八度与声部均衡发声",
+      "中段 Minore 疾速分弓跳弓跑句与首尾双音风格反差"
+    ],
+    "accentColor": "#dc2626",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-13.json",
+    "maxPolyphony": 3,
+    "chordCount": 272,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 93,
+    "names": {
+      "popular": [
+        "魔鬼的笑声",
+        "Devil's Laughter",
+        "Il riso del diavolo"
+      ],
+      "officialZh": "降 B 大调第 13 号随想曲「魔鬼的笑声」，作品 1 之 13",
+      "officialEn": "Caprice No. 13 in B-flat Major, Op. 1 No. 13 (\"The Devil's Laughter\")",
+      "original": "Capriccio n. 13 in si bemolle maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 13, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派标题炫技随想曲 · Programmatic Caprice",
+    "detailedIntro": "《降 B 大调第 13 号随想曲》因开篇一连串诡秘诙谐的连弓半音下行平行三度双音与随后低音区沉重的八度狂笑，被后世冠以「魔鬼的笑声」（The Devil’s Laughter）之名。全曲在 272 处双音考验左手三度、六度、八度半音把位微调极限的同时，于 g 小调中段掀起疾风般的十六分音符跑动，戏剧性格独树一帜。",
+    "practiceTips": [
+      "半音下行三度双音切忌手指死按指板拖出混浊滑音，应在指尖微抬的瞬间同步整手平滑下移半音。",
+      "降 B 大调与 g 小调富含降号空弦参照较少的音程，建议先固定低音声部核对纯五度与大三度谐振。",
+      "中段高速十六分音符跑句需收窄右腕换弦摆幅，确保颗粒紧实且不抢拍。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-14",
+    "slug": "paganini-caprice-14-in-e-flat-major-op-1-no-14",
+    "instrument": "violin",
+    "titleZh": "降 E 大调第 14 号随想曲「军号和弦」Op. 1 No. 14",
+    "titleEn": "Caprice No. 14 in E-flat Major, Op. 1 No. 14",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 100,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Eb",
+      "mode": "major",
+      "sharps": -3,
+      "labelZh": "降 E 大调 (3♭)",
+      "labelEn": "E♭ Major (3♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 183,
+    "noteCount": 944,
+    "description": "雄壮辉煌的三音与四音柱式和弦进行曲，944 个音符中密集排列 280 处多音和弦，宛如铜管军乐齐鸣。",
+    "techniqueFocus": [
+      "连续三音、四音柱式和弦的右臂自然落重与过桥滚奏",
+      "降 E 大调与 c 小调无空弦辅助下的多指和弦手型",
+      "附点军号节奏的弓根重音爆发力与清朗余韵"
+    ],
+    "accentColor": "#b45309",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-14.json",
+    "maxPolyphony": 4,
+    "chordCount": 280,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 85,
+    "names": {
+      "popular": [
+        "军号随想曲",
+        "Military Fanfare Caprice"
+      ],
+      "officialZh": "降 E 大调第 14 号随想曲，作品 1 之 14",
+      "officialEn": "Caprice No. 14 in E-flat Major, Op. 1 No. 14",
+      "original": "Capriccio n. 14 in mi bemolle maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 14, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派多音和弦随想曲 · Chordal Caprice",
+    "detailedIntro": "《降 E 大调第 14 号随想曲》是小提琴文献中最纯粹的三、四音柱式和弦礼赞。在威武挺拔的进行曲附点节奏中，全曲 944 个音符共汇聚 280 次多音和弦齐奏：由于调性设在三个降号的降 E 大调，绝大部分三音与四音和弦无法依赖空弦，必须由左手四个手指在四根弦上精准搭起立体拱桥，音响气势如整支铜管军乐队齐奏。",
+    "practiceTips": [
+      "拉奏密集三四音和弦切勿垂直往下硬砸琴弦，应以横向充沛弓速带动顺畅的低弦至高弦弧线，让琴板充分振动。",
+      "降 E 大调和弦常需同一手指横按纯五度或四指并列高拱，务必在弓毛触弦前提前半拍摆好左手和弦框架。",
+      "连续弓根下弓和弦之间利用提弓回落的自然圆周惯性，避免右肩和手肘肌肉僵死。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-15",
+    "slug": "paganini-caprice-15-in-e-minor-op-1-no-15",
+    "instrument": "violin",
+    "titleZh": "e 小调第 15 号随想曲 Op. 1 No. 15",
+    "titleEn": "Caprice No. 15 in E Minor, Op. 1 No. 15",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 96,
+    "tempoMarking": "Posato — Allegro",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "minor",
+      "sharps": 1,
+      "labelZh": "e 小调 (1♯)",
+      "labelEn": "E Minor (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 325,
+    "noteCount": 938,
+    "description": "高音区华丽八度双音序奏引出轻灵飞驰的连顿弓与三度双音快板（含 159 处双音与和弦）。",
+    "techniqueFocus": [
+      "Posato 序奏高把位歌唱性八度双音与大跨度跳跃",
+      "Allegro 主部连顿弓与流畅连弓琶音交替控制",
+      "双音和声收束处的音色统一与音准稳定性"
+    ],
+    "accentColor": "#4f46e5",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-15.json",
+    "maxPolyphony": 4,
+    "chordCount": 159,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 80,
+    "names": {
+      "officialZh": "e 小调第 15 号随想曲，作品 1 之 15",
+      "officialEn": "Caprice No. 15 in E Minor, Op. 1 No. 15",
+      "original": "Capriccio n. 15 in mi minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 15, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《e 小调第 15 号随想曲》以庄重宽广的 Posato 序奏开篇，高把位八度双音旋律在空旷音域中回荡出深邃高贵的歌剧宣叙气息；随后转入灵巧明快的 Allegro 主部，连弓折返跑句、清脆连顿弓与双音和声穿插辉映，全曲完整收录 159 处双音与多音和弦。",
+    "practiceTips": [
+      "序奏高把位八度需保持左手手掌框架恒定，让大臂带动整手在指板上顺滑定位。",
+      "进入 Allegro 后把注意力转向右手指尖对弓杆的微控，使连弓与连顿弓在同一弓段内从容转换。",
+      "快速琶音过弦时保持左手指尖提前预留，避免换弦瞬间出现左手滞后杂音。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-16",
+    "slug": "paganini-caprice-16-in-g-minor-op-1-no-16",
+    "instrument": "violin",
+    "titleZh": "g 小调第 16 号随想曲 Op. 1 No. 16",
+    "titleEn": "Caprice No. 16 in G Minor, Op. 1 No. 16",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 144,
+    "tempoMarking": "Presto",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "minor",
+      "sharps": -2,
+      "labelZh": "g 小调 (2♭)",
+      "labelEn": "G Minor (2♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 182.3334,
+    "noteCount": 715,
+    "description": "一气呵成、毫无喘息的 3/4 拍 g 小调无穷动急板，犀利的重音跨弦折返极具戏剧冲击力。",
+    "techniqueFocus": [
+      "高速无穷动分弓（Détaché）与棱角分明的切分重音咬弦",
+      "四弦大幅度折返琶音中的右手手肘平面预判",
+      "g 小调增二度（E♭–F♯）与高把位换把指距精准度"
+    ],
+    "accentColor": "#0284c7",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-16.json",
+    "maxPolyphony": 3,
+    "chordCount": 1,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 89,
+    "names": {
+      "officialZh": "g 小调第 16 号随想曲，作品 1 之 16",
+      "officialEn": "Caprice No. 16 in G Minor, Op. 1 No. 16",
+      "original": "Capriccio n. 16 in sol minore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 16, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Perpetual Motion Caprice",
+    "detailedIntro": "《g 小调第 16 号随想曲》（Presto）是帕格尼尼笔下最凌厉紧凑的无穷动风暴：从第一个十六分音符直至终末主和弦，715 个音符在 3/4 拍中全程疾驰、无一处休止。频繁突袭的不规则跨弦重音打破了常规三拍子惯性，在单旋律线条中折射出凌厉的低音支点与高音旋律隐伏复调。",
+    "practiceTips": [
+      "将练习焦点放在中弓约十厘米的黄金区间，靠前臂平顺往复发力，仅在突强音（sf）瞬间用食指给予极短爆发咬弦。",
+      "g 小调和声小调中的 E♭ 与 F♯ 构成增二度，高速跑动时注意二指与三指间距拉伸到位而不带起整手紧张。",
+      "先以四音一组的虚线节奏型变奏慢练跨弦大跳，彻底消除换弦棱角后再恢复恒定急板。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-18",
+    "slug": "paganini-caprice-18-in-c-major-corrente",
+    "instrument": "violin",
+    "titleZh": "C 大调第 18 号随想曲「库朗特」Op. 1 No. 18",
+    "titleEn": "Caprice No. 18 in C Major, Op. 1 No. 18 (\"Corrente\")",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 116,
+    "tempoMarking": "Corrente: Allegro",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 243.25,
+    "noteCount": 1069,
+    "description": "先在浑厚 G 弦单弦飞跃至极高把位宣叙，随即化作灿烂欢腾的 6/8 拍高速平行三度双音库朗特舞曲（399 处双音）。",
+    "techniqueFocus": [
+      "G 弦单弦（Sul G）高把位歌唱与跨把大跳音色控制",
+      "6/8 拍高速平行三度双音跳弓与连弓清晰度",
+      "399 处双音进行中的指距微调与双弦均衡触发"
+    ],
+    "accentColor": "#0d9488",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-18.json",
+    "maxPolyphony": 4,
+    "chordCount": 399,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 84,
+    "names": {
+      "popular": [
+        "库朗特随想曲",
+        "Corrente Caprice"
+      ],
+      "officialZh": "C 大调第 18 号随想曲「库朗特」，作品 1 之 18",
+      "officialEn": "Caprice No. 18 in C Major, Op. 1 No. 18 (\"Corrente\")",
+      "original": "Capriccio n. 18 in do maggiore (\"Corrente\"), Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 18, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派双音炫技随想曲 · Double-Stop Caprice",
+    "detailedIntro": "《C 大调第 18 号随想曲》先以极具戏剧性的 G 弦独奏慢板（Sul G）开场，在单根低音弦上展现出男中音般的浓郁共鸣；紧接着骤然切入灿烂轻快的 6/8 拍「库朗特舞曲」（Corrente: Allegro），一连串令人目眩的高速平行三度双音在指板上轻灵跳跃，全谱 1,069 个音符中多达 399 处双音与和弦。",
+    "practiceTips": [
+      "开篇 G 弦高把位演奏时需将触弦点适度靠近指板一些并保持充沛弓速，防止粗弦高把位发音发闷或破音。",
+      "进入库朗特平行三度快板后，左手一、三指与二、四指交替必须像双排琴键般轻快同步起落。",
+      "右手在双音 6/8 拍律动中保持每小节两大拍的舞蹈弹性，切忌每颗八分音符平均死压。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-20",
+    "slug": "paganini-caprice-20-in-d-major-op-1-no-20",
+    "instrument": "violin",
+    "titleZh": "D 大调第 20 号随想曲「风笛田园」Op. 1 No. 20",
+    "titleEn": "Caprice No. 20 in D Major, Op. 1 No. 20",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 88,
+    "tempoMarking": "Allegretto",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "major",
+      "sharps": 2,
+      "labelZh": "D 大调 (2♯)",
+      "labelEn": "D Major (2♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 293.6667,
+    "noteCount": 1284,
+    "description": "在持续共鸣的 D 空弦低音长音上方编织柔美双音六度田园牧歌（174 处双音），中段绽放璀璨华丽的颤音与飞快跑句。",
+    "techniqueFocus": [
+      "D 空弦持续低音（Drone）与 A/E 弦高把位歌唱双音平面维持",
+      "双音连弓揉弦中避免手指误触空弦共鸣",
+      "中段小调高速十六分音符装饰跑句与连跳弓清晰度"
+    ],
+    "accentColor": "#16a34a",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-20.json",
+    "maxPolyphony": 3,
+    "chordCount": 174,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 87,
+    "names": {
+      "popular": [
+        "风笛随想曲",
+        "Bagpipe Pastoral Caprice"
+      ],
+      "officialZh": "D 大调第 20 号随想曲，作品 1 之 20",
+      "officialEn": "Caprice No. 20 in D Major, Op. 1 No. 20",
+      "original": "Capriccio n. 20 in re maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 20, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派田园复调随想曲 · Pastoral Drone Caprice",
+    "detailedIntro": "《D 大调第 20 号随想曲》是帕格尼尼最温暖迷人的田园诗篇：首尾两段以绵延不绝的 D4 空弦作为风笛式持续低音（Musette Drone），上方声部在 A 弦与 E 弦高把位舒展优美的三连音与六度双音旋律（共 174 处双音和弦）；中段则转入明快炫技的十六分音符华彩跑动，动静相宜、韵味悠长。",
+    "practiceTips": [
+      "维持 D 空弦持续音与 A 弦高把位旋律同响时，左手手指必须高立垂直落弦，留出充足拱度以免擦碰振动的 D 弦。",
+      "右手弓毛在 D、A 两弦平面上分配重量要“轻空弦、重按弦”，让高把位旋律声部自然浮现于风笛低音之上。",
+      "中段快速十六分音符走句注重每拍首音的指尖清晰度，尾声重回持续低音时放缓呼吸营造田园余晖。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-22",
+    "slug": "paganini-caprice-22-in-f-major-op-1-no-22",
+    "instrument": "violin",
+    "titleZh": "F 大调第 22 号随想曲 Op. 1 No. 22",
+    "titleEn": "Caprice No. 22 in F Major, Op. 1 No. 22",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 108,
+    "tempoMarking": "Marcato",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "F",
+      "mode": "major",
+      "sharps": -1,
+      "labelZh": "F 大调 (1♭)",
+      "labelEn": "F Major (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 292.5,
+    "noteCount": 1169,
+    "description": "优雅俏皮的三度、六度双音装饰主题与激昂跨弦的 Minore 小调形成强烈戏剧对比（共 198 处双音与和弦）。",
+    "techniqueFocus": [
+      "Marcato 双音三度、六度与短促装饰音的干脆咬弦",
+      "Minore 段落大幅隔弦跳越与左手高把位支撑",
+      "3/4 拍舞曲弹性与多音和弦终止句控制"
+    ],
+    "accentColor": "#ca8a04",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-22.json",
+    "maxPolyphony": 3,
+    "chordCount": 198,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 81,
+    "names": {
+      "officialZh": "F 大调第 22 号随想曲，作品 1 之 22",
+      "officialEn": "Caprice No. 22 in F Major, Op. 1 No. 22",
+      "original": "Capriccio n. 22 in fa maggiore, Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 22, MS 25"
+    },
+    "year": "ca. 1805 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《F 大调第 22 号随想曲》（Marcato）在首尾乐段展现出古典宫廷舞曲般的风趣与精致，大量双音三度、六度与灵巧的三十二分音符装饰回音交织出明朗光泽；中段 Minore 则陡然掀起紧凑的跨弦风暴，全曲 1,169 个音符中保留 198 处真实双音与三音和弦。",
+    "practiceTips": [
+      "主部双音间的三十二分音符装饰音要紧贴拍点、轻盈弹射，切勿拖慢 3/4 拍 Marcato 的明快律动。",
+      "F 大调含 B♭，双音六度转换时注意低音手指与高音手指之间大小六度的半音指距切换。",
+      "Minore 段落跨弦时让右臂提前贴近目标弦平面，保证低音与高音两条隐伏声部线条同样清晰。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-24",
+    "slug": "paganini-caprice-24-violin",
+    "instrument": "violin",
+    "titleZh": "a 小调第 24 号随想曲（完整主题、11 段变奏与终曲）Op. 1 No. 24",
+    "titleEn": "Caprice No. 24 in A Minor, Op. 1 No. 24 (Complete Theme, 11 Variations & Finale)",
+    "composer": "尼科罗·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 100,
+    "tempoMarking": "Tema: Quasi presto",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "A",
+      "mode": "minor",
+      "sharps": 0,
+      "labelZh": "a 小调",
+      "labelEn": "A Minor"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 429.4167,
+    "noteCount": 1708,
+    "description": "小提琴文献至高无上的压轴神作，完整呈现原谱主题、全部 11 段炫技变奏与辉煌终曲（1708 音符，261 处八度/三度/十度双音与三四音和弦）。",
+    "techniqueFocus": [
+      "全部 11 段变奏百科全书式炫技（飞跳抛弓、八度、平行三度与十度、四弦和弦、左手拨弦变奏与极高把位）",
+      "第 3 变奏八度、第 6 变奏三度与十度、第 8 变奏连续三四音柱式和弦的立体声部控制",
+      "终曲三八度大琶音与直抵 E7（MIDI 100）极高音区的明亮穿透力"
+    ],
+    "accentColor": "#f43f5e",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-24.json",
+    "maxPolyphony": 4,
+    "chordCount": 261,
+    "sourceRepo": "nctamer/violin-etudes",
+    "popularityScore": 100,
+    "names": {
+      "popular": [
+        "帕格尼尼第24随想曲",
+        "帕格尼尼主题变奏曲",
+        "Paganini 24th Caprice"
+      ],
+      "officialZh": "a 小调第 24 号随想曲，作品 1 之 24",
+      "officialEn": "Caprice No. 24 in A Minor, Op. 1 No. 24",
+      "original": "Capriccio n. 24 in la minore (Tema con variazioni), Op. 1",
+      "originalLang": "Italian",
+      "catalogOpus": "Op. 1 No. 24, MS 25"
+    },
+    "year": "ca. 1807 / pub. 1820",
+    "eraOrStyle": "浪漫派无伴奏炫技巅峰 · Crowning Virtuoso Caprice",
+    "detailedIntro": "压轴整部《24 首无伴奏小提琴随想曲》的《a 小调第 24 号随想曲》是音乐史上最具传奇色彩的炫技丰碑，其凌厉干脆的 2/4 拍主题先后激发了李斯特、勃拉姆斯、拉赫玛尼诺夫与卢托斯瓦夫斯基创作传世变奏巨作。本完整原谱一音不删地收录了主题、全部 11 段变奏与大调终曲（共 1,708 个音符、261 处双音及三四音和弦）：涵盖飞跳琶音、忧郁八度（第 3 变奏）、半音飞驰（第 4 变奏）、平行三度与十度对歌（第 6 变奏）、密集三四音柱式和弦风暴（第 8 变奏）、著名的左右手交替拨奏音型（第 9 变奏）、极高把位歌唱（第 10 变奏）以及辉煌壮丽的 A 大调终曲。",
+    "practiceTips": [
+      "主题每小节第一拍八分音符后的半拍休止是全曲弹性核心：利用这半拍轻巧将弓提回中弓平衡点，使第二拍四个十六分音符颗粒清脆。",
+      "面对第 3 变奏八度、第 6 变奏十度与第 8 变奏密集三四音和弦，务必保持左手拇指随把位松弛滑动，用横向弓速拉出通透共鸣而非蛮力压弦。",
+      "在第 10 变奏与终曲冲上 E 弦极高把位（C7–E7）时，半音指距窄如毫厘，需减轻指尖按压力度并以贴近琴码的快速运弓激发泛音光泽。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-02",
+    "slug": "kreutzer-etude-2-violin",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 2 号练习曲（C 大调分弓与弓法基石）",
+    "titleEn": "Kreutzer Etude No. 2 in C Major (42 Études ou Caprices)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 104,
+    "tempoMarking": "Allegro moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 100,
+    "noteCount": 393,
+    "description": "巴黎音乐学院小提琴教学体系第一块弓法试金石，据 G. Schirmer 1894 公版原谱完整收录（C5–E5–G5–F5 经典开篇）。",
+    "techniqueFocus": [
+      "上半弓与全弓宽广均匀的分弓（Détaché）发音",
+      "第一至第三、四把位顺畅换把与调性转折音准",
+      "二十余种经典连分弓变奏（2+2、3+1、1+3、顿弓）基础"
+    ],
+    "accentColor": "#3b82f6",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-02.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 98,
+    "names": {
+      "popular": [
+        "克莱采尔第二课",
+        "Kreutzer No. 2"
+      ],
+      "officialZh": "C 大调第 2 号练习曲（选自《42 首小提琴练习曲或随想曲》）",
+      "officialEn": "Etude No. 2 in C Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 2 en ut majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 2"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派经典弓法教材 · French Violin School Etude",
+    "detailedIntro": "罗道夫·克莱采尔于 1796 年创作的《42 首练习曲或随想曲》被誉为“小提琴家的圣经”，而这首《C 大调第 2 号练习曲》（以标志性的 C5–E5–G5–F5–E5–F5–D5–E5 级进盘旋开篇）更是全世界每位小提琴学子锤炼右手运弓的必经之路。本谱据 1894 年纽约施尔默（G. Schirmer, Plate 11715）公版原谱完整收录全部 25 小节（393 个十六分音符），从明亮的 C 大调自然延展至属调 G 大调、关系小调 a 小调及下属调色彩，结构精炼而充满古典呼吸。",
+    "practiceTips": [
+      "先用上半弓（中弓至弓尖）拉奏饱满连贯的分弓，依靠小臂如钟摆般顺畅开合，确保琴弓始终与琴码完全平行。",
+      "进入升 F、升 G 与降 B 的转调乐句时，提前让左手手指预备半音指距，在高速十六分音符中做到换把无痕迹。",
+      "熟练原谱分弓后，可依次套用“两连两分”、“一分三连”及中弓跳弓变奏，全面激活右腕与手指的协同弹性。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-06",
+    "slug": "kreutzer-etude-6-in-c-major",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 6 号练习曲（C 大调顿弓与跨弦大跳）",
+    "titleEn": "Kreutzer Etude No. 6 in C Major (Martelé Study)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 88,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 12,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 192,
+    "noteCount": 355,
+    "description": "12/8 拍刚劲果断的弓尖与全弓重顿弓（Martelé）名篇，音域自 G3 空弦直冲极高把位 E7（MIDI 100）。",
+    "techniqueFocus": [
+      "锤击顿弓（Martelé）“先咬死、快抽弓、即刻放松”发力机制",
+      "四弦大跨度分解和弦跳越中的右臂平面精准定位",
+      "直达高把位的纵深音域爬升与音准框架"
+    ],
+    "accentColor": "#2563eb",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-06.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 85,
+    "names": {
+      "officialZh": "C 大调第 6 号练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 6 in C Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 6 en ut majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 6"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派经典弓法教材 · French Violin School Etude",
+    "detailedIntro": "克莱采尔《C 大调第 6 号练习曲》是小提琴重顿弓（Martelé）训练的最高典范。在宽阔的 12/8 拍中，音符以大幅度分解和弦自浑厚的 G3 空弦一路攀升至璀璨高把位，每一弓都要求在起音前先凝聚清晰的琴毛咬弦感（Pinch），随即在一瞬间果断释放弓速并留出干净休止共鸣。",
+    "practiceTips": [
+      "每拉完一弓顿弓必须在弓毛停稳的瞬间彻底松开右手食指压力，绝不能带着死压去准备下一音，否则声音会干瘪刺耳。",
+      "在跨弦大跳的停顿间隙内提前把右手肘调整到下一根目标弦的平面上，做到“先换弦、再发声”。",
+      "高把位大跳音阶爬升时目光与听觉提前锁定顶音位置，保持左手拇指紧随手掌上移。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-08",
+    "slug": "kreutzer-etude-8-in-e-major",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 8 号练习曲（E 大调琶音与把位贯通）",
+    "titleEn": "Kreutzer Etude No. 8 in E Major",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 88,
+    "tempoMarking": "Allegro non troppo",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "major",
+      "sharps": 4,
+      "labelZh": "E 大调 (4♯)",
+      "labelEn": "E Major (4♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 168,
+    "noteCount": 661,
+    "description": "四个升号的 E 大调全指板分解和弦名篇（完整 56 小节，661 音符），锤炼无空弦把位框架与跨四弦流畅度。",
+    "techniqueFocus": [
+      "四个升号（E 大调及关系升 c 小调）纯正指距框架建立",
+      "一至高把位连续分解和弦换把的无痕衔接",
+      "6/8 拍连分弓中的右手大臂圆弧换弦轨迹"
+    ],
+    "accentColor": "#1d4ed8",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-08.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 87,
+    "names": {
+      "officialZh": "E 大调第 8 号练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 8 in E Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 8 en mi majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 8"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派经典技术教材 · French Violin School Etude",
+    "detailedIntro": "《E 大调第 8 号练习曲》以绵延起伏的 6/8 拍分解和弦贯穿全曲 56 小节（661 个音符）。由于四个升号的调性几乎排除了 G、D、A 空弦在主三和弦中的依赖，左手必须在第一把位至高把位的连续切换中建立极其稳固的四指手型框架，是打通全指板音准与四弦圆润过渡的核心练习曲。",
+    "practiceTips": [
+      "把每半小节六个音作为一个完整的和弦手型来思考，手指尽可能在弦上成组保留，以检验三度与四度音程框架。",
+      "升 D、升 F、升 G、升 C 四个升号处贴紧高半音导音倾向，使 E 大调色彩清亮通透。",
+      "右手跨越四弦拉奏琶音时走平滑弧线而非折线，避免换弦处产生突兀棱角。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-09",
+    "slug": "kreutzer-etude-9-in-f-major",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 9 号练习曲（F 大调左手手指独立与耐力）",
+    "titleEn": "Kreutzer Etude No. 9 in F Major",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 96,
+    "tempoMarking": "Allegro moderato",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "F",
+      "mode": "major",
+      "sharps": -1,
+      "labelZh": "F 大调 (1♭)",
+      "labelEn": "F Major (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 306,
+    "noteCount": 1166,
+    "description": "完整 102 小节（1166 音符）的左手手指交替耐力长卷，专攻相邻手指特别是三、四指在高、低把位下的敏捷独立。",
+    "techniqueFocus": [
+      "左手相邻手指（尤以 2–3 指、3–4 指）高频交替独立性",
+      "长连弓运行中规避左前臂肌肉酸胀的省力起落指",
+      "各把位固定手型内的音准零漂移控制"
+    ],
+    "accentColor": "#0369a1",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-09.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "F 大调第 9 号练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 9 in F Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 9 en fa majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 9"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派左手技术教材 · French Violin School Etude",
+    "detailedIntro": "长达 102 小节、共计 1,166 个音符的克莱采尔《F 大调第 9 号练习曲》，是一场针对左手手指独立性与放松耐力的马拉松试炼。乐曲通过密集重复的二度、三度回旋音型，在不同把位轮番锤炼每一对相邻手指（尤其是最薄弱的三指与四指），要求在漫长连弓下依然粒粒均匀、毫无粘连。",
+    "practiceTips": [
+      "练习此曲最大的忌讳是用力死敲指板：重点关注手指“敏捷抬离”的弹性，指尖只需最小必要重量触弦，小臂才能持久不酸。",
+      "当音型移入三指与四指交替时，把左手肘适度向内微送，使小指呈自然圆拱站立于弦正上方。",
+      "长连弓分配必须像刻度尺般均匀，不在左手费力处无意间加快弓速。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-13",
+    "slug": "kreutzer-etude-13-in-a-major",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 13 号练习曲（A 大调波浪换弦与色彩和声）",
+    "titleEn": "Kreutzer Etude No. 13 in A Major (Bariolage Study)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 84,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "A",
+      "mode": "major",
+      "sharps": 3,
+      "labelZh": "A 大调 (3♯)",
+      "labelEn": "A Major (3♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 345,
+    "noteCount": 1355,
+    "description": "音乐性极美的 A 大调长连弓波浪换弦（Bariolage）名作，完整 87 小节（1355 音符）展现出巴赫前奏曲般的和声律动。",
+    "techniqueFocus": [
+      "一弓多音连贯波浪换弦（Bariolage）的右腕柔韧摆动",
+      "左手像拉双音与三音和弦一样整组保留手指",
+      "半音和声推进中的动态渐强渐弱色彩层次"
+    ],
+    "accentColor": "#0f766e",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-13.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 89,
+    "names": {
+      "officialZh": "A 大调第 13 号练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 13 in A Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 13 en la majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 13"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派经典换弦教材 · French Violin School Etude",
+    "detailedIntro": "《A 大调第 13 号练习曲》是《克莱采尔 42 首》中最富音乐魅力的篇章之一（完整 87 小节，1,355 个音符）。绵延不断的十六分音符连弓波浪在相邻两弦与三弦间轻柔起伏，层层推进的半音模进与挂留和声听似巴赫《E 大调无伴奏组曲前奏曲》的浪漫回响，要求左手始终以多音和弦手型成组预按。",
+    "practiceTips": [
+      "把每小节分解音型直接合并成双音或三音和弦慢拉一遍：左手必须全程保留共鸣指，绝不可按完一个抬一个。",
+      "右手波浪换弦完全依靠手腕与手指的柔顺微动完成，大臂保持在相邻两弦之间的中间平面不动。",
+      "倾听每小节和声内部的半音导音走向，用弓速深浅勾勒出浪潮般的渐强与收拢。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-24",
+    "slug": "kreutzer-etude-24-in-g-minor-octaves",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 24 号练习曲（g 小调八度双音专修）",
+    "titleEn": "Kreutzer Etude No. 24 in G Minor (Octave Study)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 104,
+    "tempoMarking": "Allegro energico",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "minor",
+      "sharps": -2,
+      "labelZh": "g 小调 (2♭)",
+      "labelEn": "G Minor (2♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 183,
+    "noteCount": 1392,
+    "description": "雄浑刚健的全程八度双音巨制（完整 46 小节，1392 音符，696 处纯八度双音），锻造左手一四指八度框架黄金标准。",
+    "techniqueFocus": [
+      "696 处纯八度双音的一、四指框架锁定与把位纵向间距微调",
+      "双弦同步有力起弓与琴马中线平面稳定",
+      "g 小调旋律与和声小调音阶在八度移把中的精准定位"
+    ],
+    "accentColor": "#7e22ce",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-24.json",
+    "maxPolyphony": 2,
+    "chordCount": 696,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 86,
+    "names": {
+      "officialZh": "g 小调第 24 号八度练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 24 in G Minor (Octaves) from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 24 en sol mineur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 24"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派双音技术教材 · Double-Stop Octave Etude",
+    "detailedIntro": "克莱采尔《g 小调第 24 号练习曲》（Allegro energico）是小提琴八度双音技术的里程碑教材：全曲 46 小节、1,392 个音符由 696 组纯八度双音一气呵成。从浑厚的 G3–G4 空弦八度出发，音阶与分解和弦在全指板大步流星地上下驰骋，锤炼左手一、四指刚柔并济的八度手架与双弦洪亮均衡的共鸣。",
+    "practiceTips": [
+      "八度移把时耳朵先追踪低音一指（向导指），同时记住把位越高指板半音越窄，一、四指距离必须随之上收微缩。",
+      "左手二、三指轻柔悬空贴近一指，切勿高高翘起导致手背肌腱紧绷而影响滑移速度。",
+      "右手将弓毛稳稳压在两根相邻琴弦的等分平面上，稍微多照顾低音粗弦一点重量，八度融合感便会倍增。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-32",
+    "slug": "kreutzer-etude-32-in-f-major-double-stops",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 32 号练习曲（F 大调二声部复调双音开启篇）",
+    "titleEn": "Kreutzer Etude No. 32 in F Major (Double-Stop Counterpoint)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 66,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "F",
+      "mode": "major",
+      "sharps": -1,
+      "labelZh": "F 大调 (1♭)",
+      "labelEn": "F Major (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 175,
+    "noteCount": 479,
+    "description": "正式揭开《克莱采尔》后十一首复调双音系列的序幕（44 小节，145 处双音），训练长音持续声部与流动对位声部并行。",
+    "techniqueFocus": [
+      "一指持续保留长音的同时其余手指在邻弦流畅走句",
+      "二度、三度、六度与七度挂留双音的纯净解决",
+      "双声部不同时值下的弓毛双弦平稳贴合"
+    ],
+    "accentColor": "#6d28d9",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-32.json",
+    "maxPolyphony": 2,
+    "chordCount": 145,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 87,
+    "names": {
+      "officialZh": "F 大调第 32 号双音练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 32 in F Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 32 en fa majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 32"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派复调双音教材 · Polyphonic Double-Stop Etude",
+    "detailedIntro": "自第 32 首起，《克莱采尔 42 首练习曲》正式迈入无伴奏复调双音殿堂，为演奏巴赫无伴奏奏鸣曲与赋格奠定直接根基。这首《F 大调第 32 号练习曲》（Andante，44 小节，含 145 处双音）以优美宁静的二声部对位写成：当一个声部保持悠长支点音时，另一声部在邻弦从容级进并制造动人的二度、七度挂留解决。",
+    "practiceTips": [
+      "按住持续长音的手指指尖必须竖直立稳，绝不能随另一声部手指的起落而晃动或碰哑邻弦。",
+      "细心倾听二度紧邻双音向三度、七度挂留音向六度解决时的张力消融，让和声呼吸自然推动乐句。",
+      "当动声部换指时，右手运弓切忌随之出现抖动重音，保持两条声部如同两把小提琴般独立平稳。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-33",
+    "slug": "kreutzer-etude-33-in-f-major-andante",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 33 号练习曲（F 大调三度与六度歌唱双音）",
+    "titleEn": "Kreutzer Etude No. 33 in F Major (Cantabile Double Stops)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 64,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "F",
+      "mode": "major",
+      "sharps": -1,
+      "labelZh": "F 大调 (1♭)",
+      "labelEn": "F Major (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 230,
+    "noteCount": 684,
+    "description": "温润宽广的复调行板（完整 58 小节，684 音符，342 处双音），专攻双音连贯换指、揉弦衔接与绵长呼吸。",
+    "techniqueFocus": [
+      "342 处连续三度、六度双音之间的无断痕（Legatissimo）换指",
+      "双音持续长音上的柔和同步揉弦与音色温暖感",
+      "长句双弦运弓的弓速节制与音量层次塑造"
+    ],
+    "accentColor": "#4338ca",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-33.json",
+    "maxPolyphony": 2,
+    "chordCount": 342,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "F 大调第 33 号双音练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 33 in F Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 33 en fa majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 33"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派复调双音教材 · Polyphonic Double-Stop Etude",
+    "detailedIntro": "《F 大调第 33 号练习曲》（Andante）在全部 58 小节中几乎每一个音点都由温暖丰满的双音构成（684 个音符、342 组双音）。与技巧炫耀型练习曲不同，它像一首庄重圣洁的弦乐二重奏慢板，极度考验演奏者在双音换指、换把与换弓瞬间消除一切缝隙的歌唱功底。",
+    "practiceTips": [
+      "换双音手型时遵循“留指先行”原则：若有共用手指或同弦滑移指，务必保持在弦上做桥梁，切忌两指同时跳空。",
+      "双弦耗弓量远大于单弦，起弓即需控制缓慢而深沉的贴弦密度，为长乐句后半程留足余弓。",
+      "在长时值双音上加入舒缓宽广的手臂与手腕复合揉弦，避免因按双音过紧而使声音僵直。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-34",
+    "slug": "kreutzer-etude-34-in-d-major-double-stops",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 34 号练习曲（D 大调进行曲式连续双音）",
+    "titleEn": "Kreutzer Etude No. 34 in D Major (Perpetual Double Stops)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 76,
+    "tempoMarking": "Moderato (Marcia)",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "major",
+      "sharps": 2,
+      "labelZh": "D 大调 (2♯)",
+      "labelEn": "D Major (2♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 208,
+    "noteCount": 1551,
+    "description": "辉煌灿烂的 D 大调十六分音符全程双音巨篇（完整 52 小节，1551 音符，多达 755 处双音），左手耐力与双弦清晰度试金石。",
+    "techniqueFocus": [
+      "755 处不间断十六分音符双音的左手敏捷换指与耐力",
+      "固定支点音与活动声部在双弦上的清晰颗粒度",
+      "D 大调明亮五度共鸣下的纯律三度与六度校准"
+    ],
+    "accentColor": "#b91c1c",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-34.json",
+    "maxPolyphony": 2,
+    "chordCount": 755,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 85,
+    "names": {
+      "officialZh": "D 大调第 34 号双音练习曲（选自《42 首练习曲》）",
+      "officialEn": "Etude No. 34 in D Major from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 34 en ré majeur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 34"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派复调双音教材 · Polyphonic Double-Stop Etude",
+    "detailedIntro": "克莱采尔《D 大调第 34 号练习曲》以精神抖擞的进行曲气魄，在 52 小节内连续铺开多达 755 组十六分音符双音（共 1,551 个音符）。明亮的 D 大调激发小提琴全部空弦泛音共鸣，任何一丝音准偏差都会在双弦差音中暴露无遗，是通往浪漫派大型协奏曲双音华彩的必练重器。",
+    "practiceTips": [
+      "利用 D 大调丰富的 G、D、A、E 空弦共鸣逐拍慢速校音，直到双音拉响时琴箱产生浑厚的第三差音共鸣。",
+      "连续双音跑动中最怕左手虎口越拉越紧：每四小节利用拍头自然重音微松拇指，让手指靠自重敏捷起落。",
+      "右手分弓保持短促有弹性的中弓擦弦，保证上下两根琴弦的十六分音符起音整齐划一。"
+    ]
+  },
+  {
+    "id": "vet-kreutzer-42",
+    "slug": "kreutzer-etude-42-in-d-minor-fugue",
+    "instrument": "violin",
+    "titleZh": "克莱采尔第 42 号练习曲（d 小调无伴奏赋格压轴曲）",
+    "titleEn": "Kreutzer Etude No. 42 in D Minor (Solo Violin Fugue)",
+    "composer": "罗道夫·克莱采尔 Rodolphe Kreutzer",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 84,
+    "tempoMarking": "Moderato (Fuga)",
+    "timeSignature": {
+      "numerator": 6,
+      "denominator": 8
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "minor",
+      "sharps": -1,
+      "labelZh": "d 小调 (1♭)",
+      "labelEn": "D Minor (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 357,
+    "noteCount": 1203,
+    "description": "整部《克莱采尔 42 首》皇冠上的压轴明珠——完整 119 小节 d 小调无伴奏小提琴赋格（1203 音符，401 处复调双音对位）。",
+    "techniqueFocus": [
+      "赋格主题（Subject）与答题（Answer）在高低声部交替出现时的音色凸显",
+      "401 处严密二声部复调对位、模仿与密接和应（Stretto）",
+      "6/8 拍复调织体中的声部呼吸与长结构驾驭"
+    ],
+    "accentColor": "#991b1b",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kreutzer-42.json",
+    "maxPolyphony": 2,
+    "chordCount": 401,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 92,
+    "names": {
+      "popular": [
+        "克莱采尔压轴赋格",
+        "Kreutzer No. 42 Fugue"
+      ],
+      "officialZh": "d 小调第 42 号赋格练习曲（《42 首练习曲》终曲）",
+      "officialEn": "Etude No. 42 in D Minor (Fugue) from 42 Études ou Caprices",
+      "original": "42 Études ou Caprices, No. 42 en ré mineur",
+      "originalLang": "French",
+      "catalogOpus": "42 Études, No. 42"
+    },
+    "year": "1796",
+    "eraOrStyle": "法国学派无伴奏赋格压轴篇 · Solo Violin Fugue",
+    "detailedIntro": "作为整卷《克莱采尔 42 首练习曲》的终极压轴之作，《d 小调第 42 号练习曲》是一首气势恢宏、结构严谨的 6/8 拍无伴奏小提琴赋格（完整 119 小节，1,203 个音符，包含 401 处双音对位）。冷峻果敢的 d 小调赋格主题先以单声部呈示，随即在属调答题与对题交织中展开多轮转调、紧接段与双音高潮，直接架起通往巴赫《g 小调/C 大调无伴奏赋格》的桥梁。",
+    "practiceTips": [
+      "在全谱中标出每一次赋格主题（八分音符同音切入后跳跃展开）进入的位置，无论主题藏在低音弦还是高音弦，都用更饱满的弓压将其清晰托出。",
+      "对题伴奏声部应适度收轻并保持流畅弹性，切忌两根弦不分主次地同强同弱，掩盖了复调立体层次。",
+      "跨弦双音换把前提前规划保留指支点，让 119 小节赋格建筑保持稳健庄严的节奏脉搏。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-01",
+    "slug": "mazas-etude-speciale-op-36-no-1",
+    "instrument": "violin",
+    "titleZh": "马扎斯特殊练习曲第 1 号（G 大调宽广运弓与歌唱）Op. 36 No. 1",
+    "titleEn": "Mazas Étude spéciale No. 1 in G Major, Op. 36 No. 1",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 84,
+    "tempoMarking": "Moderato assai",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 298,
+    "noteCount": 162,
+    "description": "马扎斯《特殊练习曲》（第一册）开卷名篇，以醇厚连贯的全弓歌唱线条、优雅揉弦换把与双音收束培养法派音色美学。",
+    "techniqueFocus": [
+      "全弓绵延歌唱（Cantabile）的弓速分配与弓根至弓尖音色均衡",
+      "一至五把位富于表情的歌唱性换把连接",
+      "双音和弦支点处的柔顺起音与揉弦衔接"
+    ],
+    "accentColor": "#059669",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-01.json",
+    "maxPolyphony": 2,
+    "chordCount": 6,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 88,
+    "names": {
+      "popular": [
+        "马扎斯第一课"
+      ],
+      "officialZh": "G 大调第 1 号特殊练习曲，作品 36 之 1",
+      "officialEn": "Étude spéciale No. 1 in G Major, Op. 36 No. 1",
+      "original": "75 Études mélodiques et progressives, Op. 36 No. 1",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 1"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派音乐性练习曲 · Expressive Conservatory Etude",
+    "detailedIntro": "法国小提琴教育家马扎斯的《75 首旋律与渐进练习曲》（Op. 36）是连接沃尔法特、开塞与克莱采尔之间最重要的浪漫派桥梁。第一册《特殊练习曲》开篇《G 大调第 1 号》从第一拍起便要求演奏者摆脱机械指法操练，以深沉饱满的全弓呼吸、从容优雅的高把位攀升以及温暖的双音和声塑造法比学派特有的丝绒音色。",
+    "practiceTips": [
+      "长连弓运行至弓尖时主动微微下沉右前臂重量，接近弓根换弓时提前软化手腕关节，使整弓音量浑然如一。",
+      "换把滑移过程中保持左手手腕自然平直，依靠前臂整体牵引到位并立即接上温润揉弦。",
+      "双音和弦出现时追求“唱出来”而非“敲出来”，让和声自然融入旋律呼吸。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-03",
+    "slug": "mazas-etude-speciale-op-36-no-3",
+    "instrument": "violin",
+    "titleZh": "马扎斯特殊练习曲第 3 号（C 大调刚健断奏与三音和弦）Op. 36 No. 3",
+    "titleEn": "Mazas Étude spéciale No. 3 in C Major, Op. 36 No. 3",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 112,
+    "tempoMarking": "Allegro risoluto",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 259,
+    "noteCount": 398,
+    "description": "挺拔果敢的 C 大调弓法练习曲（398 音符，含 28 处双音与三音和弦），训练果断和弦起奏与颗粒分明的顿断弓。",
+    "techniqueFocus": [
+      "28 处双音与三音柱式和弦的果敢折奏与高音延留",
+      "坚定顿弓（Martelé）与连顿弓之间的弓压敏捷收放",
+      "C 大调跨弦音阶跑句的节奏稳定性"
+    ],
+    "accentColor": "#10b981",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-03.json",
+    "maxPolyphony": 3,
+    "chordCount": 28,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "C 大调第 3 号特殊练习曲，作品 36 之 3",
+      "officialEn": "Étude spéciale No. 3 in C Major, Op. 36 No. 3",
+      "original": "75 Études mélodiques et progressives, Op. 36 No. 3",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 3"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派音乐性练习曲 · Expressive Conservatory Etude",
+    "detailedIntro": "马扎斯《C 大调第 3 号特殊练习曲》以精神饱满的柱式三音和弦与双音重音统领乐句骨架（全谱 398 个音符中含 28 处多音和弦），穿插以干脆利落的分顿弓与连弓级进音阶，专为锤炼右手果断的起奏爆发力与多弦和弦转换而设。",
+    "practiceTips": [
+      "三音和弦起奏时先将弓毛稳贴低音两弦，一气呵成折向高音两弦并顺势衔接后续八分或十六分音符走句。",
+      "顿弓后的短促空隙绝不意味着节奏停滞，心里始终保持敏锐的四拍子内脉冲。",
+      "左手按三音和弦时提前在上一拍末尾组好指型，避免临时抓弦造成音准偏低。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-09",
+    "slug": "mazas-etude-speciale-op-36-no-9",
+    "instrument": "violin",
+    "titleZh": "马扎斯特殊练习曲第 9 号（D 大调多音和弦与对比句法）Op. 36 No. 9",
+    "titleEn": "Mazas Étude spéciale No. 9 in D Major, Op. 36 No. 9",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 80,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "major",
+      "sharps": 2,
+      "labelZh": "D 大调 (2♯)",
+      "labelEn": "D Major (2♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 250,
+    "noteCount": 495,
+    "description": "辉煌的 D 大调三音和弦与优美歌唱乐句对话（495 音符，含 35 处双音及三音和弦），兼具协奏曲风范与细腻弓段调配。",
+    "techniqueFocus": [
+      "35 处双音及三音和弦与柔美连弓旋律之间的刚柔对比",
+      "利用提弓回弓根（Retake）从容衔接连续下弓和弦",
+      "D 大调高至第六把位的明亮旋律揉弦"
+    ],
+    "accentColor": "#047857",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-09.json",
+    "maxPolyphony": 3,
+    "chordCount": 35,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 81,
+    "names": {
+      "officialZh": "D 大调第 9 号特殊练习曲，作品 36 之 9",
+      "officialEn": "Étude spéciale No. 9 in D Major, Op. 36 No. 9",
+      "original": "75 Études mélodiques et progressives, Op. 36 No. 9",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 9"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派音乐性练习曲 · Expressive Conservatory Etude",
+    "detailedIntro": "《D 大调第 9 号特殊练习曲》宛如一首浓缩的古典协奏曲第一乐章呈示部：威严洪亮的 D 大调三音和弦宣言（共 35 处多音和弦）与温婉抒情的高把位连弓歌唱句频繁对话，教会演奏者在同一乐段内自如切换戏剧性重音与柔美室内乐音色。",
+    "practiceTips": [
+      "在强奏三音和弦与随后的弱奏（p）抒情连弓之间，迅速把触弦点从贴近琴码稍移向指板，并立即放轻右臂落重。",
+      "连续下弓和弦提弓回落时画自然椭圆弧线，让琴弦余振在空中自然延续而不被砸断。",
+      "高把位 A 弦与 E 弦抒情句多用指腹柔软触弦，塑造圆润甜美的音色反差。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-25",
+    "slug": "mazas-etude-speciale-op-36-no-25",
+    "instrument": "violin",
+    "titleZh": "马扎斯特殊练习曲第 25 号（A 大调复调双音与三音和弦）Op. 36 No. 25",
+    "titleEn": "Mazas Étude spéciale No. 25 in A Major, Op. 36 No. 25",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 100,
+    "tempoMarking": "Allegro moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "A",
+      "mode": "major",
+      "sharps": 3,
+      "labelZh": "A 大调 (3♯)",
+      "labelEn": "A Major (3♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 351.5,
+    "noteCount": 1015,
+    "description": "《特殊练习曲》后半册重磅双音与和弦专修篇，1015 个音符中蕴含 336 处双音及三音和弦。",
+    "techniqueFocus": [
+      "336 处密集三度、六度双音与三音和弦的声部清晰度",
+      "A 大调三个升号调性下双音把位切换的指架稳定性",
+      "双弦连弓与分弓交替时的弓毛平面精准锁定"
+    ],
+    "accentColor": "#0d9488",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-25.json",
+    "maxPolyphony": 3,
+    "chordCount": 336,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "A 大调第 25 号特殊练习曲，作品 36 之 25",
+      "officialEn": "Étude spéciale No. 25 in A Major, Op. 36 No. 25",
+      "original": "75 Études mélodiques et progressives, Op. 36 No. 25",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 25"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派复调练习曲 · Polyphonic Conservatory Etude",
+    "detailedIntro": "位于马扎斯第一册后半部的《A 大调第 25 号特殊练习曲》是一首货真价实的复调双音进阶重器：全曲 1,015 个音符中包含多达 336 处双音与三音和弦，将优美的法派旋律完全编织进饱满的双声部三度、六度与留音织体之中，为攻克克莱采尔双音系列铺平道路。",
+    "practiceTips": [
+      "A 大调双音可充分利用 A4 与 E5 空弦检验纯律和谐度，重点校准升 C、升 F、升 G 作为三音时的明亮度。",
+      "在双音与单音走句频繁交替处，右臂提前半拍沉入双弦共享平面，防止单弦过渡到双弦时漏掉低音声部。",
+      "左手换把时保留共弦手指作为滑动导轨，保持双声部旋律连绵不断。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-29",
+    "slug": "mazas-etude-speciale-op-36-no-29",
+    "instrument": "violin",
+    "titleZh": "马扎斯特殊练习曲第 29 号（A 大调四音和弦与辉煌终篇）Op. 36 No. 29",
+    "titleEn": "Mazas Étude spéciale No. 29 in A Major, Op. 36 No. 29",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 100,
+    "tempoMarking": "Allegro",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "timeSignatureChanges": [
+      {
+        "beat": 100,
+        "numerator": 2,
+        "denominator": 4
+      }
+    ],
+    "keySignature": {
+      "tonic": "A",
+      "mode": "major",
+      "sharps": 3,
+      "labelZh": "A 大调 (3♯)",
+      "labelEn": "A Major (3♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 360,
+    "noteCount": 1346,
+    "description": "第一册压轴级炫技曲目（1346 音符，177 处双音及三四音和弦），以气势磅礴的四弦和弦与灵动跑句总结全册技巧。",
+    "techniqueFocus": [
+      "177 处双音与三、四音和弦的低至高弦流畅滚奏",
+      "快速十六分音符走句与宽广多音和弦之间的瞬时切换",
+      "A 大调全指板开阔共鸣与辉煌音乐会台风塑造"
+    ],
+    "accentColor": "#0284c7",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-29.json",
+    "maxPolyphony": 4,
+    "chordCount": 177,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 82,
+    "names": {
+      "officialZh": "A 大调第 29 号特殊练习曲，作品 36 之 29",
+      "officialEn": "Étude spéciale No. 29 in A Major, Op. 36 No. 29",
+      "original": "75 Études mélodiques et progressives, Op. 36 No. 29",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 29"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派炫技练习曲 · Bravura Conservatory Etude",
+    "detailedIntro": "临近马扎斯第一册《特殊练习曲》收官的《A 大调第 29 号》，以 1,346 个音符和 177 处多音和弦（最高四音齐鸣）展现出准音乐会随想曲的宏阔格局。饱满的四弦和弦滚奏与轻捷飞扬的十六分音符华彩交织推进，全面检验第一册所学的换把、双音与全弓控制能力。",
+    "practiceTips": [
+      "四音和弦折奏时遵循“二加二”圆弧过桥法则，前两根低音弦短促饱满借力，后两根高音弦灿烂延展并无缝接入跑句。",
+      "快速跑句紧接多音和弦前不要急促抢拍，留出毫厘弓段预备空间以保证和弦发声通透。",
+      "充分发挥 A 大调四根弦的自然泛音共鸣，在开阔指板间拉出舒展大气的法派光泽。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-46",
+    "slug": "mazas-etude-brillante-op-36-no-46",
+    "instrument": "violin",
+    "titleZh": "马扎斯辉煌练习曲第 46 号（E 大调双音与华丽走句）Op. 36 No. 46",
+    "titleEn": "Mazas Étude brillante No. 46 in E Major, Op. 36 No. 46",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 72,
+    "tempoMarking": "Allegro brillante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "major",
+      "sharps": 4,
+      "labelZh": "E 大调 (4♯)",
+      "labelEn": "E Major (4♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 359,
+    "noteCount": 1269,
+    "description": "选自马扎斯第二册《辉煌练习曲》，在灿烂的 E 大调 1269 个音符中编入 240 处双音与三音和弦。",
+    "techniqueFocus": [
+      "四个升号高亮度调性中 240 处双音与三音和弦的精准立指",
+      "辉煌快板（Brillante）下富有光泽的快速贴弦运弓",
+      "高把位换把与双音和声交替的左手敏捷度"
+    ],
+    "accentColor": "#d97706",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-46.json",
+    "maxPolyphony": 3,
+    "chordCount": 240,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "E 大调第 46 号辉煌练习曲（第二册），作品 36 之 46",
+      "officialEn": "Étude brillante No. 46 in E Major, Op. 36 No. 46",
+      "original": "Études brillantes, Op. 36 Livre 2, No. 46",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 46"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派辉煌练习曲 · Étude brillante",
+    "detailedIntro": "进入马扎斯 Op. 36 第二册《辉煌练习曲》（Études brillantes），音乐风格由室内乐式的细腻转向独奏舞台的光彩夺目。《E 大调第 46 号》在 1,269 个音符中密集镶嵌 240 处双音与三音和弦，明亮的高把位 E 弦歌唱与饱满的双弦伴奏声部相映生辉。",
+    "practiceTips": [
+      "四个升号下的大三度与大六度双音需注意高半音导音与低音基音之间的纯律微调，避免高音偏刺。",
+      "“辉煌”（Brillante）音色源于贴近琴码的紧凑弓速与敏锐指尖发声，而非粗暴加压。",
+      "在高把位双音与快速单音交替处保持左手手心放松，使指架收放自如。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-50",
+    "slug": "mazas-etude-brillante-op-36-no-50",
+    "instrument": "violin",
+    "titleZh": "马扎斯辉煌练习曲第 50 号（降 E 大调浓密复调双音）Op. 36 No. 50",
+    "titleEn": "Mazas Étude brillante No. 50 in E-flat Major, Op. 36 No. 50",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 58,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Eb",
+      "mode": "major",
+      "sharps": -3,
+      "labelZh": "降 E 大调 (3♭)",
+      "labelEn": "E♭ Major (3♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 252.1667,
+    "noteCount": 1936,
+    "description": "马扎斯第二册复调密度巅峰之作，1936 个音符中包含多达 811 处双音与三音和弦，锤炼三个降号无空弦复调纯度。",
+    "techniqueFocus": [
+      "降 E 大调三个降号调性中 811 处双音与三音和弦的独立定音能力",
+      "双声部平行与斜向对位中的连贯揉弦与声部层次",
+      "长篇多音织体中的左右手体力分配与松弛度"
+    ],
+    "accentColor": "#7c3aed",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-50.json",
+    "maxPolyphony": 3,
+    "chordCount": 811,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "降 E 大调第 50 号辉煌练习曲（第二册），作品 36 之 50",
+      "officialEn": "Étude brillante No. 50 in E-flat Major, Op. 36 No. 50",
+      "original": "Études brillantes, Op. 36 Livre 2, No. 50",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 50"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派复调辉煌练习曲 · Polyphonic Étude brillante",
+    "detailedIntro": "《降 E 大调第 50 号辉煌练习曲》是马扎斯第二册中复调织体最醇厚深邃的杰作：全曲 1,936 个音符里汇聚了惊人的 811 处双音与三音和弦。在几乎无法借力空弦的降 E 大调中，独奏小提琴宛如两把温暖的中高音提琴深情重奏，对左手纯正手型与听觉内省提出了极高要求。",
+    "practiceTips": [
+      "脱离空弦参照的降 E 大调双音最检验左手真实框架：先固定低音一指或二指位置，用耳朵仔细寻找纯净协和共鸣。",
+      "811 处双音切忌全程紧握琴颈，必须在每次换把与句逗处主动松开大拇指以保持血液循环顺畅。",
+      "运弓追求温暖深沉的圆润贴弦，在三个降号特有的柔和暗金色音色中突出高音声部旋律走向。"
+    ]
+  },
+  {
+    "id": "vet-mazas-op36-60",
+    "slug": "mazas-etude-artiste-op-36-no-60",
+    "instrument": "violin",
+    "titleZh": "马扎斯艺术家练习曲第 60 号（C 大调四弦交响和弦）Op. 36 No. 60",
+    "titleEn": "Mazas Étude d'artiste No. 60 in C Major, Op. 36 No. 60",
+    "composer": "雅克·费雷奥尔·马扎斯 Jacques Féréol Mazas",
+    "category": "etude",
+    "difficulty": 9,
+    "difficultyLabel": "9 级",
+    "bpm": 76,
+    "tempoMarking": "Maestoso",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "timeSignatureChanges": [
+      {
+        "beat": 42.25,
+        "numerator": 2,
+        "denominator": 4
+      }
+    ],
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 2.25,
+    "totalBeats": 192.25,
+    "noteCount": 1216,
+    "description": "选自马扎斯最高阶第三册《艺术家练习曲》（帕格尼尼预备教材），1216 个音符中囊括 447 处双音及三、四音和弦。",
+    "techniqueFocus": [
+      "447 处双音、三音与四音和弦的交响化立体滚奏与声部穿透力",
+      "高难度横按五度与多指立体搭桥手型",
+      "音乐会独奏家级别的戏剧张力与宏大音响掌控"
+    ],
+    "accentColor": "#e11d48",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-mazas-op36-60.json",
+    "maxPolyphony": 4,
+    "chordCount": 447,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 86,
+    "names": {
+      "officialZh": "C 大调第 60 号艺术家练习曲（第三册），作品 36 之 60",
+      "officialEn": "Étude d'artiste No. 60 in C Major, Op. 36 No. 60",
+      "original": "Études d'artistes, Op. 36 Livre 3, No. 60",
+      "originalLang": "French",
+      "catalogOpus": "Op. 36 No. 60"
+    },
+    "year": "ca. 1832",
+    "eraOrStyle": "浪漫派艺术家音乐会练习曲 · Étude d'artiste",
+    "detailedIntro": "马扎斯 Op. 36 第三册原题为《艺术家练习曲——为研习帕格尼尼作品而作的终极预备》（Études d’artistes）。这首《C 大调第 60 号》在 1,216 个音符中密集锻造了 447 处双音及三、四音柱式和弦，气魄宏伟庄严，直接锤炼巴赫恰空与帕格尼尼随想曲所需的四弦立体控音功力。",
+    "practiceTips": [
+      "面对频繁连续的三音与四音和弦，右臂切勿靠耸肩施压，而要借助小臂自然悬垂重量贴近琴码做流畅折转。",
+      "当同一手指需在相邻两弦横按纯五度时，将指腹稳稳压在两弦正中，微调手肘角度以校准双弦音高。",
+      "始终区分和弦中的主旋律音与和声衬托音，让最高或最低的主导声部连缀成宏伟线条。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-01",
+    "slug": "wohlfahrt-etude-op-45-no-1-in-c-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 1 号（C 大调第一把位分弓开篇）Op. 45 No. 1",
+    "titleEn": "Wohlfahrt Etude in C Major, Op. 45 No. 1",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 2,
+    "difficultyLabel": "2 级",
+    "bpm": 96,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 111,
+    "noteCount": 217,
+    "description": "全球小提琴初学步入正规练习曲的第一课（据 Philipp Büttgenbach 公版校订谱完整收录），巩固 C 大调第一把位指距与中弓分弓。",
+    "techniqueFocus": [
+      "C 大调第一把位四根弦自然音阶半音（E–F、B–C）指距精准定位",
+      "中弓平稳匀称的分弓（Détaché）直线运行",
+      "四指（小指）与邻弦空弦音高一致性的对比校音"
+    ],
+    "accentColor": "#f59e0b",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-01.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 96,
+    "names": {
+      "popular": [
+        "沃尔法特第一课",
+        "Wohlfahrt No. 1"
+      ],
+      "officialZh": "C 大调第 1 号练习曲，作品 45 之 1",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 1 in C Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 1",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 1"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派初级权威教材 · Foundation Violin Etude",
+    "detailedIntro": "德国小提琴教育家弗朗茨·沃尔法特（大卫的得意门生）于 1876 年出版的《60 首小提琴练习曲》（Op. 45）百余年来稳居初、中级练习曲之首。开篇《C 大调第 1 号》（217 个音符）以最纯粹的十六分音符级进与分解音型走遍 G、D、A、E 四弦第一把位，是建立标准左手手型框架与笔直运弓轨迹的基石。",
+    "practiceTips": [
+      "在每一根弦上明确记住无升降号时的半音紧靠位置（G 弦 2–3 指 B–C、D 弦 1–2 指 E–F、A 弦 1–2 指 B–C、E 弦低 1 指 F），切勿模糊指距。",
+      "凡遇到上行或下行的四指音（D、A、E），多与相邻空弦核对同度共鸣，培养不躲避四指的良好习惯。",
+      "对着镜子观察琴弓在中弓往返时是否始终与琴码保持平行，小臂自然开合不向身后扯弓。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-03",
+    "slug": "wohlfahrt-etude-op-45-no-3-in-g-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 3 号（G 大调分解三和弦与换弦）Op. 45 No. 3",
+    "titleEn": "Wohlfahrt Etude in G Major, Op. 45 No. 3",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 2,
+    "difficultyLabel": "2 级",
+    "bpm": 96,
+    "tempoMarking": "Allegretto",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 60,
+    "noteCount": 237,
+    "description": "明快流畅的 G 大调 2/4 拍分解和弦练习曲（237 音符），训练左手保留指意识与右臂跨四弦平滑过渡。",
+    "techniqueFocus": [
+      "分解三和弦中左手手指成组保留（不提前乱抬指）",
+      "右手肘随 G–D–A–E 四弦高度柔和升降",
+      "G 大调升 F 导音在 D 弦二指与 E 弦一指的清晰定位"
+    ],
+    "accentColor": "#eab308",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-03.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 87,
+    "names": {
+      "officialZh": "G 大调第 3 号练习曲，作品 45 之 3",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 3 in G Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 3",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 3"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派初级权威教材 · Foundation Violin Etude",
+    "detailedIntro": "《G 大调第 3 号练习曲》（237 个音符）通过轻快活泼的 2/4 拍分解和弦，训练初学者告别“按一指抬一指”的低效动作：当分解三和弦跨越两弦或三弦时，左手手指按和弦结构保留在指板上，右手肘则以圆润弧线顺滑切换琴弦平面。",
+    "practiceTips": [
+      "拉分解和弦时，只要已按下的手指不妨碍下一音发声，就让它留在原弦上做锚点，既省力又能稳固手架音准。",
+      "换弦前提前半个音微调右手肘高度，避免临时用生硬手腕甩弓撞击邻弦。",
+      "注意 D 弦高二指 F♯ 与 E 弦正常一指 F♯ 的八度呼应，使 G 大调和声色彩明亮统一。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-28",
+    "slug": "wohlfahrt-etude-op-45-no-28-in-g-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 28 号（G 大调第一把位双音与和弦启蒙）Op. 45 No. 28",
+    "titleEn": "Wohlfahrt Etude in G Major, Op. 45 No. 28 (Chord & Double-Stop Study)",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 4,
+    "difficultyLabel": "4 级",
+    "bpm": 96,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 191,
+    "noteCount": 378,
+    "description": "沃尔法特第一册最著名的多音和弦启蒙课（378 音符，多达 88 处双音、三音与四音和弦），打下四弦过桥滚奏第一块基石。",
+    "techniqueFocus": [
+      "第一把位 88 处双音、三音与四音和弦的“二加二”圆滑折奏",
+      "左手指尖高拱直立以避免擦碰相邻共鸣空弦",
+      "双弦等分平面上的弓压均匀控制"
+    ],
+    "accentColor": "#d97706",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-28.json",
+    "maxPolyphony": 4,
+    "chordCount": 88,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 89,
+    "names": {
+      "officialZh": "G 大调第 28 号和弦练习曲，作品 45 之 28",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 28 in G Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 28",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 28"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派双音与和弦启蒙教材 · First-Position Chord Etude",
+    "detailedIntro": "位于沃尔法特第一册尾声的《G 大调第 28 号练习曲》是无数小提琴学习者人生第一首真正意义上的多音和弦练习曲（全谱 378 个音符中密集编排了 88 处双音及三、四音和弦）。作曲家巧妙借助 G 大调丰沛的空弦共鸣，让学习者在第一把位安全掌握多指立指与琴桥圆弧折奏法则。",
+    "practiceTips": [
+      "三音与四音和弦折奏时先稳贴低音两弦起弓，顺滑滚向高音两弦，切忌在中间那根弦上砸出刺耳破音。",
+      "按弦手指指一关节务必高立成拱形，若指腹塌陷碰到旁边空弦，双音共鸣会立刻发闷。",
+      "借助空弦标准音高慢速校准每一组六度、三度与四度和弦，养成用耳朵听和声共鸣的习惯。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-31",
+    "slug": "wohlfahrt-etude-op-45-no-31-in-c-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 31 号（C 大调第三把位开篇）Op. 45 No. 31",
+    "titleEn": "Wohlfahrt Etude in C Major, Op. 45 No. 31 (3rd Position Opener)",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 3,
+    "difficultyLabel": "3 级",
+    "bpm": 96,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 159,
+    "noteCount": 313,
+    "description": "沃尔法特第二册开篇里程碑（313 音符），专为系统建立第三把位手掌依托感与四弦新指位音准而写。",
+    "techniqueFocus": [
+      "固定第三把位下左手腕自然平直与手掌轻触琴肩定位感",
+      "第三把位一指（G 弦 C4、D 弦 G4、A 弦 D5、E 弦 A5）与空弦八度/同度校音",
+      "第三把位缩短弦长后的弓速与触弦点适应"
+    ],
+    "accentColor": "#ea580c",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-31.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 88,
+    "names": {
+      "popular": [
+        "沃尔法特第31课（第三把位第一课）"
+      ],
+      "officialZh": "C 大调第 31 号练习曲（第二册开篇），作品 45 之 31",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 31 in C Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 31",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 31"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派第三把位核心教材 · Third-Position Etude",
+    "detailedIntro": "沃尔法特 Op. 45 自第 31 首开启第二册，正式带领学习者迈出第一把位、踏入小提琴最温暖常用的第三把位。《C 大调第 31 号练习曲》（313 个音符）全程稳居第三把位，让左手在不急于频繁跳把的前提下，彻底熟悉第三把位四根弦上的自然半音分布与空弦参照体系。",
+    "practiceTips": [
+      "在第三把位中，D 弦一指 G4 可与 G 空弦核对八度，A 弦一指 D5 可与 D 空弦核对八度，E 弦一指 A5 可与 A 空弦核对八度——随时用这些天然标尺校准把位。",
+      "左手腕保持自然平直，切忌为了够高音而把手掌根部紧贴琴身下方凹槽导致手指僵硬。",
+      "第三把位有效振动弦长比第一把位短，运弓触弦点可向琴码微移少许，以保持明亮结实的音质。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-53",
+    "slug": "wohlfahrt-etude-op-45-no-53-in-b-flat-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 53 号（降 B 大调歌唱双音）Op. 45 No. 53",
+    "titleEn": "Wohlfahrt Etude in B-flat Major, Op. 45 No. 53 (Double-Stop Cantabile)",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 76,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Bb",
+      "mode": "major",
+      "sharps": -2,
+      "labelZh": "降 B 大调 (2♭)",
+      "labelEn": "B♭ Major (2♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 125,
+    "noteCount": 176,
+    "description": "温润动人的降 B 大调三度与六度双音行板（176 音符，80 处双音），中级学习者进入双声部歌唱的最佳门径。",
+    "techniqueFocus": [
+      "80 处三度与六度双音在第一、三把位间的柔和衔接",
+      "两个降号（B♭、E♭）调性下的纯正大小三度、六度听辨",
+      "双弦连弓慢板中的平稳弓压与歌唱呼吸"
+    ],
+    "accentColor": "#c2410c",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-53.json",
+    "maxPolyphony": 2,
+    "chordCount": 80,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "降 B 大调第 53 号双音练习曲，作品 45 之 53",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 53 in B-flat Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 53",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 53"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派中级双音教材 · Intermediate Double-Stop Etude",
+    "detailedIntro": "《降 B 大调第 53 号练习曲》是沃尔法特第二册中最优美隽永的双音慢板：全曲 176 个音符几乎全部配成温暖和谐的三度与六度双音（共 80 组双音）。舒缓的行板速度给予学习者充裕时间用耳朵细细打磨每一组和声音程，练就柔顺不破音的双弦运弓手感。",
+    "practiceTips": [
+      "每组双音先分拆听准低音与高音，再合并倾听两音是否融合成纯净无拍音的和声共鸣。",
+      "在六度双音换指时，利用留在同一根弦上的手指轻滑过渡，避免双手手指全部抬空造成断音。",
+      "右手手腕保持柔软负重，让弓毛平稳贴合两弦而不偏向单侧。"
+    ]
+  },
+  {
+    "id": "vet-wohlfahrt-op45-59",
+    "slug": "wohlfahrt-etude-op-45-no-59-in-g-major",
+    "instrument": "violin",
+    "titleZh": "沃尔法特练习曲第 59 号（G 大调双音与换把综合总结）Op. 45 No. 59",
+    "titleEn": "Wohlfahrt Etude in G Major, Op. 45 No. 59",
+    "composer": "弗朗茨·沃尔法特 Franz Wohlfahrt",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 92,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 155,
+    "noteCount": 667,
+    "description": "《沃尔法特 60 首》倒数第二首总结性大曲（667 音符，多达 164 处双音），融合跨把位双音与流畅跑句。",
+    "techniqueFocus": [
+      "164 处双音在一、三把位切换中的手型连贯性",
+      "双音和声与十六分音符走句无缝衔接的右臂平面控制",
+      "中级阶段完整的四弦共鸣与长曲耐力"
+    ],
+    "accentColor": "#b45309",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-wohlfahrt-op45-59.json",
+    "maxPolyphony": 2,
+    "chordCount": 164,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "G 大调第 59 号双音练习曲，作品 45 之 59",
+      "officialEn": "60 Studies for the Violin, Op. 45 No. 59 in G Major",
+      "original": "60 Etüden für Violine, Op. 45 Nr. 59",
+      "originalLang": "German",
+      "catalogOpus": "Op. 45 No. 59"
+    },
+    "year": "1876",
+    "eraOrStyle": "德国学派中级总结性双音教材 · Intermediate Double-Stop Etude",
+    "detailedIntro": "作为整部《沃尔法特 Op. 45》临近毕业的压轴双音大课，《G 大调第 59 号练习曲》在 667 个音符中编织了 164 处双音和声，将第一、三把位换把、双弦均衡发声与流畅旋律跑句融为一体，标志着演奏者已准备好迈向开塞后半册与马扎斯练习曲。",
+    "practiceTips": [
+      "在单音走句即将切入双音的前半拍，提前把第二个声部的手指准备到弦上方，做到双音同时落地。",
+      "利用 G 大调空弦泛音检验一、三把位切换后的音准归位是否精确。",
+      "篇幅较长时保持肩膀自然下沉，用均匀呼吸驱动四拍子从容向前。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-01",
+    "slug": "kayser-etude-op-20-no-1-in-c-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 1 号（C 大调宽广全弓分弓开篇）Op. 20 No. 1",
+    "titleEn": "Kayser Etude No. 1 in C Major, Op. 20 No. 1",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 3,
+    "difficultyLabel": "3 级",
+    "bpm": 126,
+    "tempoMarking": "Allegro",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 151,
+    "noteCount": 297,
+    "description": "《开塞 36 首》开山第一课（297 音符），以大气磅礴的大跨度分解和弦与音阶锤炼充沛全弓发音与右手换弦。",
+    "techniqueFocus": [
+      "宽广饱满的大分弓（Grand Détaché）弓速与贴弦密度",
+      "C 大调跨弦分解和弦（E5–G5–E5–C5）的清晰颗粒感",
+      "全弓往返中手腕与小臂的顺畅延展"
+    ],
+    "accentColor": "#0891b2",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-01.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 95,
+    "names": {
+      "popular": [
+        "开塞第一课",
+        "Kayser No. 1"
+      ],
+      "officialZh": "C 大调第 1 号练习曲，作品 20 之 1",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 1 in C Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 1",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 1"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派三大基础教材之一 · Classic Conservatory Etude",
+    "detailedIntro": "海因里希·恩斯特·开塞于 1848 年创作的《36 首初、中级渐进小提琴练习曲》（Op. 20）与沃尔法特、克莱采尔并称小提琴基础训练三大支柱。开篇《C 大调第 1 号》（297 个音符）以挺拔明朗的 E5–G5–E5–C5–B4–D5–B4–G4 分解和弦席卷四弦，要求右手摆脱局促小弓，拉出宽阔通透的大分弓音响。",
+    "practiceTips": [
+      "大胆用开上半弓乃至三分之二全弓，让右前臂舒展推拉，切忌缩在几厘米弓段内局促蹭弦。",
+      "左手手指落弦要有清脆弹性，尤其在下行跨弦音阶时，低音弦上的手指必须提前于弓毛到位。",
+      "可配合两音一连、四音一连与重顿弓变奏练习，打牢开塞全套的弓法根基。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-07",
+    "slug": "kayser-etude-op-20-no-7-in-b-flat-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 7 号（降 B 大调多音和弦与顿弓）Op. 20 No. 7",
+    "titleEn": "Kayser Etude No. 7 in B-flat Major, Op. 20 No. 7",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 4,
+    "difficultyLabel": "4 级",
+    "bpm": 120,
+    "tempoMarking": "Allegro",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Bb",
+      "mode": "major",
+      "sharps": -2,
+      "labelZh": "降 B 大调 (2♭)",
+      "labelEn": "B♭ Major (2♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 253,
+    "noteCount": 488,
+    "description": "英气勃发的降 B 大调练习曲（488 音符，含 13 处双音及三、四音柱式和弦），训练果敢和弦重音与降号调指位。",
+    "techniqueFocus": [
+      "13 处三音、四音柱式和弦的利落折转与饱满共鸣",
+      "降 B 大调（B♭、E♭）低一指、低四指后退伸展手架",
+      "和弦起奏后紧接快速单音跑句的弓段回收控制"
+    ],
+    "accentColor": "#0284c7",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-07.json",
+    "maxPolyphony": 4,
+    "chordCount": 13,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 84,
+    "names": {
+      "officialZh": "降 B 大调第 7 号练习曲，作品 20 之 7",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 7 in B-flat Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 7",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 7"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派经典进阶教材 · Classic Conservatory Etude",
+    "detailedIntro": "开塞《降 B 大调第 7 号练习曲》（488 个音符）以铿锵有力的三音、四音柱式和弦锚定乐句开端（全曲含 13 处多音和弦），随即展开流畅紧凑的十六分音符走句，既强化了两个降号调性下无空弦依托的和弦立指准确度，又锻炼了右手大弓和弦与灵巧分弓之间的敏捷收放。",
+    "practiceTips": [
+      "降 B 大调中按四弦和弦需格外留心 A 弦低一指 B♭ 与 E 弦低一指 F 的后退位置，避免整个手架被高音手指带偏偏高。",
+      "拉完下弓四音和弦后顺势停在上半弓衔接紧随其后的十六分音符分弓，无需每次僵硬抢回弓根。",
+      "十六分音符跑动保持拍点稳健，和弦重音果断而不拖拍。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-14",
+    "slug": "kayser-etude-op-20-no-14-in-e-flat-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 14 号（降 E 大调三音和弦与换把）Op. 20 No. 14",
+    "titleEn": "Kayser Etude No. 14 in E-flat Major, Op. 20 No. 14",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 96,
+    "tempoMarking": "Allegro energico",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Eb",
+      "mode": "major",
+      "sharps": -3,
+      "labelZh": "降 E 大调 (3♭)",
+      "labelEn": "E♭ Major (3♭)"
+    },
+    "pickupBeats": 1,
+    "totalBeats": 272,
+    "noteCount": 597,
+    "description": "充满英雄气概的降 E 大调练习曲（597 音符，含 14 处双音与三音和弦），结合三个降号换把与强劲和弦发声。",
+    "techniqueFocus": [
+      "三个降号（B♭、E♭、A♭）调性下一至三把位精准换把",
+      "14 处双音与三音和弦的厚重起音与音准锁定",
+      "大跨度琶音与级进音阶的弓速对比"
+    ],
+    "accentColor": "#0e7490",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-14.json",
+    "maxPolyphony": 3,
+    "chordCount": 14,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 82,
+    "names": {
+      "officialZh": "降 E 大调第 14 号练习曲，作品 20 之 14",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 14 in E-flat Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 14",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 14"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派经典进阶教材 · Classic Conservatory Etude",
+    "detailedIntro": "步入《开塞》中册的《降 E 大调第 14 号练习曲》（597 个音符，含 14 处双音与三音和弦）具有浓郁的贝多芬英雄调性气质。有力度的三音和弦重音与跨把位十六分音符巨浪相互激荡，全面提升三个降号调性下的把位掌控力与浑厚发音。",
+    "practiceTips": [
+      "三个降号调性在第一把位与偶把位、第三把位切换时，务必以一指半音关系为明确参照，避免 A♭ 与 B♭ 音高游移。",
+      "三音和弦折奏时让右前臂自然沉入弦中，拉出饱满温暖的暗金色共鸣而非尖锐杂音。",
+      "利用长连弓与急促分弓的交替塑造鲜明的强弱呼吸对比。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-18",
+    "slug": "kayser-etude-op-20-no-18-in-g-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 18 号（G 大调四音和弦与高把位攀升）Op. 20 No. 18",
+    "titleEn": "Kayser Etude No. 18 in G Major, Op. 20 No. 18",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 100,
+    "tempoMarking": "Allegro",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 221,
+    "noteCount": 625,
+    "description": "《开塞》上半部收官名篇（625 音符，12 处双音及四音和弦），以洪亮四弦 G 大调和弦引领直达 E6 的明亮音域。",
+    "techniqueFocus": [
+      "G3–D4–B4–G5 等典型四弦 G 大调柱式和弦的通透滚奏",
+      "一至五把位流畅换把与跨四弦大琶音衔接",
+      "快速分弓与连弓混合弓法中的右臂平衡"
+    ],
+    "accentColor": "#155e75",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-18.json",
+    "maxPolyphony": 4,
+    "chordCount": 12,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "G 大调第 18 号练习曲，作品 20 之 18",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 18 in G Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 18",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 18"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派经典进阶教材 · Classic Conservatory Etude",
+    "detailedIntro": "作为《开塞 36 首》前半部第 18 首收束之作，《G 大调第 18 号练习曲》（625 个音符）以辉煌饱满的四弦 G 大调柱式和弦（最高四音齐鸣，共 12 处多音和弦）吹响号角，音域从最低 G3 空弦一路贯通至高把位 E6，展现出开阔明朗的古典奏鸣曲活力。",
+    "practiceTips": [
+      "开篇与再现处的四弦 G 大调和弦是小提琴最易共鸣的黄金和弦，用宽松充沛的横向弓速即可激发满堂琴箱余振。",
+      "由第一把位向第三、五把位连续爬升时，大拇指务必提前解锁跟随，切勿滞留在低把位拖后腿。",
+      "跨四弦回落时控制右肘平稳下降，防止落回 G 弦瞬间砸出重音。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-20",
+    "slug": "kayser-etude-op-20-no-20-in-g-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 20 号（G 大调双音与四弦和弦专修）Op. 20 No. 20",
+    "titleEn": "Kayser Etude No. 20 in G Major, Op. 20 No. 20 (Double-Stop & Chord Study)",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 88,
+    "tempoMarking": "Allegretto",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 170.5,
+    "noteCount": 455,
+    "description": "《开塞 36 首》中最著名的双音与多音和弦核心课（455 音符，多达 142 处双音及三、四音和弦）。",
+    "techniqueFocus": [
+      "142 处密集双音与三、四音和弦的手架转换与纯正音准",
+      "双音跳弓/分弓与连弓和声之间的右腕弹性切换",
+      "跨把位双音三度、六度与五度横按技术"
+    ],
+    "accentColor": "#1e40af",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-20.json",
+    "maxPolyphony": 4,
+    "chordCount": 142,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 89,
+    "names": {
+      "popular": [
+        "开塞第20课（双音专修）"
+      ],
+      "officialZh": "G 大调第 20 号双音与和弦练习曲，作品 20 之 20",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 20 in G Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 20",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 20"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派双音核心教材 · Classic Double-Stop Etude",
+    "detailedIntro": "《G 大调第 20 号练习曲》是整卷《开塞 Op. 20》公认的双音与和弦核心重镇：全谱 455 个音符中密集排列了 142 处双音及三、四音和弦。轻巧明快的 2/4 拍舞曲律动将双弦同奏、多弦滚奏与把位切换巧妙融合，是迈向马扎斯与克莱采尔复调双音前的必修关口。",
+    "practiceTips": [
+      "将连续双音分组慢练，确认左手两个手指每次都像印章一样同时落弦，消除一先一后的凌乱起音。",
+      "在 2/4 拍轻快双音分弓中，利用中下弓自然弹性贴合双弦平面，保持声音圆润有光泽而不笨重。",
+      "遇到横按纯五度双音时，稍微调整手指切入弦间的角度使两弦同时被扎实按实。"
+    ]
+  },
+  {
+    "id": "vet-kayser-op20-36",
+    "slug": "kayser-etude-op-20-no-36-in-c-major",
+    "instrument": "violin",
+    "titleZh": "开塞练习曲第 36 号（C 大调终极毕业练习曲）Op. 20 No. 36",
+    "titleEn": "Kayser Etude No. 36 in C Major, Op. 20 No. 36 (Finale)",
+    "composer": "海因里希·恩斯特·开塞 Heinrich Ernst Kayser",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 108,
+    "tempoMarking": "Allegro assai",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 125,
+    "noteCount": 485,
+    "description": "《开塞 36 首》首尾呼应的辉煌毕业终篇（485 音符），横跨 G3 至高音 E6 并以四音和弦庄严收束。",
+    "techniqueFocus": [
+      "全指板一至高把位快速音阶与大琶音纵贯能力",
+      "高速分弓与长连弓在高音区的清晰穿透发音",
+      "四弦柱式终止和弦的辉煌收束控制"
+    ],
+    "accentColor": "#1d4ed8",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-kayser-op20-36.json",
+    "maxPolyphony": 4,
+    "chordCount": 1,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 86,
+    "names": {
+      "popular": [
+        "开塞最后一课（第36课）"
+      ],
+      "officialZh": "C 大调第 36 号练习曲（全集终曲），作品 20 之 36",
+      "officialEn": "36 Elementary and Progressive Etudes, Op. 20 No. 36 in C Major",
+      "original": "36 Etüden für Violine, Op. 20 Nr. 36",
+      "originalLang": "German",
+      "catalogOpus": "Op. 20 No. 36"
+    },
+    "year": "1848",
+    "eraOrStyle": "德国学派总结性毕业教材 · Capstone Conservatory Etude",
+    "detailedIntro": "重返开卷调性 C 大调的《第 36 号练习曲》（485 个音符）是整部《开塞 36 首练习曲》意气风发的毕业礼：疾驰的十六分音符音阶与三八度大琶音自 G3 空弦一路冲上明亮的 E6 高把位，最后以一记铿锵洪亮的四弦柱式和弦画上圆满句号，直接通往克莱采尔《42 首练习曲》的大门。",
+    "practiceTips": [
+      "三八度上行音阶与琶音换把时大拇指必须全程松弛跟随，切忌在高把位用虎口夹死琴颈。",
+      "上冲 E 弦高把位时保持弓毛紧贴琴码附近快速平拉，让高音清澈透亮而不发飘。",
+      "全曲收尾的四音大三和弦留足整弓长度从容滚奏，展现开阔辉煌的终曲气度。"
+    ]
+  },
+  {
+    "id": "vet-sitt-op32-01",
+    "slug": "sitt-etude-op-32-no-1-in-c-major",
+    "instrument": "violin",
+    "titleZh": "西特练习曲第 1 号（C 大调第一把位连弓与歌唱）Op. 32 No. 1",
+    "titleEn": "Hans Sitt Etude in C Major, Op. 32 No. 1",
+    "composer": "汉斯·西特 Hans Sitt",
+    "category": "etude",
+    "difficulty": 2,
+    "difficultyLabel": "2 级",
+    "bpm": 92,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 272,
+    "noteCount": 229,
+    "description": "莱比锡音乐学院名师汉斯·西特《100 首练习曲》第一册开篇（229 音符），以舒展优美的连弓线条雕琢第一把位音准与弓段规划。",
+    "techniqueFocus": [
+      "长连弓四音与八音一弓的均匀弓段分配",
+      "C 大调第一把位旋律级进中的手指柔和起落",
+      "换弦连弓时手腕圆滑过渡避免棱角杂音"
+    ],
+    "accentColor": "#14b8a6",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-sitt-op32-01.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 86,
+    "names": {
+      "officialZh": "C 大调第 1 号练习曲（第一册：第一把位），作品 32 之 1",
+      "officialEn": "100 Etudes for Violin, Op. 32 Book 1, No. 1 in C Major",
+      "original": "100 Etüden für Violine, Op. 32 Heft 1, Nr. 1",
+      "originalLang": "German",
+      "catalogOpus": "Op. 32 No. 1"
+    },
+    "year": "1890",
+    "eraOrStyle": "莱比锡学派系统教学名篇 · Leipzig School Etude",
+    "detailedIntro": "莱比锡皇家音乐学院教授汉斯·西特于 1890 年编撰的《100 首小提琴练习曲》（Op. 32）以把位进阶科学严密、旋律优美动听著称。第一册（第一把位 20 首）开篇《C 大调第 1 号》（229 个音符）从一开始就注重连弓呼吸与平稳弓速调配，与偏重短分弓的教材形成绝佳互补。",
+    "practiceTips": [
+      "一弓连拉四个或八个音符时，心里将琴弓均分为等长刻度，切勿在前半弓把弓子一口气用光。",
+      "连弓内部换弦时右手停止生硬折角，像画圆弧一样提前微调肘部与手腕平面。",
+      "保持左手指尖圆润站立，让 C 大调每一颗半音（E–F、B–C）自然贴合。"
+    ]
+  },
+  {
+    "id": "vet-sitt-op32-06",
+    "slug": "sitt-etude-op-32-no-6-in-g-major",
+    "instrument": "violin",
+    "titleZh": "西特练习曲第 6 号（G 大调敏捷分弓与四弦收束）Op. 32 No. 6",
+    "titleEn": "Hans Sitt Etude in G Major, Op. 32 No. 6",
+    "composer": "汉斯·西特 Hans Sitt",
+    "category": "etude",
+    "difficulty": 3,
+    "difficultyLabel": "3 级",
+    "bpm": 100,
+    "tempoMarking": "Allegro moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 233,
+    "noteCount": 468,
+    "description": "充满活力的 G 大调第一把位十六分音符走句（468 音符），跨四弦灵巧穿梭并以饱满四音 G 大调和弦收尾。",
+    "techniqueFocus": [
+      "十六分音符跨四弦流畅穿梭中的左右手同步性",
+      "四指（小指）与空弦交替使用时的音色无缝衔接",
+      "终末四音 G 大调柱式和弦的通透折奏"
+    ],
+    "accentColor": "#0d9488",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-sitt-op32-06.json",
+    "maxPolyphony": 4,
+    "chordCount": 1,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 81,
+    "names": {
+      "officialZh": "G 大调第 6 号练习曲（第一册），作品 32 之 6",
+      "officialEn": "100 Etudes for Violin, Op. 32 Book 1, No. 6 in G Major",
+      "original": "100 Etüden für Violine, Op. 32 Heft 1, Nr. 6",
+      "originalLang": "German",
+      "catalogOpus": "Op. 32 No. 6"
+    },
+    "year": "1890",
+    "eraOrStyle": "莱比锡学派系统教学名篇 · Leipzig School Etude",
+    "detailedIntro": "汉斯·西特《G 大调第 6 号练习曲》（468 个音符，选自 Mutopia #929 / Presto 公版谱）以轻盈明快的十六分音符走句走遍第一把位全部音区，训练左手敏捷起落与右手干净利落的中弓控制，并在全曲终点奏响一记洪亮的四弦 G 大调和弦。",
+    "practiceTips": [
+      "高速十六分音符换弦时尽量缩小右臂摆动幅度，贴近相邻两弦交界平面以提升清晰度。",
+      "当音阶上下行经过 D、A、E 音时，合理搭配四指与空弦，使四指音色饱满不逊于空弦。",
+      "收尾四音和弦先稳贴 G、D 两弦再滚向 A、E 两弦，让全曲余音悠长。"
+    ]
+  },
+  {
+    "id": "vet-sitt-op32-21",
+    "slug": "sitt-etude-op-32-no-21-second-position",
+    "instrument": "violin",
+    "titleZh": "西特练习曲第 21 号（C 大调第二把位专项开篇）Op. 32 No. 21",
+    "titleEn": "Hans Sitt Etude in C Major, Op. 32 No. 21 (2nd Position Study)",
+    "composer": "汉斯·西特 Hans Sitt",
+    "category": "etude",
+    "difficulty": 4,
+    "difficultyLabel": "4 级",
+    "bpm": 100,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 256,
+    "noteCount": 450,
+    "description": "西特《100 首练习曲》第二册著名的第二把位开山课（450 音符，CC0 公版），彻底扫清小提琴演奏者对偶把位的陌生盲区。",
+    "techniqueFocus": [
+      "固定第二把位下四根弦音名与半音关系的重构记忆",
+      "第二把位三指（D 弦 A4、G 弦 D4）与邻弦空弦同度精准校音",
+      "脱离第一、三把位惯性后的左手拇指平衡支撑"
+    ],
+    "accentColor": "#0f766e",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-sitt-op32-21.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 84,
+    "names": {
+      "popular": [
+        "西特第二册第一课（第二把位专修）"
+      ],
+      "officialZh": "C 大调第 21 号练习曲（第二册：第二把位开篇），作品 32 之 21",
+      "officialEn": "100 Etudes for Violin, Op. 32 Book 2, No. 21 in C Major",
+      "original": "100 Etüden für Violine, Op. 32 Heft 2, Nr. 21",
+      "originalLang": "German",
+      "catalogOpus": "Op. 32 No. 21"
+    },
+    "year": "1890",
+    "eraOrStyle": "莱比锡学派把位专修名篇 · Second-Position Etude",
+    "detailedIntro": "许多小提琴学习者熟悉第一与第三把位，却对第二把位望而生畏；汉斯·西特《Op. 32》第二册正为此痛点而生。开篇《C 大调第 21 号练习曲》（450 个音符）全程扎根第二把位（一指置于 G 弦 B3、D 弦 F4、A 弦 C5、E 弦 G5），在自然悦耳的旋律推进中彻底打通偶把位读谱与手架直觉。",
+    "practiceTips": [
+      "牢记第二把位最可靠的“黄金校音锚”：G 弦三指 D4 核对 D 空弦、D 弦三指 A4 核对 A 空弦、A 弦三指 E5 核对 E 空弦。",
+      "在 C 大调第二把位中，D 弦一指是自然 F4、A 弦一指是自然 C5，注意一指与二指（G4/D5）拉开全音，切勿按习惯缩成第一把位手感。",
+      "左手拇指停在第一与第三把位正中间的舒适支点，手掌决不贴靠琴身。"
+    ]
+  },
+  {
+    "id": "vet-sitt-op32-41",
+    "slug": "sitt-etude-op-32-no-41-shifting",
+    "instrument": "violin",
+    "titleZh": "西特练习曲第 41 号（C 大调一至五把位换把专修）Op. 32 No. 41",
+    "titleEn": "Hans Sitt Etude in C Major, Op. 32 No. 41 (Position-Shifting Opener)",
+    "composer": "汉斯·西特 Hans Sitt",
+    "category": "etude",
+    "difficulty": 5,
+    "difficultyLabel": "5 级",
+    "bpm": 112,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 2
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 256,
+    "noteCount": 245,
+    "description": "西特第三册《换把专修》开篇之作（245 音符，双音收束），系统串联第一至第五把位纵向滑移与媒介指引导法则。",
+    "techniqueFocus": [
+      "第一至第五把位之间利用导引指（Guide Finger）顺滑换把",
+      "换把瞬间左手减压滑行与右手弓速微收的默契配合",
+      "高把位归回第一把位时左拇指先行引导手掌平稳复位"
+    ],
+    "accentColor": "#115e59",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-sitt-op32-41.json",
+    "maxPolyphony": 2,
+    "chordCount": 1,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 83,
+    "names": {
+      "popular": [
+        "西特第三册第一课（换把专修）"
+      ],
+      "officialZh": "C 大调第 41 号换把练习曲（第三册开篇），作品 32 之 41",
+      "officialEn": "100 Etudes for Violin, Op. 32 Book 3, No. 41 in C Major",
+      "original": "100 Etüden für Violine, Op. 32 Heft 3, Nr. 41",
+      "originalLang": "German",
+      "catalogOpus": "Op. 32 No. 41"
+    },
+    "year": "1890",
+    "eraOrStyle": "莱比锡学派换把专修名篇 · Position-Shifting Etude",
+    "detailedIntro": "在分别夯实固定把位后，西特《Op. 32》第三册（第 41–60 首）专门聚焦跨把位自由换把。开篇《C 大调第 41 号练习曲》（245 个音符）以清晰的二二拍乐句串联第一、二、三、四、五把位，训练左手如丝绸般顺畅无痕地纵向贯通指板，并以饱满双音和声收束。",
+    "practiceTips": [
+      "上行换把前先将按弦指轻浮至泛音般的轻触状态，由小臂平稳推送至新把位后再果断落指，绝不可死压滑出难听噪音。",
+      "下行退回低把位时，让左手大拇指提前微向琴头方向松动引路，防止手掌卡滞导致换把偏高。",
+      "右手在左手大跨度换把的瞬间微放轻一点弓压，待新音落稳即刻恢复饱满歌唱。"
+    ]
+  },
+  {
+    "id": "vet-dont-op37-01",
+    "slug": "dont-etude-op-37-no-1-in-e-flat-major",
+    "instrument": "violin",
+    "titleZh": "顿特预备练习曲第 1 号（降 E 大调长连弓与保留指开篇）Op. 37 No. 1",
+    "titleEn": "Jakob Dont Preparatory Exercise in E-flat Major, Op. 37 No. 1",
+    "composer": "雅各布·顿特 Jakob Dont",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 88,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "Eb",
+      "mode": "major",
+      "sharps": -3,
+      "labelZh": "降 E 大调 (3♭)",
+      "labelEn": "E♭ Major (3♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 152,
+    "noteCount": 582,
+    "description": "维也纳大师顿特著名的「小顿特」Op. 37 开山第一课（完整 51 小节，582 音符，含 4 处双音），专攻一弓十二音绵长连弓与手指静稳度。",
+    "techniqueFocus": [
+      "整小节长连弓内跨弦起伏的弓速与弓压高度克制",
+      "三个降号（降 E 大调）中左手保留指与无声换指技术",
+      "室内乐般温润连贯的声部线条连接"
+    ],
+    "accentColor": "#6366f1",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-dont-op37-01.json",
+    "maxPolyphony": 2,
+    "chordCount": 4,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 86,
+    "names": {
+      "popular": [
+        "小顿特第一课",
+        "Dont Op. 37 No. 1"
+      ],
+      "officialZh": "降 E 大调第 1 号练习曲（选自《克莱采尔与罗德预备练习曲 24 首》Op. 37）",
+      "officialEn": "24 Preparatory Exercises to Kreutzer and Rode, Op. 37 No. 1 in E-flat Major",
+      "original": "24 Vorübungen zu Kreutzer’s und Rode’s Etüden, Op. 37 Nr. 1",
+      "originalLang": "German",
+      "catalogOpus": "Op. 37 No. 1"
+    },
+    "year": "1852",
+    "eraOrStyle": "维也纳学派克莱采尔预备教材 · Viennese Violin School Etude",
+    "detailedIntro": "维也纳音乐学院传奇名师雅各布·顿特（奥尔与弗莱什学派的重要先驱）于 1852 年出版的《Op. 37 二十四首预备练习曲》（俗称“小顿特”）是通往克莱采尔与罗德随想曲的黄金阶梯。开卷《降 E 大调第 1 号》（完整 51 小节，582 个音符）从第一小节起就设在三个降号中，以一弓横贯整小节的绵长连弓锻造极致纯净的保留指与丝滑换弦。",
+    "practiceTips": [
+      "一弓拉满整小节十二个十六分音符时，前四音必须极度省弓，让弓毛匀速深贴琴弦滑行而非轻浮掠过。",
+      "在跨弦分解和弦中把左手手指当作双音提前保留，杜绝抬指过早造成的断音与杂音。",
+      "细听降 E 大调向属调降 B 大调与关系 c 小调转折时的导音变化，保持圆润内敛的维也纳音色。"
+    ]
+  },
+  {
+    "id": "vet-dont-op37-19",
+    "slug": "dont-etude-op-37-no-19-in-d-minor",
+    "instrument": "violin",
+    "titleZh": "顿特预备练习曲第 19 号（d 小调抒情复调双音）Op. 37 No. 19",
+    "titleEn": "Jakob Dont Preparatory Exercise in D Minor, Op. 37 No. 19",
+    "composer": "雅各布·顿特 Jakob Dont",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 66,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "minor",
+      "sharps": -1,
+      "labelZh": "d 小调 (1♭)",
+      "labelEn": "D Minor (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 130,
+    "noteCount": 511,
+    "description": "深沉动人的 d 小调全程复调双音行板（完整 33 小节，511 音符，多达 253 处双音），直通克莱采尔与巴赫双声部慢板。",
+    "techniqueFocus": [
+      "253 处连续三度、六度与挂留双音的声部无缝衔接",
+      "d 小调升 C 导音与降 B 和声色彩中的纯律音程打磨",
+      "双音连弓换指时消除声部断裂的指法桥梁意识"
+    ],
+    "accentColor": "#4f46e5",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-dont-op37-19.json",
+    "maxPolyphony": 2,
+    "chordCount": 253,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 83,
+    "names": {
+      "popular": [
+        "小顿特第19课（双音专修）"
+      ],
+      "officialZh": "d 小调第 19 号双音练习曲，作品 37 之 19",
+      "officialEn": "24 Preparatory Exercises to Kreutzer and Rode, Op. 37 No. 19 in D Minor",
+      "original": "24 Vorübungen zu Kreutzer’s und Rode’s Etüden, Op. 37 Nr. 19",
+      "originalLang": "German",
+      "catalogOpus": "Op. 37 No. 19"
+    },
+    "year": "1852",
+    "eraOrStyle": "维也纳学派复调双音教材 · Polyphonic Double-Stop Etude",
+    "detailedIntro": "「小顿特」后半册的《d 小调第 19 号练习曲》（Andante，完整 33 小节，511 个音符）蕴含高达 253 组双音，几乎每一拍都浸泡在浓郁的二声部和声对位之中。哀婉深邃的 d 小调挂留解决与跨把位双音级进，使其不仅是一首绝佳双音练习曲，更像一首凝练的浪漫派无伴奏挽歌。",
+    "practiceTips": [
+      "分别单独拉唱高音声部与低音声部旋律线，记住每个声部的呼吸走向后，再在双弦同奏中维持两条线的独立歌唱。",
+      "注意 d 小调中 B♭ 与 C♯ 引发的减七度和弦与增音程双音，提前微调指距确保和声张力准确到位。",
+      "双音换弓时保持右腕如画“8”字般柔和缓冲，消除换弓痕迹。"
+    ]
+  },
+  {
+    "id": "vet-dont-op37-22",
+    "slug": "dont-etude-op-37-no-22-in-c-major",
+    "instrument": "violin",
+    "titleZh": "顿特预备练习曲第 22 号（C 大调精密二声部双音）Op. 37 No. 22",
+    "titleEn": "Jakob Dont Preparatory Exercise in C Major, Op. 37 No. 22",
+    "composer": "雅各布·顿特 Jakob Dont",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 66,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 104,
+    "noteCount": 731,
+    "description": "「小顿特」双音密度最高峰（完整 52 小节，731 音符，多达 359 处双音），全方位锤炼交叉换指与二声部对位纯度。",
+    "techniqueFocus": [
+      "359 处高密度三度、四度、六度双音的敏捷指位交换",
+      "斜向与反向声部运动中的双指独立滑移与跨越",
+      "C 大调纯净自然音阶与半音离调双音的精准校音"
+    ],
+    "accentColor": "#4338ca",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-dont-op37-22.json",
+    "maxPolyphony": 2,
+    "chordCount": 359,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 82,
+    "names": {
+      "officialZh": "C 大调第 22 号双音练习曲，作品 37 之 22",
+      "officialEn": "24 Preparatory Exercises to Kreutzer and Rode, Op. 37 No. 22 in C Major",
+      "original": "24 Vorübungen zu Kreutzer’s und Rode’s Etüden, Op. 37 Nr. 22",
+      "originalLang": "German",
+      "catalogOpus": "Op. 37 No. 22"
+    },
+    "year": "1852",
+    "eraOrStyle": "维也纳学派复调双音教材 · Polyphonic Double-Stop Etude",
+    "detailedIntro": "位于「小顿特」尾声的《C 大调第 22 号练习曲》（完整 52 小节，731 个音符）以高达 359 处双音创下全册复调密度之冠。纯净透明的 C 大调毫不留情地检验每一组三度、六度与四度双音的音准成色，频繁的反向与斜向声部对位使左手四个手指得到极致均衡的立体锻炼。",
+    "practiceTips": [
+      "当上下两声部做反向双音运动（一指上移而另一指下退）时，手掌重心保持中立稳定，单靠手指指根关节灵巧伸屈完成交换。",
+      "随时借助 C 大调周围的 G、D、A、E 空弦共鸣检验音准，决不允许手架在连续双音中逐渐滑偏。",
+      "右手稳守双弦中分平面，让每一组十六分音符双音都拉出室内乐重奏般的澄澈音色。"
+    ]
+  },
+  {
+    "id": "vet-polo-double-stops-01",
+    "slug": "polo-double-stop-study-no-1-in-d-major",
+    "instrument": "violin",
+    "titleZh": "波罗双音练习曲第 1 号（D 大调固定支点与双音启蒙）",
+    "titleEn": "Enrico Polo Double-Stop Study No. 1 in D Major (30 Studi a corde doppie)",
+    "composer": "恩里科·波罗 Enrico Polo",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 66,
+    "tempoMarking": "Andante",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "major",
+      "sharps": 2,
+      "labelZh": "D 大调 (2♯)",
+      "labelEn": "D Major (2♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 324,
+    "noteCount": 308,
+    "description": "意大利名师恩里科·波罗（托斯卡尼尼连襟、约阿希姆高足）经典专著《双音 30 首》开卷第一课（完整 81 小节，147 处双音）。",
+    "techniqueFocus": [
+      "持续保留音（Oblique Motion）与邻弦级进旋律组成的双音手架训练",
+      "D 大调自然泛音体系下的三度、四度、五度、六度纯律听辨",
+      "双弦平稳长弓下各手指独立按抬而不牵动保留指"
+    ],
+    "accentColor": "#9333ea",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-polo-double-stops-01.json",
+    "maxPolyphony": 2,
+    "chordCount": 147,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 85,
+    "names": {
+      "popular": [
+        "波罗双音第一课",
+        "Polo Double Stops No. 1"
+      ],
+      "officialZh": "D 大调第 1 号双音练习曲（选自《小提琴双音渐进练习曲 30 首》）",
+      "officialEn": "30 Progressive Studies in Double Stops, No. 1 in D Major",
+      "original": "30 Studi progressivi per violino a corde doppie, n. 1 in re maggiore",
+      "originalLang": "Italian",
+      "catalogOpus": "30 Studi a corde doppie, No. 1"
+    },
+    "year": "1922",
+    "eraOrStyle": "意大利学派双音权威专著 · Dedicated Double-Stop Treatise",
+    "detailedIntro": "师从约阿希姆、长期执教米兰威尔第音乐学院的意大利小提琴大师恩里科·波罗，于 1922 年由里科尔迪出版的《30 首小提琴双音渐进练习曲》（30 Studi a corde doppie）是二十世纪最具系统性的双音专修宝典。开篇《D 大调第 1 号》（完整 81 小节，308 个音符、147 处双音）从最科学的斜向双音入手：一弦稳持长音锚点，另一弦从容级进，在不造成左手紧张的前提下唤醒敏锐的纯律双音听觉。",
+    "practiceTips": [
+      "严格保持长音支点指纹丝不动，把全部注意力放在活动手指轻轻落入纯律协和点的那一刻共鸣。",
+      "左手手肘微向右调，确保高弦或低弦上的保留指拥有充足指腹空间，绝不擦碰邻弦。",
+      "右手手腕放松端平，用平稳绵长的全弓把两条声部拉得像管风琴双声部一样融合。"
+    ]
+  },
+  {
+    "id": "vet-polo-double-stops-25",
+    "slug": "polo-double-stop-study-no-25-in-e-minor",
+    "instrument": "violin",
+    "titleZh": "波罗双音练习曲第 25 号（e 小调如歌复调双音）",
+    "titleEn": "Enrico Polo Double-Stop Study No. 25 in E Minor (Andante cantabile)",
+    "composer": "恩里科·波罗 Enrico Polo",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 66,
+    "tempoMarking": "Andante cantabile",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "E",
+      "mode": "minor",
+      "sharps": 1,
+      "labelZh": "e 小调 (1♯)",
+      "labelEn": "E Minor (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 180,
+    "noteCount": 720,
+    "description": "波罗《双音 30 首》高阶抒情杰作（完整 45 小节，720 音符，多达 358 处双音），融合意大利歌剧式歌唱与高密度复调对位。",
+    "techniqueFocus": [
+      "358 处连续跨把位双音中的歌唱性揉弦与无痕换指",
+      "e 小调忧郁半音和声与交叉手指双音（Crossed Double Stops）精准度",
+      "高音声部旋律突出于低音伴奏声部之上的右臂配重微控"
+    ],
+    "accentColor": "#7e22ce",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-polo-double-stops-25.json",
+    "maxPolyphony": 2,
+    "chordCount": 358,
+    "sourceRepo": "lemonzi/caprice-studio",
+    "popularityScore": 83,
+    "names": {
+      "officialZh": "e 小调第 25 号如歌双音练习曲（选自《双音练习曲 30 首》）",
+      "officialEn": "30 Progressive Studies in Double Stops, No. 25 in E Minor",
+      "original": "30 Studi progressivi a corde doppie, n. 25 in mi minore",
+      "originalLang": "Italian",
+      "catalogOpus": "30 Studi a corde doppie, No. 25"
+    },
+    "year": "1922",
+    "eraOrStyle": "意大利学派复调双音名作 · Cantabile Double-Stop Study",
+    "detailedIntro": "位于波罗《双音练习曲 30 首》后半高阶卷的《e 小调第 25 号》（Andante cantabile，完整 45 小节，720 个音符、358 处双音），将严苛的双音交叉换指与浓郁的意大利美声歌唱融为一炉。绵密流动的双声部对位在 e 小调深沉凄美的和声色彩中娓娓道来，极具音乐会无伴奏小品的艺术感染力。",
+    "practiceTips": [
+      "交叉换指（如上弦低指接下弦高指）时提前收缩手掌横向指根间距，使双指交错顺滑而不带出滑音痕迹。",
+      "右手在同时拉响两根弦的前提下，将约六成弓重微倾于旋律主声部所在琴弦，使双音层次立体鲜明。",
+      "保持柔和持续的手腕揉弦，让 e 小调高音旋律线始终流淌着温暖光泽。"
+    ]
+  },
+  {
+    "id": "vet-dancla-op84-01",
+    "slug": "dancla-melodic-etude-op-84-no-1-in-g-major",
+    "instrument": "violin",
+    "titleZh": "丹克拉旋律练习曲第 1 号（G 大调法派优雅歌唱开篇）Op. 84 No. 1",
+    "titleEn": "Charles Dancla Melodic Etude in G Major, Op. 84 No. 1",
+    "composer": "夏尔·丹克拉 Charles Dancla",
+    "category": "etude",
+    "difficulty": 2,
+    "difficultyLabel": "2 级",
+    "bpm": 92,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 228,
+    "noteCount": 225,
+    "description": "巴黎音乐学院教授丹克拉《36 首旋律练习曲》开篇之作（225 音符，据 IMSLP #585323 公版谱录入），以纯净如歌的法派乐句滋养乐感。",
+    "techniqueFocus": [
+      "四小节一气的法派歌唱乐句呼吸与柔顺换弓",
+      "G 大调第一把位圆润温暖的音质与自然指距",
+      "长短音值交替时的弓速平衡控制"
+    ],
+    "accentColor": "#ec4899",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-dancla-op84-01.json",
+    "maxPolyphony": 1,
+    "chordCount": 0,
+    "sourceRepo": "rajeshprasanth/Violin-Etudes",
+    "popularityScore": 85,
+    "names": {
+      "officialZh": "G 大调第 1 号简易旋律练习曲，作品 84 之 1",
+      "officialEn": "36 Melodious and Very Easy Studies, Op. 84 No. 1 in G Major",
+      "original": "36 Études mélodiques et très faciles, Op. 84 No. 1",
+      "originalLang": "French",
+      "catalogOpus": "Op. 84 No. 1"
+    },
+    "year": "1857",
+    "eraOrStyle": "巴黎音乐学院法派启蒙名篇 · French Melodic Etude",
+    "detailedIntro": "巴黎音乐学院名师夏尔·丹克拉（巴约的高足）于 1857 年创作的《36 首旋律而极简易练习曲》（Op. 84）完美体现了法国小提琴学派“一切技术皆服务于歌唱”的信条。开篇《G 大调第 1 号》（225 个音符）彻底摒弃枯燥机械的音阶堆砌，以优雅匀称的旋律起承转合教会初学者用琴弓呼吸与歌唱。",
+    "practiceTips": [
+      "拉奏四分音符与二分音符交替的乐句时，主动为长音留足弓长，为短音节制弓段，防止上弓抢音突强。",
+      "按指动作柔中带韧，让每一个音从起音到换弓都保持温润透亮的法派音色。",
+      "顺着旋律高低起伏做出自然的渐强与收尾渐弱，避免平铺直叙。"
+    ]
+  },
+  {
+    "id": "vet-dancla-op84-06",
+    "slug": "dancla-melodic-etude-op-84-no-6-in-c-major",
+    "instrument": "violin",
+    "titleZh": "丹克拉旋律练习曲第 6 号（C 大调二二拍轻快律动与双音收束）Op. 84 No. 6",
+    "titleEn": "Charles Dancla Melodic Etude in C Major, Op. 84 No. 6",
+    "composer": "夏尔·丹克拉 Charles Dancla",
+    "category": "etude",
+    "difficulty": 3,
+    "difficultyLabel": "3 级",
+    "bpm": 120,
+    "tempoMarking": "Allegretto (Alla breve)",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 2
+    },
+    "keySignature": {
+      "tonic": "C",
+      "mode": "major",
+      "sharps": 0,
+      "labelZh": "C 大调",
+      "labelEn": "C Major"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 177,
+    "noteCount": 246,
+    "description": "明朗俏皮的 C 大调二二拍旋律练习曲（246 音符，含双音终止和弦），训练轻盈步伐感与清晰连分弓转换。",
+    "techniqueFocus": [
+      "二二拍（Alla breve）以二分音符为单位的轻快流动律动",
+      "连弓与轻巧分弓交替时的弓段精准归位",
+      "终止句双音和弦的纯净协和发声"
+    ],
+    "accentColor": "#db2777",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-dancla-op84-06.json",
+    "maxPolyphony": 2,
+    "chordCount": 2,
+    "sourceRepo": "rajeshprasanth/Violin-Etudes",
+    "popularityScore": 80,
+    "names": {
+      "officialZh": "C 大调第 6 号简易旋律练习曲，作品 84 之 6",
+      "officialEn": "36 Melodious and Very Easy Studies, Op. 84 No. 6 in C Major",
+      "original": "36 Études mélodiques et très faciles, Op. 84 No. 6",
+      "originalLang": "French",
+      "catalogOpus": "Op. 84 No. 6"
+    },
+    "year": "1857",
+    "eraOrStyle": "巴黎音乐学院法派启蒙名篇 · French Melodic Etude",
+    "detailedIntro": "丹克拉《C 大调第 6 号旋律练习曲》（246 个音符）采用轻盈明快的二二拍写成，旋律如法式古典小步舞与嘉禾舞曲般灵动洒脱，在流畅的单声部级进与跳进末尾点缀饱满的双音终止和弦，培养敏锐的大拍律动感与干净利落的弓段衔接。",
+    "practiceTips": [
+      "以每小节两大拍（而非沉重的四小拍）来感受二二拍脉搏，让八分音符走句轻巧向前流动。",
+      "两音一连配两音分弓时，分弓只用小幅手腕与前臂动作，保持停留在同一舒适弓段内。",
+      "结尾双音先确认两指指距稳固，再用宽和弓速拉出清朗泛音。"
+    ]
+  },
+  {
+    "id": "vet-schradieck-bk1-chords",
+    "slug": "schradieck-school-of-violin-technics-chords-in-g",
+    "instrument": "violin",
+    "titleZh": "施拉迪克《小提琴技术学校》第一册：G 大调双音与四弦和弦专练",
+    "titleEn": "Henry Schradieck — School of Violin Technics, Book 1: Chords & Double Stops in G Major",
+    "composer": "亨利·施拉迪克 Henry Schradieck",
+    "category": "etude",
+    "difficulty": 7,
+    "difficultyLabel": "7 级",
+    "bpm": 76,
+    "tempoMarking": "Moderato",
+    "timeSignature": {
+      "numerator": 2,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 1,
+    "totalBeats": 101,
+    "noteCount": 474,
+    "description": "施拉迪克不朽名著《小提琴技术学校》第一册压轴多音和弦专修篇（474 音符，多达 206 处双音、三音与四音和弦）。",
+    "techniqueFocus": [
+      "206 处密集双音、三音与四音和弦的左手多指瞬时成型能力",
+      "四根琴弦之间圆弧过桥的右手平面与弓速精准控制",
+      "高密度和弦连续演奏下的虎口零僵硬训练"
+    ],
+    "accentColor": "#0284c7",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-schradieck-bk1-chords.json",
+    "maxPolyphony": 4,
+    "chordCount": 206,
+    "sourceRepo": "presto.fuzzylogic.co.za/etudes",
+    "popularityScore": 87,
+    "names": {
+      "popular": [
+        "施拉迪克和弦专练",
+        "Schradieck Chord Exercise"
+      ],
+      "officialZh": "G 大调双音与四弦和弦练习（选自《小提琴技术学校》第一册压轴篇）",
+      "officialEn": "The School of Violin Technics, Book 1 — Chord & Double-Stop Study in G Major",
+      "original": "Die Schule der Violintechnik, Heft 1 (Akkordstudie)",
+      "originalLang": "German",
+      "catalogOpus": "Book 1, No. 293"
+    },
+    "year": "1875",
+    "eraOrStyle": "纯技术大师级多音和弦教本 · Technical Chord Treatise",
+    "detailedIntro": "亨利·施拉迪克于 1875 年出版的《小提琴技术学校》（Die Schule der Violintechnik）百余年来一直是全世界职业小提琴家每日必练的案头秘籍。位于第一册压轴部分的这首《G 大调双音与四弦和弦专练》（474 个音符，囊括 206 处双音及三、四音和弦）系统浓缩了四弦和声组合规律，是锻造钢铁般左手和弦指架与丝滑过桥弓法的纯粹技术结晶。",
+    "practiceTips": [
+      "把每一组三音或四音和弦当作一次“左手同步抓握拍照”：四个手指在空中即排好间距，一齐轻巧精准落弦。",
+      "右手过桥折奏和弦时保持右肘沿平滑圆弧摆动，依靠弓速而非砸弦蛮力带出四弦立体共鸣。",
+      "每完成四小节立即检查左手大拇指是否松弛，严防高密度和弦诱发前臂紧绷。"
+    ]
+  },
+  {
+    "id": "vet-baltzar-division-13",
+    "slug": "baltzar-divisions-on-john-come-kiss-me-now",
+    "instrument": "violin",
+    "titleZh": "托马斯·巴尔萨：G 大调无伴奏固定低音减值变奏练习曲（1684《分音小提琴》第 13 首）",
+    "titleEn": "Thomas Baltzar — Divisions on \"John Come Kiss Me Now\" (The Division Violin, No. 13)",
+    "composer": "托马斯·巴尔萨 Thomas Baltzar",
+    "category": "etude",
+    "difficulty": 8,
+    "difficultyLabel": "8 级",
+    "bpm": 92,
+    "tempoMarking": "Moderato — Vivace",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "G",
+      "mode": "major",
+      "sharps": 1,
+      "labelZh": "G 大调 (1♯)",
+      "labelEn": "G Major (1♯)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 144,
+    "noteCount": 455,
+    "description": "早于巴赫半个世纪的早期巴洛克无伴奏复调奇作（455 音符，25 处双音及三、四音和弦，据 Mutopia 公版谱完整收录）。",
+    "techniqueFocus": [
+      "早期巴洛克三音、四音无伴奏复调和弦的轻盈弹性折奏",
+      "固定低音变奏（Divisions）从四分音符逐级加密至十六分音符的脉搏恒定",
+      "跨四弦巴洛克分弓与隐伏二声部对位线条"
+    ],
+    "accentColor": "#b45309",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-baltzar-division-13.json",
+    "maxPolyphony": 4,
+    "chordCount": 25,
+    "sourceRepo": "MutopiaProject/MutopiaProject",
+    "popularityScore": 82,
+    "names": {
+      "popular": [
+        "分音小提琴第13首",
+        "Baltzar Divisions"
+      ],
+      "officialZh": "G 大调固定低音减值变奏曲（选自普莱福德 1684 年《分音小提琴》第 13 首）",
+      "officialEn": "Divisions on \"John Come Kiss Me Now\" from The Division Violin (1684), No. 13",
+      "original": "John come kiss me now (The Division-Violin, No. 13)",
+      "originalLang": "English",
+      "catalogOpus": "The Division Violin (1684), No. 13"
+    },
+    "year": "ca. 1660 / pub. 1684",
+    "eraOrStyle": "早期巴洛克无伴奏炫技变奏研究 · Baroque Division Study",
+    "detailedIntro": "吕贝克小提琴奇才托马斯·巴尔萨于十七世纪中叶将令人惊叹的无伴奏多音和弦与高把位炫技带入英国，其代表作被约翰·普莱福德收录于 1684 年伦敦出版的史上首部无伴奏小提琴变奏教本《分音小提琴》（The Division Violin）。这首《G 大调第 13 首变奏研究》（455 个音符，包含 25 处双音及三、四音和弦）在古老的英国民谣和声地基上层层加密音符时值并织入灿烂的四弦复调和弦，直接预示了比贝尔与巴赫的无伴奏复调巅峰。",
+    "practiceTips": [
+      "巴洛克四音和弦讲究通透轻盈的共鸣而非浪漫派沉重压弦，起音贴近自然重拍并迅速释放弓速让空弦泛音自由回荡。",
+      "从主题简朴音型逐段进入密集十六分音符减值变奏（Divisions）时，底层二分音符大拍脉搏必须稳如磐石。",
+      "在单线条大跳中区分低音伴奏音与高音旋律音，用微妙弓重变化勾勒出双声部立体对话。"
+    ]
+  },
+  {
+    "id": "vet-farinel-ground-05",
+    "slug": "farinel-divisions-on-la-folia-ground",
+    "instrument": "violin",
+    "titleZh": "米歇尔·法里内尔：佛利亚主题无伴奏变奏研究（1684《分音小提琴》第 5 首）",
+    "titleEn": "Michel Farinel — Farinel's Ground / La Folia Divisions (The Division Violin, No. 5)",
+    "composer": "米歇尔·法里内尔 Michel Farinel",
+    "category": "etude",
+    "difficulty": 6,
+    "difficultyLabel": "6 级",
+    "bpm": 76,
+    "tempoMarking": "Moderato (Sarabande / Folia)",
+    "timeSignature": {
+      "numerator": 3,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "D",
+      "mode": "minor",
+      "sharps": -1,
+      "labelZh": "d 小调 (1♭)",
+      "labelEn": "D Minor (1♭)"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 347,
+    "noteCount": 556,
+    "description": "早于科雷利《佛利亚》十六年出版的无伴奏佛利亚变奏先声（556 音符，12 处双音，Mutopia 公版完整收录）。",
+    "techniqueFocus": [
+      "3/4 拍萨拉班德/佛利亚舞曲第二拍附点重音的高贵呼吸控制",
+      "逐段变奏中跳跃琶音、级进跑句与双音终止的弓法多样切换",
+      "d 小调自然导音（C♯）与降 B 色彩的纯净把位音准"
+    ],
+    "accentColor": "#9f1239",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-farinel-ground-05.json",
+    "maxPolyphony": 2,
+    "chordCount": 12,
+    "sourceRepo": "MutopiaProject/MutopiaProject",
+    "popularityScore": 84,
+    "names": {
+      "popular": [
+        "法里内尔固定低音",
+        "早期佛利亚变奏曲",
+        "Farinel's Ground"
+      ],
+      "officialZh": "d 小调法里内尔固定低音（佛利亚无伴奏变奏，1684《分音小提琴》第 5 首）",
+      "officialEn": "Farinel's Ground (La Folia Divisions) from The Division Violin (1684), No. 5",
+      "original": "Faronell's Ground (The Division-Violin, No. 5)",
+      "originalLang": "English",
+      "catalogOpus": "The Division Violin (1684), No. 5"
+    },
+    "year": "1684",
+    "eraOrStyle": "巴洛克佛利亚变奏经典 · Baroque La Folia Divisions",
+    "detailedIntro": "法国宫廷小提琴家米歇尔·法里内尔创作的《法里内尔固定低音》（收录于 1684 年普莱福德《分音小提琴》第 5 首，比科雷利著名的 Op. 5 No. 12《佛利亚》早出版整整十六年）是史上最早风靡全欧的独奏小提琴佛利亚变奏名曲。全曲 556 个音符在庄重典雅的 3/4 拍 d 小调十六小节和声循环上层层递进，融入灵巧跨弦变奏与 12 处双音和声，是研习巴洛克变奏句法与弓法控制的上乘范本。",
+    "practiceTips": [
+      "把握巴洛克佛利亚（萨拉班德律动）的灵魂：每小节微向第二拍附点音倾斜呼吸重量，第三拍轻盈提起衔接下一小节。",
+      "随着每十六小节一轮的变奏音型转换，主动调整弓段位置——抒情主题用柔顺长弓，跳跃十六分音符变奏收至中弓灵巧运弓。",
+      "在 d 小调终止式双音处细心校准升 C 导音向主音 D 的明亮解决。"
+    ]
+  }
+];

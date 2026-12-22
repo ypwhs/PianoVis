@@ -7,24 +7,33 @@ import react from '@vitejs/plugin-react';
 import {
   PREVIEW_ASSET,
   SCORES_DIR,
+  VIOLIN_PREVIEW_ASSET,
   collectSongPreviews,
+  collectViolinPreviews,
   packSongPreviews,
 } from './scripts/pack_song_previews.mjs';
 
 const SCORES_MANIFEST_ASSET = 'scores-manifest.json';
 const AUDIO_DIR = path.resolve(SCORES_DIR, '..', 'audio');
+const MODELS_DIR = path.resolve(SCORES_DIR, '..', 'models');
+const VIOLIN_SCORES_DIR = path.resolve(SCORES_DIR, '..', 'violin-scores');
 
 interface BuildVersionState {
   previewsHash: string;
+  violinPreviewsHash: string;
   audioHash: string;
+  modelsHash: string;
   manifestHash: string;
 }
 
 interface ScoresManifestPayload {
   version: string;
   previewsHash: string;
+  violinPreviewsHash?: string;
   audioHash: string;
+  modelsHash?: string;
   scores: Record<string, string>;
+  violinScores?: Record<string, string>;
 }
 
 function sha256Short(input: string | Uint8Array, length = 8): string {
@@ -57,10 +66,28 @@ function computeAudioHash(): string {
   return hash.digest('hex').slice(0, 8);
 }
 
-function buildScoresManifest(previewsHash: string): {
+export function computeModelsHash(modelsDir: string = MODELS_DIR): string {
+  const hash = crypto.createHash('sha256');
+  const relFiles: string[] = [];
+  collectFilesRecursive(modelsDir, modelsDir, relFiles);
+  const glbFiles = relFiles.filter((rel) => rel.toLowerCase().endsWith('.glb')).sort();
+  for (const rel of glbFiles) {
+    hash.update(rel);
+    hash.update('\n');
+    hash.update(fs.readFileSync(path.join(modelsDir, rel)));
+    hash.update('\n');
+  }
+  return hash.digest('hex').slice(0, 8);
+}
+
+function buildScoresManifest(
+  previewsHash: string,
+  violinPreviewsHash = '',
+): {
   manifest: ScoresManifestPayload;
   json: string;
   audioHash: string;
+  modelsHash: string;
   manifestHash: string;
 } {
   const scores: Record<string, string> = {};
@@ -75,21 +102,40 @@ function buildScoresManifest(previewsHash: string): {
       scores[id] = sha256Short(buf, 8);
     }
   }
+  const violinScores: Record<string, string> = {};
+  let hasViolinScores = false;
+  if (fs.existsSync(VIOLIN_SCORES_DIR)) {
+    const files = fs
+      .readdirSync(VIOLIN_SCORES_DIR)
+      .filter((name) => name.endsWith('.json'))
+      .sort();
+    for (const file of files) {
+      const id = file.slice(0, -5);
+      const buf = fs.readFileSync(path.join(VIOLIN_SCORES_DIR, file));
+      violinScores[id] = sha256Short(buf, 8);
+      hasViolinScores = true;
+    }
+  }
   const audioHash = computeAudioHash();
+  const modelsHash = computeModelsHash();
   const manifestHash = sha256Short(
-    `${previewsHash}\n${audioHash}\n${JSON.stringify(scores)}`,
+    `${previewsHash}\n${violinPreviewsHash}\n${audioHash}\n${modelsHash}\n${JSON.stringify(scores)}\n${JSON.stringify(violinScores)}`,
     12,
   );
   const manifest: ScoresManifestPayload = {
     version: manifestHash,
     previewsHash,
+    ...(violinPreviewsHash ? { violinPreviewsHash } : {}),
     audioHash,
+    modelsHash,
     scores,
+    ...(hasViolinScores ? { violinScores } : {}),
   };
   return {
     manifest,
     json: JSON.stringify(manifest),
     audioHash,
+    modelsHash,
     manifestHash,
   };
 }
@@ -101,6 +147,7 @@ function buildScoresManifest(previewsHash: string): {
  */
 function songPreviewPack(versionState: BuildVersionState): Plugin {
   let cached: Uint8Array | undefined;
+  let cachedViolin: Uint8Array | undefined;
   let cachedManifestJson: string | undefined;
 
   const ensureDevPack = (warn: (msg: string) => void): Uint8Array => {
@@ -118,14 +165,36 @@ function songPreviewPack(versionState: BuildVersionState): Plugin {
     return cached;
   };
 
+  const ensureDevViolinPack = (warn: (msg: string) => void): Uint8Array => {
+    if (!cachedViolin) {
+      const { entries, missing } = collectViolinPreviews({ allowMissing: true });
+      if (missing.length) {
+        warn(
+          `[violin previews] ${missing.length} violin score(s) have no preview: ${missing.slice(0, 5).join(', ')}.`,
+        );
+      }
+      cachedViolin = packSongPreviews(entries) as Uint8Array;
+      versionState.violinPreviewsHash = sha256Short(cachedViolin, 8);
+    }
+    return cachedViolin;
+  };
+
   const ensureDevManifest = (warn: (msg: string) => void): string => {
     const pack = ensureDevPack(warn);
+    const violinPack = ensureDevViolinPack(warn);
     if (!cachedManifestJson) {
       const previewsHash = versionState.previewsHash || sha256Short(pack, 8);
-      const { json, audioHash, manifestHash } = buildScoresManifest(previewsHash);
+      const violinPreviewsHash =
+        versionState.violinPreviewsHash || sha256Short(violinPack, 8);
+      const { json, audioHash, modelsHash, manifestHash } = buildScoresManifest(
+        previewsHash,
+        violinPreviewsHash,
+      );
       cachedManifestJson = json;
       versionState.previewsHash = previewsHash;
+      versionState.violinPreviewsHash = violinPreviewsHash;
       versionState.audioHash = audioHash;
+      versionState.modelsHash = modelsHash;
       versionState.manifestHash = manifestHash;
     }
     return cachedManifestJson;
@@ -136,11 +205,16 @@ function songPreviewPack(versionState: BuildVersionState): Plugin {
     configureServer(server) {
       const sources = /[\\/]public[\\/]scores[\\/][^\\/]+\.json$|[\\/]builtinSongPreviews\.json$/;
       const audioSources = /[\\/]public[\\/]audio[\\/]/;
+      const modelSources = /[\\/]public[\\/]models[\\/]/;
+      const violinScoreSources = /[\\/]public[\\/]violin-scores[\\/][^\\/]+\.json$/;
       server.watcher.on('all', (_event, file) => {
         if (sources.test(file)) {
           cached = undefined;
           cachedManifestJson = undefined;
-        } else if (audioSources.test(file)) {
+        } else if (violinScoreSources.test(file)) {
+          cachedViolin = undefined;
+          cachedManifestJson = undefined;
+        } else if (audioSources.test(file) || modelSources.test(file)) {
           cachedManifestJson = undefined;
         }
       });
@@ -152,6 +226,18 @@ function songPreviewPack(versionState: BuildVersionState): Plugin {
           res.end(data);
         } catch (error) {
           server.config.logger.error(`[song previews] ${(error as Error).message}`);
+          res.statusCode = 500;
+          res.end();
+        }
+      });
+      server.middlewares.use(`/${VIOLIN_PREVIEW_ASSET}`, (_req, res) => {
+        try {
+          const data = ensureDevViolinPack((msg) => server.config.logger.warn(msg));
+          res.setHeader('Content-Type', 'application/octet-stream');
+          res.setHeader('Cache-Control', 'no-cache');
+          res.end(data);
+        } catch (error) {
+          server.config.logger.error(`[violin previews] ${(error as Error).message}`);
           res.statusCode = 500;
           res.end();
         }
@@ -172,12 +258,20 @@ function songPreviewPack(versionState: BuildVersionState): Plugin {
     generateBundle() {
       // A build fails on a missing or invalid preview instead of shipping blank covers.
       const source: Uint8Array = packSongPreviews(collectSongPreviews().entries);
+      const violinSource: Uint8Array = packSongPreviews(collectViolinPreviews().entries);
       const previewsHash = sha256Short(source, 8);
-      const { json, audioHash, manifestHash } = buildScoresManifest(previewsHash);
+      const violinPreviewsHash = sha256Short(violinSource, 8);
+      const { json, audioHash, modelsHash, manifestHash } = buildScoresManifest(
+        previewsHash,
+        violinPreviewsHash,
+      );
       versionState.previewsHash = previewsHash;
+      versionState.violinPreviewsHash = violinPreviewsHash;
       versionState.audioHash = audioHash;
+      versionState.modelsHash = modelsHash;
       versionState.manifestHash = manifestHash;
       this.emitFile({ type: 'asset', fileName: PREVIEW_ASSET, source });
+      this.emitFile({ type: 'asset', fileName: VIOLIN_PREVIEW_ASSET, source: violinSource });
       this.emitFile({ type: 'asset', fileName: SCORES_MANIFEST_ASSET, source: json });
     },
   };
@@ -206,7 +300,11 @@ function serviceWorkerVersion(versionState: BuildVersionState): Plugin {
         .update('\n')
         .update(versionState.previewsHash)
         .update('\n')
+        .update(versionState.violinPreviewsHash)
+        .update('\n')
         .update(versionState.audioHash)
+        .update('\n')
+        .update(versionState.modelsHash)
         .update('\n')
         .update(versionState.manifestHash)
         .update('\n')
@@ -220,7 +318,9 @@ function serviceWorkerVersion(versionState: BuildVersionState): Plugin {
 
 const buildVersionState: BuildVersionState = {
   previewsHash: '',
+  violinPreviewsHash: '',
   audioHash: '',
+  modelsHash: '',
   manifestHash: '',
 };
 
@@ -314,6 +414,18 @@ export default defineConfig({
             ) {
               return 'react-vendor';
             }
+          }
+          if (
+            id.includes('/src/data/violin/violinMetaEn.ts') ||
+            id.includes('\\src\\data\\violin\\violinMetaEn.ts')
+          ) {
+            return 'violin-meta-en';
+          }
+          if (
+            id.includes('/src/data/violin/catalog/') ||
+            id.includes('\\src\\data\\violin\\catalog\\')
+          ) {
+            return 'violin-catalog-data';
           }
           if (
             id.includes('/src/data/catalog/') ||

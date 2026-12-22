@@ -6,12 +6,27 @@ import {
   SongDefinition,
   VisualizerSettings,
 } from './types/piano';
+import type {
+  ViolinSongCatalogEntry,
+  ViolinSongDefinition,
+  ViolinVisualizerSettings,
+} from './types/violin';
 import {
   applyVisualizerSettingsPatch,
   loadVisualizerSettings,
   saveVisualizerSettings,
 } from './utils/visualizerSettings';
+import {
+  applyViolinSettingsPatch,
+  loadViolinSettings,
+  saveViolinSettings,
+} from './utils/violinSettings';
+import {
+  getCachedViolinCatalogModule,
+  loadViolinCatalogModule,
+} from './data/violin/violinCatalogLoader';
 import { pianoAudio } from './audio/pianoAudio';
+import { violinAudio } from './audio/violinAudio';
 import { metronomeAudio } from './audio/metronomeAudio';
 import { solfegeVoiceAudio } from './audio/solfegeVoiceAudio';
 import {
@@ -25,10 +40,13 @@ import {
   detectUiLanguage,
   formatPlayerLoadError,
   getCachedPlayerModule,
+  getCachedViolinPlayerModule,
   isPlayerModuleReloadingError,
   loadPlayerModule,
+  loadViolinPlayerModule,
   onScoresInvalidated,
   scheduleIdlePlayerPreload,
+  scheduleIdleViolinPreload,
 } from './utils/modulePreload';
 import {
   CategoryFilter,
@@ -37,6 +55,7 @@ import {
   GroupByMode,
   HomeFilterState,
   HomePage,
+  InstrumentMode,
   KeyFilter,
   SortByMode,
 } from './components/HomePage';
@@ -111,7 +130,11 @@ function parseFiltersFromSearch(search: string): HomeFilterState {
   };
 }
 
-function buildHomeUrl(filters: HomeFilterState): string {
+function buildHomeUrl(
+  filters: HomeFilterState,
+  instrument: InstrumentMode = 'piano',
+): string {
+  const basePath = instrument === 'violin' ? '/violin' : '/';
   const params = new URLSearchParams();
   if (filters.category !== 'all') params.set('cat', filters.category);
   if (filters.groupBy !== 'category') params.set('group', filters.groupBy);
@@ -123,7 +146,7 @@ function buildHomeUrl(filters: HomeFilterState): string {
   const trimmedQ = filters.searchQuery.trim();
   if (trimmedQ) params.set('q', trimmedQ);
   const qs = params.toString();
-  return qs ? `/?${qs}` : '/';
+  return qs ? `${basePath}?${qs}` : basePath;
 }
 
 function parseSongSlugFromPathname(pathname: string): string | null {
@@ -136,11 +159,23 @@ function parseSongSlugFromPathname(pathname: string): string | null {
   }
 }
 
+function isViolinPathname(pathname: string): boolean {
+  return /^\/violin\/?$/.test(pathname);
+}
+
 export const App: React.FC = () => {
+  const [instrument, setInstrument] = useState<InstrumentMode>(() =>
+    isViolinPathname(window.location.pathname) ? 'violin' : 'piano',
+  );
   const [player, setPlayer] = useState<typeof import('./components/VisualizerPage') | null>(() =>
     getCachedPlayerModule(),
   );
+  const [violinPlayer, setViolinPlayer] = useState<
+    typeof import('./components/ViolinVisualizerPage') | null
+  >(() => getCachedViolinPlayerModule());
   const [selectedSong, setSelectedSong] = useState<SongDefinition | null>(null);
+  const [selectedViolinSong, setSelectedViolinSong] =
+    useState<ViolinSongDefinition | null>(null);
   const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [retryTarget, setRetryTarget] = useState<{
@@ -151,6 +186,8 @@ export const App: React.FC = () => {
   const loadRequestRef = useRef(0);
   const loadAbortRef = useRef<AbortController | null>(null);
   const [settings, setSettings] = useState<VisualizerSettings>(loadVisualizerSettings);
+  const [violinSettings, setViolinSettings] =
+    useState<ViolinVisualizerSettings>(loadViolinSettings);
   const [playCounts, setPlayCounts] = useState<PlayCountsMap>(() => getPlayCounts());
 
   const [homeFilters, setHomeFilters] = useState<HomeFilterState>(() =>
@@ -158,6 +195,10 @@ export const App: React.FC = () => {
   );
   const homeFiltersRef = useRef<HomeFilterState>(homeFilters);
   homeFiltersRef.current = homeFilters;
+  const savedFiltersByInstrumentRef = useRef<Record<InstrumentMode, HomeFilterState>>({
+    piano: isViolinPathname(window.location.pathname) ? DEFAULT_HOME_FILTERS : homeFilters,
+    violin: isViolinPathname(window.location.pathname) ? homeFilters : DEFAULT_HOME_FILTERS,
+  });
 
   const savedHomeScrollRef = useRef<number>(0);
   const [restoreScrollY, setRestoreScrollY] = useState<number>(0);
@@ -168,6 +209,11 @@ export const App: React.FC = () => {
       pianoAudio.stopAll();
     } catch {
       // Ignore audio shutdown errors on mobile Safari
+    }
+    try {
+      violinAudio.stopAll();
+    } catch {
+      // Ignore violin audio shutdown errors on mobile Safari
     }
     try {
       metronomeAudio.stopAll();
@@ -181,12 +227,15 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Silently preload the 3D player bundle and hand GLBs during homepage idle time.
+  // Silently preload the 3D player bundle and GLB models during homepage idle time.
   useEffect(() => {
-    if (selectedSong !== null) return;
+    if (selectedSong !== null || selectedViolinSong !== null) return;
     if (parseSongSlugFromPathname(window.location.pathname) !== null) return;
+    if (instrument === 'violin') {
+      return scheduleIdleViolinPreload();
+    }
     return scheduleIdlePlayerPreload();
-  }, [selectedSong]);
+  }, [selectedSong, selectedViolinSong, instrument]);
 
   // Drop in-memory cached scores immediately when the Service Worker reports server-side updates.
   useEffect(() => {
@@ -207,6 +256,75 @@ export const App: React.FC = () => {
     let reloading = false;
     setLoadError(null);
     setRetryTarget(null);
+
+    // Check Piano catalog first so Piano songs never download violin-catalog-data.
+    // Only load violin-catalog-data dynamically when the slug is not in Piano's catalog
+    // (or when the violin catalog is already cached and matches).
+    const pianoEntry = getCatalogEntryBySlug(songSlug);
+    const cachedViolinCat = getCachedViolinCatalogModule();
+    let violinCatMod = cachedViolinCat;
+    let violinEntry = cachedViolinCat?.getViolinCatalogEntryBySlug(songSlug);
+    if (!pianoEntry && !violinEntry) {
+      try {
+        violinCatMod = await loadViolinCatalogModule();
+        if (loadRequestRef.current !== reqId) return;
+        violinEntry = violinCatMod.getViolinCatalogEntryBySlug(songSlug);
+      } catch {
+        // Fall through to standard error handling if violin catalog chunk fails
+      }
+    }
+
+    if (violinEntry && violinCatMod) {
+      const cachedViolinMod = getCachedViolinPlayerModule();
+      if (!cachedViolinMod) {
+        setLoadingSongId(uiId ?? violinEntry.id);
+      }
+      const timeoutId = window.setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, 15000);
+      try {
+        const [fullViolinSong, violinMod] = await Promise.all([
+          violinCatMod.loadViolinSongBySlug(songSlug, controller.signal),
+          cachedViolinMod
+            ? Promise.resolve(cachedViolinMod)
+            : loadViolinPlayerModule({ signal: controller.signal }),
+        ]);
+        if (loadRequestRef.current !== reqId) return;
+        if (!fullViolinSong) {
+          throw new Error(
+            detectUiLanguage() === 'en'
+              ? `Violin score not found: ${label ?? songSlug}`
+              : `小提琴乐谱未找到：${label ?? songSlug}`,
+          );
+        }
+        setInstrument('violin');
+        setViolinPlayer(violinMod);
+        setSelectedSong(null);
+        setSelectedViolinSong(fullViolinSong);
+        setRetryTarget(null);
+        setPlayCounts(recordSongPlay(fullViolinSong.id));
+      } catch (err) {
+        if (loadRequestRef.current !== reqId) return;
+        const msg =
+          err instanceof Error
+            ? err.message
+            : `小提琴乐谱加载失败：${label ?? songSlug}`;
+        setLoadError(msg);
+        setRetryTarget({ slug: songSlug, label, uiId });
+        setSelectedViolinSong(null);
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (loadAbortRef.current === controller) {
+          loadAbortRef.current = null;
+        }
+        if (loadRequestRef.current === reqId) {
+          setLoadingSongId(null);
+        }
+      }
+      return;
+    }
+
     setLoadingSongId(uiId ?? getCatalogEntryBySlug(songSlug)?.id ?? null);
 
     // Observe import failures even if the score fails first. A dynamic import can't be
@@ -236,6 +354,7 @@ export const App: React.FC = () => {
       }
       if (playerResult.status === 'rejected') throw playerResult.reason;
       setPlayer(playerResult.value);
+      setSelectedViolinSong(null);
       setSelectedSong(fullSong);
       setRetryTarget(null);
       setPlayCounts(recordSongPlay(fullSong.id));
@@ -285,13 +404,17 @@ export const App: React.FC = () => {
 
   // Keep current song ID synced for client diagnostic telemetry
   useEffect(() => {
-    setDiagSongId(selectedSong?.id ?? '');
-  }, [selectedSong]);
+    setDiagSongId(selectedSong?.id ?? selectedViolinSong?.id ?? '');
+  }, [selectedSong, selectedViolinSong]);
 
   // Persist user visualizer settings
   useEffect(() => {
     saveVisualizerSettings(settings);
   }, [settings]);
+
+  useEffect(() => {
+    saveViolinSettings(violinSettings);
+  }, [violinSettings]);
 
   // Initial route check: support direct page load / refresh on /song/<slug>
   useEffect(() => {
@@ -302,16 +425,20 @@ export const App: React.FC = () => {
     }
   }, [loadSongBySlugInternal]);
 
-  // Keep URL query params synced with Home filters while on Home view
+  // Keep URL query params synced with Home filters for both Piano (/) and Violin (/violin)
   useEffect(() => {
-    if (selectedSong !== null) return;
+    if (selectedSong !== null || selectedViolinSong !== null) return;
     if (parseSongSlugFromPathname(window.location.pathname) !== null) return;
-    const nextUrl = buildHomeUrl(homeFilters);
+    const nextUrl = buildHomeUrl(homeFilters, instrument);
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (currentUrl !== nextUrl) {
-      window.history.replaceState({ view: 'home' }, '', nextUrl);
+      window.history.replaceState(
+        { view: instrument === 'violin' ? 'violin' : 'home' },
+        '',
+        nextUrl,
+      );
     }
-  }, [homeFilters, selectedSong]);
+  }, [homeFilters, selectedSong, selectedViolinSong, instrument]);
 
   // Handle browser Back / Forward navigation & iOS Safari bfcache restore
   useEffect(() => {
@@ -329,6 +456,11 @@ export const App: React.FC = () => {
         setLoadError(null);
         stopAudioSafely();
         setSelectedSong(null);
+        setSelectedViolinSong(null);
+        const nextInstrument: InstrumentMode = isViolinPathname(window.location.pathname)
+          ? 'violin'
+          : 'piano';
+        setInstrument(nextInstrument);
         setHomeFilters(parseFiltersFromSearch(window.location.search));
         setRestoreScrollY(savedHomeScrollRef.current);
       }
@@ -347,10 +479,16 @@ export const App: React.FC = () => {
       if (!songSlug) {
         stopAudioSafely();
         setSelectedSong(null);
+        setSelectedViolinSong(null);
+        const nextInstrument: InstrumentMode = isViolinPathname(window.location.pathname)
+          ? 'violin'
+          : 'piano';
+        setInstrument(nextInstrument);
         setHomeFilters(parseFiltersFromSearch(window.location.search));
         setRestoreScrollY(savedHomeScrollRef.current);
       } else {
         setSelectedSong((cur) => (cur?.slug === songSlug ? cur : null));
+        setSelectedViolinSong((cur) => (cur?.slug === songSlug ? cur : null));
         void loadSongBySlugInternal(songSlug);
       }
     };
@@ -374,20 +512,26 @@ export const App: React.FC = () => {
 
   // Prime only on the catalog. A direct song load must respect autoplay policy.
   useEffect(() => {
-    if (selectedSong || parseSongSlugFromPathname(window.location.pathname)) return;
+    if (selectedSong || selectedViolinSong || parseSongSlugFromPathname(window.location.pathname)) {
+      return;
+    }
     const events = ['pointerdown', 'touchstart', 'click'];
     const cleanup = () => {
       for (const event of events) window.removeEventListener(event, prime, true);
     };
     const prime = () => {
       cleanup();
-      void pianoAudio.recoverAfterBackground({ fromGesture: true });
+      if (instrument === 'violin') {
+        void violinAudio.ensureReady();
+      } else {
+        void pianoAudio.recoverAfterBackground({ fromGesture: true });
+      }
     };
     for (const event of events) {
       window.addEventListener(event, prime, { capture: true, passive: true });
     }
     return cleanup;
-  }, [selectedSong]);
+  }, [selectedSong, selectedViolinSong, instrument]);
 
   const handleSelectSong = useCallback(
     async (entry: SongCatalogEntry) => {
@@ -453,10 +597,93 @@ export const App: React.FC = () => {
     [],
   );
 
+  const handleUpdateViolinSettings = useCallback(
+    (patch: Partial<ViolinVisualizerSettings>) => {
+      setViolinSettings((prev) => applyViolinSettingsPatch(prev, patch));
+    },
+    [],
+  );
+
+  const handleSwitchInstrument = useCallback(
+    (next: InstrumentMode) => {
+      if (next === instrument) return;
+      stopAudioSafely();
+      setLoadError(null);
+      setRetryTarget(null);
+      setSelectedSong(null);
+      setSelectedViolinSong(null);
+      savedFiltersByInstrumentRef.current[instrument] = homeFiltersRef.current;
+      const nextFilters =
+        savedFiltersByInstrumentRef.current[next] ?? DEFAULT_HOME_FILTERS;
+      setHomeFilters(nextFilters);
+      setInstrument(next);
+      const targetUrl = buildHomeUrl(nextFilters, next);
+      window.history.pushState(
+        { view: next === 'violin' ? 'violin' : 'home' },
+        '',
+        targetUrl,
+      );
+    },
+    [instrument, stopAudioSafely],
+  );
+
+  const handleSelectViolinSong = useCallback(
+    async (entry: ViolinSongCatalogEntry) => {
+      // Unlock Web Audio synchronously within the user click gesture before async score fetch.
+      void violinAudio.ensureReady();
+      const homeEl = document.querySelector('.home-page') as HTMLElement | null;
+      savedHomeScrollRef.current = homeEl ? homeEl.scrollTop : 0;
+      enteredFromHomeRef.current = true;
+      window.history.pushState(
+        { view: 'song', songSlug: entry.slug, fromHome: true, instrument: 'violin' },
+        '',
+        `/song/${encodeURIComponent(entry.slug)}`,
+      );
+      await loadSongBySlugInternal(entry.slug, entry.titleZh, entry.id);
+    },
+    [loadSongBySlugInternal],
+  );
+
+  const handleBackFromViolin = useCallback(() => {
+    if (loadAbortRef.current) {
+      loadAbortRef.current.abort();
+      loadAbortRef.current = null;
+    }
+    loadRequestRef.current += 1;
+    stopAudioSafely();
+    setLoadingSongId(null);
+    setLoadError(null);
+    setSelectedViolinSong(null);
+    setInstrument('violin');
+    setRestoreScrollY(savedHomeScrollRef.current);
+
+    if (enteredFromHomeRef.current && window.history.state?.fromHome) {
+      enteredFromHomeRef.current = false;
+      window.history.back();
+      return;
+    }
+
+    enteredFromHomeRef.current = false;
+    window.history.replaceState(
+      { view: 'violin' },
+      '',
+      buildHomeUrl(homeFiltersRef.current, 'violin'),
+    );
+  }, [stopAudioSafely]);
+
+  const isPlayingSong = Boolean(selectedSong || selectedViolinSong);
+
   return (
     <AppPreferencesProvider>
       <div className="app-shell">
-        {selectedSong && player ? (
+        {selectedViolinSong && violinPlayer ? (
+          <violinPlayer.ViolinVisualizerPage
+            song={selectedViolinSong}
+            settings={violinSettings}
+            onBackHome={handleBackFromViolin}
+            onUpdateSettings={handleUpdateViolinSettings}
+          />
+        ) : selectedSong && player ? (
           <player.VisualizerPage
             song={selectedSong}
             settings={settings}
@@ -465,6 +692,8 @@ export const App: React.FC = () => {
           />
         ) : (
           <HomePage
+            instrument={instrument}
+            onSwitchInstrument={handleSwitchInstrument}
             filters={homeFilters}
             onFiltersChange={setHomeFilters}
             restoreScrollY={restoreScrollY}
@@ -473,9 +702,10 @@ export const App: React.FC = () => {
             loadError={retryTarget ? null : loadError}
             playCounts={playCounts}
             onSelectSong={handleSelectSong}
+            onSelectViolinSong={handleSelectViolinSong}
           />
         )}
-        {!selectedSong && loadError && retryTarget && (
+        {!isPlayingSong && loadError && retryTarget && (
           <div
             className="catalog-error-banner"
             role="alert"
