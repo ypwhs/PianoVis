@@ -18,7 +18,7 @@ PianoVis 小提琴专区（[`/violin`](https://piano.ypw.io/violin)）与 3D 钢
 
 | 深色模式 · 中文首页（296 首曲库与瀑布流封面） | 浅色模式 · 英文首页（按需懒加载英文详介） |
 | :---: | :---: |
-| ![小提琴专区深色中文首页](__SHOT_violin_home_dark__) | ![小提琴专区浅色英文首页](__SHOT_violin_home_light_en__) |
+| ![小提琴专区深色中文首页](https://github.com/user-attachments/assets/c20ad59d-168e-4c42-8250-dfddeeb89cd0) | ![小提琴专区浅色英文首页](https://github.com/user-attachments/assets/77c08cb5-3037-462c-bc4b-f3804776302a) |
 
 ### 四大三维演奏视角（巴赫《d 小调恰空》BWV 1004 实机演示）
 
@@ -26,17 +26,17 @@ PianoVis 小提琴专区（[`/violin`](https://piano.ypw.io/violin)）与 3D 钢
 
 | 第三视角 · 舞台全貌与底部四弦引导带（深色） | 第一视角 · 左肩斜前方人体工学持琴视角（深色） |
 | :---: | :---: |
-| ![第三视角舞台全貌](__SHOT_violin_third_person_dark__) | ![第一视角人体工学持琴](__SHOT_violin_first_person_dark__) |
+| ![第三视角舞台全貌](https://github.com/user-attachments/assets/2f46d683-86a8-4d19-b0a8-b829dfa96fad) | ![第一视角人体工学持琴](https://github.com/user-attachments/assets/b13a603a-b60c-4c2d-b01c-703f608e01be) |
 
 | 运弓特写 · 琴码至指板间贴弦与四音和弦实测对齐（深色） | 指板特写 · 日间四弦色彩编码与按弦落点光环（浅色） |
 | :---: | :---: |
-| ![运弓与琴码特写](__SHOT_violin_bowing_closeup_dark__) | ![日间指板把位特写](__SHOT_violin_fingerboard_light__) |
+| ![运弓与琴码特写](https://github.com/user-attachments/assets/dc6fc321-8db9-42cb-a84d-6633eddd2832) | ![日间指板把位特写](https://github.com/user-attachments/assets/7ce646db-8856-461f-9e7b-cc7dcc7bba83) |
 
 ### 单行高音五线谱与多音和弦排版
 
 五线谱视图直接复用公共 SVG 排版内核 `src/utils/sheetEngraving.ts`，针对小提琴采用单行高音谱表排版，完整呈现三音/四音和弦、上下弓符号（`⊓` / `∨`）、左手 `0–4` 指法、把位提示与琴弦分组标签（如 `E/A/D/G`、`A/D/G`、`D/G`），支持点击任意小节或音符直接跳转，并与下方 3D 舞台实时联动。
 
-![巴赫夏康舞曲单行高音五线谱与 3D 舞台联动](__SHOT_violin_sheet_chaconne_light__)
+![巴赫夏康舞曲单行高音五线谱与 3D 舞台联动](https://github.com/user-attachments/assets/c099ae3a-fd80-4edd-bc29-9f81fc912ef9)
 
 ### 曲目介绍与演奏设置抽屉
 
@@ -44,7 +44,7 @@ PianoVis 小提琴专区（[`/violin`](https://piano.ypw.io/violin)）与 3D 钢
 
 | 曲目介绍抽屉（复用 `SongInfoDrawer` + 和弦徽章） | 小提琴演奏设置抽屉（`ViolinSettingsDrawer`） |
 | :---: | :---: |
-| ![小提琴曲目介绍抽屉](__SHOT_violin_info_drawer_dark__) | ![小提琴演奏设置抽屉](__SHOT_violin_settings_drawer_dark__) |
+| ![小提琴曲目介绍抽屉](https://github.com/user-attachments/assets/9a17ef9c-0c9e-4405-964f-4c5fda4c94d2) | ![小提琴演奏设置抽屉](https://github.com/user-attachments/assets/d1946044-1fb2-4496-a1c9-54a98454e95c) |
 
 ---
 

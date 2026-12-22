@@ -22,13 +22,13 @@
 
 ### 小提琴专区（`/violin`）
 
-![小提琴专区首页曲库（296 首）](__SHOT_violin_home_dark__)
+![小提琴专区首页曲库（296 首）](https://github.com/user-attachments/assets/c20ad59d-168e-4c42-8250-dfddeeb89cd0)
 
 | 第三视角舞台全貌（巴赫《夏康舞曲》） | 第一视角左肩人体工学持琴视角 |
 | :---: | :---: |
-| ![小提琴第三视角舞台全貌](__SHOT_violin_third_person_dark__) | ![小提琴第一视角持琴](__SHOT_violin_first_person_dark__) |
+| ![小提琴第三视角舞台全貌](https://github.com/user-attachments/assets/2f46d683-86a8-4d19-b0a8-b829dfa96fad) | ![小提琴第一视角持琴](https://github.com/user-attachments/assets/b13a603a-b60c-4c2d-b01c-703f608e01be) |
 
-![小提琴单行高音五线谱与 3D 舞台联动](__SHOT_violin_sheet_chaconne_light__)
+![小提琴单行高音五线谱与 3D 舞台联动](https://github.com/user-attachments/assets/c099ae3a-fd80-4edd-bc29-9f81fc912ef9)
 
 更多多视角特写（运弓与琴码特写、日间指板把位、浅色英文首页、曲目介绍与演奏设置抽屉）请见 **[docs/VIOLIN.md（小提琴专区使用文档与界面画廊）](docs/VIOLIN.md)**。
 
