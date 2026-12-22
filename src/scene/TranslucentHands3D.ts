@@ -5925,15 +5925,22 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.97);
       }
     }
 
-    // Clamp active target height against reach ceiling before underside clearance check
+    // Clamp active target height against reach ceiling using strictly Stage A inputs
+    // (never read previous-frame Pass 4 currentYaw/currentPalmSpreadX/palmCenter, which creates feedback cycles)
     if (rig.hasActive && rig.loaded) {
       const prevPx = rig.palmCenter.x;
       const prevPz = rig.palmCenter.z;
+      const prevYaw = rig.currentYaw;
+      const prevSpread = rig.currentPalmSpreadX;
       rig.palmCenter.x = clampedActiveX;
       rig.palmCenter.z = rig.targetPalmZ;
+      rig.currentYaw = rig.smoothYaw;
+      rig.currentPalmSpreadX = rig.targetPalmSpreadX;
       const maxSafeY = this.computeMaxSafePalmY(rig, 0);
       rig.palmCenter.x = prevPx;
       rig.palmCenter.z = prevPz;
+      rig.currentYaw = prevYaw;
+      rig.currentPalmSpreadX = prevSpread;
       if (rig.targetPalmY > maxSafeY) {
         rig.targetPalmY = maxSafeY;
       }
