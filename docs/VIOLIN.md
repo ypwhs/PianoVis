@@ -18,19 +18,27 @@ PianoVis 小提琴专区（[`/violin`](https://piano.ypw.io/violin)）与 3D 钢
 
 | 深色模式 · 中文首页（340 首曲库与瀑布流封面） | 浅色模式 · 英文首页（按需懒加载英文详介） |
 | :---: | :---: |
-| ![小提琴专区深色中文首页](https://github.com/user-attachments/assets/c20ad59d-168e-4c42-8250-dfddeeb89cd0) | ![小提琴专区浅色英文首页](https://github.com/user-attachments/assets/77c08cb5-3037-462c-bc4b-f3804776302a) |
+| ![小提琴专区深色中文首页](https://github.com/user-attachments/assets/e61140f5-6285-4b65-ac4b-e67e4633492a) | ![小提琴专区浅色英文首页](https://github.com/user-attachments/assets/77c08cb5-3037-462c-bc4b-f3804776302a) |
 
-### 四大三维演奏视角（巴赫《d 小调恰空》BWV 1004 实机演示）
+### 四大三维演奏视角与半透明 3D 双手（实机演示）
 
-舞台基于实测 GLB 二进制网格顶点定位四根实体琴弦（G 琥珀 / D 翡翠 / A 天蓝 / E 玫红），以下四张截图均采集自巴赫《d 小调第二无伴奏小提琴组曲：夏康舞曲》实机播放帧，实时展示三音/四音柱式和弦的左手指位、把位标识、弓向（`⊓` 下弓 / `∨` 上弓）、贴弦触点与底部四弦横向视奏引导带：
+舞台基于实测 GLB 二进制网格顶点定位四根实体琴弦（G 琥珀 / D 翡翠 / A 天蓝 / E 玫红），并叠加半透明 3D 左右手按弦与马尾库持弓动力学演示（支持一键显隐），实时展示三音/四音柱式和弦的左手指位、把位标识、弓向（`⊓` 下弓 / `∨` 上弓）、贴弦触点与底部四弦横向视奏引导带：
 
-| 第三视角 · 舞台全貌与底部四弦引导带（深色） | 第一视角 · 左肩斜前方人体工学持琴视角（深色） |
+| 第三视角 · 半透明双手按弦与持弓全貌（深色） | 第一视角 · 左肩斜前方人体工学持琴视角（深色） |
 | :---: | :---: |
-| ![第三视角舞台全貌](https://github.com/user-attachments/assets/2f46d683-86a8-4d19-b0a8-b829dfa96fad) | ![第一视角人体工学持琴](https://github.com/user-attachments/assets/b13a603a-b60c-4c2d-b01c-703f608e01be) |
+| ![第三视角半透明双手舞台全貌](https://github.com/user-attachments/assets/1a04a712-db41-42b4-a367-0bb18cce6ee6) | ![第一视角人体工学持琴与双手](https://github.com/user-attachments/assets/a27884cf-77e3-42f3-a4eb-05834ec78e48) |
 
-| 运弓特写 · 琴码至指板间贴弦与四音和弦实测对齐（深色） | 指板特写 · 日间四弦色彩编码与按弦落点光环（浅色） |
+| 第一把位琴颈斜下视角 · 拇指轻托与弦轴避让 | 第五把位高把位 · 越过琴肩上弧自然按弦 |
 | :---: | :---: |
-| ![运弓与琴码特写](https://github.com/user-attachments/assets/dc6fc321-8db9-42cb-a84d-6633eddd2832) | ![日间指板把位特写](https://github.com/user-attachments/assets/7ce646db-8856-461f-9e7b-cc7dcc7bba83) |
+| ![第一把位琴颈斜下特写](https://github.com/user-attachments/assets/23524fc2-376a-446c-b910-f7c0ea32f278) | ![第五把位高把位特写](https://github.com/user-attachments/assets/4834ecd6-a3ab-4684-a8a6-a063c61a172c) |
+
+| 右手马尾库持弓特写 · 五指包覆与小指平衡 | 四音和弦特写 · 巴赫《夏康舞曲》多指按弦 |
+| :---: | :---: |
+| ![右手马尾库持弓特写](https://github.com/user-attachments/assets/349eda32-41a2-4782-9a05-9b809931b8a3) | ![四音和弦多指按弦特写](https://github.com/user-attachments/assets/2b661236-e99f-4023-ad88-cf6e83e8f3a6) |
+
+| 多声部双音连贯运弓（《生命万岁》第 22 小节） | 指板特写 · 日间四弦色彩编码与按弦落点光环（浅色） |
+| :---: | :---: |
+| ![生命万岁双音连贯运弓与双手](https://github.com/user-attachments/assets/76f948ee-633c-40f7-9ce3-04e9c8a0c36b) | ![日间指板把位特写](https://github.com/user-attachments/assets/7ce646db-8856-461f-9e7b-cc7dcc7bba83) |
 
 ### 单行高音五线谱与多音和弦排版
 

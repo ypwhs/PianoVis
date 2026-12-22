@@ -24,11 +24,11 @@
 
 ### 小提琴专区（`/violin`）
 
-![小提琴专区首页曲库（340 首）](https://github.com/user-attachments/assets/c20ad59d-168e-4c42-8250-dfddeeb89cd0)
+![小提琴专区首页曲库（340 首）](https://github.com/user-attachments/assets/e61140f5-6285-4b65-ac4b-e67e4633492a)
 
-| 第三视角舞台全貌（巴赫《夏康舞曲》） | 第一视角左肩人体工学持琴视角 |
+| 第三视角舞台全貌（半透明 3D 双手按弦与持弓） | 第一视角左肩人体工学持琴视角 |
 | :---: | :---: |
-| ![小提琴第三视角舞台全貌](https://github.com/user-attachments/assets/2f46d683-86a8-4d19-b0a8-b829dfa96fad) | ![小提琴第一视角持琴](https://github.com/user-attachments/assets/b13a603a-b60c-4c2d-b01c-703f608e01be) |
+| ![小提琴第三视角半透明双手舞台全貌](https://github.com/user-attachments/assets/1a04a712-db41-42b4-a367-0bb18cce6ee6) | ![小提琴第一视角持琴与双手](https://github.com/user-attachments/assets/a27884cf-77e3-42f3-a4eb-05834ec78e48) |
 
 ![小提琴单行高音五线谱与 3D 舞台联动](https://github.com/user-attachments/assets/c099ae3a-fd80-4edd-bc29-9f81fc912ef9)
 
