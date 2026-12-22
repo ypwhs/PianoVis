@@ -6,7 +6,7 @@
  * bundles live solver constants & functions from:
  *   - `src/scene/violin/violinHandSolver.ts`
  *   - `src/utils/violinFingering.ts`
- * and scans ALL 296 violin scores (`public/violin-scores/*.json`) plus
+ * and scans ALL 340 violin scores (`public/violin-scores/*.json`) plus
  * synthetic torture cases (Pos 1 open+stopped, double stop, 3/4-note Bach Chaconne chord,
  * Pos 5-7 high E7 above upper bout, extreme frog/mid/tip bowing across G/D/A/E, pizzicato,
  * airborne retake, idle).
@@ -345,7 +345,7 @@ try {
   ];
   for (const tc of torture) checkFrame(tc.name, tc.plans, tc.bowU, tc.liftY);
 
-  // 2. Full 296-song scan (every unique finger/stop/bow-zone signature per song!)
+  // 2. Full 340-song scan (every unique finger/stop/bow-zone signature per song!)
   const scoreDir = path.join(ROOT, 'public/violin-scores');
   const files = fs.readdirSync(scoreDir).filter((f) => f.endsWith('.json')).sort();
   const bowCycle = [0.05, 0.22, 0.50, 0.82];

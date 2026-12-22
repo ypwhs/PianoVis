@@ -1,7 +1,7 @@
 import type { ViolinSongCatalogEntry } from '../../../types/violin';
 
 /**
- * Authentic public-domain Violin Etude & Caprice catalog (59 complete works).
+ * Authentic public-domain Violin Etude & Caprice catalog (60 complete works).
  *
  * Sources:
  * - MutopiaProject/MutopiaProject (Paganini Op. 1 Caprices & 1684 Playford Division Violin)
@@ -3359,6 +3359,61 @@ export const VIOLIN_ETUDE_CATALOG: ViolinSongCatalogEntry[] = [
       "把握巴洛克佛利亚（萨拉班德律动）的灵魂：每小节微向第二拍附点音倾斜呼吸重量，第三拍轻盈提起衔接下一小节。",
       "随着每十六小节一轮的变奏音型转换，主动调整弓段位置——抒情主题用柔顺长弓，跳跃十六分音符变奏收至中弓灵巧运弓。",
       "在 d 小调终止式双音处细心校准升 C 导音向主音 D 的明亮解决。"
+    ]
+  },
+  {
+    "id": "vet-paganini-op1-05",
+    "slug": "paganini-caprice-5-in-a-minor-op-1-no-5",
+    "instrument": "violin",
+    "titleZh": "帕格尼尼第 5 号随想曲（a 小调 Op. 1 No. 5）",
+    "titleEn": "Caprice No. 5 in A Minor, Op. 1 No. 5",
+    "composer": "尼科洛·帕格尼尼 Niccolò Paganini",
+    "category": "etude",
+    "difficulty": 10,
+    "difficultyLabel": "10 级",
+    "bpm": 108,
+    "tempoMarking": "Agitato",
+    "timeSignature": {
+      "numerator": 4,
+      "denominator": 4
+    },
+    "keySignature": {
+      "tonic": "A",
+      "mode": "minor",
+      "sharps": 0,
+      "labelZh": "a 小调",
+      "labelEn": "A Minor"
+    },
+    "pickupBeats": 0,
+    "totalBeats": 355.75,
+    "noteCount": 1582,
+    "description": "帕格尼尼《24 首随想曲》中最著名的弓法试金石之一，以横跨四根琴弦的飞速三连音/十六分音符急板与标志性首尾急速音阶琶音著称。",
+    "techniqueFocus": [
+      "首尾标志性极速上行/下行音阶与三音和弦收束的精准把位衔接",
+      "中段连绵不绝的急板快速分弓与抛弓（Ricochet）控制",
+      "a 小调转 A 大调再回归 a 小调的高密度半音手指独立性"
+    ],
+    "accentColor": "#d97706",
+    "previewNotes": [],
+    "scoreUrl": "/violin-scores/vet-paganini-op1-05.json",
+    "maxPolyphony": 3,
+    "chordCount": 10,
+    "sourceRepo": "Lynri-Watts/midi-model-fork",
+    "bowingSource": "none",
+    "popularityScore": 94,
+    "names": {
+      "officialZh": "帕格尼尼第 5 号随想曲",
+      "officialEn": "Caprice No. 5 in A Minor, Op. 1 No. 5",
+      "original": "Capriccio No. 5 in la minore, Op. 1",
+      "originalLang": "Italian"
+    },
+    "year": "1820",
+    "eraOrStyle": "帕格尼尼无伴奏炫技随想曲 · Virtuoso Caprice",
+    "detailedIntro": "《a 小调第 5 号随想曲》（Op. 1 No. 5）是帕格尼尼《24 首无伴奏随想曲》中极具舞台爆发力的炫技名篇，首尾由横扫 G 弦至 E 弦极高把位的华彩音阶琶音与三音和弦夹护，主体则是长达一千五百余音的急板（Agitato）不间断十六分音符风暴，历来是检验职业小提琴家抛弓与快速分弓控制力的经典试金石。",
+    "practiceTips": [
+      "开篇与结尾的高速音阶华彩务必提前标定换把锚点音，用连贯的整弓一口气带出辉煌气势。",
+      "主体急板段落先用中弓紧凑分弓慢练确保每四个十六分音符颗粒均等，熟练后再尝试原谱经典的四音抛弓（Ricochet）。",
+      "进入中段 A 大调明亮段落时注意及时修正升 C、升 F、升 G 的高位指距，防止手型疲惫导致音准下沉。"
     ]
   }
 ];

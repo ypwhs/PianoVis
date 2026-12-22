@@ -1934,43 +1934,14 @@ export function scheduleIdlePlayerPreload(options: IdlePreloadOptions = {}): () 
   let cancelled = false;
   let idleId: number | null = null;
   let timerId: number | null = null;
-  let secondaryIdleId: number | null = null;
-  let secondaryTimerId: number | null = null;
   let loadListener: (() => void) | null = null;
 
   const fallbackDelayMs = options.fallbackDelayMs ?? IDLE_PRELOAD_FALLBACK_DELAY_MS;
   const idleTimeoutMs = options.idleTimeoutMs ?? IDLE_PRELOAD_TIMEOUT_MS;
   const runPreload = options.onLoad ?? (() => preloadPlayerAssets());
-  const shouldChainViolinModels = !options.onLoad;
   const shouldWaitForSw =
     options.waitForServiceWorker ??
     (typeof import.meta !== 'undefined' && Boolean((import.meta as { env?: { PROD?: boolean } }).env?.PROD));
-
-  const scheduleLowPriorityViolinWarmup = () => {
-    if (cancelled || !shouldChainViolinModels) return;
-    if (isSaveDataEnabled() || areViolinModelsCached()) return;
-    const winWithIdle = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout?: number }) => number;
-    };
-    const runViolinWarmup = () => {
-      if (cancelled || isSaveDataEnabled() || areViolinModelsCached()) return;
-      void preloadViolinModels();
-    };
-    if (typeof winWithIdle.requestIdleCallback === 'function') {
-      secondaryIdleId = winWithIdle.requestIdleCallback(
-        () => {
-          secondaryIdleId = null;
-          runViolinWarmup();
-        },
-        { timeout: 5000 },
-      );
-    } else {
-      secondaryTimerId = window.setTimeout(() => {
-        secondaryTimerId = null;
-        runViolinWarmup();
-      }, 1500);
-    }
-  };
 
   const trigger = () => {
     if (cancelled) return;
@@ -1983,7 +1954,6 @@ export function scheduleIdlePlayerPreload(options: IdlePreloadOptions = {}): () 
       if (!cachedPlayerModule || !handModelsWarmed || options.onLoad) {
         await runPreload();
       }
-      scheduleLowPriorityViolinWarmup();
     };
     void execute();
   };
@@ -2034,15 +2004,6 @@ export function scheduleIdlePlayerPreload(options: IdlePreloadOptions = {}): () 
     if (timerId !== null) {
       window.clearTimeout(timerId);
       timerId = null;
-    }
-    if (secondaryIdleId !== null) {
-      const winWithIdle = window as Window & { cancelIdleCallback?: (id: number) => void };
-      winWithIdle.cancelIdleCallback?.(secondaryIdleId);
-      secondaryIdleId = null;
-    }
-    if (secondaryTimerId !== null) {
-      window.clearTimeout(secondaryTimerId);
-      secondaryTimerId = null;
     }
   };
 }
