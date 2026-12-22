@@ -1049,7 +1049,7 @@ const UI_TEXT_ZH: UiTextBundle = {
   },
   drums: {
     instrumentDrums: '架子鼓',
-    subtitle: '3D 架子鼓可视化 · 棒法与踏板联动',
+    subtitle: '3D 架子鼓与伴奏',
     pillKit: '9 件套鼓组',
     pillNotation: '标准 PAS 鼓谱',
     pillBacking: '钢琴伴奏合奏',

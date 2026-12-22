@@ -102,9 +102,9 @@ function getCameraPresetFraming(preset: DrumCameraPreset): {
       };
     case 'pedals':
       return {
-        pos: new THREE.Vector3(0.54, 0.56, 1.02),
-        lookAt: new THREE.Vector3(-0.16, 0.16, 0.04),
-        fov: 44,
+        pos: new THREE.Vector3(0.18, 0.34, 0.48),
+        lookAt: new THREE.Vector3(-0.20, 0.11, 0.08),
+        fov: 56,
       };
     case 'third-person':
     default:
@@ -350,7 +350,7 @@ export class DrumSceneManager {
 
     // Pooled 3D descending guide rings
     this.highwayGroup.name = 'DrumNoteHighway';
-    this.highwayGeo = new THREE.RingGeometry(0.068, 0.105, 32);
+    this.highwayGeo = new THREE.RingGeometry(0.056, 0.076, 32);
     this.highwayGeo.rotateX(-Math.PI / 2);
     for (let i = 0; i < HIGHWAY_MAX_MARKERS; i++) {
       const mat = new THREE.MeshBasicMaterial({
@@ -843,13 +843,27 @@ export class DrumSceneManager {
       const slot = this.highwayPool[used++];
       getStrikeTarget(p.piece, p.stickZone ?? 'center', tmpTarget);
       const frac = Math.max(0, delta / lookahead);
-      slot.mesh.position.copy(tmpTarget.position).addScaledVector(tmpTarget.normal, frac * 0.42 + 0.012);
+      slot.mesh.position.copy(tmpTarget.position).addScaledVector(tmpTarget.normal, frac * 0.22 + 0.010);
       slot.mesh.lookAt(slot.mesh.position.clone().add(tmpTarget.normal));
       slot.mesh.rotateX(Math.PI / 2);
-      const scale = 1.0 + frac * 0.45;
+      const scale = 1.0 + frac * 0.28;
       slot.mesh.scale.setScalar(scale);
-      slot.mat.color.setHex(DRUM_PIECES_LAYOUT[p.piece]?.colorHex ?? 0xffffff);
-      slot.mat.opacity = Math.min(0.88, (1 - frac * 0.72) * 0.75);
+      const rawColor = DRUM_PIECES_LAYOUT[p.piece]?.colorHex ?? 0xffffff;
+      const isLight = this.currentTheme === 'light';
+      const displayColor = isLight
+        ? p.piece.startsWith('hihat') || p.piece.startsWith('crash') || p.piece.startsWith('ride')
+          ? 0xc2410c
+          : p.piece === 'snare' || p.piece === 'rimshot'
+            ? 0x0369a1
+            : 0x0f766e
+        : rawColor;
+      const nextBlending = isLight ? THREE.NormalBlending : THREE.AdditiveBlending;
+      if (slot.mat.blending !== nextBlending) {
+        slot.mat.blending = nextBlending;
+        slot.mat.needsUpdate = true;
+      }
+      slot.mat.color.setHex(displayColor);
+      slot.mat.opacity = Math.min(isLight ? 0.92 : 0.85, (1 - frac * 0.65) * (isLight ? 0.88 : 0.72));
       slot.mesh.visible = true;
     }
 
