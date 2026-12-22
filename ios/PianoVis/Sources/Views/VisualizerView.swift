@@ -181,6 +181,11 @@ struct VisualizerView: View {
                     engine.pause()
                 }
                 releaseAllManualNotes()
+                if phase == .background {
+                    audioEngine.suspendForBackground()
+                }
+            } else if phase == .active {
+                audioEngine.startIfNeeded()
             }
         }
         .sheet(isPresented: $showSettings) {
@@ -263,13 +268,15 @@ struct VisualizerView: View {
                     hudRightClusterFull(metrics: metrics)
                 }
             } else {
+                let row1IconSize: CGFloat = metrics.isDuoInnerExpanded ? 34 : 28
+                let row2IconSize: CGFloat = metrics.isDuoInnerExpanded ? 34 : 26
                 // Row 1: Back, Title+Composer, Info, Mode Switcher, Orientation Lock, Settings
                 HStack(spacing: 6) {
                     hudLeftCluster(metrics: metrics)
                     Spacer(minLength: 4)
-                    modeToggleSegmented(compact: true)
-                    orientationLockButton(size: 28)
-                    settingsButton(size: 28)
+                    modeToggleSegmented(compact: true, tall: metrics.isDuoInnerExpanded)
+                    orientationLockButton(size: row1IconSize)
+                    settingsButton(size: row1IconSize)
                 }
 
                 // Row 2: Scrollable music theory badges + pinned Debug FPS, ZH/EN, Theme
@@ -279,8 +286,8 @@ struct VisualizerView: View {
                     #if DEBUG
                     fpsBadge(compact: true)
                     #endif
-                    langToggleButton(size: 26)
-                    themeToggleButton(size: 26)
+                    langToggleButton(size: row2IconSize)
+                    themeToggleButton(size: row2IconSize)
                 }
             }
         }
@@ -310,7 +317,34 @@ struct VisualizerView: View {
 
     private func hudLeftCluster(metrics: AdaptiveLayoutMetrics) -> some View {
         let ultraTight = metrics.isHudSingleRow && metrics.size.width < 680
-        let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
+        let iconSize: CGFloat = metrics.isCompactHeight
+            ? 27
+            : (metrics.isDuoInnerExpanded ? 34 : (metrics.isTightSingleRowHud ? 28 : 31))
+        let backVisualWidth: CGFloat
+        let backVisualHeight: CGFloat
+        let backHitWidth: CGFloat
+        let backHitHeight: CGFloat
+        let backChevronSize: CGFloat
+        if metrics.isWide {
+            backVisualWidth = 44
+            backVisualHeight = 42
+            backHitWidth = 44
+            backHitHeight = 44
+            backChevronSize = metrics.showBackButtonLabel ? 15.5 : 16.5
+        } else if metrics.isCompactHeight {
+            backVisualWidth = 38
+            backVisualHeight = 32
+            backHitWidth = 44
+            backHitHeight = 40
+            backChevronSize = 15
+        } else {
+            backVisualWidth = 44
+            backVisualHeight = 40
+            backHitWidth = 44
+            backHitHeight = 44
+            backChevronSize = 16.5
+        }
+        let infoCornerRadius: CGFloat = iconSize >= 34 ? 9 : 8
         let titleMaxWidth: CGFloat
         if metrics.isWide {
             titleMaxWidth = 230
@@ -325,49 +359,40 @@ struct VisualizerView: View {
         }
 
         return HStack(spacing: ultraTight ? 5 : (metrics.isCompactWidth || metrics.isTightSingleRowHud ? 6 : 8)) {
-            // Concentric rounded Back button sitting clear of physical corner radius
+            // Finger-sized concentric rounded Back button calibrated for 460 PPI & HIG 44pt target
             Button {
                 HapticsManager.light()
                 cancelAutoPlay()
                 teardown()
                 onBack()
             } label: {
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .bold))
+                        .font(.system(size: backChevronSize, weight: .bold))
                     if metrics.showBackButtonLabel {
                         Text(isEnglish ? "Library" : "返回曲库")
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.system(size: 13, weight: .semibold))
                             .lineLimit(1)
                             .fixedSize(horizontal: true, vertical: false)
                     }
                 }
-                .foregroundColor(theme.textSecondary)
-                .padding(.horizontal, metrics.showBackButtonLabel ? 11 : 0)
-                .frame(minWidth: iconSize, minHeight: iconSize)
+                .foregroundColor(theme.textPrimary)
+                .padding(.horizontal, metrics.showBackButtonLabel ? 13 : 0)
+                .frame(minWidth: backVisualWidth, minHeight: backVisualHeight)
+                .frame(width: metrics.showBackButtonLabel ? nil : backVisualWidth, height: backVisualHeight)
                 .background(
-                    Group {
-                        if metrics.showBackButtonLabel {
-                            Capsule()
-                                .fill(theme.surfaceHover.opacity(0.84))
-                        } else {
-                            Circle()
-                                .fill(theme.surfaceHover.opacity(0.84))
-                        }
-                    }
+                    Capsule()
+                        .fill(theme.surfaceHover.opacity(theme.isDark ? 0.90 : 0.92))
                 )
                 .overlay(
-                    Group {
-                        if metrics.showBackButtonLabel {
-                            Capsule()
-                                .strokeBorder(theme.borderHairline, lineWidth: 0.85)
-                        } else {
-                            Circle()
-                                .strokeBorder(theme.borderHairline, lineWidth: 0.85)
-                        }
-                    }
+                    Capsule()
+                        .strokeBorder(
+                            theme.isDark ? Color.white.opacity(0.18) : Color.black.opacity(0.14),
+                            lineWidth: 1
+                        )
                 )
-                .clipShape(Capsule())
+                .frame(minWidth: backHitWidth, minHeight: backHitHeight)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isEnglish ? "Back to Library" : "返回曲库")
@@ -392,7 +417,7 @@ struct VisualizerView: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "book.closed")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(.system(size: iconSize >= 34 ? 14 : 12, weight: .semibold))
                     if metrics.showInfoButtonLabel {
                         Text(isEnglish ? "Notes" : "曲目详情")
                             .font(.system(size: 11.5, weight: .semibold))
@@ -404,11 +429,11 @@ struct VisualizerView: View {
                 .padding(.horizontal, metrics.showInfoButtonLabel ? 9 : 0)
                 .frame(minWidth: iconSize, minHeight: iconSize)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
                         .fill(showSongInfo ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
                         .strokeBorder(showSongInfo ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
                 )
             }
@@ -620,10 +645,12 @@ struct VisualizerView: View {
     private func hudRightClusterFull(metrics: AdaptiveLayoutMetrics) -> some View {
         let ultraTight = metrics.isHudSingleRow && metrics.size.width < 680
         let tight = metrics.isCompactHeight || metrics.isTightSingleRowHud
-        let iconSize: CGFloat = metrics.isCompactHeight ? 27 : (metrics.isTightSingleRowHud ? 28 : 31)
+        let iconSize: CGFloat = metrics.isCompactHeight
+            ? 27
+            : (metrics.isDuoInnerExpanded ? 34 : (metrics.isTightSingleRowHud ? 28 : 31))
 
         return HStack(spacing: ultraTight ? 3.5 : (tight ? 4 : 6)) {
-            modeToggleSegmented(compact: tight)
+            modeToggleSegmented(compact: tight, tall: metrics.isDuoInnerExpanded)
             #if DEBUG
             fpsBadge(compact: tight)
             #endif
@@ -634,19 +661,21 @@ struct VisualizerView: View {
         }
     }
 
-    private func modeToggleSegmented(compact: Bool) -> some View {
+    private func modeToggleSegmented(compact: Bool, tall: Bool = false) -> some View {
         HStack(spacing: 2) {
             modeTabButton(
                 mode: .waterfall,
                 icon: "square.stack.3d.up.fill",
                 label: isEnglish ? "3D" : "瀑布流",
-                compact: compact
+                compact: compact,
+                tall: tall
             )
             modeTabButton(
                 mode: .sheet,
                 icon: "music.note.list",
                 label: isEnglish ? "Sheet" : "乐谱",
-                compact: compact
+                compact: compact,
+                tall: tall
             )
         }
         .padding(2.5)
@@ -661,8 +690,9 @@ struct VisualizerView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
-    private func modeTabButton(mode: VisualMode, icon: String, label: String, compact: Bool) -> some View {
+    private func modeTabButton(mode: VisualMode, icon: String, label: String, compact: Bool, tall: Bool = false) -> some View {
         let selected = settings.mode == mode
+        let tabHeight: CGFloat = compact ? (tall ? 27 : 23) : 25
         return Button {
             HapticsManager.selection()
             withAnimation(.easeInOut(duration: 0.22)) {
@@ -679,7 +709,7 @@ struct VisualizerView: View {
             }
             .foregroundColor(selected ? Color(hex: 0x0A0C12) : theme.textSecondary)
             .padding(.horizontal, compact ? 6.5 : 9)
-            .frame(height: compact ? 23 : 25)
+            .frame(height: tabHeight)
             .fixedSize(horizontal: true, vertical: false)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
@@ -769,22 +799,23 @@ struct VisualizerView: View {
     #endif
 
     private func langToggleButton(size: CGFloat) -> some View {
-        Button {
+        let radius: CGFloat = size >= 34 ? 9 : 8
+        return Button {
             appVM.toggleLanguage()
         } label: {
             Text(isEnglish ? "中" : "EN")
-                .font(.system(size: 11, weight: .bold))
+                .font(.system(size: size >= 34 ? 12.5 : 11, weight: .bold))
                 .foregroundColor(theme.textSecondary)
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
                 .padding(.horizontal, 3)
                 .frame(minWidth: size, minHeight: size)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .strokeBorder(theme.borderHairline, lineWidth: 0.8)
                 )
         }
@@ -793,19 +824,20 @@ struct VisualizerView: View {
     }
 
     private func themeToggleButton(size: CGFloat) -> some View {
-        Button {
+        let radius: CGFloat = size >= 34 ? 9 : 8
+        return Button {
             appVM.toggleTheme()
         } label: {
             Image(systemName: appVM.isDarkTheme ? "sun.max.fill" : "moon.stars.fill")
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: size >= 34 ? 14.5 : 12.5, weight: .semibold))
                 .foregroundColor(theme.goldBright)
                 .frame(width: size, height: size)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .strokeBorder(theme.borderHairline, lineWidth: 0.8)
                 )
         }
@@ -815,20 +847,21 @@ struct VisualizerView: View {
 
     private func orientationLockButton(size: CGFloat) -> some View {
         let isLandscape = orientationManager.isCurrentlyLandscape || orientationManager.mode == .landscape
+        let radius: CGFloat = size >= 34 ? 9 : 8
         return Button {
             HapticsManager.selection()
             orientationManager.toggleOrientation()
         } label: {
             Image(systemName: isLandscape ? "lock.rotation" : "rectangle.landscape.rotate")
-                .font(.system(size: 12.5, weight: .semibold))
+                .font(.system(size: size >= 34 ? 14.5 : 12.5, weight: .semibold))
                 .foregroundColor(isLandscape ? theme.goldBright : theme.textSecondary)
                 .frame(width: size, height: size)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(isLandscape ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .strokeBorder(isLandscape ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
                 )
         }
@@ -837,20 +870,21 @@ struct VisualizerView: View {
     }
 
     private func settingsButton(size: CGFloat) -> some View {
-        Button {
+        let radius: CGFloat = size >= 34 ? 9 : 8
+        return Button {
             HapticsManager.selection()
             showSettings = true
         } label: {
             Image(systemName: "gearshape.fill")
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: size >= 34 ? 15 : 13, weight: .semibold))
                 .foregroundColor(showSettings ? theme.goldBright : theme.textPrimary)
                 .frame(width: size, height: size)
                 .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .fill(showSettings ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .strokeBorder(showSettings ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
                 )
         }

@@ -98,17 +98,21 @@ struct ControlBarView: View {
             : (metrics.isDuoInnerLandscape ? 5 : 6)
 
         VStack(spacing: rowSpacing) {
-            waveformTimelineRow
-
-            if metrics.isWideSingleRowConsole {
-                tabletWideControlsRow
-            } else if metrics.isExpandedTwoRowConsole {
-                expandedTwoRowControls
-            } else if metrics.layoutClass == .compactLandscape {
-                compactLandscapeControlsRow
-            } else {
-                compactPortraitControlsRows
+            Group {
+                if metrics.isWideSingleRowConsole {
+                    tabletWideControlsRow
+                } else if metrics.isExpandedTwoRowConsole {
+                    expandedTwoRowControls
+                } else if metrics.layoutClass == .compactLandscape {
+                    compactLandscapeControlsRow
+                } else {
+                    compactPortraitControlsRows
+                }
             }
+            .zIndex(1)
+
+            waveformTimelineRow
+                .zIndex(20)
         }
         .padding(.leading, metrics.controlBarLeadingPadding)
         .padding(.trailing, metrics.controlBarTrailingPadding)
@@ -282,7 +286,7 @@ struct ControlBarView: View {
                     .strokeBorder(Color(hex: 0xD4AF5A, opacity: 0.52), lineWidth: 1)
             )
             .shadow(color: Color.black.opacity(0.45), radius: 8, y: 3)
-            .position(x: clampedX, y: -15)
+            .position(x: clampedX, y: -18)
             .allowsHitTesting(false)
     }
 
@@ -384,12 +388,13 @@ struct ControlBarView: View {
     }
 
     private func timePill(_ text: String, highlighted: Bool) -> some View {
-        Text(text)
-            .font(PianoFont.mono(10.5, weight: .semibold))
+        let sleek = metrics.isCompactHeight || metrics.isDuoInnerLandscape
+        return Text(text)
+            .font(PianoFont.mono(sleek ? 10 : 10.5, weight: .semibold))
             .foregroundColor(highlighted ? theme.goldBright : theme.textMuted)
-            .frame(minWidth: 42)
-            .padding(.horizontal, 7)
-            .frame(height: 22)
+            .frame(minWidth: sleek ? 40 : 42)
+            .padding(.horizontal, sleek ? 6 : 7)
+            .frame(height: sleek ? 20 : 22)
             .background(
                 Capsule()
                     .fill(highlighted ? theme.goldSoft : theme.surfaceHover.opacity(0.65))

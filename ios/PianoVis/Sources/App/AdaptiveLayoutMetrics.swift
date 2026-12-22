@@ -112,7 +112,10 @@ struct AdaptiveLayoutMetrics: Equatable {
     /// on displays with minimal/zero top safe area (e.g. foldable inner/outer displays or landscape).
     var topHudExtraPadding: CGFloat {
         if safeAreaInsets.top < 12 {
-            if layoutClass == .compactLandscape || isDuoInnerLandscape {
+            if isDuoInnerLandscape {
+                return 10
+            }
+            if layoutClass == .compactLandscape {
                 return 12
             }
             return 15
@@ -434,7 +437,7 @@ struct AdaptiveLayoutMetrics: Equatable {
 
     var controlBarLeadingPadding: CGFloat {
         if isDuoInnerLandscape {
-            return safeAreaInsets.leading >= 24 ? 8 : 14
+            return safeAreaInsets.leading >= 24 ? 8 : 16
         }
         let base = controlBarHorizontalPadding
         if safeAreaInsets.leading >= 24 {
@@ -449,7 +452,7 @@ struct AdaptiveLayoutMetrics: Equatable {
 
     var controlBarTrailingPadding: CGFloat {
         if isDuoInnerLandscape {
-            return safeAreaInsets.trailing >= 24 ? 8 : 14
+            return safeAreaInsets.trailing >= 24 ? 8 : 16
         }
         let base = controlBarHorizontalPadding
         if safeAreaInsets.trailing >= 24 {
@@ -463,13 +466,16 @@ struct AdaptiveLayoutMetrics: Equatable {
     }
 
     var controlBarTopPadding: CGFloat {
+        if isDuoInnerLandscape {
+            return 6
+        }
         switch layoutClass {
         case .compactPortrait:
             return 6
         case .compactLandscape:
             return 4.5
         case .squareExpanded:
-            return isWideSingleRowConsole ? 5.5 : 7
+            return isWideSingleRowConsole ? 6 : 7
         case .tabletRegular:
             return size.width >= 980 ? 8 : 7
         }
@@ -478,30 +484,39 @@ struct AdaptiveLayoutMetrics: Equatable {
     /// Physical bottom margin from the bottom of the controls to the physical bottom edge of the screen.
     var controlBarBottomPadding: CGFloat {
         if isDuoInnerLandscape {
-            return safeAreaInsets.bottom >= 20 ? 12 : 8
-        }
-        if layoutClass == .compactLandscape {
-            return safeAreaInsets.bottom > 1 ? 12 : 6
+            return safeAreaInsets.bottom >= 20 ? 18 : 8
         }
         if isDuoInnerExpanded && !isLandscape {
-            return safeAreaInsets.bottom >= 24 ? 18 : 10
+            return safeAreaInsets.bottom >= 24 ? 20 : 10
+        }
+        if layoutClass == .compactLandscape {
+            return safeAreaInsets.bottom > 1 ? 18 : 6
+        }
+        if layoutClass == .tabletRegular {
+            return safeAreaInsets.bottom > 1 ? 18 : 8
         }
         if layoutClass == .compactPortrait {
-            return safeAreaInsets.bottom >= 24 ? 20 : max(8, safeAreaInsets.bottom + 4)
+            return safeAreaInsets.bottom >= 24 ? 22 : max(8, safeAreaInsets.bottom + 4)
         }
-        return safeAreaInsets.bottom > 1 ? 14 : 8
+        return safeAreaInsets.bottom > 1 ? 18 : 8
     }
 
     var waveformHeight: CGFloat {
+        if isDuoInnerLandscape {
+            return 22
+        }
+        if isDuoInnerExpanded && !isLandscape {
+            return 24
+        }
         switch layoutClass {
         case .compactLandscape:
-            return size.width < 760 ? 22 : 25
+            return 20
         case .compactPortrait:
-            return 29
+            return 24
         case .squareExpanded:
-            return isDuoInnerLandscape ? 28 : 31
+            return 24
         case .tabletRegular:
-            return 31
+            return 24
         }
     }
 
