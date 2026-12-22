@@ -31,6 +31,7 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
 const MAX_VIOLIN_PEN = 0.002;
+const MAX_BOW_STICK_PEN = 0.002;
 const MAX_PALM_PEN = 0.002;
 const MAX_INTER_FINGER_PEN = 0.015;
 const MAX_BONE_LEN_ERR = 1e-4;
@@ -174,13 +175,16 @@ try {
 
   let framesChecked = 0;
   let worstViolinPen = 0;
+  let worstBowStickPen = 0;
   let worstPalmPen = 0;
   let worstInterPen = 0;
   let worstTipErrXZ = 0;
   let worstBoneErr = 0;
   let worstCase = '';
+  let worstBowCase = '';
   let worstTipCase = '';
   let penViolations = 0;
+  let bowPenViolations = 0;
   let palmViolations = 0;
   let interViolations = 0;
   const activeTipErrorsXZ = [];
@@ -210,10 +214,10 @@ try {
     solver.computeViolinRightHandPose(rightSpecs, bowFrame, rhPose);
     solver.solveViolinHandFull(
       'right', rightSpecs, rhPose.palmPos, rhPose.palmQuat,
-      rhPose.tipAligned, rhPose.isActive, rhStates,
+      rhPose.tipAligned, rhPose.isActive, rhStates, bowFrame,
     );
     const rhAudit = solver.auditViolinHandPose(
-      rightSpecs, rhPose.palmPos, rhPose.palmQuat, rhStates, rhPose.targetWorld,
+      rightSpecs, rhPose.palmPos, rhPose.palmQuat, rhStates, rhPose.targetWorld, bowFrame,
     );
 
     for (const [side, specs, states, audit] of [
@@ -224,6 +228,10 @@ try {
         worstViolinPen = audit.maxViolinPen;
         worstCase = `${label} ${side} f${audit.worstFinger} seg${audit.worstSegment}`;
       }
+      if (audit.maxBowStickPen > worstBowStickPen) {
+        worstBowStickPen = audit.maxBowStickPen;
+        worstBowCase = `${label} ${side}`;
+      }
       if (audit.maxPalmPen > worstPalmPen) worstPalmPen = audit.maxPalmPen;
       if (audit.maxInterFingerPen > worstInterPen) worstInterPen = audit.maxInterFingerPen;
 
@@ -231,6 +239,12 @@ try {
         penViolations++;
         if (violationSamples.length < 15) {
           violationSamples.push(`[PEN ${audit.maxViolinPen.toFixed(4)}] ${label} ${side} f${audit.worstFinger} seg${audit.worstSegment}`);
+        }
+      }
+      if (audit.maxBowStickPen > MAX_BOW_STICK_PEN) {
+        bowPenViolations++;
+        if (violationSamples.length < 15) {
+          violationSamples.push(`[BOW ${audit.maxBowStickPen.toFixed(4)}] ${label} ${side}`);
         }
       }
       if (audit.maxPalmPen > MAX_PALM_PEN) {
@@ -380,20 +394,27 @@ try {
   console.log(
     `[violin-hands:audit] songs=${files.length}, uniqueFrames=${framesChecked} | ` +
     `maxViolinPen=${worstViolinPen.toFixed(4)} (${worstCase}) | ` +
+    `maxBowStickPen=${worstBowStickPen.toFixed(4)} (${worstBowCase}) | ` +
     `maxPalmPen=${worstPalmPen.toFixed(4)} | ` +
     `maxInterPen=${worstInterPen.toFixed(4)} | ` +
     `maxBoneErr=${worstBoneErr.toFixed(6)} | ` +
     `tipErrXZ(med=${medianTipErrXZ.toFixed(4)}, p95=${p95TipErrXZ.toFixed(4)}, max=${worstTipErrXZ.toFixed(4)} @ ${worstTipCase})`,
   );
   console.log(
-    `[violin-hands:audit] violations: pen=${penViolations}, palm=${palmViolations}, inter=${interViolations}`,
+    `[violin-hands:audit] violations: pen=${penViolations}, bow=${bowPenViolations}, palm=${palmViolations}, inter=${interViolations}`,
   );
   if (violationSamples.length > 0) {
     console.log('Sample violations:');
     for (const s of violationSamples) console.log('  ' + s);
   }
 
-  if (penViolations > 0 || palmViolations > 0 || interViolations > 0 || worstBoneErr > MAX_BONE_LEN_ERR) {
+  if (
+    penViolations > 0 ||
+    bowPenViolations > 0 ||
+    palmViolations > 0 ||
+    interViolations > 0 ||
+    worstBoneErr > MAX_BONE_LEN_ERR
+  ) {
     process.exitCode = 1;
   } else {
     console.log(`[violin-hands:audit] PASS (0 clipping violations across all ${files.length} violin scores)`);

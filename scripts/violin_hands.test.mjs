@@ -188,6 +188,29 @@ test('violinHandSolver left hand places index toward nut, pinky toward bridge, l
   mod.computeViolinLeftHandPose(leftSpecs, openPlans, [], pose);
   assert.deepEqual(pose.isActive, [false, false, false, false, false]);
 
+  // Knuckles must stay strictly outside E-string fingerboard edge (no palm covering fingerboard!)
+  const fbHalfW = mod.getViolinFingerboardHalfWidth(pose.palmPos.z);
+  for (let i = 1; i < 5; i++) {
+    assert.ok(
+      states[i].j0World.x > fbHalfW + 0.05,
+      `expected LH knuckle f${i + 1} x (${states[i].j0World.x.toFixed(3)}) > fbHalfW+0.05 (${(fbHalfW + 0.05).toFixed(3)})`,
+    );
+  }
+
+  // Pos 1 semitone 1 near nut must stay 100% clear of pegbox and tuning pegs
+  const lowSemi1 = [
+    {
+      noteId: 'p1', midi: 56, startBeat: 0, durationBeats: 1, velocity: 0.85,
+      stringIndex: 0, stringName: 'G', finger: 1, position: 1, semitoneOffset: 1,
+      bowDirection: 'down', articulation: 'detache', bowStrokeId: 1, bowStrokeStartBeat: 0, bowStrokeEndBeat: 1, vibratoDepth: 0,
+    },
+  ];
+  mod.computeViolinLeftHandPose(leftSpecs, lowSemi1, [], pose);
+  mod.solveViolinHandFull('left', leftSpecs, pose.palmPos, pose.palmQuat, pose.tipAligned, pose.isActive, states);
+  const pegAudit = mod.auditViolinHandPose(leftSpecs, pose.palmPos, pose.palmQuat, states, pose.targetWorld);
+  assert.ok(pegAudit.maxViolinPen <= 0.002, `Pos 1 semi 1 peg/neck pen=${pegAudit.maxViolinPen}`);
+  assert.ok(pegAudit.maxPalmPen <= 0.002, `Pos 1 semi 1 palm/peg pen=${pegAudit.maxPalmPen}`);
+
   // High Position 7 (E7 = semi 24 on E string) over upper bout clears body completely
   const highPlans = [
     {
@@ -213,9 +236,10 @@ test('violinHandSolver right bow hand tracks live bow frog across G/D/A/E string
     for (const u of [0.02, 0.20, 0.50, 0.90]) {
       mod.computeBowFrogFrameFromKinematics(strIdx, u, 0.005, mod.BOW_CONTACT_Z, true, false, 0.85, frame);
       mod.computeViolinRightHandPose(rightSpecs, frame, pose);
-      mod.solveViolinHandFull('right', rightSpecs, pose.palmPos, pose.palmQuat, pose.tipAligned, pose.isActive, states);
-      const audit = mod.auditViolinHandPose(rightSpecs, pose.palmPos, pose.palmQuat, states, pose.targetWorld);
+      mod.solveViolinHandFull('right', rightSpecs, pose.palmPos, pose.palmQuat, pose.tipAligned, pose.isActive, states, frame);
+      const audit = mod.auditViolinHandPose(rightSpecs, pose.palmPos, pose.palmQuat, states, pose.targetWorld, frame);
       assert.ok(audit.maxViolinPen <= 0.002, `RH str=${strIdx} u=${u} pen=${audit.maxViolinPen}`);
+      assert.ok(audit.maxBowStickPen <= 0.002, `RH str=${strIdx} u=${u} bowStickPen=${audit.maxBowStickPen}`);
       assert.ok(audit.maxPalmPen <= 0.002, `RH str=${strIdx} u=${u} palmPen=${audit.maxPalmPen}`);
       assert.ok(audit.maxInterFingerPen <= 0.015, `RH str=${strIdx} u=${u} interPen=${audit.maxInterFingerPen}`);
     }

@@ -115,6 +115,7 @@ export class ViolinHands3D {
   private readonly sharedPrepassMat: THREE.MeshBasicMaterial;
   private readonly onLoaded?: () => void;
   private readonly fallbackBowFrame: ViolinBowFrogFrame = createDefaultBowFrogFrame();
+  private lastBowFrame: ViolinBowFrogFrame = this.fallbackBowFrame;
   private theme: 'dark' | 'light' = 'dark';
   private disposed = false;
 
@@ -174,13 +175,13 @@ export class ViolinHands3D {
     const brightColor = isLeft ? 0x38bdf8 : 0x9a3412;
     const rimColorHex = isLeft ? 0x7dd3fc : 0xfbbf24;
 
-    const initZ = getViolinSemitoneZ(4) + 0.24;
+    const initZ = getViolinSemitoneZ(4) + 0.14;
     const initPos = isLeft
-      ? new THREE.Vector3(1.02, getViolinFingerboardTopY(initZ) + 0.30, initZ)
-      : new THREE.Vector3(1.22, 0.82, 1.92);
+      ? new THREE.Vector3(0.92, getViolinFingerboardTopY(initZ) + 0.27, initZ)
+      : new THREE.Vector3(1.26, 0.88, 1.78);
     const initEuler = isLeft
-      ? new THREE.Euler(0.04, 1.18, -0.120, 'YXZ')
-      : new THREE.Euler(-0.15, 0.06, -0.08, 'YXZ');
+      ? new THREE.Euler(0.03, 1.54, -0.125, 'YXZ')
+      : new THREE.Euler(-0.28, 0.16, -0.14, 'YXZ');
     const initQuat = new THREE.Quaternion().setFromEuler(initEuler);
 
     palmGroup.position.copy(initPos);
@@ -625,7 +626,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
     this.tmpPalmQuat.z = rig.currentQuat.z;
     this.tmpPalmQuat.w = rig.currentQuat.w;
 
-    // Full 10-pass 3D violin obstacle clearance + inter-finger capsule separation every frame
+    // Full 10-pass 3D violin & bow-stick obstacle clearance + inter-finger capsule separation every frame
     solveViolinHandFull(
       rig.side,
       rig.specs,
@@ -634,6 +635,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
       this.tmpTipTargets,
       pt.isActive,
       rig.solvedStates,
+      isRight ? this.lastBowFrame : null,
     );
 
     rig.currentPos.set(this.tmpPalmPos.x, this.tmpPalmPos.y, this.tmpPalmPos.z);
@@ -690,6 +692,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
     this.group.visible = visible;
     if (!visible) return false;
 
+    this.lastBowFrame = bowFrogFrame ?? this.fallbackBowFrame;
     if (this.leftRig.loaded) {
       computeViolinLeftHandPose(
         this.leftRig.specs,
@@ -701,7 +704,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
     if (this.rightRig.loaded) {
       computeViolinRightHandPose(
         this.rightRig.specs,
-        bowFrogFrame ?? this.fallbackBowFrame,
+        this.lastBowFrame,
         this.rightRig.poseTarget,
       );
     }
@@ -726,6 +729,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
           loaded: false,
           palmPos,
           maxViolinPen: 0,
+          maxBowStickPen: 0,
           maxPalmPen: 0,
           maxInterFingerPen: 0,
           minFingerY: 0,
@@ -740,6 +744,7 @@ diffuseColor.a = clamp(pvGlassAlpha, 0.0, 0.94);
         palmQuat,
         rig.solvedStates,
         rig.poseTarget.targetWorld,
+        rig.side === 'right' ? this.lastBowFrame : null,
       );
       return { loaded: true, palmPos, ...metrics };
     };
