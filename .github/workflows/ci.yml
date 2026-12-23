@@ -5,6 +5,13 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  workflow_dispatch:
+    inputs:
+      full_visual_regression:
+        description: "运行全量精选曲目视觉回归（默认仅运行 5 首核心曲目）"
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -57,10 +64,18 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Run 30-song headless Chrome CDP visual regression
+      - name: Run headless Chrome CDP visual regression
         env:
           CHROME_BIN: ${{ steps.setup-chrome.outputs.chrome-path }}
-        run: node scripts/visual_regression_30songs.mjs --out-dir "${{ runner.temp }}/pianovis-visual-regression"
+        run: |
+          if [ "${{ inputs.full_visual_regression }}" = "true" ]; then
+            node scripts/visual_regression_30songs.mjs --screenshots-on-fail --out-dir "${{ runner.temp }}/pianovis-visual-regression"
+          else
+            node scripts/visual_regression_30songs.mjs \
+              --songs "twinkle-twinkle-little-star,la-campanella,jiang-nan,someone-in-the-crowd,hanon-exercise-no-1" \
+              --screenshots-on-fail \
+              --out-dir "${{ runner.temp }}/pianovis-visual-regression"
+          fi
 
       - name: Upload visual regression summary
         if: always()

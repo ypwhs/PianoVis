@@ -94,6 +94,7 @@ const CURATED_30_SONGS = [
   { index: 28, category: 'OST', id: 'ost-cornfield-chase', beats: [19.0, 63.25, 147.0], compare: false, focus: 'held-note wide spans & ostinato repeats' },
   { index: 29, category: 'OST', id: 'ost-luv-letter', beats: [28.5, 29.5, 32.5], compare: false, focus: 'overlapping sustained arpeggios' },
   { index: 30, category: 'Pop / Modern', id: 'pop-eason-fushishanxia', beats: [96.0, 108.0], compare: false, focus: 'dense pop accompaniment + vocal melody' },
+  { index: 31, category: 'OST', id: 'ost-lalaland-someone-in-the-crowd', beats: [64.0, 200.0, 240.0], compare: false, focus: 'Eb major black-key octaves & dense 4-note chords' },
 ];
 
 function parseCliArgs(argv) {
@@ -103,6 +104,7 @@ function parseCliArgs(argv) {
     baselineOnly: false,
     outDir: path.join(os.tmpdir(), 'pianovis-visual-regression'),
     songsFilter: null,
+    screenshotsOnFail: false,
     build: false,
     help: false,
   };
@@ -128,6 +130,8 @@ function parseCliArgs(argv) {
       opts.songsFilter = argv[++i] ?? null;
     } else if (arg.startsWith('--songs=')) {
       opts.songsFilter = arg.slice('--songs='.length);
+    } else if (arg === '--screenshots-on-fail') {
+      opts.screenshotsOnFail = true;
     } else if (arg === '--build') {
       opts.build = true;
     } else {
@@ -149,6 +153,7 @@ Options:
   --baseline-only        Capture baseline from --baseline-ref only (skip current)
   --out-dir <dir>        Output directory outside git repo (default: tmpdir)
   --songs <list>         Comma-separated catalog IDs, score IDs, or slugs
+  --screenshots-on-fail  Capture PNG screenshots only when a sample fails
   --build                Run npm run build before verifying dist/
   --help                 Print this help message`);
 }
@@ -796,6 +801,7 @@ async function runSuiteAgainstDist({
   songs,
   screenshotsDir,
   saveAllScreenshots,
+  screenshotsOnFail = false,
 }) {
   checkSceneManagerSourceInvariants(repoDir);
   const chromeBin = findChromeBinary();
@@ -1057,7 +1063,7 @@ async function runSuiteAgainstDist({
           songEntry.maxErrKeys = Math.max(songEntry.maxErrKeys, sampleMaxErr);
 
           let screenshotPath = null;
-          if (song.compare || saveAllScreenshots || !samplePassed) {
+          if (!samplePassed || (!screenshotsOnFail && (song.compare || saveAllScreenshots))) {
             const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
             const fileName = `${song.id}_beat_${formatBeatTag(beat)}.png`;
             screenshotPath = path.join(screenshotsDir, fileName);
@@ -1355,6 +1361,7 @@ async function main() {
     songs: currentSongs,
     screenshotsDir: currentDir,
     saveAllScreenshots: true,
+    screenshotsOnFail: opts.screenshotsOnFail,
   });
 
   const comparisonFiles = await generateRedGreenComparisons({
