@@ -12,6 +12,7 @@ import { spawn } from 'node:child_process';
 
 const IS_WIN = process.platform === 'win32';
 const NPM_BIN = IS_WIN ? 'npm.cmd' : 'npm';
+const SKIP_MULTIFRAME = process.argv.includes('--skip-multiframe');
 
 function runCommand(label, cmd, args) {
   const t0 = Date.now();
@@ -130,12 +131,16 @@ async function main() {
   }
   console.log(`--- Wave 2/3 wall time: ${((Date.now() - wave2Start) / 1000).toFixed(2)}s ---`);
 
-  console.log('\n=== Wave 3/3: Full-catalog multi-frame hand audit (parallel workers) ===');
-  const w3 = await runStreaming('audit_hand_key_alignment --multiframe-only', process.execPath, [
-    'scripts/audit_hand_key_alignment.mjs',
-    '--multiframe-only',
-  ]);
-  summary.push(w3);
+  if (SKIP_MULTIFRAME) {
+    console.log('\n=== Wave 3/3: Skipped (--skip-multiframe; runs in dedicated CI job) ===');
+  } else {
+    console.log('\n=== Wave 3/3: Full-catalog multi-frame hand audit (parallel workers) ===');
+    const w3 = await runStreaming('audit_hand_key_alignment --multiframe-only', process.execPath, [
+      'scripts/audit_hand_key_alignment.mjs',
+      '--multiframe-only',
+    ]);
+    summary.push(w3);
+  }
 
   const totalSec = ((Date.now() - totalStart) / 1000).toFixed(2);
   console.log(`\n=== ci:gate summary: ${summary.length} checks passed in ${totalSec}s ===`);
