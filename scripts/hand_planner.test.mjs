@@ -1971,3 +1971,45 @@ test('Stage 2 continuous playback: 60Hz/165Hz idle tip invariance, splay-cone re
     harness.dispose();
   }
 });
+
+test('async single-hand GLB load never throws when one rig finishes loading before the opposite rig', async () => {
+  const harness = await createNodeHandsHarness();
+  try {
+    const { mod, kb } = harness;
+    const settings = { showHands: true, showDynamics: true, handMode: 'both', noteBadgeMode: 'none', solfegeSystem: 'fixed', playbackSpeed: 1.0 };
+    const song = {
+      id: 'async-single-glb-test',
+      bpm: 120,
+      totalBeats: 8,
+      pedalEvents: [],
+      notes: [
+        { id: 'l1', midi: 59, hand: 'left', finger: 1, velocity: 0.75, startBeat: 0, durationBeats: 2 },
+        { id: 'r1', midi: 61, hand: 'right', finger: 2, velocity: 0.75, startBeat: 0, durationBeats: 2 },
+        { id: 'r2', midi: 67, hand: 'right', finger: 5, velocity: 0.75, startBeat: 0, durationBeats: 2 },
+      ],
+    };
+
+    for (const unloadedSide of ['left', 'right']) {
+      const h2 = await createNodeHandsHarness();
+      try {
+        const targetRig = unloadedSide === 'left' ? h2.inst.leftRig : h2.inst.rightRig;
+        targetRig.loaded = false;
+        targetRig.chains.length = 0;
+        h2.inst.setSong(song);
+        for (let f = 0; f < 5; f++) {
+          const beat = f * 0.05;
+          const snap = h2.inst.contactSnapshot(
+            { isPlaying: true, currentBeat: beat, effectiveBpm: 120, activeNotes: song.notes },
+            song,
+            settings,
+          );
+          h2.inst.update(1 / 60, snap, settings, kb);
+        }
+      } finally {
+        h2.dispose();
+      }
+    }
+  } finally {
+    harness.dispose();
+  }
+});

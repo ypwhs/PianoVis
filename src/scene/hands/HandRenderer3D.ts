@@ -3486,6 +3486,8 @@ export class HandRenderer3D {
     skipOverheadThumb = false,
     thumbTuckedForOpp = false,
   ): void {
+    if (!rig.loaded || rig.chains.length < 5) return;
+    const otherHasChains = !!(otherRig && !otherRig.lastMuted && otherRig.loaded && otherRig.chains.length >= 5);
     const sign = rig.sign;
     const isTrueCrossing =
       !!otherRig &&
@@ -3649,9 +3651,9 @@ export class HandRenderer3D {
                 const candLowY = Math.max(WHITE_KEY_TOP_Y + 0.175, cAct.lastTipWorld.y + 0.15);
                 let oppBlockMaxY = -Infinity;
                 let oppBlockingX = NaN;
-                if (otherRig && !otherRig.lastMuted) {
+                if (otherHasChains) {
                   for (let q = 0; q < 5; q++) {
-                    const oc = otherRig.chains[q];
+                    const oc = otherRig!.chains[q];
                     if (
                       Math.abs(oc.lastTipWorld.x - wantLatX) < 0.24 &&
                       (Math.abs(oc.lastTipWorld.y - this.tmpVecB.y) < 0.26 ||
@@ -3734,9 +3736,9 @@ export class HandRenderer3D {
                   if (s0HitAfterLat) {
                     const wideLatX = cAct.lastTipWorld.x - sign * (WHITE_KEY_PITCH * (cAct.lastIsBlack ? 1.02 : 0.94));
                     let wideOppBlocked = false;
-                    if (otherRig && !otherRig.lastMuted) {
+                    if (otherHasChains) {
                       for (let q = 0; q < 5; q++) {
-                        const oc = otherRig.chains[q];
+                        const oc = otherRig!.chains[q];
                         if (Math.abs(oc.lastTipWorld.x - wideLatX) < 0.24 && Math.abs(oc.lastTipWorld.y - (WHITE_KEY_TOP_Y + 0.165)) < 0.26) {
                           wideOppBlocked = true;
                           if (oc.lastTipWorld.y > oppBlockMaxY) oppBlockMaxY = oc.lastTipWorld.y;
@@ -4396,11 +4398,11 @@ export class HandRenderer3D {
                   if (crossesOpp && Number.isFinite(safeOppX)) {
                     wantThumbX = sign === -1 ? Math.min(wantRawX, safeOppX) : Math.max(wantRawX, safeOppX);
                   }
-                  if (!skipOverheadThumb && otherRig && !otherRig.lastMuted) {
+                  if (!skipOverheadThumb && otherHasChains) {
                     const testZ = Math.min(KEY_FRONT_Z + 0.04, cA.lastJ0World.z - minThumbReach * 0.85);
                     let nearOpp = false;
                     for (let q = 0; q < 5; q++) {
-                      const oc = otherRig.chains[q];
+                      const oc = otherRig!.chains[q];
                       if (Math.abs(oc.lastTipWorld.x - wantRawX) < 0.24 && Math.abs(oc.lastTipWorld.z - testZ) < 0.45) {
                         nearOpp = true;
                         break;
@@ -4448,12 +4450,12 @@ export class HandRenderer3D {
                       ? Math.max(targetX, Math.min(cB.lastTipWorld.x - sign * (WHITE_KEY_PITCH * 0.96), safeOppX))
                       : Math.min(targetX, Math.max(cB.lastTipWorld.x - sign * (WHITE_KEY_PITCH * 0.96), safeOppX))
                     : targetX;
-                if (crossesOpp && !skipOverheadThumb && otherRig && !otherRig.lastMuted) {
+                if (crossesOpp && !skipOverheadThumb && otherHasChains) {
                   const clearSideX = cB.lastTipWorld.x - sign * (WHITE_KEY_PITCH * 0.96);
                   const testZ = Math.min(KEY_FRONT_Z + 0.04, cA.lastJ0World.z - minThumbReach * 0.85);
                   let nearOpp = false;
                   for (let q = 0; q < 5; q++) {
-                    const oc = otherRig.chains[q];
+                    const oc = otherRig!.chains[q];
                     if (Math.abs(oc.lastTipWorld.x - clearSideX) < 0.24 && Math.abs(oc.lastTipWorld.z - testZ) < 0.45) {
                       nearOpp = true;
                       break;
@@ -4536,9 +4538,9 @@ export class HandRenderer3D {
                       cA.lastJ0World.y + 0.46,
                     );
                     let oppBlockY = -Infinity;
-                    if (crossesOpp && otherRig && !otherRig.lastMuted) {
+                    if (crossesOpp && otherHasChains) {
                       for (let q = 0; q < 5; q++) {
-                        const oc = otherRig.chains[q];
+                        const oc = otherRig!.chains[q];
                         if (Math.abs(oc.lastTipWorld.x - cx) < 0.24 && oc.lastTipWorld.y > oppBlockY) {
                           oppBlockY = oc.lastTipWorld.y;
                         }
@@ -4741,8 +4743,8 @@ export class HandRenderer3D {
     if (!rig.chains[0].isActive) {
       const c1 = rig.chains[0];
       const c2 = rig.chains[1];
-      const otherActive = !!(otherRig && !otherRig.lastMuted && otherRig.hasActive);
-      const hasOther = !!(otherRig && !otherRig.lastMuted && otherRig.loaded && otherRig.chains.length >= 5);
+      const hasOther = otherHasChains;
+      const otherActive = hasOther && otherRig!.hasActive;
       const otherThumb = hasOther ? otherRig!.chains[0] : null;
       let isInterlocking = false;
       if (otherActive && rig.hasActive) {
