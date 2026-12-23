@@ -176,7 +176,7 @@ export class DrumSceneManager {
   private lastHeight = 0;
   private lastDpr = 0;
   private currentTheme: 'dark' | 'light' = 'dark';
-  private lastRenderActive = true;
+  private lastRenderActive: boolean | null = null;
   private shadowMapDirty = true;
   private shadowFrameCounter = 0;
   private lastShadowBeat = Number.NaN;
@@ -849,6 +849,7 @@ export class DrumSceneManager {
       this.kit,
       this.sticks.state,
       this.camera.position,
+      sticksAnim,
     );
     if (this.drummer.isLoaded()) {
       const bound = this.drummer.boundStickState;

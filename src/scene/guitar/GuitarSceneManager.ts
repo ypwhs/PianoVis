@@ -89,7 +89,7 @@ export class GuitarSceneManager {
   private lastDpr = 0;
   private currentTheme: 'dark' | 'light' = 'dark';
   private keyLightBaseIntensity = 2.25;
-  private lastRenderActive = true;
+  private lastRenderActive: boolean | null = null;
   private maxPlanDurationBeats = 4;
 
   // Camera framing & smooth preset transition state

@@ -407,6 +407,21 @@ export class DrumDrummer3D {
   private lastSolvedPlansRef: DrumNotePlan[] | null = null;
   private lastSolvedVisible = false;
   private lastSolvedManualActive = false;
+  private lastSolvedSticksAnimating = false;
+  private readonly lastSolvedLeftStickPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  private readonly lastSolvedLeftStickQuat = new THREE.Quaternion(
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+  );
+  private readonly lastSolvedRightStickPos = new THREE.Vector3(Number.NaN, Number.NaN, Number.NaN);
+  private readonly lastSolvedRightStickQuat = new THREE.Quaternion(
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+    Number.NaN,
+  );
 
   public readonly state: DrumFeetState = {
     kickDepress01: 0,
@@ -1074,6 +1089,7 @@ float pvDrummerBayer4x4(vec2 fragCoord) {
     kit: DrumKitHandles,
     sticks: DrumStickKinematics,
     cameraWorldPos?: THREE.Vector3,
+    sticksAnimating = false,
   ): boolean {
     this.group.visible = visible;
 
@@ -1089,11 +1105,20 @@ float pvDrummerBayer4x4(vec2 fragCoord) {
       else animating = true;
     }
 
-    // Fast path when paused/idle and neither beat nor rig state changed: only update camera proximity fade!
+    const sticksPoseChanged =
+      sticksAnimating ||
+      this.lastSolvedSticksAnimating ||
+      sticks.left.fulcrumPos.distanceToSquared(this.lastSolvedLeftStickPos) > 1e-10 ||
+      sticks.right.fulcrumPos.distanceToSquared(this.lastSolvedRightStickPos) > 1e-10 ||
+      1 - Math.abs(sticks.left.fulcrumQuat.dot(this.lastSolvedLeftStickQuat)) > 1e-10 ||
+      1 - Math.abs(sticks.right.fulcrumQuat.dot(this.lastSolvedRightStickQuat)) > 1e-10;
+
+    // Fast path when paused/idle and neither beat, sticks, nor rig state changed: only update camera proximity fade!
     const poseUnchanged =
       !isPlaying &&
       !animating &&
       !this.lastSolvedManualActive &&
+      !sticksPoseChanged &&
       this.loaded === this.lastSolvedLoaded &&
       visible === this.lastSolvedVisible &&
       this.lastPlansRef === this.lastSolvedPlansRef &&
@@ -1117,6 +1142,11 @@ float pvDrummerBayer4x4(vec2 fragCoord) {
     this.lastSolvedPlansRef = this.lastPlansRef;
     this.lastSolvedVisible = visible;
     this.lastSolvedManualActive = animating;
+    this.lastSolvedSticksAnimating = sticksAnimating;
+    this.lastSolvedLeftStickPos.copy(sticks.left.fulcrumPos);
+    this.lastSolvedLeftStickQuat.copy(sticks.left.fulcrumQuat);
+    this.lastSolvedRightStickPos.copy(sticks.right.fulcrumPos);
+    this.lastSolvedRightStickQuat.copy(sticks.right.fulcrumQuat);
 
     // 1. Evaluate mechanical pedal kinematics & drive physical kit linkage
     const kin = evaluatePedalKinematics(
