@@ -100,8 +100,9 @@ import {
   getKeySurfaceHeightAt,
   getWhiteKeySlotOffsetX,
   measureBlackKeySidePen,
-  pointSegDist3D,
+  pointSegPenIfCloser,
   segSegDist3D,
+  segSegPenIfCloser,
   solveFingerIK3Joint,
 } from './handIK';
 import type {
@@ -128,7 +129,6 @@ export class HandRenderer3D {
   public leftRig: HandRig;
   public rightRig: HandRig;
   private readonly disposables: Array<{ dispose: () => void }> = [];
-  private readonly maxAnisotropy: number;
   private readonly badgeAtlasCanvas: HTMLCanvasElement | null = null;
   private badgeAtlasCtx: CanvasRenderingContext2D | null = null;
   private readonly badgeAtlasTex: THREE.CanvasTexture | null = null;
@@ -191,6 +191,11 @@ export class HandRenderer3D {
     new THREE.Vector3(),
     new THREE.Vector3(),
   ];
+  private readonly tmpOppPalmSpheres: [THREE.Vector3, THREE.Vector3, THREE.Vector3] = [
+    new THREE.Vector3(),
+    new THREE.Vector3(),
+    new THREE.Vector3(),
+  ];
   private readonly tmpQuatL = new THREE.Quaternion();
   private readonly tmpQuatR = new THREE.Quaternion();
   private readonly tmpSandwiched = new Uint8Array(5);
@@ -232,8 +237,7 @@ export class HandRenderer3D {
   public readonly contacts: NoteEvent[] = [];
   private readonly computePlanFn?: ComputePlannedHandsFn;
 
-  constructor(maxAnisotropy = 16, autoLoadGLB = true, computePlanFn?: ComputePlannedHandsFn) {
-    this.maxAnisotropy = Math.max(1, maxAnisotropy);
+  constructor(_maxAnisotropy = 16, autoLoadGLB = true, computePlanFn?: ComputePlannedHandsFn) {
     this.computePlanFn = computePlanFn;
     this.group.name = 'TranslucentHands3D';
 
@@ -288,7 +292,8 @@ export class HandRenderer3D {
       this.badgeAtlasTex.generateMipmaps = true;
       this.badgeAtlasTex.minFilter = THREE.LinearMipmapLinearFilter;
       this.badgeAtlasTex.magFilter = THREE.LinearFilter;
-      this.badgeAtlasTex.anisotropy = this.maxAnisotropy;
+      // Screen-aligned billboards do not benefit from anisotropic filtering
+      this.badgeAtlasTex.anisotropy = 1;
     }
 
     const badgeGeo = new THREE.PlaneGeometry(1, 1);
@@ -764,6 +769,9 @@ export class HandRenderer3D {
       palmGroup,
       armature: null,
       loaded: false,
+      bonesMatrixDirty: true,
+      skeletonNeedsUpload: true,
+      committedPalmTransform: new Float32Array(8).fill(Number.NaN),
       wristRestPos: new THREE.Vector3(),
       wristRestQuat: new THREE.Quaternion(),
       restAlignQuat: new THREE.Quaternion(),
@@ -979,6 +987,34 @@ export class HandRenderer3D {
     rig.glassMat = glassMat;
     rig.uniforms = uniforms;
     this.disposables.push(glassMat);
+
+    // Freeze static GLB hierarchy transforms so scene.updateMatrixWorld() skips all 27-30 hand nodes
+    // every frame; world matrices & GPU boneTexture uploads run strictly on demand when bones/palm move.
+    rig.root.matrixAutoUpdate = false;
+    rig.root.updateMatrix();
+    rig.root.updateMatrixWorld(true);
+    rig.root.matrixWorldAutoUpdate = false;
+    rig.palmGroup.matrixAutoUpdate = false;
+    rig.palmGroup.matrixWorldAutoUpdate = false;
+    armature.traverse((obj) => {
+      obj.matrixAutoUpdate = false;
+      obj.updateMatrix();
+    });
+    prepassMesh.matrixAutoUpdate = false;
+    prepassMesh.updateMatrix();
+    skinnedMesh.matrixAutoUpdate = false;
+    skinnedMesh.updateMatrix();
+    rig.bonesMatrixDirty = true;
+    rig.skeletonNeedsUpload = true;
+    if (rig.committedPalmTransform) rig.committedPalmTransform.fill(Number.NaN);
+
+    const skeleton = skinnedMesh.skeleton;
+    const origSkeletonUpdate = skeleton.update.bind(skeleton);
+    skeleton.update = () => {
+      if (!rig.skeletonNeedsUpload && skeleton.boneTexture !== null) return;
+      origSkeletonUpdate();
+      rig.skeletonNeedsUpload = false;
+    };
 
     const chains: FingerChain[] = [];
     for (const f of [1, 2, 3, 4, 5] as FingerNumber[]) {
@@ -1214,6 +1250,50 @@ export class HandRenderer3D {
     for (let i = 0; i < rig.chains.length; i++) {
       this.commitChainBones(rig, rig.chains[i]);
     }
+    this.syncRigWorldMatrices(rig);
+  }
+
+  private syncRigWorldMatrices(rig: HandRig): void {
+    if (!rig.loaded || !rig.palmGroup) return;
+    const pg = rig.palmGroup;
+    const c = rig.committedPalmTransform;
+    const px = pg.position.x;
+    const py = pg.position.y;
+    const pz = pg.position.z;
+    const qx = pg.quaternion.x;
+    const qy = pg.quaternion.y;
+    const qz = pg.quaternion.z;
+    const qw = pg.quaternion.w;
+    const sx = pg.scale.x;
+    const palmChanged =
+      !c ||
+      c[0] !== px ||
+      c[1] !== py ||
+      c[2] !== pz ||
+      c[3] !== qx ||
+      c[4] !== qy ||
+      c[5] !== qz ||
+      c[6] !== qw ||
+      c[7] !== sx;
+
+    if (!palmChanged && !rig.bonesMatrixDirty) return;
+
+    if (c) {
+      c[0] = px;
+      c[1] = py;
+      c[2] = pz;
+      c[3] = qx;
+      c[4] = qy;
+      c[5] = qz;
+      c[6] = qw;
+      c[7] = sx;
+    }
+    if (palmChanged) {
+      pg.updateMatrix();
+    }
+    pg.updateMatrixWorld(true);
+    rig.bonesMatrixDirty = false;
+    rig.skeletonNeedsUpload = true;
   }
 
   private applyBoneTransform(
@@ -1236,6 +1316,8 @@ export class HandRenderer3D {
       .multiply(rig.restAlignQuat)
       .multiply(chain.restQuatArm[idx]);
     bone.quaternion.copy(this.tmpQuat);
+    bone.updateMatrix();
+    rig.bonesMatrixDirty = true;
   }
 
   private clearRigOverlays(rig: HandRig): void {
@@ -1258,6 +1340,8 @@ export class HandRenderer3D {
     const badgeArr = this.badgeInterleaved.array as Float32Array;
     let auraCount = 0;
     let badgeCount = 0;
+    let auraDirty = false;
+    let badgeDirty = false;
 
     for (let r = 0; r < 2; r++) {
       const rig = r === 0 ? this.leftRig : this.rightRig;
@@ -1267,36 +1351,78 @@ export class HandRenderer3D {
         if (rig.auraVisible[i] && rig.auraOpacity[i] > 0.015) {
           const aOp = rig.auraOpacity[i];
           const aOff = auraCount * 7;
-          auraArr[aOff] = rig.auraX[i];
-          auraArr[aOff + 1] = rig.auraY[i];
-          auraArr[aOff + 2] = rig.auraZ[i];
-          auraArr[aOff + 3] = rig.auraScale[i];
-          auraArr[aOff + 4] = col.r * aOp;
-          auraArr[aOff + 5] = col.g * aOp;
-          auraArr[aOff + 6] = col.b * aOp;
+          const v0 = rig.auraX[i];
+          const v1 = rig.auraY[i];
+          const v2 = rig.auraZ[i];
+          const v3 = rig.auraScale[i];
+          const v4 = col.r * aOp;
+          const v5 = col.g * aOp;
+          const v6 = col.b * aOp;
+          if (
+            auraArr[aOff] !== v0 ||
+            auraArr[aOff + 1] !== v1 ||
+            auraArr[aOff + 2] !== v2 ||
+            auraArr[aOff + 3] !== v3 ||
+            auraArr[aOff + 4] !== v4 ||
+            auraArr[aOff + 5] !== v5 ||
+            auraArr[aOff + 6] !== v6
+          ) {
+            auraArr[aOff] = v0;
+            auraArr[aOff + 1] = v1;
+            auraArr[aOff + 2] = v2;
+            auraArr[aOff + 3] = v3;
+            auraArr[aOff + 4] = v4;
+            auraArr[aOff + 5] = v5;
+            auraArr[aOff + 6] = v6;
+            auraDirty = true;
+          }
           auraCount++;
         }
         if (rig.badgeVisible[i] && rig.badgeOpacity[i] > 0.015) {
           const entry = rig.badgeEntry[i];
           if (entry) {
             const bOff = badgeCount * 10;
-            badgeArr[bOff] = rig.badgeX[i];
-            badgeArr[bOff + 1] = rig.badgeY[i];
-            badgeArr[bOff + 2] = rig.badgeZ[i];
-            badgeArr[bOff + 3] = rig.badgeOpacity[i];
-            badgeArr[bOff + 4] = rig.badgeW[i];
-            badgeArr[bOff + 5] = rig.badgeH[i];
-            badgeArr[bOff + 6] = entry.u0;
-            badgeArr[bOff + 7] = entry.v0;
-            badgeArr[bOff + 8] = entry.uW;
-            badgeArr[bOff + 9] = entry.vH;
+            const v0 = rig.badgeX[i];
+            const v1 = rig.badgeY[i];
+            const v2 = rig.badgeZ[i];
+            const v3 = rig.badgeOpacity[i];
+            const v4 = rig.badgeW[i];
+            const v5 = rig.badgeH[i];
+            const v6 = entry.u0;
+            const v7 = entry.v0;
+            const v8 = entry.uW;
+            const v9 = entry.vH;
+            if (
+              badgeArr[bOff] !== v0 ||
+              badgeArr[bOff + 1] !== v1 ||
+              badgeArr[bOff + 2] !== v2 ||
+              badgeArr[bOff + 3] !== v3 ||
+              badgeArr[bOff + 4] !== v4 ||
+              badgeArr[bOff + 5] !== v5 ||
+              badgeArr[bOff + 6] !== v6 ||
+              badgeArr[bOff + 7] !== v7 ||
+              badgeArr[bOff + 8] !== v8 ||
+              badgeArr[bOff + 9] !== v9
+            ) {
+              badgeArr[bOff] = v0;
+              badgeArr[bOff + 1] = v1;
+              badgeArr[bOff + 2] = v2;
+              badgeArr[bOff + 3] = v3;
+              badgeArr[bOff + 4] = v4;
+              badgeArr[bOff + 5] = v5;
+              badgeArr[bOff + 6] = v6;
+              badgeArr[bOff + 7] = v7;
+              badgeArr[bOff + 8] = v8;
+              badgeArr[bOff + 9] = v9;
+              badgeDirty = true;
+            }
             badgeCount++;
           }
         }
       }
     }
 
-    if (auraCount > 0 || this.prevAuraCount > 0) {
+    if (auraCount !== this.prevAuraCount || (auraCount > 0 && auraDirty)) {
       this.auraInstanced.count = auraCount;
       this.auraInstanced.visible = auraCount > 0;
       if (auraCount > 0) {
@@ -1307,7 +1433,7 @@ export class HandRenderer3D {
       this.prevAuraCount = auraCount;
     }
 
-    if (badgeCount > 0 || this.prevBadgeCount > 0) {
+    if (badgeCount !== this.prevBadgeCount || (badgeCount > 0 && badgeDirty)) {
       this.badgeInstanced.count = badgeCount;
       this.badgeInstanced.visible = badgeCount > 0;
       if (badgeCount > 0) {
@@ -3610,8 +3736,22 @@ export class HandRenderer3D {
       }
     }
 
+    // Precompute opposite-hand palm spheres once per enforceInterFingerSeparation call
+    // instead of rebuilding quaternion + 3 world spheres inside every thumb candidate evaluation.
+    if (otherHasChains && otherRig) {
+      this.tmpEuler.set(otherRig.currentPitch, otherRig.currentYaw, otherRig.currentRoll, 'YXZ');
+      this.tmpQuatR.setFromEuler(this.tmpEuler);
+      for (let p = 0; p < PALM_COLLISION_SPHERES.length; p++) {
+        const s = PALM_COLLISION_SPHERES[p];
+        this.tmpOppPalmSpheres[p]
+          .set(s.x * otherRig.sign * otherRig.currentPalmSpreadX, s.y, s.z)
+          .applyQuaternion(this.tmpQuatR)
+          .add(otherRig.palmCenter);
+      }
+    }
+
     const evalOpp3DPenForChain = (ch: FingerChain): number => {
-      if (!otherRig || otherRig.lastMuted || !otherRig.loaded || otherRig.chains.length < 5) return 0;
+      if (!otherHasChains || !otherRig) return 0;
       const rC = PHALANX_CAPSULE_R[ch.finger];
       let worst = 0;
       for (let q = 0; q < 5; q++) {
@@ -3626,23 +3766,18 @@ export class HandRenderer3D {
           for (let sB = 0; sB < 3; sB++) {
             const b0 = sB === 0 ? oc.lastJ0World : sB === 1 ? oc.lastJ1World : oc.lastJ2World;
             const b1 = sB === 0 ? oc.lastJ1World : sB === 1 ? oc.lastJ2World : oc.lastTipWorld;
-            const pen = rC[sA] + rO[sB] - segSegDist3D(a0, a1, b0, b1);
+            const pen = segSegPenIfCloser(a0, a1, b0, b1, rC[sA] + rO[sB], worst);
             if (pen > worst) worst = pen;
           }
         }
       }
-      this.tmpEuler.set(otherRig.currentPitch, otherRig.currentYaw, otherRig.currentRoll, 'YXZ');
-      this.tmpQuatR.setFromEuler(this.tmpEuler);
       for (let p = 0; p < PALM_COLLISION_SPHERES.length; p++) {
-        const s = PALM_COLLISION_SPHERES[p];
-        this.tmpVecA
-          .set(s.x * otherRig.sign * otherRig.currentPalmSpreadX, s.y, s.z)
-          .applyQuaternion(this.tmpQuatR)
-          .add(otherRig.palmCenter);
+        const sp = this.tmpOppPalmSpheres[p];
+        const sr = PALM_COLLISION_SPHERES[p].r;
         for (let sA = 0; sA < 3; sA++) {
           const a0 = sA === 0 ? ch.lastJ0World : sA === 1 ? ch.lastJ1World : ch.lastJ2World;
           const a1 = sA === 0 ? ch.lastJ1World : sA === 1 ? ch.lastJ2World : ch.lastTipWorld;
-          const pen = s.r + rC[sA] - pointSegDist3D(this.tmpVecA, a0, a1);
+          const pen = pointSegPenIfCloser(sp, a0, a1, sr + rC[sA], worst);
           if (pen > worst) worst = pen;
         }
       }
@@ -3652,24 +3787,26 @@ export class HandRenderer3D {
     const evalPairIntraPen = (cA: FingerChain, cB: FingerChain, adj: boolean): number => {
       const rA = PHALANX_CAPSULE_R[cA.finger];
       const rB = PHALANX_CAPSULE_R[cB.finger];
-      const d11 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World);
-      const d22 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld);
-      const d12 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld);
-      const d21 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World);
-      let pen = Math.max(rA[1] + rB[1] - d11, rA[2] + rB[2] - d22, rA[1] + rB[2] - d12, rA[2] + rB[1] - d21);
+      let pen = -Infinity;
+      let p = segSegPenIfCloser(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World, rA[1] + rB[1], pen);
+      if (p > pen) pen = p;
+      p = segSegPenIfCloser(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld, rA[2] + rB[2], pen);
+      if (p > pen) pen = p;
+      p = segSegPenIfCloser(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld, rA[1] + rB[2], pen);
+      if (p > pen) pen = p;
+      p = segSegPenIfCloser(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World, rA[2] + rB[1], pen);
+      if (p > pen) pen = p;
       this.tmpVecA.lerpVectors(cB.lastJ0World, cB.lastJ1World, adj ? 0.45 : 0.0);
-      pen = Math.max(
-        pen,
-        rA[1] + rB[0] - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World),
-        rA[2] + rB[0] - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World),
-      );
+      p = segSegPenIfCloser(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World, rA[1] + rB[0], pen);
+      if (p > pen) pen = p;
+      p = segSegPenIfCloser(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World, rA[2] + rB[0], pen);
+      if (p > pen) pen = p;
       if (!(cA.finger === 1 && cB.finger === 2)) {
         this.tmpVecA.lerpVectors(cA.lastJ0World, cA.lastJ1World, adj ? 0.45 : 0.0);
-        pen = Math.max(
-          pen,
-          rA[0] + rB[1] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ1World, cB.lastJ2World),
-          rA[0] + rB[2] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ2World, cB.lastTipWorld),
-        );
+        p = segSegPenIfCloser(this.tmpVecA, cA.lastJ1World, cB.lastJ1World, cB.lastJ2World, rA[0] + rB[1], pen);
+        if (p > pen) pen = p;
+        p = segSegPenIfCloser(this.tmpVecA, cA.lastJ1World, cB.lastJ2World, cB.lastTipWorld, rA[0] + rB[2], pen);
+        if (p > pen) pen = p;
       }
       return pen;
     };
@@ -6812,6 +6949,31 @@ export class HandRenderer3D {
     if (!left || !right || !left.chains || !right.chains || left.chains.length < 5 || right.chains.length < 5) {
       return { worstPen: 0, kind: 'ff', fL: -1, fR: -1 };
     }
+    // Exact conservative hand-level X-interval early exit: if all left/right palm & finger bounds
+    // are separated by more than the maximum possible capsule+sphere diameter, penetration is 0.
+    let lMinX = left.palmCenter.x - 0.55;
+    let lMaxX = left.palmCenter.x + 0.55;
+    let rMinX = right.palmCenter.x - 0.55;
+    let rMaxX = right.palmCenter.x + 0.55;
+    for (let i = 0; i < 5; i++) {
+      const cL = left.chains[i];
+      const lx0 = cL.lastJ0World.x;
+      const lx3 = cL.lastTipWorld.x;
+      if (lx0 < lMinX) lMinX = lx0;
+      if (lx0 > lMaxX) lMaxX = lx0;
+      if (lx3 < lMinX) lMinX = lx3;
+      if (lx3 > lMaxX) lMaxX = lx3;
+      const cR = right.chains[i];
+      const rx0 = cR.lastJ0World.x;
+      const rx3 = cR.lastTipWorld.x;
+      if (rx0 < rMinX) rMinX = rx0;
+      if (rx0 > rMaxX) rMaxX = rx0;
+      if (rx3 < rMinX) rMinX = rx3;
+      if (rx3 > rMaxX) rMaxX = rx3;
+    }
+    if (lMaxX + 0.65 < rMinX || rMaxX + 0.65 < lMinX) {
+      return { worstPen: 0, kind: 'ff', fL: -1, fR: -1 };
+    }
     const fillPalmSpheres = (rig: HandRig, out: [THREE.Vector3, THREE.Vector3, THREE.Vector3], qOut: THREE.Quaternion) => {
       this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
       qOut.setFromEuler(this.tmpEuler);
@@ -6846,7 +7008,7 @@ export class HandRenderer3D {
           for (let sR = 0; sR < 3; sR++) {
             const b0 = sR === 0 ? cR.lastJ0World : sR === 1 ? cR.lastJ1World : cR.lastJ2World;
             const b1 = sR === 0 ? cR.lastJ1World : sR === 1 ? cR.lastJ2World : cR.lastTipWorld;
-            const pen = rL[sL] + rR[sR] - segSegDist3D(a0, a1, b0, b1);
+            const pen = segSegPenIfCloser(a0, a1, b0, b1, rL[sL] + rR[sR], worstPen);
             if (pen > worstPen) {
               worstPen = pen;
               kind = 'ff';
@@ -6869,7 +7031,7 @@ export class HandRenderer3D {
         for (let sR = 0; sR < 3; sR++) {
           const b0 = sR === 0 ? cR.lastJ0World : sR === 1 ? cR.lastJ1World : cR.lastJ2World;
           const b1 = sR === 0 ? cR.lastJ1World : sR === 1 ? cR.lastJ2World : cR.lastTipWorld;
-          const pen = radL + rR[sR] - pointSegDist3D(spL, b0, b1);
+          const pen = pointSegPenIfCloser(spL, b0, b1, radL + rR[sR], worstPen);
           if (pen > worstPen) { worstPen = pen; kind = 'pf'; fL = -1; fR = j; }
         }
         const cL = left.chains[j];
@@ -6877,7 +7039,7 @@ export class HandRenderer3D {
         for (let sL = 0; sL < 3; sL++) {
           const a0 = sL === 0 ? cL.lastJ0World : sL === 1 ? cL.lastJ1World : cL.lastJ2World;
           const a1 = sL === 0 ? cL.lastJ1World : sL === 1 ? cL.lastJ2World : cL.lastTipWorld;
-          const pen = radR + rL[sL] - pointSegDist3D(spR, a0, a1);
+          const pen = pointSegPenIfCloser(spR, a0, a1, radR + rL[sL], worstPen);
           if (pen > worstPen) { worstPen = pen; kind = 'fp'; fL = j; fR = -1; }
         }
       }
@@ -6903,7 +7065,7 @@ export class HandRenderer3D {
             for (let sR = 0; sR < 3; sR++) {
               const b0 = sR === 0 ? cR.lastJ0World : sR === 1 ? cR.lastJ1World : cR.lastJ2World;
               const b1 = sR === 0 ? cR.lastJ1World : sR === 1 ? cR.lastJ2World : cR.lastTipWorld;
-              const pen = ws.r + rR[sR] - pointSegDist3D(this.tmpVecA, b0, b1);
+              const pen = pointSegPenIfCloser(this.tmpVecA, b0, b1, ws.r + rR[sR], worstPen);
               if (pen > worstPen) { worstPen = pen; kind = 'pf'; fL = -1; fR = j; }
             }
           }
@@ -6915,7 +7077,7 @@ export class HandRenderer3D {
             for (let sL = 0; sL < 3; sL++) {
               const a0 = sL === 0 ? cL.lastJ0World : sL === 1 ? cL.lastJ1World : cL.lastJ2World;
               const a1 = sL === 0 ? cL.lastJ1World : sL === 1 ? cL.lastJ2World : cL.lastTipWorld;
-              const pen = ws.r + rL[sL] - pointSegDist3D(this.tmpVecA, a0, a1);
+              const pen = pointSegPenIfCloser(this.tmpVecA, a0, a1, ws.r + rL[sL], worstPen);
               if (pen > worstPen) { worstPen = pen; kind = 'fp'; fL = j; fR = -1; }
             }
           }
