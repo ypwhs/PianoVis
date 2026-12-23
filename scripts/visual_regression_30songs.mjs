@@ -178,9 +178,8 @@ function loadCatalogMetadata(repoDir) {
     .join(', ');
   const stdinContents = `
     import { SONG_SLUGS } from "./src/data/songSlugs.ts";
-    import { SONGS } from "./src/data/songs/index.ts";
     ${imports}
-    export { SONG_SLUGS, SONGS };
+    export { SONG_SLUGS };
     export const CATALOG_ENTRIES = [${spreads}];
   `;
   const out = esbuild.buildSync({
@@ -208,16 +207,14 @@ function loadCatalogMetadata(repoDir) {
 }
 
 function resolveCuratedSongs(repoDir, filterStr) {
-  const { CATALOG_ENTRIES, SONG_SLUGS, SONGS } = loadCatalogMetadata(repoDir);
+  const { CATALOG_ENTRIES, SONG_SLUGS } = loadCatalogMetadata(repoDir);
 
   const catalogById = new Map(CATALOG_ENTRIES.map((entry) => [entry.id, entry]));
-  const builtinById = new Map(SONGS.map((song) => [song.id, song]));
 
   const resolved = CURATED_30_SONGS.map((spec) => {
     const entry = catalogById.get(spec.id);
-    const builtin = builtinById.get(spec.id);
-    if (!entry && !builtin) {
-      throw new Error(`Catalog/builtin entry missing for curated song: ${spec.id}`);
+    if (!entry) {
+      throw new Error(`Catalog entry missing for curated song: ${spec.id}`);
     }
     const slug = SONG_SLUGS[spec.id];
     if (!slug) {
@@ -225,9 +222,9 @@ function resolveCuratedSongs(repoDir, filterStr) {
     }
     let scoreId = spec.id;
     let scoreFile = null;
-    let totalBeats = entry?.totalBeats ?? builtin?.totalBeats;
+    let totalBeats = entry.totalBeats;
 
-    if (entry?.scoreUrl) {
+    if (entry.scoreUrl) {
       const relScore = entry.scoreUrl.replace(/^\//, '');
       const fullScore = path.join(repoDir, 'public', relScore);
       if (!fs.existsSync(fullScore)) {
@@ -244,12 +241,7 @@ function resolveCuratedSongs(repoDir, filterStr) {
         throw new Error(`Failed parsing score JSON ${fullScore}: ${err.message}`);
       }
     } else {
-      if (!builtin) {
-        throw new Error(`Built-in TypeScript song missing for ${spec.id}`);
-      }
-      if (typeof builtin.totalBeats === 'number' && builtin.totalBeats > 0) {
-        totalBeats = builtin.totalBeats;
-      }
+      throw new Error(`scoreUrl missing in catalog for ${spec.id}`);
     }
 
     if (!Number.isFinite(totalBeats) || totalBeats <= 0) {

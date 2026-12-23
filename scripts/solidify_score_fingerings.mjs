@@ -728,7 +728,6 @@ async function runMain() {
       entryPath,
       [
         `export { TranslucentHands3D } from '${rootPosix}/src/scene/TranslucentHands3D.ts';`,
-        `export { SONGS } from '${rootPosix}/src/data/songs/index.ts';`,
         `export { SONG_CATALOG } from '${rootPosix}/src/data/songCatalog.ts';`,
         `export { assignRolledVoices } from '${rootPosix}/src/utils/handReach.ts';`,
       ].join('\n'),
@@ -749,7 +748,7 @@ async function runMain() {
     });
 
     const mod = await import('file:///' + bundlePath.replace(/\\/g, '/'));
-    const { TranslucentHands3D, SONGS, SONG_CATALOG, assignRolledVoices } = mod;
+    const { TranslucentHands3D, SONG_CATALOG, assignRolledVoices } = mod;
 
     const catalogByScoreId = new Map();
     const slugToScoreOrId = new Map();
@@ -774,48 +773,8 @@ async function runMain() {
       );
     };
 
-    // 1. Built-in TypeScript scores (12 files under src/data/songs/*.ts)
+    // 1. All piano scores live uniformly under public/scores/*.json (no legacy src/data/songs/*.ts)
     const tsReports = [];
-    for (const song of SONGS) {
-      const catEntry = SONG_CATALOG.find((e) => e.id === song.id);
-      if (!matchesFilter(song.id, catEntry?.id, catEntry?.slug)) continue;
-
-      const filePath = path.join(ROOT, 'src', 'data', 'songs', `${song.id}.ts`);
-      if (!fs.existsSync(filePath)) {
-        throw new Error(`Missing TypeScript song file: ${filePath}`);
-      }
-
-      const songForPlan = { ...song, notes: assignRolledVoices(song.notes) };
-      const { displaySong } = TranslucentHands3D.computePlannedHands(songForPlan, 'both');
-      const origById = new Map(song.notes.map((n) => [n.id, n]));
-      const plannedFingerById = new Map(
-        displaySong.notes.map((n) => {
-          const orig = origById.get(n.id);
-          return [n.id, orig && n.hand === orig.hand ? n.finger : orig?.finger ?? n.finger];
-        }),
-      );
-
-      let result;
-      if (COMPACT_TS_SONGS.has(song.id)) {
-        result = updateCompactTsFile(filePath, song, plannedFingerById);
-      } else if (PRIMARY_TS_SONGS.has(song.id)) {
-        result = updatePrimaryTsFile(filePath, song, plannedFingerById);
-      } else {
-        throw new Error(`Unrecognized TS song format for ${song.id}`);
-      }
-
-      const modified = result.changedCount > 0;
-      if (modified && !opts.dryRun && !opts.check) {
-        fs.writeFileSync(filePath, result.updatedSrc, 'utf8');
-      }
-      tsReports.push({
-        id: song.id,
-        kind: 'ts',
-        totalNotes: song.notes.length,
-        changedNotes: result.changedCount,
-        modified,
-      });
-    }
 
     // 2. External JSON scores (public/scores/*.json)
     const scoresDir = path.join(ROOT, 'public', 'scores');

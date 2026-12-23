@@ -24,19 +24,16 @@ function loadTsModule(entryRel) {
 }
 
 const { SONG_CATALOG } = loadTsModule('src/data/songCatalog.ts');
-const { SONGS } = loadTsModule('src/data/songs/index.ts');
 const { FingeringEngine } = loadTsModule('src/scene/hands/FingeringEngine.ts');
 const { assignHandsForSong, buildTwoHandPosesForSong, detectRolledChordGroups } = loadTsModule('src/scene/hands/handAssignment.ts');
 const { MAX_HAND_SPAN_SEMITONES } = loadTsModule('src/utils/handReach.ts');
 
-const BUILTIN_BY_ID = new Map(SONGS.map((s) => [s.id, s]));
 const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
 const isBlack = (midi) => BLACK_PCS.has(((midi % 12) + 12) % 12);
 
 function loadSongByEntry(entry) {
-  const builtin = BUILTIN_BY_ID.get(entry.id);
-  if (builtin) return builtin;
-  const jsonPath = `${root}public/scores/${entry.id}.json`;
+  const scoreRel = entry.scoreUrl ? entry.scoreUrl.replace(/^\//, '') : `scores/${entry.id}.json`;
+  const jsonPath = `${root}public/${scoreRel}`;
   if (!existsSync(jsonPath)) return null;
   const raw = JSON.parse(readFileSync(jsonPath, 'utf8'));
   return {
@@ -51,21 +48,8 @@ function loadSongByEntry(entry) {
   };
 }
 
-// Dynamically classify all catalog entries from SONG_CATALOG + SONGS (never filename prefixes).
+// Dynamically classify all catalog entries from SONG_CATALOG (never filename prefixes).
 const allEntries = [...SONG_CATALOG];
-const seenIds = new Set(allEntries.map((e) => e.id));
-for (const s of SONGS) {
-  if (!seenIds.has(s.id)) {
-    allEntries.push({
-      id: s.id,
-      titleEn: s.titleEn ?? s.id,
-      category: s.category ?? 'classical',
-      bpm: s.bpm,
-      totalBeats: s.totalBeats,
-    });
-    seenIds.add(s.id);
-  }
-}
 
 const byCategory = new Map();
 for (const entry of allEntries) {

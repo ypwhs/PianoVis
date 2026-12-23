@@ -1162,7 +1162,6 @@ function buildAuditBundle() {
       `export { TrajectoryPlanner } from '${rootPosix}/src/scene/hands/TrajectoryPlanner.ts';`,
       `export { getCachedKeySpec } from '${rootPosix}/src/scene/PianoKeyboard3D.ts';`,
       `export { WHITE_KEY_PITCH, WHITE_KEY_TOP_Y, BLACK_KEY_HEIGHT, KEY_BACK_Z, BLACK_KEY_DEPTH, KEY_FRONT_Z } from '${rootPosix}/src/utils/musicTheory.ts';`,
-      `export { SONGS } from '${rootPosix}/src/data/songs/index.ts';`,
       `export { assignRolledVoices, resolvePhysicalTwoHandNotes } from '${rootPosix}/src/utils/handReach.ts';`,
       `export { getKeySurfaceHeightAt } from '${rootPosix}/src/scene/hands/handIK.ts';`,
     ].join("\n"),
@@ -3793,7 +3792,6 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
     KEY_BACK_Z,
     BLACK_KEY_DEPTH,
     KEY_FRONT_Z,
-    SONGS,
     assignRolledVoices,
   } = mod;
   TranslucentHands3D.prototype.loadHandGLB = () => {};
@@ -3848,19 +3846,11 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
   const sheetUsesPlanned =
     visSrc.includes('planDisplaySongForHands(') && /<SheetMusicView[\s\S]{0,120}song=\{sheetDisplaySong\}/.test(visSrc);
 
-  // Stream all builtin songs + all public/scores/*.json one-by-one so WeakMap caches GC promptly
+  // Stream all public/scores/*.json one-by-one so WeakMap caches GC promptly
   const scoresDir = path.join(ROOT, 'public/scores');
   function* iterSongs() {
-    const seen = new Set();
-    for (const s of SONGS) {
-      if (!s?.notes?.length) continue;
-      if (FILTER_SONG && s.id !== FILTER_SONG) continue;
-      seen.add(s.id);
-      yield { ...s, notes: assignRolledVoices(s.notes) };
-    }
     for (const f of fs.readdirSync(scoresDir).filter((x) => x.endsWith('.json')).sort()) {
       const id = f.slice(0, -5);
-      if (seen.has(id)) continue;
       if (FILTER_SONG && id !== FILTER_SONG) continue;
       const raw = JSON.parse(fs.readFileSync(path.join(scoresDir, f), 'utf8'));
       if (!raw.notes?.length) continue;

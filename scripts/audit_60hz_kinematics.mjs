@@ -172,7 +172,6 @@ async function runWorker() {
     KEY_BACK_Z,
     BLACK_KEY_DEPTH,
     KEY_FRONT_Z,
-    SONGS,
     assignRolledVoices,
     IDLE_YIELD_PALM_SEPARATION_X,
     FINGER_TIP_SKIN_RADIUS,
@@ -690,10 +689,7 @@ async function runWorker() {
   }
 
   function runSong(task) {
-    const raw =
-      task.kind === 'ts'
-        ? SONGS[task.tsIndex]
-        : JSON.parse(fs.readFileSync(task.filePath, 'utf8'));
+    const raw = JSON.parse(fs.readFileSync(task.filePath, 'utf8'));
     if (!raw?.notes?.length) return null;
 
     const bpm = raw.bpm || task.bpm || 100;
@@ -1473,7 +1469,6 @@ async function runMain() {
         `export { TranslucentHands3D, planDisplaySongForHands } from '${rootPosix}/src/scene/TranslucentHands3D.ts';`,
         `export { getCachedKeySpec } from '${rootPosix}/src/scene/PianoKeyboard3D.ts';`,
         `export { WHITE_KEY_PITCH, WHITE_KEY_TOP_Y, BLACK_KEY_HEIGHT, KEY_BACK_Z, BLACK_KEY_DEPTH, KEY_FRONT_Z } from '${rootPosix}/src/utils/musicTheory.ts';`,
-        `export { SONGS } from '${rootPosix}/src/data/songs/index.ts';`,
         `export { assignRolledVoices } from '${rootPosix}/src/utils/handReach.ts';`,
         `export { IDLE_YIELD_PALM_SEPARATION_X, FINGER_TIP_SKIN_RADIUS, FINGER_J1_SKIN_RADIUS, FINGER_J2_SKIN_RADIUS, FINGER_FOOTPRINT_RX, FINGER_FOOTPRINT_RZ } from '${rootPosix}/src/scene/hands/handConstants.ts';`,
         `export { getKeySurfaceHeightAt } from '${rootPosix}/src/scene/hands/handIK.ts';`,
@@ -1491,22 +1486,8 @@ async function runMain() {
       nodePaths: [path.join(ROOT, 'node_modules')],
     });
 
-    const coordMod = await import('file:///' + bundlePath.replace(/\\/g, '/'));
     const tasks = [];
     const seen = new Set();
-
-    for (let i = 0; i < coordMod.SONGS.length; i++) {
-      const s = coordMod.SONGS[i];
-      if (!s?.notes?.length) continue;
-      seen.add(s.id);
-      tasks.push({
-        kind: 'ts',
-        tsIndex: i,
-        id: s.id,
-        catalogId: s.id,
-        bpm: s.bpm || 100,
-      });
-    }
 
     const scoresDir = path.join(ROOT, 'public/scores');
     const jsonFiles = fs.readdirSync(scoresDir).filter((f) => f.endsWith('.json')).sort();
