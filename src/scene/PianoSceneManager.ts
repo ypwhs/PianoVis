@@ -34,6 +34,28 @@ export interface PianoVisAuditFingertip {
   errKeys: number;
 }
 
+export interface PianoVisAuditGpuHand {
+  loaded: boolean;
+  visible: boolean;
+  palmMatrixWorld: number[];
+  palmMatrixWorldPos: [number, number, number];
+  wristBoneWorldPos: [number, number, number] | null;
+  boneMatrixPalmPos: [number, number, number] | null;
+  boneMatricesChecksum: string | null;
+  boneTextureAllocated: boolean;
+  boneCount: number;
+  tipWorldFromSkeleton: Array<{
+    finger: number;
+    boneWorld: [number, number, number];
+    boneMatrixWorld: [number, number, number] | null;
+  }>;
+}
+
+export interface PianoVisAuditGpuMatrices {
+  left: PianoVisAuditGpuHand;
+  right: PianoVisAuditGpuHand;
+}
+
 export interface PianoVisAuditState {
   litScoreKeys: Array<{ midi: number; hand: 'left' | 'right' }>;
   activeFingertips: PianoVisAuditFingertip[];
@@ -74,6 +96,7 @@ export interface PianoVisAuditState {
       z: number;
     }>;
   };
+  gpuMatrices?: PianoVisAuditGpuMatrices;
 }
 
 export interface PianoSceneCallbacks {
@@ -1319,6 +1342,7 @@ export class PianoSceneManager {
       clearance: this.hands.getAuditClearance(),
       biomechanics: this.hands.getAuditBiomechanics(),
       kinematics: this.hands.getAuditKinematics(),
+      gpuMatrices: this.hands.getAuditGpuMatrices(),
     };
   }
 

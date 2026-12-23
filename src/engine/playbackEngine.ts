@@ -50,6 +50,7 @@ type MetronomeListener = (
 ) => void;
 type CancelScheduledListener = () => void;
 type LeadNoteListener = (lead: LeadMelodyNote, when?: number) => void;
+type EndedListener = () => void;
 
 interface PedalTransition {
   beat: number;
@@ -178,6 +179,7 @@ export class PlaybackEngine {
   private cancelScheduledListeners = new Set<CancelScheduledListener>();
   private leadNoteOnListeners = new Set<LeadNoteListener>();
   private leadNoteOffListeners = new Set<LeadNoteListener>();
+  private endedListeners = new Set<EndedListener>();
 
   private disposed = false;
 
@@ -482,6 +484,14 @@ export class PlaybackEngine {
     };
   }
 
+  /** Registers a listener fired once after natural song completion. */
+  onEnded(cb: EndedListener): () => void {
+    this.endedListeners.add(cb);
+    return () => {
+      this.endedListeners.delete(cb);
+    };
+  }
+
   getSnapshot(): PlaybackSnapshot {
     return this.buildSnapshot();
   }
@@ -507,6 +517,7 @@ export class PlaybackEngine {
     this.cancelScheduledListeners.clear();
     this.leadNoteOnListeners.clear();
     this.leadNoteOffListeners.clear();
+    this.endedListeners.clear();
   }
 
   private getBeatsPerSec(): number {
@@ -904,6 +915,7 @@ export class PlaybackEngine {
       this.releaseAllScheduledNotes();
       this.setPedalActive(false);
       this.emitSnapshot();
+      this.emitEnded();
       return;
     }
 
@@ -1264,6 +1276,12 @@ export class PlaybackEngine {
   private emitLeadNoteOff(lead: LeadMelodyNote, when?: number): void {
     for (const cb of this.leadNoteOffListeners) {
       cb(lead, when);
+    }
+  }
+
+  private emitEnded(): void {
+    for (const cb of this.endedListeners) {
+      cb();
     }
   }
 

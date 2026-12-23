@@ -1,13 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
+  ListMusic,
   Mic,
   Minus,
   Pause,
   Play,
   Plus,
   Repeat,
+  Repeat1,
   RotateCcw,
+  Shuffle,
+  SkipBack,
+  SkipForward,
   Timer,
   Volume2,
   VolumeX,
@@ -20,6 +25,7 @@ import {
   SongDefinition,
   VisualizerSettings,
 } from '../types/piano';
+import type { VisualizerPlaylistControls } from '../utils/playlistQueue';
 import { getUiText, useAppPreferences } from '../i18n';
 import { PedalLyreWidget } from './PedalLyreWidget';
 import {
@@ -28,6 +34,11 @@ import {
   getBeatsPerMeasure,
   MUSIC_TERM_LABELS,
 } from '../utils/musicTheory';
+import {
+  computePlaybackProgressRatio,
+  createControlBarProgressSyncState,
+  syncControlBarProgressDom,
+} from '../utils/playbackDomSync';
 
 const WAVEFORM_BARS = 120;
 const WAVEFORM_SVG_W = 1000;
@@ -68,6 +79,9 @@ export interface ControlBarProps {
   pedalActive?: boolean;
   pedalUpdaterRef?: React.MutableRefObject<((active: boolean) => void) | null>;
   onManualPedalChange?: (active: boolean) => void;
+  playlist?: VisualizerPlaylistControls;
+  playlistOpen?: boolean;
+  onTogglePlaylist?: () => void;
 }
 
 const ControlBarInner: React.FC<ControlBarProps> = ({
@@ -94,6 +108,9 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
   pedalActive = false,
   pedalUpdaterRef,
   onManualPedalChange,
+  playlist,
+  playlistOpen = false,
+  onTogglePlaylist,
 }) => {
   const isNonPiano = instrument === 'violin' || instrument === 'guitar' || instrument === 'drums';
   const { lang } = useAppPreferences();
@@ -165,51 +182,31 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
     };
   }, []);
 
-  const initialRatio =
-    snapshot.totalBeats > 0
-      ? Math.max(0, Math.min(1, snapshot.currentBeat / snapshot.totalBeats))
-      : 0;
+  const initialRatio = computePlaybackProgressRatio(
+    snapshot.currentBeat,
+    snapshot.totalBeats,
+  );
   const initialPct = initialRatio * 100;
 
   useEffect(() => {
     if (!progressUpdaterRef) return;
-    let lastPctStep = -1;
-    let lastTimeSecInt = -1;
-    let lastAriaSec = -1;
+    const syncState = createControlBarProgressSyncState();
 
     const applyProgress = (beat: number, timeSec: number, totalBeats: number) => {
-      const ratio =
-        totalBeats > 0 ? Math.max(0, Math.min(1, beat / totalBeats)) : 0;
-      const pctStep = Math.round(ratio * 10000); // 0.01% resolution for stepless scrubbing
-      if (pctStep !== lastPctStep) {
-        lastPctStep = pctStep;
-        const pct = pctStep / 100;
-        const hiddenPct = (100 - pct).toFixed(2);
-        if (fillRef.current) {
-          fillRef.current.style.transform = `translate3d(-${hiddenPct}%, 0, 0)`;
-        }
-        if (fillInnerRef.current) {
-          fillInnerRef.current.style.transform = `translate3d(${hiddenPct}%, 0, 0)`;
-        }
-        if (thumbCarrierRef.current) {
-          thumbCarrierRef.current.style.transform = `translate3d(${pct.toFixed(2)}%, 0, 0)`;
-        }
-      }
-
-      const secInt = Math.max(0, Math.floor(timeSec));
-      if (secInt !== lastTimeSecInt) {
-        lastTimeSecInt = secInt;
-        if (currentTimeRef.current) {
-          currentTimeRef.current.textContent = formatTime(timeSec);
-        }
-      }
-
-      if (secInt !== lastAriaSec) {
-        lastAriaSec = secInt;
-        if (trackRef.current) {
-          trackRef.current.setAttribute('aria-valuenow', String(Math.round(beat * 10) / 10));
-        }
-      }
+      syncControlBarProgressDom(
+        {
+          fillEl: fillRef.current,
+          fillInnerEl: fillInnerRef.current,
+          thumbCarrierEl: thumbCarrierRef.current,
+          currentTimeEl: currentTimeRef.current,
+          trackEl: trackRef.current,
+        },
+        syncState,
+        beat,
+        timeSec,
+        totalBeats,
+        formatTime,
+      );
     };
 
     progressUpdaterRef.current = applyProgress;
@@ -402,6 +399,31 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
 
   const isDefaultTempo = Math.abs(settings.tempoScale - 1) < 0.005;
 
+  const prevTitle = playlist?.prevTrack
+    ? lang === 'en'
+      ? playlist.prevTrack.titleEn || playlist.prevTrack.titleZh
+      : playlist.prevTrack.titleZh || playlist.prevTrack.titleEn
+    : undefined;
+  const nextTitle = playlist?.nextTrack
+    ? lang === 'en'
+      ? playlist.nextTrack.titleEn || playlist.nextTrack.titleZh
+      : playlist.nextTrack.titleZh || playlist.nextTrack.titleEn
+    : undefined;
+  const playlistTotal = playlist?.state.orderedItems.length ?? 0;
+  const playlistPos =
+    playlistTotal > 0 ? Math.max(1, Math.min(playlistTotal, (playlist?.state.currentIndex ?? 0) + 1)) : 0;
+  const playMode = playlist?.state.mode ?? 'list-loop';
+  const isSingleLoop = playMode === 'single-loop';
+  const playModeTooltip = playlist
+    ? cb.playModeButtonTitle(playMode, nextTitle)
+    : undefined;
+  const playModeAria =
+    playMode === 'single-loop'
+      ? cb.playModeSingleLoop
+      : playMode === 'shuffle'
+        ? cb.playModeShuffle
+        : cb.playModeListLoop;
+
   return (
     <footer className="control-bar" aria-label={cb.ariaLabel}>
       {/* Concert-Console Waveform Timeline Scrubber */}
@@ -509,7 +531,7 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
             >
               <svg
                 ref={fillInnerRef}
-                className="progress-waveform-svg is-played"
+                className="progress-waveform-svg is-played progress-waveform-played-inner"
                 style={{ transform: `translate3d(${(100 - initialPct).toFixed(2)}%, 0, 0)` }}
                 viewBox={`0 0 ${WAVEFORM_SVG_W} ${WAVEFORM_SVG_H}`}
                 preserveAspectRatio="none"
@@ -554,6 +576,19 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
       <div className="controls-row">
         {/* Transport + Speed */}
         <div className="controls-group controls-group-transport">
+          {playlist && (
+            <button
+              type="button"
+              className="btn-icon btn-icon-compact btn-track-step"
+              onClick={playlist.onPrev}
+              disabled={!playlist.canStep}
+              title={cb.prevTrackTitle(prevTitle)}
+              aria-label={cb.prevTrack}
+            >
+              <SkipBack size={15} fill="currentColor" />
+            </button>
+          )}
+
           <button
             type="button"
             className="btn-play"
@@ -568,15 +603,68 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
             )}
           </button>
 
+          {playlist && (
+            <button
+              type="button"
+              className="btn-icon btn-icon-compact btn-track-step"
+              onClick={playlist.onNext}
+              disabled={!playlist.canStep}
+              title={cb.nextTrackTitle(nextTitle)}
+              aria-label={cb.nextTrack}
+            >
+              <SkipForward size={15} fill="currentColor" />
+            </button>
+          )}
+
           <button
             type="button"
-            className="btn-icon"
+            className="btn-icon btn-icon-compact"
             onClick={onRestart}
             title={cb.restartTitle}
             aria-label={cb.restart}
           >
-            <RotateCcw size={16} />
+            <RotateCcw size={15} />
           </button>
+
+          {playlist && (
+            <>
+              <button
+                type="button"
+                className={`btn-icon btn-icon-compact btn-play-mode${playMode !== 'list-loop' ? ' active is-special-mode' : ''}`}
+                onClick={playlist.onCycleMode}
+                title={playModeTooltip}
+                aria-label={playModeAria}
+                aria-pressed={playMode !== 'list-loop'}
+                data-play-mode={playMode}
+              >
+                {playMode === 'single-loop' ? (
+                  <Repeat1 size={15} />
+                ) : playMode === 'shuffle' ? (
+                  <Shuffle size={14} />
+                ) : (
+                  <Repeat size={14} />
+                )}
+              </button>
+
+              {onTogglePlaylist && (
+                <button
+                  type="button"
+                  className={`btn-playlist-toggle${playlistOpen ? ' active' : ''}`}
+                  onClick={onTogglePlaylist}
+                  title={cb.playlistToggleTitle(playlistPos, playlistTotal, nextTitle, isSingleLoop)}
+                  aria-label={cb.playlistToggle}
+                  aria-pressed={playlistOpen}
+                >
+                  <ListMusic size={14} />
+                  {playlistTotal > 0 && (
+                    <span className="btn-playlist-count">
+                      {playlistPos}/{playlistTotal}
+                    </span>
+                  )}
+                </button>
+              )}
+            </>
+          )}
 
           {onToggleLoop && (
             <button

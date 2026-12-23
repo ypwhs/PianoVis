@@ -1,6 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { useAppPreferences } from '../i18n';
 import { getLatestRenderActivity, shouldRenderFrame } from '../utils/framePacer';
+import {
+  applyFpsRenderActivityEvent,
+  applyFpsVisibilityChange,
+  createFpsMonitorActivityState,
+  shouldRunFpsMonitorLoop,
+} from '../utils/playbackDomSync';
 
 const INITIAL_FPS = 60;
 
@@ -40,9 +46,13 @@ const FpsMonitorBadgeInner: React.FC = () => {
     let lastFps = INITIAL_FPS;
     let lastTone = 'fps-good';
     let lastTooltip = '';
+    const activityState = createFpsMonitorActivityState(
+      typeof document !== 'undefined' && document.hidden,
+    );
     const initialActivity = getLatestRenderActivity();
-    let renderActive = initialActivity ?? true;
-    let disposed = false;
+    if (initialActivity !== null) {
+      activityState.renderActive = initialActivity;
+    }
 
     const cancelFrame = () => {
       if (rafRef.current !== null) {
@@ -80,8 +90,10 @@ const FpsMonitorBadgeInner: React.FC = () => {
     };
 
     const startLoop = () => {
-      if (disposed || !renderActive) return;
-      if (typeof document !== 'undefined' && document.hidden) return;
+      if (typeof document !== 'undefined') {
+        activityState.documentHidden = document.hidden;
+      }
+      if (!shouldRunFpsMonitorLoop(activityState)) return;
       if (rafRef.current !== null) return;
       sampleIdx = 0;
       sampleCount = 0;
@@ -94,8 +106,10 @@ const FpsMonitorBadgeInner: React.FC = () => {
 
     const tick = (now: number) => {
       rafRef.current = null;
-      if (disposed || !renderActive) return;
-      if (typeof document !== 'undefined' && document.hidden) return;
+      if (typeof document !== 'undefined') {
+        activityState.documentHidden = document.hidden;
+      }
+      if (!shouldRunFpsMonitorLoop(activityState)) return;
 
       if (!shouldRenderFrame(now)) {
         rafRef.current = window.requestAnimationFrame(tick);
@@ -172,20 +186,20 @@ const FpsMonitorBadgeInner: React.FC = () => {
 
     const handleRenderActivity = (event: Event) => {
       const detail = (event as CustomEvent<{ active?: boolean }>).detail;
-      const nextActive = Boolean(detail?.active);
-      renderActive = nextActive;
-      if (!nextActive) {
+      const action = applyFpsRenderActivityEvent(activityState, Boolean(detail?.active));
+      if (action === 'idle') {
         cancelFrame();
         showIdleState();
-      } else {
+      } else if (action === 'start') {
         startLoop();
       }
     };
 
     const handleVisibilityChange = () => {
-      if (document.hidden) {
+      const action = applyFpsVisibilityChange(activityState, document.hidden);
+      if (action === 'stop') {
         cancelFrame();
-      } else if (renderActive) {
+      } else if (action === 'start') {
         startLoop();
       }
     };
@@ -195,13 +209,13 @@ const FpsMonitorBadgeInner: React.FC = () => {
       document.addEventListener('visibilitychange', handleVisibilityChange);
     }
 
-    if (renderActive) {
+    if (shouldRunFpsMonitorLoop(activityState)) {
       startLoop();
-    } else {
+    } else if (!activityState.renderActive) {
       showIdleState();
     }
     return () => {
-      disposed = true;
+      activityState.disposed = true;
       window.removeEventListener('pianovis:render-activity', handleRenderActivity);
       if (typeof document !== 'undefined') {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
