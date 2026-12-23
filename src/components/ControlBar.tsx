@@ -131,6 +131,7 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
 
   const trackRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
+  const fillInnerRef = useRef<HTMLDivElement | null>(null);
   const thumbCarrierRef = useRef<HTMLDivElement | null>(null);
   const hoverTipRef = useRef<HTMLDivElement | null>(null);
   const currentTimeRef = useRef<HTMLSpanElement | null>(null);
@@ -146,19 +147,37 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
 
   useEffect(() => {
     if (!progressUpdaterRef) return;
-    let lastPctStep = -1;
+    let lastPct = -1;
     let lastTimeSecInt = -1;
     let lastAriaSec = -1;
+    let trackWidthPx = trackRef.current?.clientWidth || 600;
+
+    let ro: ResizeObserver | null = null;
+    if (trackRef.current && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver((entries) => {
+        const w = entries[0]?.contentRect.width;
+        if (w && w > 0) trackWidthPx = w;
+      });
+      ro.observe(trackRef.current);
+    }
 
     const applyProgress = (beat: number, timeSec: number, totalBeats: number) => {
       const ratio =
         totalBeats > 0 ? Math.max(0, Math.min(1, beat / totalBeats)) : 0;
-      const pctStep = Math.round(ratio * 10000); // 0.01% resolution for stepless scrubbing
-      if (pctStep !== lastPctStep) {
-        lastPctStep = pctStep;
-        const pct = pctStep / 100;
+      // Quantize playback progress to half-pixel increments to avoid 60Hz sub-pixel DOM churn;
+      // keep 0.01% stepless precision while the user is actively scrubbing.
+      const quantSteps = draggingRef.current
+        ? 10000
+        : Math.max(400, Math.min(2000, Math.round(trackWidthPx * 2)));
+      const pct = Math.round(ratio * quantSteps) * (100 / quantSteps);
+      if (Math.abs(pct - lastPct) > 1e-4) {
+        lastPct = pct;
+        const offsetPct = (100 - pct).toFixed(2);
         if (fillRef.current) {
-          fillRef.current.style.clipPath = `inset(0 ${(100 - pct).toFixed(2)}% 0 0)`;
+          fillRef.current.style.transform = `translate3d(-${offsetPct}%, 0, 0)`;
+        }
+        if (fillInnerRef.current) {
+          fillInnerRef.current.style.transform = `translate3d(${offsetPct}%, 0, 0)`;
         }
         if (thumbCarrierRef.current) {
           thumbCarrierRef.current.style.transform = `translate3d(${pct.toFixed(2)}%, 0, 0)`;
@@ -186,6 +205,7 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
     applyProgress(live.currentBeat, live.currentTimeSec, live.totalBeats);
 
     return () => {
+      ro?.disconnect();
       if (progressUpdaterRef.current === applyProgress) {
         progressUpdaterRef.current = null;
       }
@@ -458,38 +478,44 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
                 ))}
             </svg>
 
-            {/* Played amber-gold waveform mask driven via clipPath (zero React renders) */}
+            {/* Played amber-gold waveform revealed via compositor-only counter-translate (zero clipPath/layout) */}
             <div
               ref={fillRef}
               className="progress-waveform-played"
-              style={{ clipPath: `inset(0 ${(100 - initialPct).toFixed(2)}% 0 0)` }}
+              style={{ transform: `translate3d(-${(100 - initialPct).toFixed(2)}%, 0, 0)` }}
               aria-hidden="true"
             >
-              <svg
-                className="progress-waveform-svg is-played"
-                viewBox={`0 0 ${WAVEFORM_SVG_W} ${WAVEFORM_SVG_H}`}
-                preserveAspectRatio="none"
+              <div
+                ref={fillInnerRef}
+                className="progress-waveform-played-inner"
+                style={{ transform: `translate3d(${(100 - initialPct).toFixed(2)}%, 0, 0)` }}
               >
-                <defs>
-                  <linearGradient id="pv-wf-gold" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#fde68a" />
-                    <stop offset="52%" stopColor="#f59e0b" />
-                    <stop offset="100%" stopColor="#b45309" />
-                  </linearGradient>
-                </defs>
-                {timelineSvgData.bars.map((bar, idx) => (
-                  <rect
-                    key={idx}
-                    className="wf-bar-played"
-                    x={bar.x}
-                    y={bar.y}
-                    width={bar.w}
-                    height={bar.h}
-                    rx={1.8}
-                    fill="url(#pv-wf-gold)"
-                  />
-                ))}
-              </svg>
+                <svg
+                  className="progress-waveform-svg is-played"
+                  viewBox={`0 0 ${WAVEFORM_SVG_W} ${WAVEFORM_SVG_H}`}
+                  preserveAspectRatio="none"
+                >
+                  <defs>
+                    <linearGradient id="pv-wf-gold" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#fde68a" />
+                      <stop offset="52%" stopColor="#f59e0b" />
+                      <stop offset="100%" stopColor="#b45309" />
+                    </linearGradient>
+                  </defs>
+                  {timelineSvgData.bars.map((bar, idx) => (
+                    <rect
+                      key={idx}
+                      className="wf-bar-played"
+                      x={bar.x}
+                      y={bar.y}
+                      width={bar.w}
+                      height={bar.h}
+                      rx={1.8}
+                      fill="url(#pv-wf-gold)"
+                    />
+                  ))}
+                </svg>
+              </div>
             </div>
 
             <div
