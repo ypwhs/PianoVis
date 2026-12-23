@@ -136,6 +136,10 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
   const hoverTipRef = useRef<HTMLDivElement | null>(null);
   const currentTimeRef = useRef<HTMLSpanElement | null>(null);
   const lastVolumeRef = useRef<number>(settings.volume > 0 ? settings.volume : 0.85);
+  const trackRectRef = useRef<{ left: number; width: number } | null>(null);
+  const lastHoverTextRef = useRef<string>('');
+  const lastHoverXRef = useRef<number>(-1);
+  const hoverVisibleRef = useRef<boolean>(false);
   const draggingRef = useRef(false);
   const [dragging, setDragging] = useState(false);
 
@@ -157,6 +161,7 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
       ro = new ResizeObserver((entries) => {
         const w = entries[0]?.contentRect.width;
         if (w && w > 0) trackWidthPx = w;
+        trackRectRef.current = null;
       });
       ro.observe(trackRef.current);
     }
@@ -289,13 +294,23 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
     return { bars, ticks, pedals };
   }, [song]);
 
-  const updateHoverPreview = (clientX: number) => {
+  const refreshTrackRect = () => {
     const el = trackRef.current;
-    const tip = hoverTipRef.current;
-    if (!el || !tip || song.totalBeats <= 0) return;
+    if (!el) return null;
     const rect = el.getBoundingClientRect();
-    const width = Math.max(1, rect.width);
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / width));
+    const cached = { left: rect.left, width: Math.max(1, rect.width) };
+    trackRectRef.current = cached;
+    return cached;
+  };
+
+  const getTrackRect = () => trackRectRef.current ?? refreshTrackRect();
+
+  const updateHoverPreview = (clientX: number) => {
+    const tip = hoverTipRef.current;
+    if (!tip || song.totalBeats <= 0) return;
+    const rect = getTrackRect();
+    if (!rect) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const beat = ratio * song.totalBeats;
     const totalTime = snapshotRef?.current.totalTimeSec || snapshot.totalTimeSec;
     const timeSec = ratio * Math.max(0, totalTime);
@@ -307,29 +322,42 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
       : lang === 'en'
         ? `Bar ${measure}`
         : `第 ${measure} 小节`;
-    tip.textContent = `${formatTime(timeSec)} · ${barLabel}`;
-    const clampedPct = Math.max(6, Math.min(94, ratio * 100));
-    tip.style.left = `${clampedPct.toFixed(2)}%`;
-    tip.style.opacity = '1';
+    const nextText = `${formatTime(timeSec)} · ${barLabel}`;
+    if (nextText !== lastHoverTextRef.current) {
+      lastHoverTextRef.current = nextText;
+      tip.textContent = nextText;
+    }
+    const clampedX = Math.round(Math.max(0.06, Math.min(0.94, ratio)) * rect.width);
+    if (clampedX !== lastHoverXRef.current) {
+      lastHoverXRef.current = clampedX;
+      tip.style.transform = `translate3d(${clampedX}px, 0, 0) translateX(-50%)`;
+    }
+    if (!hoverVisibleRef.current) {
+      hoverVisibleRef.current = true;
+      tip.style.opacity = '1';
+    }
   };
 
   const hideHoverPreview = () => {
-    if (hoverTipRef.current) {
+    trackRectRef.current = null;
+    if (hoverVisibleRef.current && hoverTipRef.current) {
+      hoverVisibleRef.current = false;
       hoverTipRef.current.style.opacity = '0';
     }
   };
 
   const seekFromClientX = (clientX: number) => {
-    const el = trackRef.current;
-    if (!el || song.totalBeats <= 0) return;
-    const rect = el.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+    if (song.totalBeats <= 0) return;
+    const rect = getTrackRect();
+    if (!rect) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     onSeekBeat(ratio * song.totalBeats);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     e.preventDefault();
+    refreshTrackRect();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
@@ -398,6 +426,7 @@ const ControlBarInner: React.FC<ControlBarProps> = ({
           aria-valuemax={Math.round(snapshot.totalBeats)}
           aria-valuenow={Math.round(snapshot.currentBeat * 10) / 10}
           tabIndex={0}
+          onPointerEnter={refreshTrackRect}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
