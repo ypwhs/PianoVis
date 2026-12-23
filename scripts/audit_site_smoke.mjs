@@ -168,7 +168,7 @@ async function startDistServer(distDir) {
 
     let filePath = null;
     if (
-      candidate.startsWith(resolvedDist) &&
+      (candidate === resolvedDist || candidate.startsWith(resolvedDist + path.sep)) &&
       fs.existsSync(candidate) &&
       fs.statSync(candidate).isFile()
     ) {
@@ -623,6 +623,7 @@ async function clickCenter(cdp, x, y) {
     y,
     button: 'none',
   });
+  await sleep(30);
   await cdp.send('Input.dispatchMouseEvent', {
     type: 'mousePressed',
     x,
@@ -630,6 +631,7 @@ async function clickCenter(cdp, x, y) {
     button: 'left',
     clickCount: 1,
   });
+  await sleep(20);
   await cdp.send('Input.dispatchMouseEvent', {
     type: 'mouseReleased',
     x,
@@ -640,47 +642,117 @@ async function clickCenter(cdp, x, y) {
 }
 
 async function clickElementCenter(cdp, selectorExpression) {
-  const box = await cdp.waitFor(
-    `() => {
+  const probeExpr = `new Promise((resolve) => {
+    const pick = () => {
       const el = (${selectorExpression});
       if (!el) return null;
       const style = window.getComputedStyle(el);
       if (style.visibility === 'hidden' || style.display === 'none' || style.pointerEvents === 'none') {
         return null;
       }
-      const initialRect = el.getBoundingClientRect();
-      if (initialRect.width <= 0 || initialRect.height <= 0) return null;
-      const inView =
-        initialRect.left >= 0 &&
-        initialRect.top >= 0 &&
-        initialRect.right <= window.innerWidth &&
-        initialRect.bottom <= window.innerHeight;
-      if (!inView) {
-        let fixedAncestor = false;
-        let node = el;
-        while (node && node.nodeType === 1) {
-          if (window.getComputedStyle(node).position === 'fixed') {
-            fixedAncestor = true;
-            break;
-          }
-          node = node.parentElement;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return null;
+      return { el, rect };
+    };
+
+    const first = pick();
+    if (!first) {
+      resolve(null);
+      return;
+    }
+    const inView =
+      first.rect.left >= 0 &&
+      first.rect.top >= 0 &&
+      first.rect.right <= window.innerWidth &&
+      first.rect.bottom <= window.innerHeight;
+    if (!inView) {
+      let fixedAncestor = false;
+      let node = first.el;
+      while (node && node.nodeType === 1) {
+        if (window.getComputedStyle(node).position === 'fixed') {
+          fixedAncestor = true;
+          break;
         }
-        if (fixedAncestor) return null;
-        el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        node = node.parentElement;
       }
-      const r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return null;
-      const x = r.left + r.width * 0.5;
-      const y = r.top + r.height * 0.5;
-      if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) return null;
-      const hit = document.elementFromPoint(x, y);
-      if (!hit || !el.contains(hit)) return null;
-      return { x, y };
-    }`,
-    WAIT_TIMEOUT_MS,
-    120,
-  );
+      if (fixedAncestor) {
+        resolve(null);
+        return;
+      }
+      first.el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    }
+
+    requestAnimationFrame(() => {
+      const snap1 = pick();
+      if (!snap1) {
+        resolve(null);
+        return;
+      }
+      requestAnimationFrame(() => {
+        const snap2 = pick();
+        if (!snap2) {
+          resolve(null);
+          return;
+        }
+        const a = snap1.rect;
+        const b = snap2.rect;
+        if (
+          Math.abs(a.left - b.left) > 0.5 ||
+          Math.abs(a.top - b.top) > 0.5 ||
+          Math.abs(a.width - b.width) > 0.5 ||
+          Math.abs(a.height - b.height) > 0.5
+        ) {
+          resolve(null);
+          return;
+        }
+        const x = b.left + b.width * 0.5;
+        const y = b.top + b.height * 0.5;
+        if (x < 0 || y < 0 || x >= window.innerWidth || y >= window.innerHeight) {
+          resolve(null);
+          return;
+        }
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || !snap2.el.contains(hit)) {
+          resolve(null);
+          return;
+        }
+        resolve({
+          x,
+          y,
+          rect: {
+            left: Math.round(b.left * 10) / 10,
+            top: Math.round(b.top * 10) / 10,
+            width: Math.round(b.width * 10) / 10,
+            height: Math.round(b.height * 10) / 10,
+          },
+          hitTag: hit.tagName,
+        });
+      });
+    });
+  })`;
+
+  const deadline = Date.now() + WAIT_TIMEOUT_MS;
+  let box = null;
+  while (Date.now() < deadline) {
+    try {
+      box = await cdp.evaluate(probeExpr, true);
+      if (box) break;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      const transient =
+        msg.includes('Cannot find context') ||
+        msg.includes('Execution context was destroyed');
+      if (!transient) throw err;
+    }
+    await sleep(120);
+  }
+  if (!box) {
+    throw new Error(
+      `Timed out after ${WAIT_TIMEOUT_MS}ms waiting for clickable element: ${selectorExpression}`,
+    );
+  }
   await clickCenter(cdp, box.x, box.y);
+  return box;
 }
 
 async function readPlayButtonState(cdp) {
@@ -785,6 +857,7 @@ async function runWholeSiteChecks(distDir) {
   const uncaughtErrors = [];
   const networkErrors = [];
   const requestedUrls = [];
+  const requestUrlById = new Map();
   let allowExpectedHttp404 = null;
   const results = [];
 
@@ -809,11 +882,16 @@ async function runWholeSiteChecks(distDir) {
       uncaughtErrors.push(desc);
     });
     offNetReq = cdp.on('Network.requestWillBeSent', (params) => {
-      if (params.request?.url) requestedUrls.push(params.request.url);
+      if (params.request?.url) {
+        requestedUrls.push(params.request.url);
+        if (params.requestId) requestUrlById.set(params.requestId, params.request.url);
+      }
     });
     offNetFail = cdp.on('Network.loadingFailed', (params) => {
       if (params.canceled) return;
-      networkErrors.push(`loadingFailed: ${params.type || ''} ${params.errorText || ''}`);
+      const reqUrl = params.requestId ? requestUrlById.get(params.requestId) : '';
+      const suffix = reqUrl ? ` ${reqUrl}` : '';
+      networkErrors.push(`loadingFailed: ${params.type || ''} ${params.errorText || ''}${suffix}`);
     });
     offNetResp = cdp.on('Network.responseReceived', (params) => {
       const status = params.response?.status ?? 0;
@@ -919,12 +997,51 @@ async function runWholeSiteChecks(distDir) {
         100,
       );
 
-      await clickElementCenter(cdp, `document.querySelector('.search-clear')`);
-      await cdp.waitFor(
-        `() => document.querySelectorAll('.song-card').length === ${initial.cards}`,
-        WAIT_TIMEOUT_MS,
-        100,
-      );
+      const clickInfo = await clickElementCenter(cdp, `document.querySelector('.search-clear')`);
+      try {
+        await cdp.waitFor(
+          `() => {
+            const input = document.querySelector('.search-input');
+            const count = document.querySelectorAll('.song-card').length;
+            return !!input && input.value === '' && count === ${initial.cards};
+          }`,
+          WAIT_TIMEOUT_MS,
+          100,
+        );
+      } catch (err) {
+        const diag = await cdp.evaluate(
+          `(() => {
+            const input = document.querySelector('.search-input');
+            const clearBtn = document.querySelector('.search-clear');
+            const clearRect = clearBtn ? clearBtn.getBoundingClientRect() : null;
+            const hp = document.querySelector('.home-page');
+            const hit = clearRect
+              ? document.elementFromPoint(clearRect.left + clearRect.width * 0.5, clearRect.top + clearRect.height * 0.5)
+              : null;
+            return {
+              searchValue: input ? input.value : null,
+              cardCount: document.querySelectorAll('.song-card').length,
+              hasSearchClear: Boolean(clearBtn),
+              clearRect: clearRect
+                ? {
+                    left: Math.round(clearRect.left * 10) / 10,
+                    top: Math.round(clearRect.top * 10) / 10,
+                    width: Math.round(clearRect.width * 10) / 10,
+                    height: Math.round(clearRect.height * 10) / 10,
+                  }
+                : null,
+              hitTag: hit ? hit.tagName : null,
+              hpClientW: hp ? hp.clientWidth : null,
+              hpOffsetW: hp ? hp.offsetWidth : null,
+            };
+          })()`,
+          false,
+        ).catch(() => null);
+        const msg = err instanceof Error ? err.message : String(err);
+        throw new Error(
+          `${msg} | clearDiag=${JSON.stringify({ ...diag, clickInfo })}`,
+        );
+      }
 
       await sleep(200);
       const totalHomeRequests = requestedUrls.slice(reqStart);
