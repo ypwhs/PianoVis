@@ -1253,7 +1253,7 @@ async function readPlayButtonState(cdp) {
   })()`, false);
 }
 
-async function ensurePaused(cdp) {
+async function ensurePaused(cdp, { quick = false } = {}) {
   let clickedPause = false;
   let stablePausedCount = 0;
   for (let attempt = 0; attempt < 10; attempt++) {
@@ -1267,7 +1267,7 @@ async function ensurePaused(cdp) {
     } else {
       stablePausedCount++;
       if (stablePausedCount >= 2) return clickedPause;
-      await sleep(60);
+      await sleep(quick && !clickedPause ? 60 : 120);
     }
   }
   return clickedPause;
@@ -1470,13 +1470,12 @@ async function runSuiteAgainstDist({
             const clickY = sliderBox.y + sliderBox.height * 0.5;
 
             await clickCenter(cdp, clickX, clickY);
-            const pausedAfterSeek = await ensurePaused(cdp);
+            const pausedAfterSeek = await ensurePaused(cdp, { quick: true });
             if (pausedAfterSeek) {
               // Re-seek cleanly once paused so exact beat is sampled without playback drift
               await clickCenter(cdp, clickX, clickY);
               await ensurePaused(cdp);
             }
-            await sleep(50);
 
             const burst = await cdp.evaluate(`(() => new Promise((resolve) => {
               let warm = 0;
@@ -1484,7 +1483,7 @@ async function runSuiteAgainstDist({
                 warm++;
                 const cur = window.__PIANOVIS_AUDIT__();
                 const settled = Boolean(cur && cur.kinematics && cur.kinematics.leftSettled && cur.kinematics.rightSettled);
-                if (warm < 6 || (!settled && warm < 40)) {
+                if (warm < 4 || (!settled && warm < 48)) {
                   requestAnimationFrame(settleStep);
                   return;
                 }
@@ -1493,7 +1492,7 @@ async function runSuiteAgainstDist({
                 function collectStep() {
                   const a = window.__PIANOVIS_AUDIT__();
                   if (a) samples.push(a);
-                  if (++count >= 6) {
+                  if (++count >= 5) {
                     resolve(samples);
                     return;
                   }
