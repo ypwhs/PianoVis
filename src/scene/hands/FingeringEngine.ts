@@ -846,6 +846,33 @@ export function clearInterleavedChords(
           }
         }
       }
+      // Trim tiny <= 0.015-beat triplet rounding slivers when a single note trails into an interleaved opposite-hand chord.
+      const nextP = poses[i + 1];
+      let heldIntoNext = false;
+      if (nextP) {
+        const nns = nextP.notes;
+        for (let k = 0; k < nns.length; k++) {
+          if (nns[k].id === n.id) {
+            heldIntoNext = true;
+            break;
+          }
+        }
+      }
+      if (!heldIntoNext) {
+        for (let j = cursor; j < other.length && other[j].beat < n.release; j++) {
+          const q = other[j];
+          if (
+            q.beat > p.beat + 0.05 &&
+            n.release - q.beat <= 0.015 &&
+            q.notes.length >= 2 &&
+            q.notes[0].midi < n.midi &&
+            n.midi < q.notes[q.notes.length - 1].midi
+          ) {
+            n.release = q.beat - 0.002;
+            break;
+          }
+        }
+      }
       if (n.finger !== 2 || isB) continue;
       const nx = midiKeyX(n.midi);
       for (let j = Math.max(0, cursor - 1); j <= cursor && j < other.length; j++) {
@@ -1373,6 +1400,458 @@ function isStoredFingerLocallySaneAt(
   return true;
 }
 
+const _poseBlackFlags = new Int32Array(12);
+
+function computePoseBlackFlags(
+  poses: HandPose[],
+  pi: number,
+  dirSign: 1 | -1,
+  concertFingering: boolean,
+  allBlackCtxPose: boolean,
+  anyWhite: boolean,
+  prevMaxRel: number,
+  isBlackBuf: Uint8Array,
+  hintBuf: Int8Array,
+  octaveLink: Uint8Array,
+): void {
+  const isRight = dirSign === 1;
+  _poseBlackFlags[0] = 0;
+  _poseBlackFlags[1] = 0;
+  _poseBlackFlags[2] = 0;
+  _poseBlackFlags[3] = 0;
+  _poseBlackFlags[4] = 0;
+  _poseBlackFlags[5] = 0;
+  _poseBlackFlags[6] = 0;
+  _poseBlackFlags[7] = 0;
+  _poseBlackFlags[8] = 0;
+  _poseBlackFlags[9] = 0;
+  _poseBlackFlags[10] = 0;
+  _poseBlackFlags[11] = 0;
+  const pose = poses[pi];
+  const notes = pose.notes;
+  const nLen = notes.length;
+  const spanSemitones = nLen === 2 ? notes[1].midi - notes[0].midi : 0;
+  const prev = pi > 0 ? poses[pi - 1] : undefined;
+  const nextPose = pi + 1 < poses.length ? poses[pi + 1] : undefined;
+
+  let prevMax = -Infinity;
+  let prevMin = Infinity;
+  let nextMax = -Infinity;
+  let nextMin = Infinity;
+  let prevWhite = false;
+  let nextWhite = false;
+  if (prev) {
+    const pns = prev.notes;
+    for (let k = 0; k < pns.length; k++) {
+      const pm = pns[k].midi;
+      if (pm > prevMax) prevMax = pm;
+      if (pm < prevMin) prevMin = pm;
+      if (midiIsBlack(pm) === 0) prevWhite = true;
+    }
+  }
+  if (nextPose) {
+    const nns = nextPose.notes;
+    for (let k = 0; k < nns.length; k++) {
+      const qm = nns[k].midi;
+      if (qm > nextMax) nextMax = qm;
+      if (qm < nextMin) nextMin = qm;
+      if (midiIsBlack(qm) === 0) nextWhite = true;
+    }
+  }
+  let isOuterPeak5Pose = false;
+  if (nLen === 1) {
+    const nm = notes[0].midi;
+    isOuterPeak5Pose = isRight
+      ? nm >= prevMax &&
+        nm >= nextMax &&
+        (nm > prevMax ||
+          nm > nextMax ||
+          (!!prev && prevMin < nm) ||
+          (!!nextPose && nextMin < nm))
+      : nm <= prevMin &&
+        nm <= nextMin &&
+        (nm < prevMin ||
+          nm < nextMin ||
+          (!!prev && prevMax > nm) ||
+          (!!nextPose && nextMax > nm));
+  }
+  const hasPrevOrNextWhitePose = prevWhite || nextWhite;
+  const hasWhiteCtx5Pose = anyWhite || hasPrevOrNextWhitePose;
+  _poseBlackFlags[0] = isOuterPeak5Pose ? 1 : 0;
+  _poseBlackFlags[1] = hasWhiteCtx5Pose ? 1 : 0;
+  _poseBlackFlags[2] = hasPrevOrNextWhitePose ? 1 : 0;
+
+  if (
+    concertFingering ||
+    allBlackCtxPose ||
+    !hasWhiteCtx5Pose ||
+    !(nLen === 1 || (nLen === 2 && spanSemitones <= 4))
+  ) {
+    return;
+  }
+
+  const prev2Pose = pi > 1 ? poses[pi - 2] : undefined;
+  const prev3Pose = pi > 2 ? poses[pi - 3] : undefined;
+  const next2Pose = pi + 2 < poses.length ? poses[pi + 2] : undefined;
+  const next3Pose = pi + 3 < poses.length ? poses[pi + 3] : undefined;
+  const next4Pose = pi + 4 < poses.length ? poses[pi + 4] : undefined;
+  const next5Pose = pi + 5 < poses.length ? poses[pi + 5] : undefined;
+  const prevNotes = prev ? prev.notes : null;
+  const nextNotes = nextPose ? nextPose.notes : null;
+  const prevLenA = prevNotes ? prevNotes.length : 0;
+  const nextLenA = nextNotes ? nextNotes.length : 0;
+  const prevSpanGE5 = prevLenA >= 2 && prevNotes![prevLenA - 1].midi - prevNotes![0].midi >= 5;
+  const nextSpanGE5 = nextLenA >= 2 && nextNotes![nextLenA - 1].midi - nextNotes![0].midi >= 5;
+  const hasAnyHeld2 =
+    nLen === 2 &&
+    !!prevNotes &&
+    (notes[0].startBeat < pose.beat - BEAT_EPS || notes[1].startBeat < pose.beat - BEAT_EPS);
+
+  let thumbBlockMask = 0;
+  let pinkyBlockMask = 0;
+  let prevAnchorMask = 0;
+  let prevLeap8ThumbMask = 0;
+  let prevLeap8PinkyMask = 0;
+  let prevTritoneApexMask = 0;
+  let prevArpFlags = 0;
+  let prevArpPassMask = 0;
+  let prevChromPassMask = 0;
+
+  for (let j = 0; j < nLen; j++) {
+    if (!isBlackBuf[j]) continue;
+    const n = notes[j];
+    if (hasAnyHeld2 || (!!prevNotes && n.startBeat < pose.beat - BEAT_EPS)) continue;
+    const nm = n.midi;
+    let prevMinD = 0;
+    let nextMinD = 0;
+    let prevMaxD = 0;
+    let nextMaxD = 0;
+    let prevOpp10Thumb = false;
+    let nextOpp10Thumb = false;
+    let prevOpp10Pinky = false;
+    let nextOpp10Pinky = false;
+    let prevOpp8Thumb = false;
+    let prevOpp8Pinky = false;
+    let nextOpp8Thumb = false;
+    let nextOpp8Pinky = false;
+    let prevSameMidi = false;
+    let nextWideSameThumb = false;
+    let nextWideSamePinky = false;
+    if (prevNotes) {
+      prevMinD = Infinity;
+      for (let pk = 0; pk < prevLenA; pk++) {
+        const pm = prevNotes[pk].midi;
+        if (prevSpanGE5 && pm === nm && prevNotes[pk].release >= prevMaxRel - 0.05) {
+          prevSameMidi = true;
+        }
+        const d = nm > pm ? nm - pm : pm - nm;
+        if (d < prevMinD) prevMinD = d;
+        if (d > prevMaxD) prevMaxD = d;
+        if (isRight ? pm >= nm + 10 : pm <= nm - 10) prevOpp10Thumb = true;
+        if (isRight ? pm <= nm - 10 : pm >= nm + 10) prevOpp10Pinky = true;
+        if (isRight ? pm >= nm + 8 : pm <= nm - 8) prevOpp8Thumb = true;
+        if (isRight ? pm <= nm - 8 : pm >= nm + 8) prevOpp8Pinky = true;
+      }
+    }
+    if (nextNotes) {
+      nextMinD = Infinity;
+      const nextThumbEdge = isRight ? 0 : nextLenA - 1;
+      const nextPinkyEdge = isRight ? nextLenA - 1 : 0;
+      const nextSpan = nextLenA >= 2 ? nextNotes[nextLenA - 1].midi - nextNotes[0].midi : 0;
+      let heldInNext = false;
+      for (let nk = 0; nk < nextLenA; nk++) {
+        const q = nextNotes[nk];
+        const qm = q.midi;
+        if (q.id === n.id) heldInNext = true;
+        if (nextSpanGE5 && (q.id === n.id || qm === nm)) {
+          if (nk === nextThumbEdge && (q.id === n.id || nextSpan >= 8 || nextLenA >= 4)) {
+            nextWideSameThumb = true;
+          }
+          if (nk === nextPinkyEdge && (q.id === n.id || nextSpan >= 8 || nextLenA >= 4)) {
+            nextWideSamePinky = true;
+          }
+        }
+        const d = qm > nm ? qm - nm : nm - qm;
+        if (d < nextMinD) nextMinD = d;
+        if (d > nextMaxD) nextMaxD = d;
+        if (isRight ? qm >= nm + 10 : qm <= nm - 10) nextOpp10Thumb = true;
+        if (isRight ? qm <= nm - 10 : qm >= nm + 10) nextOpp10Pinky = true;
+        if (isRight ? qm >= nm + 8 : qm <= nm - 8) nextOpp8Thumb = true;
+        if (isRight ? qm <= nm - 8 : qm >= nm + 8) nextOpp8Pinky = true;
+      }
+      if (heldInNext) {
+        for (let look = 2; look <= 3 && pi + look < poses.length; look++) {
+          const lp = poses[pi + look];
+          const lns = lp.notes;
+          const lIdx = findContactIndexById(lns, n.id);
+          if (lIdx < 0) break;
+          if (lns.length >= 2 && lns[lns.length - 1].midi - lns[0].midi >= 5) {
+            if (lIdx === (isRight ? 0 : lns.length - 1)) nextWideSameThumb = true;
+            if (lIdx === (isRight ? lns.length - 1 : 0)) nextWideSamePinky = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (prevSameMidi) prevAnchorMask |= 1 << j;
+
+    const wideLeap12 = prevMinD >= 12 || nextMinD >= 12;
+    const wideOpp10Thumb =
+      (prevMinD >= 5 && prevOpp10Thumb) || (nextMinD >= 5 && nextOpp10Thumb);
+    const wideOpp10Pinky =
+      (prevMinD >= 5 && prevOpp10Pinky) || (nextMinD >= 5 && nextOpp10Pinky);
+
+    let wideArpThumb = false;
+    let wideArpPinky = false;
+    if (nLen === 1) {
+      const prevSameInward =
+        !!prev &&
+        prev.notes.length === 1 &&
+        pose.beat - prev.beat <= 0.65 + BEAT_EPS &&
+        (nm - prev.notes[0].midi) * dirSign < 0;
+      const isThumbTurnaround =
+        !!prev &&
+        pose.beat - prev.beat <= 0.65 + BEAT_EPS &&
+        (isRight ? nm < prevMin : nm > prevMax);
+      if (
+        nextPose &&
+        next2Pose &&
+        nextPose.notes.length === 1 &&
+        next2Pose.notes.length === 1 &&
+        nextPose.beat - pose.beat <= 0.65 + BEAT_EPS &&
+        next2Pose.beat - nextPose.beat <= 0.65 + BEAT_EPS
+      ) {
+        const bM = nextPose.notes[0].midi;
+        const cM = next2Pose.notes[0].midi;
+        const g1 = (bM - nm) * dirSign;
+        const g2 = (cM - bM) * dirSign;
+        const n4OuterM = next4Pose
+          ? next4Pose.notes[isRight ? next4Pose.notes.length - 1 : 0].midi
+          : 0;
+        const n4InnerM = next4Pose
+          ? next4Pose.notes[isRight ? 0 : next4Pose.notes.length - 1].midi
+          : 0;
+        const cont2OutAfterC =
+          !!next3Pose &&
+          !!next4Pose &&
+          next3Pose.notes.length === 1 &&
+          next3Pose.beat - next2Pose.beat <= 0.65 + BEAT_EPS &&
+          next4Pose.beat - next3Pose.beat <= 0.65 + BEAT_EPS &&
+          (next3Pose.notes[0].midi - cM) * dirSign > 0 &&
+          (n4OuterM - next3Pose.notes[0].midi) * dirSign > 0;
+        const cont2InAfterC =
+          !!next3Pose &&
+          !!next4Pose &&
+          next3Pose.notes.length === 1 &&
+          next3Pose.beat - next2Pose.beat <= 0.65 + BEAT_EPS &&
+          next4Pose.beat - next3Pose.beat <= 0.65 + BEAT_EPS &&
+          (next3Pose.notes[0].midi - cM) * dirSign < 0 &&
+          (n4InnerM - next3Pose.notes[0].midi) * dirSign < 0;
+        if (
+          g1 >= 2 &&
+          g2 >= 2 &&
+          g1 <= 9 &&
+          g2 <= 9 &&
+          g1 + g2 >= 9 &&
+          !cont2OutAfterC &&
+          (octaveLink[pi] === 1 || hintBuf[j] === 1 || g1 + g2 >= 11)
+        ) {
+          wideArpThumb = true;
+        }
+        if (
+          !prevSameInward &&
+          g1 <= -2 &&
+          g2 <= -2 &&
+          g1 >= -9 &&
+          g2 >= -9 &&
+          -(g1 + g2) >= 9 &&
+          !cont2InAfterC &&
+          (octaveLink[pi] === 1 || hintBuf[j] === 5 || -(g1 + g2) >= 11)
+        ) {
+          wideArpPinky = true;
+        }
+        if (
+          next3Pose &&
+          next3Pose.notes.length === 1 &&
+          next3Pose.beat - next2Pose.beat <= 0.65 + BEAT_EPS
+        ) {
+          const dM = next3Pose.notes[0].midi;
+          const g3 = (dM - cM) * dirSign;
+          const n5OuterM = next5Pose
+            ? next5Pose.notes[isRight ? next5Pose.notes.length - 1 : 0].midi
+            : 0;
+          const n5InnerM = next5Pose
+            ? next5Pose.notes[isRight ? 0 : next5Pose.notes.length - 1].midi
+            : 0;
+          const cont2OutAfterD =
+            !!next4Pose &&
+            !!next5Pose &&
+            next4Pose.notes.length === 1 &&
+            next4Pose.beat - next3Pose.beat <= 0.65 + BEAT_EPS &&
+            next5Pose.beat - next4Pose.beat <= 0.65 + BEAT_EPS &&
+            (next4Pose.notes[0].midi - dM) * dirSign > 0 &&
+            (n5OuterM - next4Pose.notes[0].midi) * dirSign > 0;
+          const cont2InAfterD =
+            !!next4Pose &&
+            !!next5Pose &&
+            next4Pose.notes.length === 1 &&
+            next4Pose.beat - next3Pose.beat <= 0.65 + BEAT_EPS &&
+            next5Pose.beat - next4Pose.beat <= 0.65 + BEAT_EPS &&
+            (next4Pose.notes[0].midi - dM) * dirSign < 0 &&
+            (n5InnerM - next4Pose.notes[0].midi) * dirSign < 0;
+          const canPassWhiteAfterD =
+            cont2OutAfterD &&
+            isThumbTurnaround &&
+            midiIsBlack(next4Pose!.notes[0].midi) === 0;
+          if (
+            g1 >= 2 &&
+            g2 >= 2 &&
+            g3 >= 2 &&
+            g1 <= 9 &&
+            g2 <= 9 &&
+            g3 <= 9 &&
+            g1 + g2 + g3 >= 11 &&
+            (!cont2OutAfterD || canPassWhiteAfterD)
+          ) {
+            wideArpThumb = true;
+          }
+          if (
+            !prevSameInward &&
+            g1 <= -2 &&
+            g2 <= -2 &&
+            g3 <= -2 &&
+            g1 >= -9 &&
+            g2 >= -9 &&
+            g3 >= -9 &&
+            -(g1 + g2 + g3) >= 11 &&
+            !cont2InAfterD
+          ) {
+            wideArpPinky = true;
+          }
+        }
+      }
+      if (
+        prev &&
+        prev2Pose &&
+        prev.notes.length === 1 &&
+        prev2Pose.notes.length === 1 &&
+        pose.beat - prev.beat <= 0.65 + BEAT_EPS &&
+        prev.beat - prev2Pose.beat <= 0.65 + BEAT_EPS
+      ) {
+        const aM = prev2Pose.notes[0].midi;
+        const bM = prev.notes[0].midi;
+        const g1 = (bM - aM) * dirSign;
+        const g2 = (nm - bM) * dirSign;
+        if (g1 >= 1 && g2 >= 1 && g1 + g2 >= 9) prevArpFlags |= 4;
+        if (g1 <= -1 && g2 <= -1 && -(g1 + g2) >= 9) prevArpFlags |= 1;
+        if (
+          prev3Pose &&
+          prev3Pose.notes.length === 1 &&
+          prev2Pose.beat - prev3Pose.beat <= 0.65 + BEAT_EPS
+        ) {
+          const zM = prev3Pose.notes[0].midi;
+          const g0 = (aM - zM) * dirSign;
+          if (g0 >= 1 && g1 >= 1 && g2 >= 1 && g0 + g1 + g2 >= 11) prevArpFlags |= 8;
+          if (g0 <= -1 && g1 <= -1 && g2 <= -1 && -(g0 + g1 + g2) >= 11) prevArpFlags |= 2;
+        }
+      }
+    }
+
+    const isConnectedPair =
+      !!prev &&
+      !!nextPose &&
+      pose.beat - prev.beat <= 0.65 + BEAT_EPS &&
+      nextPose.beat - pose.beat <= 0.65 + BEAT_EPS;
+    const isThumbOuterApex =
+      nLen === 1 &&
+      isConnectedPair &&
+      (isRight ? nm < prevMin && nm < nextMin : nm > prevMax && nm > nextMax);
+    const brokenChordApexPure =
+      isThumbOuterApex &&
+      (prevMaxD >= 7 || nextMaxD >= 7 || (prevMinD >= 6 && nextMinD >= 6));
+    if (isThumbOuterApex && !brokenChordApexPure && prevMaxD >= 6) {
+      prevTritoneApexMask |= 1 << j;
+    }
+    if (prevNotes && prevMinD >= 8 && prevOpp8Thumb) prevLeap8ThumbMask |= 1 << j;
+    if (prevNotes && prevMinD >= 8 && prevOpp8Pinky) prevLeap8PinkyMask |= 1 << j;
+    const wideNextLeap8Thumb =
+      nLen === 1 && !!nextNotes && nextMinD >= 8 && nextOpp8Thumb && nextLenA >= 2;
+    const wideNextLeap8Pinky =
+      nLen === 1 && !!nextNotes && nextMinD >= 8 && nextOpp8Pinky && nextLenA >= 2;
+
+    const chromGeom =
+      nLen === 1 &&
+      !!prev &&
+      !!nextPose &&
+      prev.notes.length === 1 &&
+      nextPose.notes.length === 1 &&
+      pose.beat - prev.beat <= 0.55 + BEAT_EPS &&
+      nextPose.beat - pose.beat <= 0.55 + BEAT_EPS &&
+      (nm - prev.notes[0].midi) * dirSign >= 1 &&
+      (nm - prev.notes[0].midi) * dirSign <= 4 &&
+      (nextPose.notes[0].midi - nm) * dirSign >= 1 &&
+      (nextPose.notes[0].midi - nm) * dirSign <= 4;
+    if (chromGeom) prevChromPassMask |= 1 << j;
+
+    // Monotone wide arpeggio thumb pass: outward requires span >= 10st (each step >= 3st);
+    // inward requires span >= 10st and a wide >= 6st inward step so next crosses with f3+.
+    if (nLen === 1 && isConnectedPair && prev!.notes.length === 1 && nextPose!.notes.length === 1) {
+      const s1 = (nm - prev!.notes[0].midi) * dirSign;
+      const s2 = (nextPose!.notes[0].midi - nm) * dirSign;
+      if ((s1 >= 3 && s2 >= 3 && s1 + s2 >= 10) || (s1 <= -3 && s2 <= -6 && -(s1 + s2) >= 10)) {
+        prevArpPassMask |= 1 << j;
+      }
+    }
+
+    const thumbUnderIntoWideChordGeom =
+      nLen === 1 &&
+      !!prev2Pose &&
+      !!prev &&
+      !!nextPose &&
+      prev2Pose.notes.length === 1 &&
+      prev.notes.length === 1 &&
+      nextPose.notes.length >= 2 &&
+      prev.beat - prev2Pose.beat <= 0.55 + BEAT_EPS &&
+      pose.beat - prev.beat <= 0.55 + BEAT_EPS &&
+      nextPose.beat - pose.beat <= 0.75 + BEAT_EPS &&
+      (prev.notes[0].midi - prev2Pose.notes[0].midi) * dirSign >= 1 &&
+      (prev.notes[0].midi - prev2Pose.notes[0].midi) * dirSign <= 5 &&
+      (nm - prev.notes[0].midi) * dirSign >= 1 &&
+      (nm - prev.notes[0].midi) * dirSign <= 2 &&
+      nextPose.notes[nextPose.notes.length - 1].midi - nextPose.notes[0].midi >= 8;
+
+    const thumbAllowed =
+      wideLeap12 ||
+      wideOpp10Thumb ||
+      nextWideSameThumb ||
+      wideArpThumb ||
+      brokenChordApexPure ||
+      wideNextLeap8Thumb ||
+      (thumbUnderIntoWideChordGeom && (hintBuf[j] === 1 || notes[j].finger === 1));
+    if (!thumbAllowed) thumbBlockMask |= 1 << j;
+
+    const pinkyAllowed =
+      wideLeap12 ||
+      wideOpp10Pinky ||
+      nextWideSamePinky ||
+      wideArpPinky ||
+      wideNextLeap8Pinky ||
+      isOuterPeak5Pose;
+    if (!pinkyAllowed) pinkyBlockMask |= 1 << j;
+  }
+
+  _poseBlackFlags[3] = thumbBlockMask;
+  _poseBlackFlags[4] = pinkyBlockMask;
+  _poseBlackFlags[5] = prevAnchorMask;
+  _poseBlackFlags[6] = prevLeap8ThumbMask;
+  _poseBlackFlags[7] = prevLeap8PinkyMask;
+  _poseBlackFlags[8] = prevTritoneApexMask;
+  _poseBlackFlags[9] = prevArpFlags;
+  _poseBlackFlags[10] = prevArpPassMask;
+  _poseBlackFlags[11] = prevChromPassMask;
+}
+
 export function planFingersForRig(
   rig: { hand: Hand; sign: 1 | -1; poses: HandPose[] },
   song: Pick<SongDefinition, 'id' | 'bpm' | 'pedalEvents'>,
@@ -1891,39 +2370,64 @@ export function planFingersForRig(
         !adjWhiteHalfStep &&
         ((prevSingleMidi >= 0 && prevDeltaSingle >= 5) ||
           (nextSingleMidi >= 0 && nextDeltaSingle >= 5)));
-    const allBlackCtxPose =
-      allBlack && (!prev || prevBlackSingle) && (!nextPose || nextBlackSingle);
+    let allBlackCtxPose = allBlack;
+    if (allBlackCtxPose && prev) {
+      const pns = prev.notes;
+      for (let k = 0; k < pns.length; k++) {
+        if (midiIsBlack(pns[k].midi) === 0) {
+          allBlackCtxPose = false;
+          break;
+        }
+      }
+    }
+    if (allBlackCtxPose && nextPose) {
+      const nns = nextPose.notes;
+      for (let k = 0; k < nns.length; k++) {
+        if (midiIsBlack(nns[k].midi) === 0) {
+          allBlackCtxPose = false;
+          break;
+        }
+      }
+    }
     let _auditThumbMask = 0;
     let _auditPinkyMiddleMask = 0;
+    let _blackThumbBlockMask = 0;
+    let _blackPinkyBlockMask = 0;
+    let _blackPrevAnchorMask = 0;
+    let _blackPrevLeap8ThumbMask = 0;
+    let _blackPrevLeap8PinkyMask = 0;
+    let _blackPrevTritoneApexMask = 0;
+    let _blackPrevArpFlags = 0;
+    let _blackPrevArpPassMask = 0;
+    let _blackPrevChromPassMask = 0;
     let isOuterPeak5Pose = false;
     let hasWhiteCtx5Pose = anyWhite;
     let hasPrevOrNextWhitePose = false;
     if (anyBlack && nLen <= 2) {
-      const nmLo = notes[0].midi;
-      const nmHi = notes[nLen - 1].midi;
-      let prevPeak = nLen === 1;
-      let nextPeak = nLen === 1;
-      let prevWhite = false;
-      let nextWhite = false;
-      if (prev) {
-        const pns = prev.notes;
-        for (let k = 0; k < pns.length; k++) {
-          const pm = pns[k].midi;
-          if (nLen === 1 && (rig.hand === 'right' ? pm > nmLo : pm < nmLo)) prevPeak = false;
-          if (midiIsBlack(pm) === 0) prevWhite = true;
-        }
-      }
-      if (nextPose) {
-        const nns = nextPose.notes;
-        for (let k = 0; k < nns.length; k++) {
-          const qm = nns[k].midi;
-          if (nLen === 1 && (rig.hand === 'right' ? qm > nmHi : qm < nmHi)) nextPeak = false;
-          if (midiIsBlack(qm) === 0) nextWhite = true;
-        }
-      }
-      isOuterPeak5Pose = nLen === 1 && prevPeak && nextPeak;
-      hasPrevOrNextWhitePose = prevWhite || nextWhite;
-      hasWhiteCtx5Pose = anyWhite || hasPrevOrNextWhitePose;
+      computePoseBlackFlags(
+        poses,
+        pi,
+        rig.sign,
+        concertFingering,
+        allBlackCtxPose,
+        anyWhite,
+        prevMaxRel,
+        isBlackBuf,
+        hintBuf,
+        octaveLink,
+      );
+      isOuterPeak5Pose = _poseBlackFlags[0] !== 0;
+      hasWhiteCtx5Pose = _poseBlackFlags[1] !== 0;
+      hasPrevOrNextWhitePose = _poseBlackFlags[2] !== 0;
+      _blackThumbBlockMask = _poseBlackFlags[3];
+      _blackPinkyBlockMask = _poseBlackFlags[4];
+      _blackPrevAnchorMask = _poseBlackFlags[5];
+      _blackPrevLeap8ThumbMask = _poseBlackFlags[6];
+      _blackPrevLeap8PinkyMask = _poseBlackFlags[7];
+      _blackPrevTritoneApexMask = _poseBlackFlags[8];
+      _blackPrevArpFlags = _poseBlackFlags[9];
+      _blackPrevArpPassMask = _poseBlackFlags[10];
+      _blackPrevChromPassMask = _poseBlackFlags[11];
     }
     if (
       !concertFingering &&
@@ -2074,7 +2578,9 @@ export function planFingersForRig(
                       : nj.release - pose.beat > 0.14
                         ? 8500
                         : 8000
-                    : 240;
+                    : dtPose <= 0.18 && prevLen === 1 && nj.release - pose.beat > 0.05
+                      ? 2400
+                      : 240;
               } else {
                 _pairSameKeyDiffFPen[idx] = hintBuf[j] > 0 ? 0 : 6;
               }
@@ -2120,7 +2626,6 @@ export function planFingersForRig(
     const blackThumbSidePose = isBlackBuf[rig.sign === 1 ? 0 : nLen - 1] === 1;
     const midRollHeld3 =
       nLen === 3 &&
-      notes[1].startBeat < pose.beat - BEAT_EPS &&
       notes[1].release < Math.min(notes[0].release, notes[2].release) - BEAT_EPS;
     const whiteInside2 = nLen === 2 && !isBlackBuf[rig.sign === 1 ? 0 : 1];
     const freshPair2 = nLen === 2 && isFreshBuf[0] === 1 && isFreshBuf[1] === 1;
@@ -2376,7 +2881,8 @@ export function planFingersForRig(
               }
               const short = minNeed2 - gapKeys;
               crowdedSkipPenalty +=
-                (loF >= 2 ? 320 : allowFlexibleBridge ? 120 : 220) * short * short;
+                (loF >= 2 ? 320 : allowFlexibleBridge ? 120 : 220) * short * short +
+                (loF >= 2 && gapKeys < 0.65 ? 600 : 0);
             }
           }
         }
@@ -2434,7 +2940,7 @@ export function planFingersForRig(
           ) {
             spanSoftPenalty +=
               freshPair && !concertFingering
-                ? 520
+                ? 1400
                 : allowFlexibleBridge
                   ? 36
                   : 115;
@@ -2527,7 +3033,9 @@ export function planFingersForRig(
 
       // 3D Black-key thumb & fifth-finger discipline: penalize f=1 and f=5 on black keys
       // whenever 2/3/4 fits cleanly in white+black melodies/chords; permit f=1/f=5 in all-black passages,
-      // wide leaps/arpeggios (>= 5st), repeated-note rotations, or explicit concert fingerings.
+      // wide leaps/arpeggios, broken-octave patterns, outer peaks, or explicit concert fingerings.
+      let _candBlackThumbPen = 0;
+      let _candBlackPinkyPen = 0;
       if (anyBlack && hasBlackThumbOrPinkyPose) {
         const isArpOrLeap = isArpOrLeapPose;
         const allBlackCtx = allBlackCtxPose;
@@ -2535,10 +3043,19 @@ export function planFingersForRig(
           if (!isBlackBuf[j]) continue;
           const fj = fingers[j];
           if (fj === 1) {
+            const bit = 1 << j;
+            const strictBlocked = (_blackThumbBlockMask & bit) !== 0;
             const slowOctaveBassBlack = slowOctaveBassBlackPose;
-            const auditThumbBlocked = !concertFingering && (_auditThumbMask & (1 << j)) !== 0;
+            const auditThumbBlocked = !concertFingering && (_auditThumbMask & bit) !== 0;
             const canUseArpLeap = canUseArpLeapPose;
-            if (
+            if (strictBlocked) {
+              const p =
+                hintBuf[j] === 1 && (_blackPrevChromPassMask & bit) !== 0
+                  ? 2
+                  : 950;
+              spanSoftPenalty += p;
+              if (p >= 900) _candBlackThumbPen |= bit;
+            } else if (
               (concertFingering && notes[j].finger === 1) ||
               (hintBuf[j] === 1 && !slowOctaveBassBlack)
             ) {
@@ -2559,12 +3076,17 @@ export function planFingersForRig(
               spanSoftPenalty += slowOctaveBassBlack ? 180 : auditThumbBlocked ? 320 : 140;
             }
           } else if (fj === 5) {
-            const auditPinkyMiddle = (_auditPinkyMiddleMask & (1 << j)) !== 0;
+            const bit = 1 << j;
+            const strictBlocked = (_blackPinkyBlockMask & bit) !== 0;
+            const auditPinkyMiddle = (_auditPinkyMiddleMask & bit) !== 0;
             const slowRepeat5 = slowRepeat5Pose;
             const adjChordAnchor5 = adjChordAnchor5Pose;
             const hasWhiteCtx5 = hasWhiteCtx5Pose;
             const blockedNonPeak5 = blockedNonPeak5Pose;
-            if (
+            if (strictBlocked) {
+              spanSoftPenalty += 950;
+              _candBlackPinkyPen |= bit;
+            } else if (
               (concertFingering && notes[j].finger === 5) ||
               (hintBuf[j] === 5 && !(auditPinkyMiddle && prevDeltaSingle <= 4 && nextDeltaSingle <= 4) && !blockedNonPeak5)
             ) {
@@ -2738,6 +3260,17 @@ export function planFingersForRig(
         const absJump = absJumpPose;
         const hasOctaveOrWideFast = hasOctaveOrWideFastPose;
         const hasConnectedStepRule = hasConnectedStepRulePose;
+        const maxBlackRebate =
+          (_candBlackThumbPen !== 0 || _candBlackPinkyPen !== 0) &&
+          (_blackPrevAnchorMask !== 0 ||
+            _blackPrevLeap8ThumbMask !== 0 ||
+            _blackPrevLeap8PinkyMask !== 0 ||
+            _blackPrevTritoneApexMask !== 0 ||
+            _blackPrevArpFlags !== 0 ||
+            _blackPrevArpPassMask !== 0 ||
+            _blackPrevChromPassMask !== 0)
+            ? 948
+            : 0;
         if (nLen === 1 && prevLen === 1) {
           const nj = notes[0];
           const pk = prevNotes[0];
@@ -2751,7 +3284,9 @@ export function planFingersForRig(
               ? 50000
               : isTightRollStep
                 ? 8000
-                : 240
+                : dtPose <= 0.18 && nj.release - pose.beat > 0.05
+                  ? 2400
+                  : 240
             : hintBuf[0] > 0
               ? 0
               : 6;
@@ -2789,8 +3324,49 @@ export function planFingersForRig(
             if (stepIdx === prevBestOi) continue;
             const oldCost = prevCost[oi];
             const costLB = oldCost + shape;
-            if (costLB > bestOptCost) continue;
+            if (costLB - maxBlackRebate > bestOptCost) continue;
             const fPrev = prevCandidateList[oi][0];
+            let blackRebate = 0;
+            if (maxBlackRebate > 0) {
+              if ((_candBlackThumbPen & 1) !== 0) {
+                let okThumb =
+                  ((_blackPrevLeap8ThumbMask & 1) !== 0 && fPrev >= 4) ||
+                  ((_blackPrevTritoneApexMask & 1) !== 0 && fPrev >= 4) ||
+                  ((_blackPrevArpPassMask & 1) !== 0 &&
+                    (rig.sign === 1
+                      ? (pk.midi < nj.midi ? fPrev >= 3 : fPrev >= 2)
+                      : pk.midi < nj.midi
+                        ? fPrev >= 2
+                        : fPrev >= 3)) ||
+                  ((_blackPrevChromPassMask & 1) !== 0 && fPrev >= 3 && hintBuf[0] === 1);
+                if (!okThumb && (_blackPrevArpFlags & 3) !== 0 && fPrev >= 2) {
+                  const oi2 = pi >= 2 ? parentBuf[((pi - 1) << 4) | oi] : -1;
+                  const f2Prev = oi2 >= 0 ? oi2 + 1 : 0;
+                  if ((_blackPrevArpFlags & 1) !== 0 && fPrev <= 3 && f2Prev >= 4) {
+                    okThumb = true;
+                  } else if ((_blackPrevArpFlags & 2) !== 0 && f2Prev > fPrev && oi2 >= 0 && pi >= 3) {
+                    const oi3 = parentBuf[((pi - 2) << 4) | oi2];
+                    const f3Prev = oi3 >= 0 ? oi3 + 1 : 0;
+                    if (f3Prev > f2Prev && f3Prev >= 4) okThumb = true;
+                  }
+                }
+                if (okThumb) blackRebate = 948;
+              } else if ((_candBlackPinkyPen & 1) !== 0) {
+                let okPinky = (_blackPrevLeap8PinkyMask & 1) !== 0 && fPrev <= 2;
+                if (!okPinky && (_blackPrevArpFlags & 12) !== 0 && fPrev >= 2) {
+                  const oi2 = pi >= 2 ? parentBuf[((pi - 1) << 4) | oi] : -1;
+                  const f2Prev = oi2 >= 0 ? oi2 + 1 : 0;
+                  if ((_blackPrevArpFlags & 4) !== 0 && fPrev <= 3 && f2Prev === 1) {
+                    okPinky = true;
+                  } else if ((_blackPrevArpFlags & 8) !== 0 && fPrev <= 4 && f2Prev >= 2 && fPrev > f2Prev && oi2 >= 0 && pi >= 3) {
+                    const oi3 = parentBuf[((pi - 2) << 4) | oi2];
+                    const f3Prev = oi3 >= 0 ? oi3 + 1 : 0;
+                    if (f3Prev === 1) okPinky = true;
+                  }
+                }
+                if (okPinky) blackRebate = 948;
+              }
+            }
             const dx = (x - prevX[oi]) * INV_WHITE_KEY_PITCH;
             let penalty = dx * dx * 0.36;
             let legato = false;
@@ -2821,6 +3397,9 @@ export function planFingersForRig(
                 penalty += absJump >= 12 && outer >= 2 ? Math.max(460, tightRollLeapPen) : absJump >= 5 ? tightRollLeapPen : 85;
               } else if (inner === outer) {
                 penalty += absJump >= 5 ? tightRollLeapPen : 85;
+              }
+              if (!concertFingering && absJump >= 6 && outer === 5 && inner === 4) {
+                penalty += 14;
               }
               if (absJump >= 7) {
                 penalty += 4 * ((inner > 2 ? inner - 2 : 0) + (outer < 4 ? 4 - outer : 0));
@@ -2858,7 +3437,7 @@ export function planFingersForRig(
                 (jump > 0 && fPrev === 1 && prevIsBlackBuf[0] === 1 && fj < 4))
                 ? 260
                 : 0;
-            const cost = costLB + penalty * connected + blackThumbOppositeMid;
+            const cost = costLB - blackRebate + penalty * connected + blackThumbOppositeMid;
             if (cost < bestOptCost || (cost === bestOptCost && oi < bestParent)) {
               bestOptCost = cost;
               bestParent = oi;
@@ -2870,8 +3449,62 @@ export function planFingersForRig(
           if (stepIdx === prevBestOi) continue;
           const oldCost = prevCost[oi];
           const costLB = oldCost + shape;
-          if (costLB > bestOptCost) continue;
+          if (costLB - maxBlackRebate > bestOptCost) continue;
           const oldFingers = prevCandidateList[oi];
+          let blackRebate = 0;
+          if (maxBlackRebate > 0) {
+            for (let j = 0; j < nLen; j++) {
+              const bit = 1 << j;
+              const nm = notes[j].midi;
+              if ((_candBlackThumbPen & bit) !== 0) {
+                let ok = false;
+                for (let k = 0; k < prevLen; k++) {
+                  const pm = prevNotes[k].midi;
+                  const pf = oldFingers[k];
+                  if ((_blackPrevAnchorMask & bit) !== 0 && pm === nm && pf === 1) {
+                    ok = true;
+                    break;
+                  }
+                  if (
+                    (_blackPrevLeap8ThumbMask & bit) !== 0 &&
+                    pf >= 4 &&
+                    (isRightPose ? pm >= nm + 8 : pm <= nm - 8)
+                  ) {
+                    ok = true;
+                    break;
+                  }
+                  if (
+                    (_blackPrevTritoneApexMask & bit) !== 0 &&
+                    pf >= 4 &&
+                    Math.abs(pm - nm) >= 6
+                  ) {
+                    ok = true;
+                    break;
+                  }
+                }
+                if (ok) blackRebate += 948;
+              } else if ((_candBlackPinkyPen & bit) !== 0) {
+                let ok = false;
+                for (let k = 0; k < prevLen; k++) {
+                  const pm = prevNotes[k].midi;
+                  const pf = oldFingers[k];
+                  if ((_blackPrevAnchorMask & bit) !== 0 && pm === nm && pf === 5) {
+                    ok = true;
+                    break;
+                  }
+                  if (
+                    (_blackPrevLeap8PinkyMask & bit) !== 0 &&
+                    pf <= 2 &&
+                    (isRightPose ? pm <= nm - 8 : pm >= nm + 8)
+                  ) {
+                    ok = true;
+                    break;
+                  }
+                }
+                if (ok) blackRebate += 948;
+              }
+            }
+          }
           const oldX = prevX[oi];
           const dx = (x - oldX) * INV_WHITE_KEY_PITCH;
           let penalty = dx * dx * 0.36;
@@ -2974,7 +3607,7 @@ export function planFingersForRig(
               }
             }
           }
-          const cost = costLB + penalty * connected;
+          const cost = costLB - blackRebate + penalty * connected;
           if (cost < bestOptCost || (cost === bestOptCost && oi < bestParent)) {
             bestOptCost = cost;
             bestParent = oi;
@@ -4121,14 +4754,15 @@ function recordDefectOverrides(
                 : d.severity > 0.045
                   ? 600
                   : 420;
-          if (innerNote.finger === 2) {
+          const innerIsBlack = midiIsBlack(innerNote.midi) !== 0;
+          if (innerNote.finger === 2 && !innerIsBlack) {
             penalize(innerNote.id, 2, pen);
           }
           penalize(innerNote.id, 3, pen);
           penalize(innerNote.id, 4, pen);
           penalize(innerNote.id, 5, pen);
           // Prevent moving onto f=1 from creating a reversed leap across an adjacent >=5st jump:
-          // steer to f=2 while nudging the adjacent leap partner toward f=1.
+          // steer to f=2 while nudging the adjacent leap partner toward f=1 (or f=2 on black keys within <10st).
           const pi = poses.indexOf(pose);
           const handSign = d.hand === 'right' ? 1 : -1;
           if (pi > 0) {
@@ -4137,8 +4771,9 @@ function recordDefectOverrides(
               const step = (innerNote.midi - prevP.notes[0].midi) * handSign;
               if (step >= 5) {
                 penalize(innerNote.id, 1, pen);
-                if (prevP.notes[0].finger >= 2) {
-                  for (let pf = 2 as FingerNumber; pf <= 5; pf = (pf + 1) as FingerNumber) {
+                const prevMinF = (midiIsBlack(prevP.notes[0].midi) !== 0 && step < 10 ? 3 : 2) as FingerNumber;
+                if (prevP.notes[0].finger >= prevMinF) {
+                  for (let pf = prevMinF; pf <= 5; pf = (pf + 1) as FingerNumber) {
                     penalize(prevP.notes[0].id, pf, pen);
                   }
                 }
@@ -4151,8 +4786,9 @@ function recordDefectOverrides(
               const stepN = (nextP.notes[0].midi - innerNote.midi) * handSign;
               if (stepN <= -5) {
                 penalize(innerNote.id, 1, pen);
-                if (nextP.notes[0].finger >= 2) {
-                  for (let nf = 2 as FingerNumber; nf <= 5; nf = (nf + 1) as FingerNumber) {
+                const nextMinF = (midiIsBlack(nextP.notes[0].midi) !== 0 && -stepN < 10 ? 3 : 2) as FingerNumber;
+                if (nextP.notes[0].finger >= nextMinF) {
+                  for (let nf = nextMinF; nf <= 5; nf = (nf + 1) as FingerNumber) {
                     penalize(nextP.notes[0].id, nf, pen);
                   }
                 }
@@ -4718,6 +5354,7 @@ export class FingeringEngine {
       {
         forbiddenAssignments: problem.forbiddenAssignments,
         penaltyOverrides: problem.penaltyOverrides,
+        skipPreprocess: false,
       },
     );
     const fingerById = new Map<string, FingerNumber>();
@@ -4751,8 +5388,9 @@ export class FingeringEngine {
       ? {
           forbiddenAssignments: feedback.forbiddenAssignments,
           penaltyOverrides: feedback.penaltyOverrides,
+          skipPreprocess: false,
         }
-      : undefined;
+      : EMPTY_PLAN_OPTIONS;
     planFingersForRig({ hand: 'left', sign: -1, poses: leftPoses }, songLike, rightPoses, opts);
     planFingersForRig({ hand: 'right', sign: 1, poses: rightPoses }, songLike, leftPoses, opts);
     if (song && hasConcertFingering(song)) {

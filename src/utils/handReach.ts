@@ -960,9 +960,15 @@ function tryRescueEdgeNotes(
       break;
     }
     // Do not tether a passing sixteenth or high single-note treble leap onto a distant single note.
-    if (origGap >= 8 && origDstLen === 1) {
-      if (dst[0].durationBeats <= 0.25 && candidate.durationBeats >= 2 * dst[0].durationBeats) break;
-      if (!isSrcRight && candidate.midi > MAX_LEFT_RESCUE_MIDI) break;
+    if (origDstLen === 1) {
+      if (
+        origGap >= 5 &&
+        dst[0].durationBeats <= 0.25 &&
+        candidate.durationBeats >= (origGap >= 8 ? 2 : 3) * dst[0].durationBeats
+      ) {
+        break;
+      }
+      if (origGap >= 8 && !isSrcRight && candidate.midi > MAX_LEFT_RESCUE_MIDI) break;
     }
 
     const isSimultaneousWithDst =

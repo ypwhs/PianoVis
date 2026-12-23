@@ -445,7 +445,10 @@ export function solveFingerIK3Joint(
     }
     rTotal = maxTotal;
   } else if (rTotal < minTotal) {
-    if (isActive && Math.abs(sUp) < minTotal * 0.95) {
+    if ((isActive || sUp < 0) && Math.abs(sUp) < minTotal * 0.95) {
+      sFwd = Math.sqrt(Math.max(1e-6, minTotal * minTotal - sUp * sUp));
+    } else if (!isActive && sUp < 0) {
+      sUp = -minTotal * 0.95;
       sFwd = Math.sqrt(Math.max(1e-6, minTotal * minTotal - sUp * sUp));
     } else if (rTotal < 1e-4) {
       sFwd = minTotal * 0.85;

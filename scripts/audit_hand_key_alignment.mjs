@@ -4100,6 +4100,8 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
         const ns = pose.notes;
         const prevPose = pi > 0 ? poses[pi - 1] : null;
         const nextPose = pi + 1 < poses.length ? poses[pi + 1] : null;
+        const prev2Pose = pi > 1 ? poses[pi - 2] : null;
+        const next2Pose = pi + 2 < poses.length ? poses[pi + 2] : null;
         const isHeld = (n) => !!prevPose && prevPose.notes.some((p) => p.id === n.id);
 
         if (ns.length === 2) {
@@ -4133,11 +4135,26 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
                 prevPose.notes.length >= 2 &&
                 prevPose.notes[prevPose.notes.length - 1].midi - prevPose.notes[0].midi >= 5 &&
                 prevPose.notes.some((q) => q.midi === n.midi && q.finger === n.finger);
-              const nextWideAnchor =
+              let nextWideAnchor =
                 !!nextPose &&
                 nextPose.notes.length >= 2 &&
                 nextPose.notes[nextPose.notes.length - 1].midi - nextPose.notes[0].midi >= 5 &&
                 nextPose.notes.some((q) => q.id === n.id || (q.midi === n.midi && q.finger === n.finger));
+              // Also honor multi-step continuous holds (polyphonic pedal-point / rolled chord build-up)
+              if (!nextWideAnchor) {
+                for (let step = 1; step <= 4 && pi + step < poses.length; step++) {
+                  const futPose = poses[pi + step];
+                  const stillHeld = futPose.notes.some((q) => q.id === n.id && q.finger === n.finger);
+                  if (!stillHeld) break;
+                  if (
+                    futPose.notes.length >= 2 &&
+                    futPose.notes[futPose.notes.length - 1].midi - futPose.notes[0].midi >= 5
+                  ) {
+                    nextWideAnchor = true;
+                    break;
+                  }
+                }
+              }
               if (prevWideAnchor || nextWideAnchor) continue;
 
               if (ns.length === 2) {
@@ -4201,6 +4218,117 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
               const nextMax = nextPose ? Math.max(...nextPose.notes.map((q) => q.midi)) : -Infinity;
               const prevMin = prevPose ? Math.min(...prevPose.notes.map((p) => p.midi)) : Infinity;
               const nextMin = nextPose ? Math.min(...nextPose.notes.map((q) => q.midi)) : Infinity;
+              const dirSign = isRight ? 1 : -1;
+
+              // Broken-octave / wide 3-note arpeggio anchor (e.g. 1-2-5 / 5-2-1 spanning >= 9 semitones across 3 single-note poses)
+              const matchWide3NoteArpeggio = (pA, pB, pC) => {
+                if (!pA || !pB || !pC) return false;
+                if (pA.notes.length !== 1 || pB.notes.length !== 1 || pC.notes.length !== 1) return false;
+                if (pB.beat - pA.beat > 0.65 + BEAT_EPS || pC.beat - pB.beat > 0.65 + BEAT_EPS) return false;
+                const a = pA.notes[0];
+                const b = pB.notes[0];
+                const c = pC.notes[0];
+                if (Math.abs(c.midi - a.midi) < 9) return false;
+                const asc =
+                  (b.midi - a.midi) * dirSign > 0 &&
+                  (c.midi - b.midi) * dirSign > 0 &&
+                  a.finger === 1 &&
+                  b.finger >= 2 &&
+                  b.finger <= 3 &&
+                  c.finger >= 4;
+                const desc =
+                  (b.midi - a.midi) * dirSign < 0 &&
+                  (c.midi - b.midi) * dirSign < 0 &&
+                  a.finger >= 4 &&
+                  b.finger >= 2 &&
+                  b.finger <= 3 &&
+                  c.finger === 1;
+                return asc || desc;
+              };
+              // 4-note broken-octave / wide arpeggio anchor (e.g. 1-2-3-5 / 1-2-4-5 / 1-2-3-4 spanning >= 11 semitones)
+              const matchWide4NoteArpeggio = (pA, pB, pC, pD) => {
+                if (!pA || !pB || !pC || !pD) return false;
+                if (
+                  pA.notes.length !== 1 ||
+                  pB.notes.length !== 1 ||
+                  pC.notes.length !== 1 ||
+                  pD.notes.length !== 1
+                ) {
+                  return false;
+                }
+                if (
+                  pB.beat - pA.beat > 0.65 + BEAT_EPS ||
+                  pC.beat - pB.beat > 0.65 + BEAT_EPS ||
+                  pD.beat - pC.beat > 0.65 + BEAT_EPS
+                ) {
+                  return false;
+                }
+                const a = pA.notes[0];
+                const b = pB.notes[0];
+                const c = pC.notes[0];
+                const d = pD.notes[0];
+                if (Math.abs(d.midi - a.midi) < 11) return false;
+                const asc =
+                  (b.midi - a.midi) * dirSign > 0 &&
+                  (c.midi - b.midi) * dirSign > 0 &&
+                  (d.midi - c.midi) * dirSign > 0 &&
+                  a.finger === 1 &&
+                  b.finger >= 2 &&
+                  c.finger > b.finger &&
+                  d.finger > c.finger &&
+                  d.finger >= 4;
+                const desc =
+                  (b.midi - a.midi) * dirSign < 0 &&
+                  (c.midi - b.midi) * dirSign < 0 &&
+                  (d.midi - c.midi) * dirSign < 0 &&
+                  a.finger >= 4 &&
+                  b.finger < a.finger &&
+                  c.finger < b.finger &&
+                  c.finger >= 2 &&
+                  d.finger === 1;
+                return asc || desc;
+              };
+              const prev3Pose = pi > 2 ? poses[pi - 3] : null;
+              const next3Pose = pi + 3 < poses.length ? poses[pi + 3] : null;
+              // Overlapping rolled-octave arpeggio (single-note f1/f5 chained by shared held notes across <=0.18b steps spanning >=10st)
+              const isOverlappingRolledOctave = (() => {
+                if (ns.length !== 1) return false;
+                const matchesOppositeEdge = (q) =>
+                  n.finger === 1
+                    ? q.finger >= 4 && (q.midi - n.midi) * dirSign >= 10
+                    : q.finger === 1 && (n.midi - q.midi) * dirSign >= 10;
+                for (let step = 1; step <= 4 && pi + step < poses.length; step++) {
+                  const prevStepPose = poses[pi + step - 1];
+                  const curStepPose = poses[pi + step];
+                  if (curStepPose.beat - prevStepPose.beat > 0.18 + BEAT_EPS) break;
+                  const sharesNote = curStepPose.notes.some((q) =>
+                    prevStepPose.notes.some((p) => p.id === q.id),
+                  );
+                  if (!sharesNote) break;
+                  if (curStepPose.notes.some(matchesOppositeEdge)) return true;
+                }
+                for (let step = 1; step <= 4 && pi - step >= 0; step++) {
+                  const nextStepPose = poses[pi - step + 1];
+                  const curStepPose = poses[pi - step];
+                  if (nextStepPose.beat - curStepPose.beat > 0.18 + BEAT_EPS) break;
+                  const sharesNote = curStepPose.notes.some((q) =>
+                    nextStepPose.notes.some((p) => p.id === q.id),
+                  );
+                  if (!sharesNote) break;
+                  if (curStepPose.notes.some(matchesOppositeEdge)) return true;
+                }
+                return false;
+              })();
+              if (
+                ns.length === 1 &&
+                (matchWide3NoteArpeggio(pose, nextPose, next2Pose) ||
+                  matchWide3NoteArpeggio(prev2Pose, prevPose, pose) ||
+                  matchWide4NoteArpeggio(pose, nextPose, next2Pose, next3Pose) ||
+                  matchWide4NoteArpeggio(prev3Pose, prev2Pose, prevPose, pose) ||
+                  isOverlappingRolledOctave)
+              ) {
+                continue;
+              }
 
               if (n.finger === 1) {
                 const hasTritoneOuterBase = (adjPose) =>
@@ -4236,7 +4364,49 @@ async function runFullCatalogMultiFrameAndFingeringAudit(C, preloadedMod = null)
                       (isRight
                         ? prevPose.notes[0].finger >= 2 && nextPose.notes[0].finger >= 3
                         : prevPose.notes[0].finger >= 3 && nextPose.notes[0].finger >= 2)));
-                if (isBrokenChordOuterApex || isWideArpeggioThumbPass) continue;
+                // Monotone chromatic/scale thumb-under continuation (f3/f4 -> f1(black) -> f2/f3/f4)
+                const isChromaticScaleThumbPass =
+                  ns.length === 1 &&
+                  !!prevPose &&
+                  !!nextPose &&
+                  prevPose.notes.length === 1 &&
+                  nextPose.notes.length === 1 &&
+                  pose.beat - prevPose.beat <= 0.55 + BEAT_EPS &&
+                  nextPose.beat - pose.beat <= 0.55 + BEAT_EPS &&
+                  prevPose.notes[0].finger >= 3 &&
+                  nextPose.notes[0].finger >= 2 &&
+                  nextPose.notes[0].finger <= 4 &&
+                  (n.midi - prevPose.notes[0].midi) * dirSign >= 1 &&
+                  (n.midi - prevPose.notes[0].midi) * dirSign <= 4 &&
+                  (nextPose.notes[0].midi - n.midi) * dirSign >= 1 &&
+                  (nextPose.notes[0].midi - n.midi) * dirSign <= 4;
+                // Monotone 2->3->1 / 3->4->1 thumb-under arrival immediately preceding a wide chord (span >= 8st)
+                const isThumbUnderIntoWideChord =
+                  ns.length === 1 &&
+                  !!prev2Pose &&
+                  !!prevPose &&
+                  !!nextPose &&
+                  prev2Pose.notes.length === 1 &&
+                  prevPose.notes.length === 1 &&
+                  nextPose.notes.length >= 2 &&
+                  prevPose.beat - prev2Pose.beat <= 0.55 + BEAT_EPS &&
+                  pose.beat - prevPose.beat <= 0.55 + BEAT_EPS &&
+                  nextPose.beat - pose.beat <= 0.75 + BEAT_EPS &&
+                  prevPose.notes[0].finger >= 3 &&
+                  prev2Pose.notes[0].finger < prevPose.notes[0].finger &&
+                  (prevPose.notes[0].midi - prev2Pose.notes[0].midi) * dirSign >= 1 &&
+                  (prevPose.notes[0].midi - prev2Pose.notes[0].midi) * dirSign <= 5 &&
+                  (n.midi - prevPose.notes[0].midi) * dirSign >= 1 &&
+                  (n.midi - prevPose.notes[0].midi) * dirSign <= 2 &&
+                  nextPose.notes[nextPose.notes.length - 1].midi - nextPose.notes[0].midi >= 8;
+                if (
+                  isBrokenChordOuterApex ||
+                  isWideArpeggioThumbPass ||
+                  isChromaticScaleThumbPass ||
+                  isThumbUnderIntoWideChord
+                ) {
+                  continue;
+                }
                 const whiteNeighborCtx =
                   hasWhiteInPose ||
                   (!!prevPose && prevPose.notes.some((x) => !getCachedKeySpec(x.midi).isBlack)) ||

@@ -121,8 +121,15 @@ function addPose(
     const n = notes[i];
     const dur = n.durationBeats > 0 ? n.durationBeats : MIN_CLAMPED_DURATION;
     poseNotes[i] = {
-      ...n,
+      id: n.id,
+      midi: n.midi,
+      startBeat: n.startBeat,
+      durationBeats: dur,
+      velocity: n.velocity,
       hand,
+      finger: n.finger,
+      accidental: n.accidental,
+      isCrossover: n.isCrossover,
       release: n.startBeat + Math.max(0.01, dur),
     };
   }
@@ -397,6 +404,83 @@ export function rescueUnreachableSpan(
   return { rescuedById };
 }
 
+const _adjLeft = { prevBeat: -Infinity, prevMid: Number.NaN, nextBeat: Infinity, nextMid: Number.NaN };
+const _adjRight = { prevBeat: -Infinity, prevMid: Number.NaN, nextBeat: Infinity, nextMid: Number.NaN };
+
+function fillAdjacentPoseMid(
+  poses: readonly HandPose[],
+  targetBeat: number,
+  out: { prevBeat: number; prevMid: number; nextBeat: number; nextMid: number },
+): void {
+  let lo = 0;
+  let hi = poses.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >>> 1;
+    if (poses[mid].beat < targetBeat - BEAT_EPS) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  const prevIdx = lo - 1;
+  let nextIdx = lo;
+  while (nextIdx < poses.length && poses[nextIdx].beat <= targetBeat + BEAT_EPS) nextIdx++;
+  if (prevIdx >= 0 && poses[prevIdx].notes.length > 0) {
+    const ns = poses[prevIdx].notes;
+    out.prevBeat = poses[prevIdx].beat;
+    out.prevMid = 0.5 * (ns[0].midi + ns[ns.length - 1].midi);
+  } else {
+    out.prevBeat = -Infinity;
+    out.prevMid = Number.NaN;
+  }
+  if (nextIdx < poses.length && poses[nextIdx].notes.length > 0) {
+    const ns = poses[nextIdx].notes;
+    out.nextBeat = poses[nextIdx].beat;
+    out.nextMid = 0.5 * (ns[0].midi + ns[ns.length - 1].midi);
+  } else {
+    out.nextBeat = Infinity;
+    out.nextMid = Number.NaN;
+  }
+}
+
+function causesRapidJumpOrBoomerang(
+  beat: number,
+  dstMid: number,
+  ownMid: number,
+  adj: { prevBeat: number; prevMid: number; nextBeat: number; nextMid: number },
+): boolean {
+  const dtPrev = beat - adj.prevBeat;
+  const dtNext = adj.nextBeat - beat;
+  if (dtPrev <= 0.55 && Number.isFinite(adj.prevMid)) {
+    const jump = Math.abs(dstMid - adj.prevMid);
+    const ownJump = Number.isFinite(ownMid) ? Math.abs(ownMid - adj.prevMid) : 0;
+    if (jump >= 12 && (!Number.isFinite(ownMid) || jump - ownJump >= 3.5)) return true;
+  }
+  if (dtNext <= 0.55 && Number.isFinite(adj.nextMid)) {
+    const jump = Math.abs(adj.nextMid - dstMid);
+    const ownJump = Number.isFinite(ownMid) ? Math.abs(adj.nextMid - ownMid) : 0;
+    if (jump >= 12 && (!Number.isFinite(ownMid) || jump - ownJump >= 3.5)) return true;
+  }
+  if (
+    adj.nextBeat - adj.prevBeat <= 1.25 &&
+    Number.isFinite(adj.prevMid) &&
+    Number.isFinite(adj.nextMid)
+  ) {
+    const d1 = dstMid - adj.prevMid;
+    const d2 = adj.nextMid - dstMid;
+    if (
+      Math.abs(d1) >= 12 &&
+      Math.abs(d2) >= 12 &&
+      Math.sign(d1) === -Math.sign(d2) &&
+      Math.abs(adj.nextMid - adj.prevMid) <= 6
+    ) {
+      const ownBoom =
+        Number.isFinite(ownMid) &&
+        Math.abs(ownMid - adj.prevMid) >= 12 &&
+        Math.abs(adj.nextMid - ownMid) >= 12;
+      if (!ownBoom) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * A close crossing can be a chord divided by voice instead of by reach.
  * Plan on actual contacts (pedal tails have already been filtered out).
@@ -530,7 +614,9 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
           }
           if (!m.isCrossover) {
             const overlap = n.midi - m.midi;
-            if (overlap > 0 && overlap <= MAX_HAND_SPAN_SEMITONES) {
+            const overlapBeats =
+              Math.min(n.release, m.release) - Math.max(n.startBeat, m.startBeat);
+            if (overlapBeats > 0.025 && overlap > 0 && overlap <= MAX_HAND_SPAN_SEMITONES) {
               candidates.add(n);
               candidates.add(m);
             }
@@ -547,7 +633,9 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
           }
           if (!m.isCrossover) {
             const overlap = m.midi - n.midi;
-            if (overlap > 0 && overlap <= MAX_HAND_SPAN_SEMITONES) {
+            const overlapBeats =
+              Math.min(n.release, m.release) - Math.max(n.startBeat, m.startBeat);
+            if (overlapBeats > 0.025 && overlap > 0 && overlap <= MAX_HAND_SPAN_SEMITONES) {
               candidates.add(n);
               candidates.add(m);
             }
@@ -600,6 +688,7 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
   let isCand = new Uint8Array(32);
   let isOrigL = new Uint8Array(32);
   const heldList: Contact[] = [];
+
   for (let i = 0; i < notes.length; ) {
     const beat = notes[i].startBeat;
     for (let k = active.length - 1; k >= 0; k--) {
@@ -648,9 +737,17 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
       if (n.durationBeats >= 0.25) sustained = true;
     }
 
+    fillAdjacentPoseMid(left, beat, _adjLeft);
+    fillAdjacentPoseMid(right, beat, _adjRight);
+    const origLeftMid = origLeftCount > 0 ? 0.5 * (firstOrigLeftMidi + lastOrigLeftMidi) : Number.NaN;
+    const origRightMid =
+      aLen - origLeftCount > 0 ? 0.5 * (firstRightMidi + lastRightMidi) : Number.NaN;
+
     const next: Split[] = [];
     const considerCut = (useOriginal: boolean, cut: number, penalty: number) => {
       let movedCount = 0;
+      let movedFreshToLeft = 0;
+      let movedFreshToRight = 0;
       let leftCount = 0;
       let rightCount = 0;
       let prevLeftMidi = -1;
@@ -665,6 +762,10 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
         if (inLeft !== (isOrigL[k] === 1)) {
           if (isCand[k] === 0) return;
           movedCount++;
+          if (active[k].startBeat >= beat - BEAT_EPS) {
+            if (inLeft) movedFreshToLeft++;
+            else movedFreshToRight++;
+          }
         }
         const m = active[k].midi;
         if (inLeft) {
@@ -683,6 +784,14 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
       }
       if (movedCount > 0) {
         if (hasDupOrOver5) return;
+        if (movedFreshToLeft > 0 && leftCount > 0) {
+          const dstMidL = 0.5 * (firstLeftMidi + lastLeftMidi);
+          if (causesRapidJumpOrBoomerang(beat, dstMidL, origLeftMid, _adjLeft)) return;
+        }
+        if (movedFreshToRight > 0 && rightCount > 0) {
+          const dstMidR = 0.5 * (firstRightGroupMidi + lastRightGroupMidi);
+          if (causesRapidJumpOrBoomerang(beat, dstMidR, origRightMid, _adjRight)) return;
+        }
         if (leftCount >= 2) {
           const spanL = lastLeftMidi - firstLeftMidi;
           if (spanL > MAX_HAND_SPAN_SEMITONES) return;
@@ -780,7 +889,7 @@ export function separateInnerVoices(left: HandPose[], right: HandPose[]): void {
       gap < 0 &&
       !passingOctave &&
       sustained &&
-      (innerGap <= 0 || aLen >= 4 || (innerGap <= 3 && heldList.length > 0));
+      (innerGap <= 0 || (aLen >= 4 && innerGap <= 2) || (innerGap <= 3 && heldList.length > 0));
     considerCut(true, 0, crowded ? 60 : 0);
     for (let cut = 0; cut <= aLen; cut++) {
       if (cut === origLeftCount) {

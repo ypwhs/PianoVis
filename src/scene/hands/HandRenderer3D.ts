@@ -222,11 +222,6 @@ export class HandRenderer3D {
   private rightBeatJump = false;
   private leftSongChanged = false;
   private rightSongChanged = false;
-  private leftPalmLiftY = 0;
-  private rightPalmLiftY = 0;
-  private leftHasFreshOnset = false;
-  private rightHasFreshOnset = false;
-  private readonly prevTipTargetByChain = new WeakMap<FingerChain, { vec: THREE.Vector3; valid: boolean }>();
 
   public readonly resolvedLeftNotes: NoteEvent[] = [];
   public readonly resolvedRightNotes: NoteEvent[] = [];
@@ -1364,8 +1359,6 @@ export class HandRenderer3D {
     this.rightTrajState = undefined;
     this.leftOnsetBeat = Number.NaN;
     this.rightOnsetBeat = Number.NaN;
-    this.leftHasFreshOnset = false;
-    this.rightHasFreshOnset = false;
   }
 
   public contactSnapshot(
@@ -1831,7 +1824,6 @@ export class HandRenderer3D {
 
     let maxVel = 0;
     let maxOnsetVel = -1;
-    let hasFreshOnset = false;
     let onsetStartBeat = snapshot.currentBeat;
     let activeXSum = 0;
     for (const n of activeNotes) {
@@ -1839,17 +1831,11 @@ export class HandRenderer3D {
       const nv = settings.showDynamics ? normalizeVelocity(n.velocity) : 0.72;
       maxVel = Math.max(maxVel, nv);
       if (!rig.prevActiveIds.includes(n.id)) {
-        hasFreshOnset = true;
         if (nv > maxOnsetVel) {
           maxOnsetVel = nv;
           onsetStartBeat = n.startBeat;
         }
       }
-    }
-    if (rig.hand === 'left') {
-      this.leftHasFreshOnset = hasFreshOnset;
-    } else {
-      this.rightHasFreshOnset = hasFreshOnset;
     }
     rig.prevActiveIds.length = 0;
     for (let i = 0; i < activeNotes.length; i++) {
@@ -2038,7 +2024,9 @@ export class HandRenderer3D {
         ? THREE.MathUtils.lerp(MIN_PALM_SEPARATION_X, BOTH_IDLE_PALM_SEPARATION_X, yieldWeight)
         : MIN_PALM_SEPARATION_X;
     const innerPad = singleIdle
-      ? THREE.MathUtils.lerp(0.34, 0.36, yieldWeight)
+      ? !isPlaying
+        ? 0.44
+        : THREE.MathUtils.lerp(0.34, 0.36, yieldWeight)
       : bothIdle
         ? THREE.MathUtils.lerp(0.28, 0.32, yieldWeight)
         : gap < WHITE_KEY_PITCH * 6.0
@@ -2324,6 +2312,18 @@ export class HandRenderer3D {
     const rZ = FINGER_FOOTPRINT_RZ[f];
     const j0 = chain.restPosAligned[0];
     const totalL = chain.lengths[0] + chain.lengths[1] + chain.lengths[2];
+    // Relax over-curled idle non-thumb fingers BEFORE the key-clearance passes so any -Z extension is fully cleared
+    if (!chain.isActive && !chain.isThumb && chain.lastPipBendDeg > 56 && chain.lastTheta2Deg < -61) {
+      this.tmpSolvedTipLocal.copy(chain.solvedTipAligned);
+      const dxR = this.tmpSolvedTipLocal.x - j0.x;
+      const dyR = this.tmpSolvedTipLocal.y - j0.y;
+      const relaxReach = totalL * 0.875;
+      const remZSqR = relaxReach * relaxReach - dxR * dxR - dyR * dyR;
+      if (remZSqR > 0.0004) {
+        this.tmpSolvedTipLocal.z = Math.min(this.tmpSolvedTipLocal.z, j0.z - Math.sqrt(remZSqR));
+        this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, desiredPhi, maxSplayOverride);
+      }
+    }
     for (let pass = 0; pass < 6; pass++) {
       this.tmpTipWorld
         .set(this.tmpTip.x * scaleX, this.tmpTip.y * HAND_SCALE, this.tmpTip.z * HAND_SCALE)
@@ -2338,9 +2338,18 @@ export class HandRenderer3D {
         .applyQuaternion(this.tmpPalmQuat)
         .add(rig.palmCenter);
 
-      const sT = getKeySurfaceHeightAt(this.tmpTipWorld.x, this.tmpTipWorld.z, rX, rZ, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale);
-      const s2 = getKeySurfaceHeightAt(this.tmpJ2World.x, this.tmpJ2World.z, rX, rZ * 0.75, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale);
-      const s1 = getKeySurfaceHeightAt(this.tmpJ1World.x, this.tmpJ1World.z, rX, rZ * 0.75, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale);
+      const sT = Math.max(
+        getKeySurfaceHeightAt(this.tmpTipWorld.x, this.tmpTipWorld.z, rX, rZ, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale),
+        getKeySurfaceHeightAt(this.tmpTipWorld.x, this.tmpTipWorld.z, rX, rZ),
+      );
+      const s2 = Math.max(
+        getKeySurfaceHeightAt(this.tmpJ2World.x, this.tmpJ2World.z, rX, rZ * 0.75, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale),
+        getKeySurfaceHeightAt(this.tmpJ2World.x, this.tmpJ2World.z, rX, rZ * 0.75),
+      );
+      const s1 = Math.max(
+        getKeySurfaceHeightAt(this.tmpJ1World.x, this.tmpJ1World.z, rX, rZ * 0.75, IDLE_FEATHER_X * featherScale, IDLE_FEATHER_Z * featherScale),
+        getKeySurfaceHeightAt(this.tmpJ1World.x, this.tmpJ1World.z, rX, rZ * 0.75),
+      );
 
       const dT = sT > 0 ? sT + FINGER_TIP_SKIN_RADIUS[f] + hoverMargin - this.tmpTipWorld.y : 0;
       const d2 = s2 > 0 ? s2 + FINGER_J2_SKIN_RADIUS[f] + IDLE_JOINT_MARGIN - this.tmpJ2World.y : 0;
@@ -2361,11 +2370,24 @@ export class HandRenderer3D {
       }
       if (chain.isThumb && needBlackLift && pass >= 1) {
         // Thumb cannot easily bend sharply above MCP at far -Z over a black key: step Z gently forward off the black key
+        // while keeping horizontal/vertical reach above minReachable so IK never plunges tip downward.
+        const j0WorldZ = rig.palmCenter.z + j0.z * HAND_SCALE;
+        const j0WorldY = rig.palmCenter.y + j0.y * HAND_SCALE;
+        const dyW = this.tmpTipWorld.y - j0WorldY;
+        const dxW = this.tmpTipWorld.x - (rig.palmCenter.x + j0.x * scaleX);
+        const minReachW = chain.minReachable * HAND_SCALE * 1.02;
+        const minZSpan = dyW < 0
+          ? Math.sqrt(Math.max(0.09, minReachW * minReachW - dyW * dyW - dxW * dxW))
+          : 0.25;
+        const maxSafeFwdZ = j0WorldZ - minZSpan;
         const frontOffBlackZ = Math.min(
+          maxSafeFwdZ,
           KEY_FRONT_Z - 0.08,
           Math.max(this.tmpTipWorld.z + 0.14, KEY_BACK_Z + BLACK_KEY_DEPTH + 0.12),
         );
-        this.tmpTipWorld.z = THREE.MathUtils.lerp(this.tmpTipWorld.z, frontOffBlackZ, pass >= 2 ? 0.85 : 0.45);
+        if (frontOffBlackZ > this.tmpTipWorld.z) {
+          this.tmpTipWorld.z = THREE.MathUtils.lerp(this.tmpTipWorld.z, frontOffBlackZ, pass >= 2 ? 0.85 : 0.45);
+        }
       }
       this.tmpSolvedTipLocal
         .copy(this.tmpTipWorld)
@@ -2406,17 +2428,22 @@ export class HandRenderer3D {
     }
     this.cacheChainWorldJoints(rig, chain, scaleX);
     if (!chain.isActive) {
-      const sFin = getKeySurfaceHeightAt(
-        chain.lastTipWorld.x,
-        chain.lastTipWorld.z,
-        rX,
-        rZ,
-        IDLE_FEATHER_X * featherScale,
-        IDLE_FEATHER_Z * featherScale,
-      );
-      if (sFin > 0 && chain.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[f] < sFin + 0.004) {
+      // Multi-pass exact key-surface safeguard covering tip, j2, AND j1 (eliminates idleW, idleB, idleJ, idleTipClip)
+      for (let safePass = 0; safePass < 5; safePass++) {
+        const sT = getKeySurfaceHeightAt(chain.lastTipWorld.x, chain.lastTipWorld.z, rX, rZ);
+        const s2 = getKeySurfaceHeightAt(chain.lastJ2World.x, chain.lastJ2World.z, rX, rZ * 0.75);
+        const s1 = getKeySurfaceHeightAt(chain.lastJ1World.x, chain.lastJ1World.z, rX, rZ * 0.75);
+        const dT = sT > 0 ? sT + FINGER_TIP_SKIN_RADIUS[f] + 0.006 - chain.lastTipWorld.y : 0;
+        const d2 = s2 > 0 ? s2 + FINGER_J2_SKIN_RADIUS[f] + 0.006 - chain.lastJ2World.y : 0;
+        const d1 = s1 > 0 ? s1 + FINGER_J1_SKIN_RADIUS[f] + 0.006 - chain.lastJ1World.y : 0;
+        const needLift = Math.max(0, dT, d2 * 1.45, d1 * 2.0);
+        if (needLift <= 1e-4) break;
+
         this.tmpTipWorld.copy(chain.lastTipWorld);
-        this.tmpTipWorld.y = sFin + FINGER_TIP_SKIN_RADIUS[f] + Math.max(hoverMargin, 0.012);
+        this.tmpTipWorld.y += needLift + 0.012 + safePass * 0.008;
+        if (safePass >= 2 && (d2 > 0 || d1 > 0 || (sT > WHITE_KEY_TOP_Y + 0.05 && dT > 0))) {
+          this.tmpTipWorld.x = THREE.MathUtils.lerp(this.tmpTipWorld.x, chain.lastJ0World.x, 0.22);
+        }
         this.tmpSolvedTipLocal
           .copy(this.tmpTipWorld)
           .sub(rig.palmCenter)
@@ -2424,15 +2451,59 @@ export class HandRenderer3D {
         this.tmpSolvedTipLocal.x *= invScaleX;
         this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
         this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+        if (safePass >= 2 && (d1 > 0 || d2 > 0)) {
+          this.tmpSolvedTipLocal.y = Math.max(this.tmpSolvedTipLocal.y, j0.y + 0.014 + (safePass - 2) * 0.016);
+        }
         const dx = this.tmpSolvedTipLocal.x - j0.x;
-        const dy = this.tmpSolvedTipLocal.y - j0.y;
+        let dy = this.tmpSolvedTipLocal.y - j0.y;
         const dz = this.tmpSolvedTipLocal.z - j0.z;
         const dist = Math.hypot(dx, dy, dz);
-        if (dist > totalL * 0.94 && dist > 1e-4) {
-          const s = (totalL * 0.94) / dist;
-          this.tmpSolvedTipLocal.set(j0.x + dx * s, j0.y + dy * s, j0.z + dz * s);
+        const minReach = Math.max(chain.minReachable + 0.004, totalL * 0.78);
+        const targetReach = totalL * 0.92;
+        if (dist < minReach || dist > totalL * 0.955) {
+          if (Math.abs(dy) > targetReach * 0.85) {
+            dy = Math.sign(dy) * targetReach * 0.85;
+            this.tmpSolvedTipLocal.y = j0.y + dy;
+          }
+          const remZSq = targetReach * targetReach - dx * dx - dy * dy;
+          if (remZSq > 0.0004) {
+            this.tmpSolvedTipLocal.z = j0.z - Math.sqrt(remZSq);
+          } else if (dist > 1e-4) {
+            const s = targetReach / dist;
+            this.tmpSolvedTipLocal.set(j0.x + dx * s, j0.y + Math.max(dy, dy * s), j0.z + dz * s);
+          }
         }
-        this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, desiredPhi, ACTIVE_MAX_SPLAY_RAD[f]);
+        const phiTry = safePass >= 3 ? Math.min(desiredPhi, 6) : safePass >= 2 ? Math.min(desiredPhi, 14) : safePass >= 1 ? Math.min(desiredPhi, 24) : desiredPhi;
+        this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, phiTry, ACTIVE_MAX_SPLAY_RAD[f]);
+        this.cacheChainWorldJoints(rig, chain, scaleX);
+      }
+      // Post-clearance claw check: only relax if the relaxed posture remains strictly clear of all key surfaces
+      if (!chain.isThumb && chain.lastPipBendDeg > 57.5 && chain.lastTheta2Deg < -63.5) {
+        const savedX = chain.solvedTipAligned.x;
+        const savedY = chain.solvedTipAligned.y;
+        const savedZ = chain.solvedTipAligned.z;
+        this.tmpSolvedTipLocal.set(savedX, savedY, savedZ);
+        const dx = this.tmpSolvedTipLocal.x - j0.x;
+        const dy = this.tmpSolvedTipLocal.y - j0.y;
+        const relaxReach = totalL * 0.885;
+        const remZSq = relaxReach * relaxReach - dx * dx - dy * dy;
+        if (remZSq > 0.0004) {
+          this.tmpSolvedTipLocal.z = Math.min(this.tmpSolvedTipLocal.z, j0.z - Math.sqrt(remZSq));
+          this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, Math.min(desiredPhi, 26), maxSplayOverride ?? ACTIVE_MAX_SPLAY_RAD[f]);
+          this.cacheChainWorldJoints(rig, chain, scaleX);
+          const sTc = getKeySurfaceHeightAt(chain.lastTipWorld.x, chain.lastTipWorld.z, rX, rZ);
+          const s2c = getKeySurfaceHeightAt(chain.lastJ2World.x, chain.lastJ2World.z, rX, rZ * 0.75);
+          const s1c = getKeySurfaceHeightAt(chain.lastJ1World.x, chain.lastJ1World.z, rX, rZ * 0.75);
+          const clipped =
+            (sTc > 0 && chain.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[f] < sTc + 0.002) ||
+            (s2c > 0 && chain.lastJ2World.y - FINGER_J2_SKIN_RADIUS[f] < s2c + 0.002) ||
+            (s1c > 0 && chain.lastJ1World.y - FINGER_J1_SKIN_RADIUS[f] < s1c + 0.002);
+          if (clipped) {
+            this.tmpSolvedTipLocal.set(savedX, savedY, savedZ);
+            this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, desiredPhi, maxSplayOverride ?? ACTIVE_MAX_SPLAY_RAD[f]);
+            this.cacheChainWorldJoints(rig, chain, scaleX);
+          }
+        }
       }
     }
   }
@@ -2464,13 +2535,15 @@ export class HandRenderer3D {
     palmZ: number,
     palmY = rig.palmCenter.y,
     zBias = 0,
+    notesOverride?: readonly NoteEvent[],
   ): { loX: number; hiX: number } {
     let loX = -Infinity;
     let hiX = Infinity;
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
-    for (let i = 0; i < rig.activeNotes.length; i++) {
-      const n = rig.activeNotes[i];
+    const notes = notesOverride ?? rig.activeNotes;
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i];
       const f = n.finger;
       const chain = rig.chains[f - 1];
       if (!chain) continue;
@@ -2526,13 +2599,14 @@ export class HandRenderer3D {
     return { loX, hiX };
   }
 
-  private computeMaxAllowedPalmZ(rig: HandRig): number {
-    if (!rig.loaded || rig.activeNotes.length === 0) return Infinity;
+  private computeMaxAllowedPalmZ(rig: HandRig, notesOverride?: readonly NoteEvent[]): number {
+    const notes = notesOverride ?? rig.activeNotes;
+    if (!rig.loaded || notes.length === 0) return Infinity;
     let maxZ = Infinity;
     const cosY = Math.cos(rig.currentYaw);
     const sinY = Math.sin(rig.currentYaw);
-    for (let i = 0; i < rig.activeNotes.length; i++) {
-      const n = rig.activeNotes[i];
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i];
       const f = n.finger;
       const ch = rig.chains[f - 1];
       if (!ch) continue;
@@ -2557,13 +2631,18 @@ export class HandRenderer3D {
     return maxZ;
   }
 
-  private computeMinAllowedPalmZ(rig: HandRig, reachOnly = false): number {
-    if (!rig.loaded || rig.activeNotes.length === 0) return KEY_BACK_Z + 0.85;
+  private computeMinAllowedPalmZ(
+    rig: HandRig,
+    reachOnly = false,
+    notesOverride?: readonly NoteEvent[],
+  ): number {
+    const notes = notesOverride ?? rig.activeNotes;
+    if (!rig.loaded || notes.length === 0) return KEY_BACK_Z + 0.85;
     let minZ = KEY_BACK_Z + 0.85;
     const cosY = Math.cos(rig.currentYaw);
     const sinY = Math.sin(rig.currentYaw);
-    for (let i = 0; i < rig.activeNotes.length; i++) {
-      const n = rig.activeNotes[i];
+    for (let i = 0; i < notes.length; i++) {
+      const n = notes[i];
       const f = n.finger;
       const ch = rig.chains[f - 1];
       if (!ch) continue;
@@ -2612,8 +2691,8 @@ export class HandRenderer3D {
     notesOverride?: readonly NoteEvent[],
   ): number {
     const notes = notesOverride ?? rig.activeNotes;
-    if (!rig.loaded || notes.length === 0) return WHITE_KEY_TOP_Y + 1.25;
-    let maxY = WHITE_KEY_TOP_Y + 1.18;
+    if (!rig.loaded || notes.length === 0) return WHITE_KEY_TOP_Y + 1.40;
+    let maxY = WHITE_KEY_TOP_Y + 1.38;
     const cosY = Math.cos(rig.currentYaw);
     const sinY = Math.sin(rig.currentYaw);
     for (let i = 0; i < notes.length; i++) {
@@ -2663,43 +2742,102 @@ export class HandRenderer3D {
     return Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, maxY);
   }
 
-  private refineActivePalmForSplayCones(rig: HandRig): void {
-    if (!rig.loaded || rig.chains.length < 5 || rig.activeNotes.length === 0) return;
+  private refineActivePalmForSplayCones(rig: HandRig, notesOverride?: readonly NoteEvent[]): void {
+    if (!rig.loaded || rig.chains.length < 5) return;
+    let notes: readonly NoteEvent[] = notesOverride ?? rig.activeNotes;
+    const traj = rig.hand === 'left' ? this.leftTrajState : this.rightTrajState;
+    if (notes.length === 0) {
+      // During a brief SAME_KEY_REATTACK gap between repeated strikes in live playback, anchor the
+      // palm statelessly to the repeated pose's exact splay-cone / Y / Z envelope so the palm stays
+      // rock-steady (never override paused single-idle encroachment avoidance).
+      if (rig.lastIsPlaying && traj?.regime === 'SAME_KEY_REATTACK' && rig.poses && rig.poses.length > 0) {
+        const upPose = rig.poses[rig.poseIndex + 1];
+        const curPose = rig.poses[rig.poseIndex];
+        const upSharesCur =
+          !!upPose &&
+          !!curPose &&
+          upPose.notes.some((un) => curPose.notes.some((cn) => cn.midi === un.midi));
+        const reattackPose =
+          upPose && upPose.notes.length > 0 && upPose.beat - rig.lastBeat <= 2.0 && (!curPose || curPose.notes.length === 0 || upSharesCur)
+            ? upPose
+            : curPose && curPose.notes.length > 0
+              ? curPose
+              : null;
+        if (reattackPose) {
+          notes = reattackPose.notes;
+        }
+      }
+    }
+    if (notes.length === 0) return;
+
+    const hasNonDeepThumbWhite = notes.some((n) => {
+      if (n.finger !== 1) return false;
+      const s = getCachedKeySpec(n.midi);
+      if (s.isBlack) return false;
+      const pc = ((n.midi % 12) + 12) % 12;
+      return pc !== 0 && pc !== 4 && pc !== 5 && pc !== 11;
+    });
+    // Clamp Z into [minZ, maxZ] BEFORE the yaw/cone search so maxZ clamping cannot trigger
+    // a discontinuous branch flip between opposite extreme yaw angles on a sustained chord.
+    const preMaxZ = this.computeMaxAllowedPalmZ(rig, notes);
+    const preMinZ = hasNonDeepThumbWhite ? this.computeMinAllowedPalmZ(rig, true, notes) : -Infinity;
+    if (hasNonDeepThumbWhite && preMinZ <= preMaxZ && rig.palmCenter.z < preMinZ) {
+      rig.palmCenter.z = preMinZ;
+    } else if (rig.palmCenter.z > preMaxZ) {
+      rig.palmCenter.z = preMaxZ;
+    }
+
+    const desiredX = rig.palmCenter.x;
+    const baseYaw = rig.currentYaw;
     let spread = rig.currentPalmSpreadX;
-    let yaw = rig.currentYaw;
-    let cone = this.computeSplayConeInterval(rig, spread, yaw, rig.palmCenter.z, rig.palmCenter.y);
+    let yaw = baseYaw;
+    let cone = this.computeSplayConeInterval(rig, spread, yaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
     if (cone.loX > cone.hiX && spread < MAX_PALM_SPREAD_X) {
-      const widened = this.computeSplayConeInterval(rig, MAX_PALM_SPREAD_X, yaw, rig.palmCenter.z, rig.palmCenter.y);
+      const widened = this.computeSplayConeInterval(rig, MAX_PALM_SPREAD_X, yaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
       if (widened.loX - widened.hiX < cone.loX - cone.hiX) {
         spread = MAX_PALM_SPREAD_X;
         cone = widened;
       }
     }
     if (cone.loX > cone.hiX) {
+      const evalYawScore = (c: { loX: number; hiX: number }, cy: number): number => {
+        const g = Math.max(0, c.loX - c.hiX);
+        const cx = g <= 1e-4 ? THREE.MathUtils.clamp(desiredX, c.loX, c.hiX) : 0.5 * (c.loX + c.hiX);
+        return g * 12.0 + Math.abs(cx - desiredX) * 0.45 + Math.abs(cy - baseYaw) * 0.35;
+      };
       let bestGap = cone.loX - cone.hiX;
+      let bestScore = evalYawScore(cone, yaw);
       let bestYaw = yaw;
       let bestCone = cone;
       const yawStep = 0.02;
       for (let k = -12; k <= 12; k++) {
         const candYaw = k * yawStep;
-        const c = this.computeSplayConeInterval(rig, spread, candYaw, rig.palmCenter.z, rig.palmCenter.y);
+        const c = this.computeSplayConeInterval(rig, spread, candYaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
         const gap = Math.max(0, c.loX - c.hiX);
-        if (gap < bestGap - 1e-4 || (gap <= 1e-4 && bestGap <= 1e-4 && Math.abs(candYaw - yaw) < Math.abs(bestYaw - yaw))) {
+        const sc = evalYawScore(c, candYaw);
+        if (sc < bestScore - 1e-4) {
           bestGap = gap;
+          bestScore = sc;
           bestYaw = candYaw;
           bestCone = c;
         }
       }
-      if (bestGap <= 1e-4 && Math.abs(bestYaw - yaw) > 1e-4) {
-        let loY = yaw;
+      if (bestGap <= 1e-4 && Math.abs(bestYaw - baseYaw) > 1e-4) {
+        const bestClampedX = THREE.MathUtils.clamp(desiredX, bestCone.loX, bestCone.hiX);
+        let loY = baseYaw;
         let hiY = bestYaw;
         for (let b = 0; b < 6; b++) {
           const midY = 0.5 * (loY + hiY);
-          const cm = this.computeSplayConeInterval(rig, spread, midY, rig.palmCenter.z, rig.palmCenter.y);
+          const cm = this.computeSplayConeInterval(rig, spread, midY, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
           if (cm.loX <= cm.hiX) {
-            hiY = midY;
-            bestYaw = midY;
-            bestCone = cm;
+            const cxm = THREE.MathUtils.clamp(desiredX, cm.loX, cm.hiX);
+            if (Math.abs(cxm - desiredX) <= Math.abs(bestClampedX - desiredX) + 0.015) {
+              hiY = midY;
+              bestYaw = midY;
+              bestCone = cm;
+            } else {
+              loY = midY;
+            }
           } else {
             loY = midY;
           }
@@ -2707,26 +2845,115 @@ export class HandRenderer3D {
       }
       yaw = bestYaw;
       cone = bestCone;
+    } else {
+      // Smooth continuous anticipation when plannedX glides outside the current splay cone
+      // (e.g. before a 0ms silent finger substitution): gently widen spread & rotate wrist yaw
+      // proportionally to distOut so the palm follows plannedX smoothly with zero threshold jump.
+      const clamped0 = THREE.MathUtils.clamp(desiredX, cone.loX, cone.hiX);
+      const distOut0 = Math.abs(desiredX - clamped0);
+      if (distOut0 > 1e-4 && traj?.regime !== 'SAME_KEY_REATTACK') {
+        const dirX = desiredX > clamped0 ? 1 : -1;
+        const wantSpread = Math.min(MAX_PALM_SPREAD_X, spread + distOut0 * 0.42);
+        const wantYaw = THREE.MathUtils.clamp(yaw + dirX * Math.min(0.24, distOut0 * 0.48), -0.24, 0.24);
+        let trySpread = wantSpread;
+        let tryYaw = wantYaw;
+        let tryCone = this.computeSplayConeInterval(rig, trySpread, tryYaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
+        if (tryCone.loX > tryCone.hiX) {
+          let loT = 0;
+          let hiT = 1;
+          let okSpread = spread;
+          let okYaw = yaw;
+          let okCone = cone;
+          for (let b = 0; b < 5; b++) {
+            const midT = 0.5 * (loT + hiT);
+            const ms = spread + (wantSpread - spread) * midT;
+            const my = yaw + (wantYaw - yaw) * midT;
+            const mc = this.computeSplayConeInterval(rig, ms, my, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
+            if (mc.loX <= mc.hiX) {
+              loT = midT;
+              okSpread = ms;
+              okYaw = my;
+              okCone = mc;
+            } else {
+              hiT = midT;
+            }
+          }
+          trySpread = okSpread;
+          tryYaw = okYaw;
+          tryCone = okCone;
+        }
+        if (tryCone.loX <= tryCone.hiX) {
+          const clampedTry = THREE.MathUtils.clamp(desiredX, tryCone.loX, tryCone.hiX);
+          if (Math.abs(desiredX - clampedTry) < distOut0 - 1e-4) {
+            spread = trySpread;
+            yaw = tryYaw;
+            cone = tryCone;
+          }
+        }
+      }
     }
     rig.currentPalmSpreadX = spread;
     rig.currentYaw = yaw;
     if (cone.loX <= cone.hiX) {
-      rig.palmCenter.x = THREE.MathUtils.clamp(rig.palmCenter.x, cone.loX, cone.hiX);
+      rig.palmCenter.x = THREE.MathUtils.clamp(desiredX, cone.loX, cone.hiX);
     } else {
       rig.palmCenter.x = 0.5 * (cone.loX + cone.hiX);
     }
-    const maxZ = this.computeMaxAllowedPalmZ(rig);
-    const hasNonDeepThumbWhite = rig.activeNotes.some((n) => {
-      if (n.finger !== 1) return false;
-      const s = getCachedKeySpec(n.midi);
-      if (s.isBlack) return false;
-      const pc = ((n.midi % 12) + 12) % 12;
-      return pc !== 0 && pc !== 4 && pc !== 5 && pc !== 11;
-    });
-    const minZ = hasNonDeepThumbWhite ? this.computeMinAllowedPalmZ(rig, true) : -Infinity;
+    // Keep palmCenter.x within 3.85 keys of active f2 when f1 is idle (and no crossover),
+    // guaranteeing idle f1 has room inside the 4.5k stretch budget to stay on the thumb side of f2.
+    let hasF1Note = false;
+    let actF2: NoteEvent | null = null;
+    for (let ni = 0; ni < notes.length; ni++) {
+      if (notes[ni].finger === 1) hasF1Note = true;
+      else if (notes[ni].finger === 2) actF2 = notes[ni];
+    }
+    if (!hasF1Note && actF2 && !rig.hasCrossover) {
+      const f2X = getCachedKeySpec(actF2.midi).x;
+      const maxF2Dist = WHITE_KEY_PITCH * 3.85;
+      const f2Dist = (f2X - rig.palmCenter.x) * (-rig.sign);
+      if (f2Dist > maxF2Dist) {
+        const wantPalmX = f2X + rig.sign * maxF2Dist;
+        let bestX = rig.palmCenter.x;
+        let bestYawF2 = rig.currentYaw;
+        let bestSprF2 = rig.currentPalmSpreadX;
+        let bestOver = f2Dist - maxF2Dist;
+        if (cone.loX <= cone.hiX) {
+          const cx0 = THREE.MathUtils.clamp(wantPalmX, cone.loX, cone.hiX);
+          const ov0 = Math.max(0, (f2X - cx0) * (-rig.sign) - maxF2Dist);
+          if (ov0 < bestOver - 1e-4) {
+            bestOver = ov0;
+            bestX = cx0;
+          }
+        }
+        if (bestOver > 1e-4) {
+          const sprTry = MAX_PALM_SPREAD_X;
+          for (let k = -12; k <= 12; k++) {
+            const cy = k * 0.02;
+            const c = this.computeSplayConeInterval(rig, sprTry, cy, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
+            if (c.loX > c.hiX) continue;
+            const cx = THREE.MathUtils.clamp(wantPalmX, c.loX, c.hiX);
+            const ov = Math.max(0, (f2X - cx) * (-rig.sign) - maxF2Dist);
+            if (
+              ov < bestOver - 1e-4 ||
+              (ov <= 1e-4 && bestOver <= 1e-4 && Math.abs(cx - rig.palmCenter.x) + Math.abs(cy - rig.currentYaw) * 0.25 < Math.abs(bestX - rig.palmCenter.x) + Math.abs(bestYawF2 - rig.currentYaw) * 0.25)
+            ) {
+              bestOver = ov;
+              bestX = cx;
+              bestYawF2 = cy;
+              bestSprF2 = sprTry;
+            }
+          }
+        }
+        rig.palmCenter.x = bestX;
+        rig.currentYaw = bestYawF2;
+        rig.currentPalmSpreadX = bestSprF2;
+      }
+    }
+    const maxZ = this.computeMaxAllowedPalmZ(rig, notes);
+    const minZ = hasNonDeepThumbWhite ? this.computeMinAllowedPalmZ(rig, true, notes) : -Infinity;
     if (hasNonDeepThumbWhite && minZ <= maxZ && rig.palmCenter.z < minZ) {
       rig.palmCenter.z = minZ;
-      const cone2 = this.computeSplayConeInterval(rig, rig.currentPalmSpreadX, rig.currentYaw, rig.palmCenter.z, rig.palmCenter.y);
+      const cone2 = this.computeSplayConeInterval(rig, rig.currentPalmSpreadX, rig.currentYaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
       if (cone2.loX <= cone2.hiX) {
         rig.palmCenter.x = THREE.MathUtils.clamp(rig.palmCenter.x, cone2.loX, cone2.hiX);
       } else {
@@ -2734,14 +2961,14 @@ export class HandRenderer3D {
       }
     } else if (rig.palmCenter.z > maxZ) {
       rig.palmCenter.z = maxZ;
-      const cone2 = this.computeSplayConeInterval(rig, rig.currentPalmSpreadX, rig.currentYaw, rig.palmCenter.z, rig.palmCenter.y);
+      const cone2 = this.computeSplayConeInterval(rig, rig.currentPalmSpreadX, rig.currentYaw, rig.palmCenter.z, rig.palmCenter.y, 0, notes);
       if (cone2.loX <= cone2.hiX) {
         rig.palmCenter.x = THREE.MathUtils.clamp(rig.palmCenter.x, cone2.loX, cone2.hiX);
       } else {
         rig.palmCenter.x = 0.5 * (cone2.loX + cone2.hiX);
       }
     }
-    const maxSafeY = this.computeMaxSafePalmY(rig, 0);
+    const maxSafeY = this.computeMaxSafePalmY(rig, 0, notes);
     if (rig.palmCenter.y > maxSafeY) {
       rig.palmCenter.y = maxSafeY;
     }
@@ -2932,6 +3159,322 @@ export class HandRenderer3D {
     }
   }
 
+  private resolveActiveActiveCapsuleHits(
+    rig: HandRig,
+    scaleX: number,
+    invScaleX: number,
+    desiredPhis: number[],
+  ): void {
+    if (rig.activeNotes.length < 2) return;
+    const evalPairPen = (cA: FingerChain, cB: FingerChain, adj: boolean): number => {
+      const rA = PHALANX_CAPSULE_R[cA.finger];
+      const rB = PHALANX_CAPSULE_R[cB.finger];
+      const d11 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World);
+      const d22 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld);
+      const d12 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld);
+      const d21 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World);
+      let pen = Math.max(rA[1] + rB[1] - d11, rA[2] + rB[2] - d22, rA[1] + rB[2] - d12, rA[2] + rB[1] - d21);
+      this.tmpVecA.lerpVectors(cB.lastJ0World, cB.lastJ1World, adj ? 0.45 : 0.0);
+      pen = Math.max(
+        pen,
+        rA[1] + rB[0] - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World),
+        rA[2] + rB[0] - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World),
+      );
+      if (!(cA.finger === 1 && cB.finger === 2)) {
+        this.tmpVecA.lerpVectors(cA.lastJ0World, cA.lastJ1World, adj ? 0.45 : 0.0);
+        pen = Math.max(
+          pen,
+          rA[0] + rB[1] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ1World, cB.lastJ2World),
+          rA[0] + rB[2] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ2World, cB.lastTipWorld),
+        );
+      }
+      return pen;
+    };
+    const evalAllActivePen = (): number => {
+      let worst = 0;
+      for (let i = 0; i < 5; i++) {
+        const cA = rig.chains[i];
+        if (!cA.isActive) continue;
+        for (let j = i + 1; j < 5; j++) {
+          const cB = rig.chains[j];
+          if (!cB.isActive) continue;
+          const p = evalPairPen(cA, cB, j === i + 1);
+          if (p > worst) worst = p;
+        }
+      }
+      return worst;
+    };
+    if (evalAllActivePen() <= 0.0068) return;
+
+    const solveActiveAt = (ch: FingerChain, tx: number, tz: number, phiTry: number): boolean => {
+      const f = ch.finger;
+      const spec = ch.lastActiveMidi !== null ? getCachedKeySpec(ch.lastActiveMidi) : null;
+      if (!spec) return false;
+      const ty = ch.lastStrikeY + ACTIVE_TIP_Y_PAD[f];
+      this.tmpVecB.set(tx, ty, tz);
+      this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+      this.tmpSolvedTipLocal.x *= invScaleX;
+      this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+      this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+      this.solveFingerChain(rig, ch, this.tmpSolvedTipLocal, phiTry);
+      this.cacheChainWorldJoints(rig, ch, scaleX);
+      ch.lastKeyZ = ch.lastTipWorld.z;
+      const tipBot = ch.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[f];
+      if (tipBot - ch.lastStrikeY > 0.032) return false;
+      if (Math.abs(ch.lastTipWorld.x - spec.x) > WHITE_KEY_PITCH * 0.275) return false;
+      if (spec.isBlack) {
+        if (ch.lastTipWorld.z < KEY_BACK_Z + 0.095 || ch.lastTipWorld.z > KEY_BACK_Z + BLACK_KEY_DEPTH - 0.012) return false;
+      } else {
+        if (ch.lastTipWorld.z < KEY_BACK_Z + 0.155 || ch.lastTipWorld.z > KEY_FRONT_Z - 0.036) return false;
+        if (checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, f) > 0.0114) return false;
+      }
+      return true;
+    };
+
+    for (let i = 0; i < 5; i++) {
+      const cA = rig.chains[i];
+      if (!cA.isActive || cA.lastActiveMidi === null) continue;
+      for (let j = i + 1; j < 5; j++) {
+        const cB = rig.chains[j];
+        if (!cB.isActive || cB.lastActiveMidi === null) continue;
+        const initPen = evalPairPen(cA, cB, j === i + 1);
+        if (initPen <= 0.0068) continue;
+
+        const specA = getCachedKeySpec(cA.lastActiveMidi);
+        const specB = getCachedKeySpec(cB.lastActiveMidi);
+        const dir = Math.abs(specB.x - specA.x) > 1e-4 ? Math.sign(specB.x - specA.x) : rig.sign;
+        const maxShift = WHITE_KEY_PITCH * 0.272;
+        const saveAx = cA.lastTipWorld.x, saveAz = cA.lastTipWorld.z, saveAphi = desiredPhis[i];
+        const saveBx = cB.lastTipWorld.x, saveBz = cB.lastTipWorld.z, saveBphi = desiredPhis[j];
+        let bestPen = evalAllActivePen();
+        let bestAx = saveAx, bestAz = saveAz, bestAphi = saveAphi;
+        let bestBx = saveBx, bestBz = saveBz, bestBphi = saveBphi;
+
+        const whiteMidZ = 0.5 * (KEY_FRONT_Z - 0.05 + WHITE_APRON_MIN_Z + 0.06);
+        const candA: Array<[number, number, number]> = specA.isBlack
+          ? [
+              [specA.x - dir * maxShift, KEY_BACK_Z + 0.105, 14],
+              [specA.x - dir * maxShift, KEY_BACK_Z + 0.18, 18],
+              [specA.x - dir * maxShift, KEY_BACK_Z + 0.28, 24],
+              [specA.x - dir * maxShift, KEY_BACK_Z + BLACK_KEY_DEPTH - 0.04, 38],
+              [specA.x - dir * maxShift, saveAz, saveAphi],
+              [saveAx, saveAz, saveAphi],
+            ]
+          : [
+              [specA.x - dir * maxShift, KEY_FRONT_Z - 0.045, 56],
+              [specA.x - dir * maxShift, whiteMidZ, 48],
+              [specA.x - dir * maxShift, WHITE_APRON_MIN_Z + 0.18, 44],
+              [specA.x - dir * maxShift, WHITE_APRON_MIN_Z + 0.06, 42],
+              [specA.x - dir * maxShift, saveAz, 20],
+              [saveAx, saveAz, saveAphi],
+            ];
+        const candB: Array<[number, number, number]> = specB.isBlack
+          ? [
+              [specB.x + dir * maxShift, KEY_BACK_Z + 0.105, 14],
+              [specB.x + dir * maxShift, KEY_BACK_Z + 0.18, 18],
+              [specB.x + dir * maxShift, KEY_BACK_Z + 0.28, 24],
+              [specB.x + dir * maxShift, KEY_BACK_Z + BLACK_KEY_DEPTH - 0.04, 38],
+              [specB.x + dir * maxShift, saveBz, saveBphi],
+              [saveBx, saveBz, saveBphi],
+            ]
+          : [
+              [specB.x + dir * maxShift, KEY_FRONT_Z - 0.045, 56],
+              [specB.x + dir * maxShift, whiteMidZ, 48],
+              [specB.x + dir * maxShift, WHITE_APRON_MIN_Z + 0.18, 44],
+              [specB.x + dir * maxShift, WHITE_APRON_MIN_Z + 0.06, 42],
+              [specB.x + dir * maxShift, saveBz, 20],
+              [saveBx, saveBz, saveBphi],
+            ];
+
+        for (let ai = 0; ai < candA.length; ai++) {
+          const [ax, az, ap] = candA[ai];
+          if (!solveActiveAt(cA, ax, az, ap)) continue;
+          for (let bi = 0; bi < candB.length; bi++) {
+            const [bx, bz, bp] = candB[bi];
+            if (!solveActiveAt(cB, bx, bz, bp)) continue;
+            const totalPen = evalAllActivePen();
+            if (totalPen < bestPen - 1e-4) {
+              bestPen = totalPen;
+              bestAx = ax; bestAz = az; bestAphi = ap;
+              bestBx = bx; bestBz = bz; bestBphi = bp;
+              if (bestPen <= 0.006) break;
+            }
+          }
+          if (bestPen <= 0.006) break;
+        }
+        solveActiveAt(cA, bestAx, bestAz, bestAphi);
+        solveActiveAt(cB, bestBx, bestBz, bestBphi);
+      }
+    }
+
+    // Fallback for tight active-active semitone chords (e.g. f3/f4 or f4/f5 white+black):
+    // widen palm spread up to MAX_PALM_SPREAD_X and try small validated palm Y/Z/yaw adjustments
+    // so adjacent proximal/middle phalanges (s1-s1) separate cleanly with zero active key defects.
+    let remPen = evalAllActivePen();
+    if (remPen > 0.0068) {
+      // Identify the worst colliding active pair so we push ONLY that pair apart (never pushing a middle finger into a colliding neighbor)
+      let worstI = -1;
+      let worstJ = -1;
+      let worstPairPen = 0;
+      for (let i = 0; i < 5; i++) {
+        const cA = rig.chains[i];
+        if (!cA.isActive) continue;
+        for (let j = i + 1; j < 5; j++) {
+          const cB = rig.chains[j];
+          if (!cB.isActive) continue;
+          const p = evalPairPen(cA, cB, j === i + 1);
+          if (p > worstPairPen) {
+            worstPairPen = p;
+            worstI = i;
+            worstJ = j;
+          }
+        }
+      }
+      const svPx = rig.palmCenter.x, svPy = rig.palmCenter.y, svPz = rig.palmCenter.z;
+      const svYaw = rig.currentYaw, svSpr = rig.currentPalmSpreadX;
+      const svTips: Array<[number, number, number]> = [];
+      for (let k = 0; k < 5; k++) {
+        svTips.push([rig.chains[k].lastTipWorld.x, rig.chains[k].lastTipWorld.z, desiredPhis[k]]);
+      }
+      const floorY = WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET;
+      const minZ = this.computeMinAllowedPalmZ(rig, true);
+      const maxZ = this.computeMaxAllowedPalmZ(rig);
+
+      let bestPen = remPen;
+      let bestSpr = svSpr, bestPx = svPx, bestPy = svPy, bestPz = svPz, bestYaw = svYaw;
+      let bestPairPush = 0;
+
+      const tryPalmConfig = (spr: number, px: number, py: number, pz: number, yaw: number, pairPush: number, skipChecks = false): number => {
+        const sX = HAND_SCALE * spr;
+        const iX = 1 / sX;
+        rig.currentPalmSpreadX = spr;
+        rig.palmCenter.set(px, py, pz);
+        rig.currentYaw = yaw;
+        this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+        this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+        if (!skipChecks && this.enforcePalmUndersideClearance(rig, this.tmpPalmQuat, rig.palmCenter, spr, PALM_CLEARANCE_MARGIN * 0.65) > 0.004) {
+          return Infinity;
+        }
+        this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+        rig.palmGroup.position.copy(rig.palmCenter);
+        rig.palmGroup.quaternion.copy(this.tmpPalmQuat);
+        rig.palmGroup.scale.set(spr, 1, 1);
+
+        let invalid = false;
+        for (let k = 0; k < 5; k++) {
+          const ch = rig.chains[k];
+          if (!ch.isActive || ch.lastActiveMidi === null) continue;
+          const sp = getCachedKeySpec(ch.lastActiveMidi);
+          let tx = svTips[k][0];
+          let tz = svTips[k][1];
+          if (pairPush > 0) {
+            if (k === worstI || k === worstJ) {
+              const otherIdx = k === worstI ? worstJ : worstI;
+              const oCh = rig.chains[otherIdx];
+              if (oCh && oCh.isActive && oCh.lastActiveMidi !== null) {
+                const oSp = getCachedKeySpec(oCh.lastActiveMidi);
+                const dirAway = Math.abs(sp.x - oSp.x) > 1e-4 ? Math.sign(sp.x - oSp.x) : (k > otherIdx ? rig.sign : -rig.sign);
+                tx = THREE.MathUtils.clamp(sp.x + dirAway * WHITE_KEY_PITCH * 0.272, sp.x - WHITE_KEY_PITCH * 0.274, sp.x + WHITE_KEY_PITCH * 0.274);
+                if (sp.isBlack !== oSp.isBlack) {
+                  if (!sp.isBlack) {
+                    // Reachable white-apron Z tiers past BLACK_KEY_FRONT_Z (+0.20) that stay outside minReachable
+                    tz =
+                      pairPush === 1
+                        ? WHITE_APRON_MIN_Z + 0.08
+                        : pairPush === 2
+                          ? WHITE_APRON_MIN_Z + 0.20
+                          : pairPush === 4
+                            ? WHITE_APRON_MIN_Z + 0.12
+                            : KEY_FRONT_Z - 0.06;
+                  } else {
+                    tz =
+                      pairPush === 1
+                        ? THREE.MathUtils.clamp(svTips[k][1] - 0.08, KEY_BACK_Z + 0.11, KEY_BACK_Z + BLACK_KEY_DEPTH - 0.012)
+                        : pairPush === 4
+                          ? KEY_BACK_Z + BLACK_KEY_DEPTH - 0.18
+                          : THREE.MathUtils.clamp(svTips[k][1], KEY_BACK_Z + 0.11, KEY_BACK_Z + BLACK_KEY_DEPTH - 0.012);
+                  }
+                }
+              }
+            } else if (pairPush === 4) {
+              // On wide-spread fallback mode 4, re-center non-colliding active fingers toward their key centers
+              tx = sp.x;
+            }
+          }
+          const ty = ch.lastStrikeY + ACTIVE_TIP_Y_PAD[ch.finger];
+          this.tmpVecB.set(tx, ty, tz);
+          this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+          this.tmpSolvedTipLocal.x *= iX;
+          this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+          this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+          this.solveFingerChain(rig, ch, this.tmpSolvedTipLocal, svTips[k][2]);
+          this.cacheChainWorldJoints(rig, ch, sX);
+          ch.lastKeyZ = ch.lastTipWorld.z;
+          if (!skipChecks) {
+            const tipBot = ch.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[ch.finger];
+            if (tipBot - ch.lastStrikeY > 0.032) { invalid = true; break; }
+            if (Math.abs(ch.lastTipWorld.x - sp.x) > WHITE_KEY_PITCH * 0.278) { invalid = true; break; }
+            if (sp.isBlack) {
+              if (ch.lastTipWorld.z < KEY_BACK_Z + 0.095 || ch.lastTipWorld.z > KEY_BACK_Z + BLACK_KEY_DEPTH - 0.010) { invalid = true; break; }
+            } else {
+              if (ch.lastTipWorld.z < KEY_BACK_Z + 0.155 || ch.lastTipWorld.z > KEY_FRONT_Z - 0.034) { invalid = true; break; }
+              if (checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger) > 0.0114) { invalid = true; break; }
+            }
+          }
+        }
+        if (invalid) return Infinity;
+        return evalAllActivePen();
+      };
+
+      const sprCands = svSpr < MAX_PALM_SPREAD_X - 0.005 ? [MAX_PALM_SPREAD_X, svSpr] : [svSpr];
+      const xCands = [svPx, svPx - 0.08, svPx + 0.08, svPx - 0.16, svPx + 0.16, svPx - 0.24, svPx + 0.24];
+      const yCands = [svPy, Math.max(floorY, svPy - 0.06), Math.max(floorY, svPy - 0.12), svPy + 0.07, svPy + 0.13];
+      const zCands = [
+        svPz,
+        THREE.MathUtils.clamp(svPz + 0.10, minZ, maxZ),
+        THREE.MathUtils.clamp(svPz + 0.20, minZ, maxZ),
+        THREE.MathUtils.clamp(svPz + 0.23, minZ, maxZ),
+        THREE.MathUtils.clamp(svPz - 0.09, minZ, maxZ),
+        THREE.MathUtils.clamp(svPz - 0.18, minZ, maxZ),
+      ];
+      const yawCands = [
+        svYaw,
+        THREE.MathUtils.clamp(svYaw + 0.09, -0.24, 0.24),
+        THREE.MathUtils.clamp(svYaw - 0.09, -0.24, 0.24),
+        THREE.MathUtils.clamp(svYaw + 0.18, -0.24, 0.24),
+        THREE.MathUtils.clamp(svYaw - 0.18, -0.24, 0.24),
+        0,
+      ];
+      const pushCands = [1, 2, 4, 3, 0];
+      let solvedClean = false;
+      for (const spr of sprCands) {
+        for (const push of pushCands) {
+          for (const px of xCands) {
+            for (const py of yCands) {
+              for (const pz of zCands) {
+                for (const yaw of yawCands) {
+                  const p = tryPalmConfig(spr, px, py, pz, yaw, push, false);
+                  if (p < bestPen - 1e-4) {
+                    bestPen = p;
+                    bestSpr = spr; bestPx = px; bestPy = py; bestPz = pz; bestYaw = yaw; bestPairPush = push;
+                    if (bestPen <= 0.006) { solvedClean = true; break; }
+                  }
+                }
+                if (solvedClean) break;
+              }
+              if (solvedClean) break;
+            }
+            if (solvedClean) break;
+          }
+          if (solvedClean) break;
+        }
+        if (solvedClean) break;
+      }
+      // Commit best valid pose (or cleanly restore original pose) with skipChecks=true so all 5 fingers are guaranteed consistent
+      tryPalmConfig(bestSpr, bestPx, bestPy, bestPz, bestYaw, bestPairPush, true);
+    }
+  }
+
   private enforceInterFingerSeparation(
     rig: HandRig,
     otherRig: HandRig | null,
@@ -3018,15 +3561,22 @@ export class HandRenderer3D {
         worldTarget.x = 0.5 * (loBound + hiBound);
       }
       if (chain.isThumb && !chain.isActive) {
-        const maxThumbSpan = WHITE_KEY_PITCH * 4.05;
+        const maxThumbSpan = WHITE_KEY_PITCH * 4.35;
         worldTarget.x = THREE.MathUtils.clamp(
           worldTarget.x,
           rig.palmCenter.x - maxThumbSpan,
           rig.palmCenter.x + maxThumbSpan,
         );
+        const f5x = rig.chains[4].lastTipWorld.x;
+        const maxHandSpan = WHITE_KEY_PITCH * 8.40;
+        worldTarget.x = THREE.MathUtils.clamp(worldTarget.x, f5x - maxHandSpan, f5x + maxHandSpan);
         if (!allowWideThumb) {
           maxSplay = Math.min(maxSplay, THREE.MathUtils.degToRad(32));
         }
+      } else if (chain.finger === 5 && !chain.isActive) {
+        const f1x = rig.chains[0].lastTipWorld.x;
+        const maxHandSpan = WHITE_KEY_PITCH * 8.40;
+        worldTarget.x = THREE.MathUtils.clamp(worldTarget.x, f1x - maxHandSpan, f1x + maxHandSpan);
       }
 
       this.tmpSolvedTipLocal
@@ -3407,8 +3957,12 @@ export class HandRenderer3D {
                 this.tmpVecB.z = Math.max(cLo.lastTipWorld.z, cHi.lastTipWorld.z) + 0.14;
               }
             } else {
+              const totalScene = (cM.lengths[0] + cM.lengths[1] + cM.lengths[2]) * HAND_SCALE;
               this.tmpVecB.y = Math.max(this.tmpVecB.y, Math.max(cLo.lastTipWorld.y, cHi.lastTipWorld.y) + 0.36);
-              this.tmpVecB.z = Math.min(cLo.lastTipWorld.z, cHi.lastTipWorld.z) - 0.10;
+              const dySand = this.tmpVecB.y - cM.lastJ0World.y;
+              const dxSand = this.tmpVecB.x - cM.lastJ0World.x;
+              const minReachZ = Math.sqrt(Math.max(0.04, (totalScene * 0.89) * (totalScene * 0.89) - dySand * dySand - dxSand * dxSand));
+              this.tmpVecB.z = Math.min(Math.min(cLo.lastTipWorld.z, cHi.lastTipWorld.z) - 0.14, cM.lastJ0World.z - minReachZ);
             }
             resolveIdleToWorld(cM, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[cM.finger] - 0.02);
           }
@@ -3506,20 +4060,34 @@ export class HandRenderer3D {
       }
 
       const c1 = rig.chains[0];
-      if (!rig.hasCrossover && !skipThumbOrder) {
+      if (!rig.hasCrossover) {
         for (let k = 1; k < 5; k++) {
           const ck = rig.chains[k];
           const tGap = (ck.lastTipWorld.x - c1.lastTipWorld.x) * sign;
           const j2Gap = (ck.lastJ2World.x - c1.lastJ2World.x) * sign;
           if (thumbTuckedForOpp && !c1.isActive) {
-            if ((tGap < -0.015 || j2Gap < -0.015) && Math.abs(c1.lastTipWorld.y - ck.lastTipWorld.y) < 0.20) {
+            if (tGap < -0.012 || j2Gap < -0.012) {
               if (!ck.isActive) {
+                const needOut = Math.max(0.03 - tGap, 0.03 - j2Gap);
+                const outerLim = k < 4 && rig.chains[k + 1].isActive
+                  ? rig.chains[k + 1].lastTipWorld.x - sign * 0.04
+                  : sign * 1e6;
                 this.tmpVecB.copy(ck.lastTipWorld);
-                this.tmpVecB.x += sign * 0.05;
-                this.tmpVecB.y = Math.max(this.tmpVecB.y, c1.lastTipWorld.y + 0.26);
+                const wantOut = this.tmpVecB.x + sign * Math.max(0.04, needOut);
+                this.tmpVecB.x = sign === 1 ? Math.min(wantOut, outerLim) : Math.max(wantOut, outerLim);
+                if (Math.abs(c1.lastTipWorld.y - ck.lastTipWorld.y) < 0.22) {
+                  this.tmpVecB.y = Math.max(this.tmpVecB.y, c1.lastTipWorld.y + 0.26);
+                }
                 resolveIdleToWorld(ck, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[ck.finger] - 0.02);
-              } else {
+              }
+              const remT = (ck.lastTipWorld.x - c1.lastTipWorld.x) * sign;
+              const remJ2 = (ck.lastJ2World.x - c1.lastJ2World.x) * sign;
+              if (remT < -0.012 || remJ2 < -0.012) {
                 this.tmpVecB.copy(c1.lastTipWorld);
+                this.tmpVecB.x = Math.min(
+                  this.tmpVecB.x * sign,
+                  (Math.min(ck.lastTipWorld.x * sign, ck.lastJ2World.x * sign) - 0.025),
+                ) * sign;
                 this.tmpVecB.y = Math.max(this.tmpVecB.y, ck.lastTipWorld.y + 0.26);
                 resolveIdleToWorld(c1, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[1] - 0.02, true);
               }
@@ -3808,7 +4376,9 @@ export class HandRenderer3D {
               const rem10 = rA[1] + rB[0] + 0.014 - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World);
               const rem20 = rA[2] + rB[0] + 0.014 - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World);
               const remS0Pen = Math.max(rem10, rem20);
-              const minThumbReach = (cA.lengths[0] + cA.lengths[1] + cA.lengths[2]) * 0.76 * HAND_SCALE;
+              const totalThumbScene = (cA.lengths[0] + cA.lengths[1] + cA.lengths[2]) * HAND_SCALE;
+              const minThumbReach = Math.max(cA.minReachable * HAND_SCALE * 1.04, totalThumbScene * 0.87);
+              const highThumbReach = totalThumbScene * 0.945;
               if (remS0Pen > 0.002 && !cB.isActive) {
                 this.tmpVecB.copy(cB.lastTipWorld);
                 this.tmpVecB.x += sign * (remS0Pen + 0.075);
@@ -3895,13 +4465,17 @@ export class HandRenderer3D {
                   this.tmpVecA.lerpVectors(cB.lastJ0World, cB.lastJ1World, adj ? 0.45 : 0.0);
                   const p10 = rA[1] + rB[0] + 0.014 - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World);
                   const p20 = rA[2] + rB[0] + 0.014 - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World);
-                  return Math.max(p10, p20);
+                  const p11 = rA[1] + rB[1] + 0.014 - segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World);
+                  const p22 = rA[2] + rB[2] + 0.014 - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld);
+                  const p12 = rA[1] + rB[2] + 0.014 - segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld);
+                  const p21 = rA[2] + rB[1] + 0.014 - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World);
+                  return Math.max(p10, p20, p11, p22, p12, p21);
                 };
-                const wasThumbCross =
+                const isThumbIllegalCrossNow = (): boolean =>
                   !rig.hasCrossover &&
-                  ((cB.lastTipWorld.x - cA.lastTipWorld.x) * sign < -0.02 ||
-                    (cB.lastJ2World.x - cA.lastJ2World.x) * sign < -0.02) &&
-                  Math.abs(cB.lastTipWorld.y - cA.lastTipWorld.y) < 0.165;
+                  ((cB.lastTipWorld.x - cA.lastTipWorld.x) * sign < -0.015 ||
+                    (cB.lastJ2World.x - cA.lastJ2World.x) * sign < -0.015);
+                const wasThumbCross = isThumbIllegalCrossNow();
                 let bestX = cA.lastTipWorld.x;
                 let bestY = cA.lastTipWorld.y;
                 let bestZ = cA.lastTipWorld.z;
@@ -3911,12 +4485,7 @@ export class HandRenderer3D {
                   triedAny = true;
                   this.tmpVecB.set(cx, Math.max(safeThumbY(cx, cz), cy), cz);
                   resolveIdleToWorld(cA, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[1] - 0.02, true);
-                  const nowThumbCross =
-                    !rig.hasCrossover &&
-                    ((cB.lastTipWorld.x - cA.lastTipWorld.x) * sign < -0.02 ||
-                      (cB.lastJ2World.x - cA.lastJ2World.x) * sign < -0.02) &&
-                    Math.abs(cB.lastTipWorld.y - cA.lastTipWorld.y) < 0.165;
-                  if (!wasThumbCross && nowThumbCross) return 1;
+                  if (!wasThumbCross && isThumbIllegalCrossNow()) return 1;
                   const candPen = evalS0Pen();
                   if (candPen < bestPen - 1e-4) {
                     bestPen = candPen;
@@ -3952,30 +4521,39 @@ export class HandRenderer3D {
                   }
                 }
 
-                // Candidate 3: lateral thumb-side + high clearance with reachable Z span above f2.s0
+                // Candidate 3: extended elevated arch ABOVE f2.s0 (uses highThumbReach=0.945*L so thumb uncurls cleanly above f2.s0)
                 if (bestPen > 0.002 && !skipOverheadThumb) {
-                  const yHighBase = Math.max(cB.lastJ0World.y + 0.24, cB.lastJ1World.y + 0.18, cA.lastJ0World.y + 0.16);
-                  const dyH = yHighBase - cA.lastJ0World.y;
-                  const dxH = targetX - cA.lastJ0World.x;
-                  const reachZ = Math.sqrt(Math.max(0.09, minThumbReach * minThumbReach - dyH * dyH - dxH * dxH));
-                  const zHigh = Math.min(KEY_FRONT_Z + 0.04, cA.lastJ0World.z - reachZ);
-                  let oppBlockY = -Infinity;
-                  if (crossesOpp && otherRig && !otherRig.lastMuted) {
-                    for (let q = 0; q < 5; q++) {
-                      const oc = otherRig.chains[q];
-                      if (
-                        Math.abs(oc.lastTipWorld.x - targetX) < 0.24 &&
-                        Math.abs(oc.lastTipWorld.z - zHigh) < 0.48 &&
-                        oc.lastTipWorld.y > oppBlockY
-                      ) {
-                        oppBlockY = oc.lastTipWorld.y;
+                  const candXs = altThumbX !== targetX
+                    ? [targetX, altThumbX, cB.lastJ0World.x - sign * 0.22]
+                    : [targetX, cB.lastJ0World.x - sign * 0.22, cB.lastJ0World.x - sign * 0.42];
+                  for (const cxRaw of candXs) {
+                    const cx = Number.isFinite(safeOppX) && crossesOpp
+                      ? (sign === -1 ? Math.min(cxRaw, safeOppX) : Math.max(cxRaw, safeOppX))
+                      : cxRaw;
+                    const yHighBase = Math.max(
+                      cB.lastJ0World.y + 0.34,
+                      cB.lastJ1World.y + 0.26,
+                      cA.lastJ0World.y + 0.46,
+                    );
+                    let oppBlockY = -Infinity;
+                    if (crossesOpp && otherRig && !otherRig.lastMuted) {
+                      for (let q = 0; q < 5; q++) {
+                        const oc = otherRig.chains[q];
+                        if (Math.abs(oc.lastTipWorld.x - cx) < 0.24 && oc.lastTipWorld.y > oppBlockY) {
+                          oppBlockY = oc.lastTipWorld.y;
+                        }
                       }
                     }
+                    const yHigh = Number.isFinite(oppBlockY) && oppBlockY > -1e6
+                      ? Math.max(yHighBase, oppBlockY + 0.245)
+                      : yHighBase;
+                    const dyH = Math.min(highThumbReach * 0.68, yHigh - cA.lastJ0World.y);
+                    const dxH = cx - cA.lastJ0World.x;
+                    const reachZ = Math.sqrt(Math.max(0.09, highThumbReach * highThumbReach - dyH * dyH - dxH * dxH));
+                    const zHigh = Math.min(KEY_FRONT_Z + 0.04, cA.lastJ0World.z - reachZ);
+                    tryCandidate(cx, cA.lastJ0World.y + dyH, zHigh);
+                    if (bestPen <= 0.002) break;
                   }
-                  const yHigh = Number.isFinite(oppBlockY) && oppBlockY > -1e6
-                    ? Math.max(yHighBase, oppBlockY + 0.245)
-                    : yHighBase;
-                  tryCandidate(targetX, yHigh, zHigh);
                 }
 
                 if (triedAny) {
@@ -4073,30 +4651,569 @@ export class HandRenderer3D {
       if (!iterChanged) break;
     }
     resolveSameKeyIdle();
-    if (rig.hasActive && otherRig && !otherRig.lastMuted && !isTrueCrossing && !rig.chains[0].isActive && !skipOverheadThumb) {
-      const c1 = rig.chains[0];
-      let oppThumbMidi = -1;
-      for (let k = 0; k < otherRig.activeNotes.length; k++) {
-        if (otherRig.activeNotes[k].finger === 1) {
-          oppThumbMidi = otherRig.activeNotes[k].midi;
-          break;
+    const evalOpp3DPenForChain = (ch: FingerChain): number => {
+      if (!otherRig || otherRig.lastMuted || !otherRig.loaded || otherRig.chains.length < 5) return 0;
+      const rC = PHALANX_CAPSULE_R[ch.finger];
+      let worst = 0;
+      for (let q = 0; q < 5; q++) {
+        const oc = otherRig.chains[q];
+        const rO = PHALANX_CAPSULE_R[oc.finger];
+        if (Math.abs(ch.lastTipWorld.x - oc.lastTipWorld.x) > 1.35 && Math.abs(ch.lastJ0World.x - oc.lastJ0World.x) > 1.35) {
+          continue;
+        }
+        for (let sA = 0; sA < 3; sA++) {
+          const a0 = sA === 0 ? ch.lastJ0World : sA === 1 ? ch.lastJ1World : ch.lastJ2World;
+          const a1 = sA === 0 ? ch.lastJ1World : sA === 1 ? ch.lastJ2World : ch.lastTipWorld;
+          for (let sB = 0; sB < 3; sB++) {
+            const b0 = sB === 0 ? oc.lastJ0World : sB === 1 ? oc.lastJ1World : oc.lastJ2World;
+            const b1 = sB === 0 ? oc.lastJ1World : sB === 1 ? oc.lastJ2World : oc.lastTipWorld;
+            const pen = rC[sA] + rO[sB] - segSegDist3D(a0, a1, b0, b1);
+            if (pen > worst) worst = pen;
+          }
         }
       }
-      if (oppThumbMidi >= 0) {
-        const os = getCachedKeySpec(oppThumbMidi);
-        const oppRefX = os.x;
-        const oppRefY = (os.isBlack ? WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT : WHITE_KEY_TOP_Y) + ACTIVE_TIP_Y_PAD[1];
-        if ((c1.lastTipWorld.x - oppRefX) * (-sign) > 0.015 && Math.abs(c1.lastTipWorld.y - oppRefY) < 0.23) {
-          this.tmpVecB.copy(c1.lastTipWorld);
-          this.tmpVecB.x = (c1.lastTipWorld.x - oppRefX) * (-sign) > 0.02 ? oppRefX + sign * 0.01 : c1.lastTipWorld.x;
-          this.tmpVecB.y = Math.max(this.tmpVecB.y, oppRefY + 0.245, c1.lastJ0World.y + 0.08);
-          resolveIdleToWorld(c1, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[1] - 0.02, true);
+      this.tmpEuler.set(otherRig.currentPitch, otherRig.currentYaw, otherRig.currentRoll, 'YXZ');
+      this.tmpQuatR.setFromEuler(this.tmpEuler);
+      for (let p = 0; p < PALM_COLLISION_SPHERES.length; p++) {
+        const s = PALM_COLLISION_SPHERES[p];
+        this.tmpVecA
+          .set(s.x * otherRig.sign * otherRig.currentPalmSpreadX, s.y, s.z)
+          .applyQuaternion(this.tmpQuatR)
+          .add(otherRig.palmCenter);
+        for (let sA = 0; sA < 3; sA++) {
+          const a0 = sA === 0 ? ch.lastJ0World : sA === 1 ? ch.lastJ1World : ch.lastJ2World;
+          const a1 = sA === 0 ? ch.lastJ1World : sA === 1 ? ch.lastJ2World : ch.lastTipWorld;
+          const pen = s.r + rC[sA] - pointSegDist3D(this.tmpVecA, a0, a1);
+          if (pen > worst) worst = pen;
+        }
+      }
+      return worst;
+    };
+
+    const evalPairIntraPen = (cA: FingerChain, cB: FingerChain, adj: boolean): number => {
+      const rA = PHALANX_CAPSULE_R[cA.finger];
+      const rB = PHALANX_CAPSULE_R[cB.finger];
+      const d11 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World);
+      const d22 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld);
+      const d12 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld);
+      const d21 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World);
+      let pen = Math.max(rA[1] + rB[1] - d11, rA[2] + rB[2] - d22, rA[1] + rB[2] - d12, rA[2] + rB[1] - d21);
+      this.tmpVecA.lerpVectors(cB.lastJ0World, cB.lastJ1World, adj ? 0.45 : 0.0);
+      pen = Math.max(
+        pen,
+        rA[1] + rB[0] - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World),
+        rA[2] + rB[0] - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World),
+      );
+      if (!(cA.finger === 1 && cB.finger === 2)) {
+        this.tmpVecA.lerpVectors(cA.lastJ0World, cA.lastJ1World, adj ? 0.45 : 0.0);
+        pen = Math.max(
+          pen,
+          rA[0] + rB[1] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ1World, cB.lastJ2World),
+          rA[0] + rB[2] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ2World, cB.lastTipWorld),
+        );
+      }
+      return pen;
+    };
+
+    // Final invariant pass 1: unblock any idle f2..f5 that illegally crossed the thumb
+    if (!rig.hasCrossover) {
+      const c1 = rig.chains[0];
+      for (let k = 1; k < 5; k++) {
+        const ck = rig.chains[k];
+        if (ck.isActive) continue;
+        const tGap = (ck.lastTipWorld.x - c1.lastTipWorld.x) * sign;
+        const j2Gap = (ck.lastJ2World.x - c1.lastJ2World.x) * sign;
+        if (tGap >= -0.012 && j2Gap >= -0.012) continue;
+        const needOut = Math.max(0.025 - tGap, 0.025 - j2Gap);
+        const outerLim = k < 4 && rig.chains[k + 1].isActive
+          ? rig.chains[k + 1].lastTipWorld.x - sign * 0.035
+          : sign * 1e6;
+        this.tmpVecB.copy(ck.lastTipWorld);
+        const wantOut = this.tmpVecB.x + sign * Math.max(0.03, needOut);
+        this.tmpVecB.x = sign === 1 ? Math.min(wantOut, outerLim) : Math.max(wantOut, outerLim);
+        resolveIdleToWorld(ck, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[ck.finger] - 0.02);
+      }
+    }
+
+    // Final invariant pass 2 (Unified): jointly enforce zero idle-thumb self-capsule collision,
+    // zero illegal thumb-f2..f5 crossing, zero opposite-hand 3D collision, zero idleThumbIntoActiveHand,
+    // strict two-hand thumb ordering (Lf1.x < Rf1.x), and bounded thumb stretch & span.
+    if (!rig.chains[0].isActive) {
+      const c1 = rig.chains[0];
+      const c2 = rig.chains[1];
+      const otherActive = !!(otherRig && !otherRig.lastMuted && otherRig.hasActive);
+      const hasOther = !!(otherRig && !otherRig.lastMuted && otherRig.loaded && otherRig.chains.length >= 5);
+      const otherThumb = hasOther ? otherRig!.chains[0] : null;
+      let isInterlocking = false;
+      if (otherActive && rig.hasActive) {
+        const lNotes = rig.hand === 'left' ? rig.activeNotes : otherRig!.activeNotes;
+        const rNotes = rig.hand === 'right' ? rig.activeNotes : otherRig!.activeNotes;
+        let lMaxM = -Infinity;
+        let rMinM = Infinity;
+        for (let q = 0; q < lNotes.length; q++) if (lNotes[q].midi > lMaxM) lMaxM = lNotes[q].midi;
+        for (let q = 0; q < rNotes.length; q++) if (rNotes[q].midi < rMinM) rMinM = rNotes[q].midi;
+        isInterlocking = lMaxM >= rMinM;
+      }
+
+      const evalThumbAllPen = (): number => {
+        let worst = 0;
+        for (let k = 1; k < 5; k++) {
+          const p = evalPairIntraPen(c1, rig.chains[k], k === 1);
+          if (p > worst) worst = p;
+        }
+        return worst;
+      };
+
+      const evalThumbUnifiedScore = (refX: number, refY: number, refZ: number): {
+        score: number;
+        clean: boolean;
+        penSelf: number;
+        illegalCross: boolean;
+        sameKey: boolean;
+        crowding: boolean;
+        opp3d: number;
+        minActD: number;
+        oppThumbOver: number;
+        oppThumbCoplanar: boolean;
+      } => {
+        const penSelf = evalThumbAllPen();
+        let illegalCross = false;
+        let sameKey = false;
+        let crowding = false;
+        for (let k = 1; k < 5; k++) {
+          const ck = rig.chains[k];
+          const tGap = (ck.lastTipWorld.x - c1.lastTipWorld.x) * sign;
+          const j2Gap = (ck.lastJ2World.x - c1.lastJ2World.x) * sign;
+          if (tGap < -0.015 || j2Gap < -0.012) {
+            if (!rig.hasCrossover || ck.lastJ2World.y - c1.lastTipWorld.y < 0.055) {
+              illegalCross = true;
+            }
+          }
+          const dx = Math.abs(ck.lastTipWorld.x - c1.lastTipWorld.x);
+          const dy = Math.abs(ck.lastTipWorld.y - c1.lastTipWorld.y);
+          const dz = Math.abs(ck.lastTipWorld.z - c1.lastTipWorld.z);
+          if (dy < 0.29 && dz < 0.43) {
+            if (dx < WHITE_KEY_PITCH * 0.50) {
+              sameKey = true;
+            } else if (ck.isActive && ck.lastActiveMidi !== null) {
+              const kSpec = getCachedKeySpec(ck.lastActiveMidi);
+              const keyHalfW = kSpec.isBlack ? WHITE_KEY_PITCH * 0.34 : WHITE_KEY_PITCH * 0.52;
+              if (Math.abs(c1.lastTipWorld.x - kSpec.x) < keyHalfW) {
+                sameKey = true;
+              }
+            }
+          }
+          if (k === 1 && dx < WHITE_KEY_PITCH * 0.57 && dy < 0.23 && dz < 0.35) {
+            if (!(rig.hasCrossover && dy >= 0.09)) {
+              crowding = true;
+            }
+          }
+        }
+        const opp3d = hasOther ? evalOpp3DPenForChain(c1) : 0;
+        let minActD = Infinity;
+        if (otherActive && !isTrueCrossing && !isInterlocking && !skipOverheadThumb) {
+          for (let q = 0; q < 5; q++) {
+            const oc = otherRig!.chains[q];
+            if (!oc.isActive) continue;
+            const d = c1.lastTipWorld.distanceTo(oc.lastTipWorld);
+            if (d < minActD) minActD = d;
+          }
+        }
+        let oppThumbOver = 0;
+        let oppThumbCoplanar = false;
+        if (otherThumb && !isTrueCrossing) {
+          oppThumbOver = (c1.lastTipWorld.x - otherThumb.lastTipWorld.x) * (-sign);
+          oppThumbCoplanar = Math.abs(c1.lastTipWorld.y - otherThumb.lastTipWorld.y) < 0.24;
+        }
+        const stretchOver = Math.max(0, Math.abs(c1.lastTipWorld.x - rig.palmCenter.x) / WHITE_KEY_PITCH - 4.46);
+        const spanOver = Math.max(0, Math.abs(rig.chains[4].lastTipWorld.x - c1.lastTipWorld.x) / WHITE_KEY_PITCH - 8.44);
+        const proxDef = minActD < 0.325 ? 0.325 - minActD : 0;
+        const coplanarCrossDef = oppThumbCoplanar && oppThumbOver > -0.01 ? oppThumbOver + 0.01 : 0;
+        const nonCoplanarOrderDef = !oppThumbCoplanar && !isInterlocking && oppThumbOver > -0.01 ? oppThumbOver + 0.01 : 0;
+        const moveDist = Math.hypot(c1.lastTipWorld.x - refX, c1.lastTipWorld.y - refY, c1.lastTipWorld.z - refZ);
+        const selfPenCost = penSelf > 0.0055 ? 45 + (penSelf - 0.0055) * 1200 : 0;
+        const opp3dCost = opp3d > 0.0055 ? 55 + (opp3d - 0.0055) * 1200 : 0;
+        const proxCost = proxDef > 0 ? 40 + proxDef * 320 : 0;
+        const coplanarCost = coplanarCrossDef > 0 ? 50 + coplanarCrossDef * 420 : 0;
+        const score =
+          selfPenCost +
+          (illegalCross ? 220 : 0) +
+          opp3dCost +
+          proxCost +
+          coplanarCost +
+          (sameKey ? 44 : 0) +
+          (crowding ? 36 : 0) +
+          nonCoplanarOrderDef * 4.0 +
+          stretchOver * 90 +
+          spanOver * 90 +
+          moveDist * 0.04;
+        const clean =
+          penSelf <= 0.0055 &&
+          !illegalCross &&
+          !sameKey &&
+          !crowding &&
+          opp3d <= 0.0055 &&
+          proxDef <= 0 &&
+          coplanarCrossDef <= 0 &&
+          nonCoplanarOrderDef <= 0 &&
+          stretchOver <= 0 &&
+          spanOver <= 0;
+        return { score, clean, penSelf, illegalCross, sameKey, crowding, opp3d, minActD, oppThumbOver, oppThumbCoplanar };
+      };
+
+      const initX = c1.lastTipWorld.x;
+      const initY = c1.lastTipWorld.y;
+      const initZ = c1.lastTipWorld.z;
+      let initEval = evalThumbUnifiedScore(initX, initY, initZ);
+      const needsFix =
+        initEval.penSelf > 0.006 ||
+        initEval.illegalCross ||
+        initEval.sameKey ||
+        initEval.crowding ||
+        initEval.opp3d > 0.006 ||
+        initEval.minActD < 0.325 ||
+        (otherThumb !== null &&
+          !isTrueCrossing &&
+          ((initEval.oppThumbCoplanar && initEval.oppThumbOver > 0.006) ||
+            (!isInterlocking && initEval.oppThumbOver > 0.006))) ||
+        Math.abs(initX - rig.palmCenter.x) / WHITE_KEY_PITCH > 4.40 ||
+        Math.abs(rig.chains[4].lastTipWorld.x - initX) / WHITE_KEY_PITCH > 8.44;
+
+      if (needsFix) {
+        // If f2 is also idle and colliding with f1, try shifting idle f2 outward/upward first
+        if (!c2.isActive && initEval.penSelf > 0.006) {
+          const saveC2x = c2.lastTipWorld.x, saveC2y = c2.lastTipWorld.y, saveC2z = c2.lastTipWorld.z;
+          const c3Lim = rig.chains[2].isActive ? rig.chains[2].lastTipWorld.x - sign * 0.045 : sign * 1e6;
+          const wantC2x = sign === 1 ? Math.min(saveC2x + 0.14, c3Lim) : Math.max(saveC2x - 0.14, c3Lim);
+          const totalL2 = (c2.lengths[0] + c2.lengths[1] + c2.lengths[2]) * HAND_SCALE;
+          this.tmpVecB.set(wantC2x, Math.max(saveC2y + 0.18, c1.lastTipWorld.y + 0.28, c2.lastJ0World.y + 0.24), Math.min(saveC2z, c2.lastJ0World.z - totalL2 * 0.88));
+          resolveIdleToWorld(c2, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[2] - 0.02);
+          const c2OppPen = hasOther ? evalOpp3DPenForChain(c2) : 0;
+          const c2F3Pen = evalPairIntraPen(c2, rig.chains[2], true);
+          const afterC2 = evalThumbUnifiedScore(initX, initY, initZ);
+          if (c2OppPen > 0.006 || c2F3Pen > 0.006 || afterC2.penSelf >= initEval.penSelf - 0.002) {
+            this.tmpVecB.set(saveC2x, saveC2y, saveC2z);
+            resolveIdleToWorld(c2, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[2] - 0.02);
+          } else {
+            initEval = afterC2;
+          }
+        }
+
+        const totalThumbL = (c1.lengths[0] + c1.lengths[1] + c1.lengths[2]) * HAND_SCALE;
+        const straightR = totalThumbL * 0.991;
+        const highR = totalThumbL * 0.95;
+        const lowR = Math.max(c1.minReachable * HAND_SCALE * 1.04, totalThumbL * 0.88);
+        let bestX = c1.lastTipWorld.x;
+        let bestY = c1.lastTipWorld.y;
+        let bestZ = c1.lastTipWorld.z;
+        let bestScore = initEval.score;
+
+        const f2EdgeX = sign === 1
+          ? Math.min(c2.lastTipWorld.x, c2.lastJ2World.x, c2.lastJ0World.x)
+          : Math.max(c2.lastTipWorld.x, c2.lastJ2World.x, c2.lastJ0World.x);
+        const oppHardX = otherThumb && !isTrueCrossing && !isInterlocking ? otherThumb.lastTipWorld.x + sign * 0.035 : NaN;
+        const f5x = rig.chains[4].lastTipWorld.x;
+        const candXs: number[] = [];
+        const addCandX = (x: number) => {
+          if (!Number.isFinite(x)) return;
+          let cx = THREE.MathUtils.clamp(
+            x,
+            rig.palmCenter.x - WHITE_KEY_PITCH * 4.45,
+            rig.palmCenter.x + WHITE_KEY_PITCH * 4.45,
+          );
+          cx = THREE.MathUtils.clamp(cx, f5x - WHITE_KEY_PITCH * 8.42, f5x + WHITE_KEY_PITCH * 8.42);
+          for (let q = 0; q < candXs.length; q++) {
+            if (Math.abs(candXs[q] - cx) < 0.022) return;
+          }
+          candXs.push(cx);
+        };
+        // Always include wider natural thumb-side offsets first before tight corridors so idle f1 never crowds f2 or crosses f2.j2
+        const latOffsets = [0.22, 0.36, 0.50, 0.64, 0.78, 0.14, 0.08, 0.04, 0.01];
+        for (let xi = 0; xi < latOffsets.length; xi++) {
+          const rawX = f2EdgeX - sign * latOffsets[xi];
+          addCandX(rawX);
+        }
+        addCandX(c1.lastJ0World.x - sign * 0.08);
+        addCandX(c1.lastJ0World.x);
+        // Also include opposite-hand-safe candidates when non-interlocking so both Lf1.x < Rf1.x and f1-f2 clearance are explored
+        if (Number.isFinite(oppHardX)) {
+          addCandX(oppHardX);
+          const oppSafeMid = sign === 1 ? Math.min(f2EdgeX - 0.02, Math.max(f2EdgeX - 0.22, oppHardX)) : Math.max(f2EdgeX + 0.02, Math.min(f2EdgeX + 0.22, oppHardX));
+          addCandX(oppSafeMid);
+        }
+        if (otherActive && !isTrueCrossing && !isInterlocking) {
+          let nearestActX = NaN;
+          let minD = Infinity;
+          for (let q = 0; q < 5; q++) {
+            const oc = otherRig!.chains[q];
+            if (!oc.isActive) continue;
+            const d = c1.lastTipWorld.distanceTo(oc.lastTipWorld);
+            if (d < minD) { minD = d; nearestActX = oc.lastTipWorld.x; }
+          }
+          if (Number.isFinite(nearestActX)) {
+            const actSafeX = nearestActX + sign * 0.34;
+            const boundedActX = !rig.hasCrossover
+              ? (sign === 1 ? Math.min(actSafeX, f2EdgeX - 0.03) : Math.max(actSafeX, f2EdgeX + 0.03))
+              : actSafeX;
+            addCandX(boundedActX);
+          }
+        }
+
+        const straightHighY = c1.lastJ0World.y + straightR * 0.695;
+        const levelBlackClearY = WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.14;
+        const midClearY = WHITE_KEY_TOP_Y + 0.31;
+        const highY1 = Math.max(c2.lastJ0World.y + 0.34, c2.lastJ1World.y + 0.28, c1.lastJ0World.y + 0.44);
+        const highY2 = Math.max(c2.lastJ0World.y + 0.22, c1.lastJ0World.y + 0.26);
+        // Include straight-extended (straightR: reaches full +44° arc cleanly above f2.s0 without curling down),
+        // level forward-extended (maximizes horizontal Z reach for wide f5-f2 octaves without hitting splay limits),
+        // mid-height clear pocket (dy >= 0.30 above active white f2 while staying cleanly below an elevated opposite thumb),
+        // curved high arches, and low-extended poses; evalOpp3DPenForChain rejects any pose hitting an overhead opposite hand.
+        const poses: Array<{ y: number; r: number; pocket: boolean }> = skipOverheadThumb
+          ? [
+              { y: WHITE_KEY_TOP_Y + 0.165, r: straightR, pocket: false },
+              { y: levelBlackClearY, r: straightR, pocket: false },
+              { y: midClearY, r: highR, pocket: false },
+              { y: midClearY, r: lowR, pocket: true },
+              { y: WHITE_KEY_TOP_Y + 0.165, r: highR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.165, r: lowR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.175, r: lowR, pocket: true },
+              { y: highY2, r: highR, pocket: false },
+              { y: highY1, r: highR, pocket: false },
+              { y: straightHighY, r: straightR, pocket: false },
+            ]
+          : [
+              { y: highY1, r: highR, pocket: false },
+              { y: straightHighY, r: straightR, pocket: false },
+              { y: levelBlackClearY, r: straightR, pocket: false },
+              { y: midClearY, r: highR, pocket: false },
+              { y: midClearY, r: lowR, pocket: true },
+              { y: highY2, r: highR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.165, r: straightR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.165, r: highR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.165, r: lowR, pocket: false },
+              { y: WHITE_KEY_TOP_Y + 0.175, r: lowR, pocket: true },
+            ];
+
+        let foundClean = false;
+        for (let pi = 0; pi < poses.length && !foundClean; pi++) {
+          const p = poses[pi];
+          for (let xi = 0; xi < candXs.length; xi++) {
+            const cx = candXs[xi];
+            let cy = p.y;
+            let cz: number;
+            if (p.pocket) {
+              const minPocketZ = Math.max(KEY_FRONT_Z + 0.06, c2.lastJ0World.z + 0.16, c2.lastTipWorld.z + 0.445);
+              cz = Math.min(
+                c1.lastJ0World.z - 0.26,
+                Math.min(KEY_FRONT_Z + 0.15, minPocketZ),
+              );
+            } else {
+              const dy = THREE.MathUtils.clamp(cy - c1.lastJ0World.y, -p.r * 0.55, p.r * 0.705);
+              cy = c1.lastJ0World.y + dy;
+              const dx = cx - c1.lastJ0World.x;
+              const rz = Math.sqrt(Math.max(0.0025, p.r * p.r - dy * dy - dx * dx));
+              cz = Math.min(KEY_FRONT_Z + 0.04, c1.lastJ0World.z - rz);
+            }
+            this.tmpVecB.set(cx, cy, cz);
+            resolveIdleToWorld(c1, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[1] - 0.02, true);
+            const ev = evalThumbUnifiedScore(initX, initY, initZ);
+            if (ev.score < bestScore - 1e-4) {
+              bestScore = ev.score;
+              bestX = c1.lastTipWorld.x;
+              bestY = c1.lastTipWorld.y;
+              bestZ = c1.lastTipWorld.z;
+              if (ev.clean) {
+                foundClean = true;
+                break;
+              }
+            }
+          }
+        }
+        this.tmpVecB.set(bestX, bestY, bestZ);
+        resolveIdleToWorld(c1, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[1] - 0.02, true);
+      }
+    }
+
+    // Final invariant pass 3: eliminate any residual idle non-thumb (f2..f5) capsule self-intersection
+    for (let i = 1; i < 5; i++) {
+      for (let j = i + 1; j < 5; j++) {
+        const cA = rig.chains[i];
+        const cB = rig.chains[j];
+        if (cA.isActive && cB.isActive) continue;
+        const initPen = evalPairIntraPen(cA, cB, j === i + 1);
+        if (initPen <= 0.0068) continue;
+        const target = !cB.isActive ? cB : cA;
+        const anchor = target === cB ? cA : cB;
+        const tIdx = target.finger - 1;
+        const dirOut = target === cB ? sign : -sign;
+        const totalL = (target.lengths[0] + target.lengths[1] + target.lengths[2]) * HAND_SCALE;
+        const extR = totalL * 0.93;
+        const saveX = target.lastTipWorld.x, saveY = target.lastTipWorld.y, saveZ = target.lastTipWorld.z;
+        const evalTargetScore = (): number => {
+          let maxSelf = 0;
+          for (let q = 0; q < 5; q++) {
+            if (q === tIdx) continue;
+            const a = q < tIdx ? rig.chains[q] : target;
+            const b = q < tIdx ? target : rig.chains[q];
+            const p = evalPairIntraPen(a, b, Math.abs(q - tIdx) === 1);
+            if (p > maxSelf) maxSelf = p;
+          }
+          let ordInv = 0;
+          if (tIdx > 1) {
+            const pCh = rig.chains[tIdx - 1];
+            const mg = Math.min(
+              (target.lastTipWorld.x - pCh.lastTipWorld.x) * sign,
+              (target.lastJ2World.x - pCh.lastJ2World.x) * sign,
+              (target.lastJ1World.x - pCh.lastJ1World.x) * sign,
+            );
+            if (mg < 0) ordInv += -mg;
+          }
+          if (tIdx < 4) {
+            const nCh = rig.chains[tIdx + 1];
+            const mg = Math.min(
+              (nCh.lastTipWorld.x - target.lastTipWorld.x) * sign,
+              (nCh.lastJ2World.x - target.lastJ2World.x) * sign,
+              (nCh.lastJ1World.x - target.lastJ1World.x) * sign,
+            );
+            if (mg < 0) ordInv += -mg;
+          }
+          const opp3d = otherRig && !otherRig.lastMuted ? evalOpp3DPenForChain(target) : 0;
+          return Math.max(0, maxSelf - 0.0055) * 200 + ordInv * 180 + Math.max(0, opp3d - 0.0055) * 200;
+        };
+        let bestS = evalTargetScore();
+        let bestTx = saveX, bestTy = saveY, bestTz = saveZ;
+        const cands: Array<[number, number, number]> = [
+          [saveX + dirOut * 0.14, Math.max(saveY + 0.24, anchor.lastTipWorld.y + 0.30, target.lastJ0World.y + 0.28), target.lastJ0World.z - extR * 0.82],
+          [saveX + dirOut * 0.24, Math.max(saveY + 0.18, anchor.lastTipWorld.y + 0.26), target.lastJ0World.z - extR * 0.86],
+          [saveX + dirOut * 0.08, Math.max(anchor.lastTipWorld.y + 0.36, target.lastJ0World.y + 0.38), target.lastJ0World.z - extR * 0.74],
+          [saveX + dirOut * 0.18, WHITE_KEY_TOP_Y + 0.20, Math.min(KEY_FRONT_Z - 0.02, target.lastJ0World.z - extR * 0.88)],
+        ];
+        for (let ci = 0; ci < cands.length; ci++) {
+          const [cx, cy, cz] = cands[ci];
+          this.tmpVecB.set(cx, cy, cz);
+          resolveIdleToWorld(target, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[target.finger] - 0.02);
+          const sc = evalTargetScore();
+          if (sc < bestS - 1e-4) {
+            bestS = sc;
+            bestTx = target.lastTipWorld.x;
+            bestTy = target.lastTipWorld.y;
+            bestTz = target.lastTipWorld.z;
+            if (bestS <= 0.05) break;
+          }
+        }
+        this.tmpVecB.set(bestTx, bestTy, bestTz);
+        resolveIdleToWorld(target, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[target.finger] - 0.02);
+      }
+    }
+
+    // Final invariant pass 4: enforce strict non-thumb order (f2..f5 tip, j2, AND j1 >= 0.004)
+    for (let f = 2; f <= 4; f++) {
+      const cA = rig.chains[f - 1];
+      const cB = rig.chains[f];
+      if (cA.isActive && cB.isActive) continue;
+      for (let step = 0; step < 3; step++) {
+        const minGap = Math.min(
+          (cB.lastTipWorld.x - cA.lastTipWorld.x) * sign,
+          (cB.lastJ2World.x - cA.lastJ2World.x) * sign,
+          (cB.lastJ1World.x - cA.lastJ1World.x) * sign,
+        );
+        if (minGap >= 0.004) break;
+        const push = (0.045 - minGap) * 1.65;
+        const target = !cB.isActive ? cB : cA;
+        const dirOut = target === cB ? sign : -sign;
+        this.tmpVecB.copy(target.lastTipWorld);
+        this.tmpVecB.x += dirOut * push;
+        if (step >= 1) {
+          this.tmpVecB.y = Math.max(this.tmpVecB.y, target.lastJ0World.y + 0.24);
+        }
+        resolveIdleToWorld(target, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[target.finger]);
+      }
+    }
+
+    // Final invariant pass 5: clear marginal adjacent non-thumb lateral crowding (dx < 0.575k when coplanar & close in Z)
+    for (let f = 2; f <= 4; f++) {
+      const cA = rig.chains[f - 1];
+      const cB = rig.chains[f];
+      if (cA.isActive && cB.isActive) continue;
+      const dx = Math.abs(cB.lastTipWorld.x - cA.lastTipWorld.x);
+      const dy = Math.abs(cB.lastTipWorld.y - cA.lastTipWorld.y);
+      const dz = Math.abs(cB.lastTipWorld.z - cA.lastTipWorld.z);
+      if (dy >= 0.225 || dz >= 0.345 || dx >= WHITE_KEY_PITCH * 0.575) continue;
+      const need = WHITE_KEY_PITCH * 0.59 - dx;
+      const tryNudgeIdle = (ch: FingerChain, dxShift: number, dyLift: number): boolean => {
+        const svX = ch.lastTipWorld.x, svY = ch.lastTipWorld.y, svZ = ch.lastTipWorld.z;
+        const preOpp = otherRig && !otherRig.lastMuted ? evalOpp3DPenForChain(ch) : 0;
+        let preSelf = 0;
+        for (let k = 0; k < 5; k++) {
+          if (k === ch.finger - 1) continue;
+          const p = evalPairIntraPen(ch, rig.chains[k], Math.abs(k - (ch.finger - 1)) === 1);
+          if (p > preSelf) preSelf = p;
+        }
+        const targetX = svX + dxShift;
+        const targetY = svY + dyLift;
+        let targetZ = svZ;
+        if (dyLift > 0.05) {
+          const totalL = (ch.lengths[0] + ch.lengths[1] + ch.lengths[2]) * HAND_SCALE;
+          const rLift = totalL * 0.92;
+          const dyJ = THREE.MathUtils.clamp(targetY - ch.lastJ0World.y, -rLift * 0.55, rLift * 0.68);
+          const dxJ = targetX - ch.lastJ0World.x;
+          const dzJ = Math.sqrt(Math.max(0.04, rLift * rLift - dyJ * dyJ - dxJ * dxJ));
+          targetZ = Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - dzJ);
+        }
+        this.tmpVecB.set(targetX, targetY, targetZ);
+        if (ch.finger === 5) {
+          const f1x = rig.chains[0].lastTipWorld.x;
+          this.tmpVecB.x = THREE.MathUtils.clamp(this.tmpVecB.x, f1x - WHITE_KEY_PITCH * 8.40, f1x + WHITE_KEY_PITCH * 8.40);
+        }
+        if (Number.isFinite(oppBoundX)) {
+          const overOpp = (this.tmpVecB.x - oppBoundX) * (-sign);
+          if (overOpp > 0) this.tmpVecB.x = oppBoundX;
+        }
+        resolveIdleToWorld(ch, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[ch.finger] - 0.02);
+        const postOpp = otherRig && !otherRig.lastMuted ? evalOpp3DPenForChain(ch) : 0;
+        let postSelf = 0;
+        for (let k = 0; k < 5; k++) {
+          if (k === ch.finger - 1) continue;
+          const p = evalPairIntraPen(ch, rig.chains[k], Math.abs(k - (ch.finger - 1)) === 1);
+          if (p > postSelf) postSelf = p;
+        }
+        let ordBad = false;
+        const tIdx = ch.finger - 1;
+        if (tIdx > 1) {
+          const pCh = rig.chains[tIdx - 1];
+          if (Math.min((ch.lastTipWorld.x - pCh.lastTipWorld.x) * sign, (ch.lastJ2World.x - pCh.lastJ2World.x) * sign, (ch.lastJ1World.x - pCh.lastJ1World.x) * sign) < 0.002) ordBad = true;
+        }
+        if (tIdx < 4) {
+          const nCh = rig.chains[tIdx + 1];
+          if (Math.min((nCh.lastTipWorld.x - ch.lastTipWorld.x) * sign, (nCh.lastJ2World.x - ch.lastJ2World.x) * sign, (nCh.lastJ1World.x - ch.lastJ1World.x) * sign) < 0.002) ordBad = true;
+        }
+        const ok = !ordBad && postSelf <= Math.max(0.006, preSelf + 0.001) && postOpp <= Math.max(0.006, preOpp + 0.001);
+        if (!ok) {
+          this.tmpVecB.set(svX, svY, svZ);
+          resolveIdleToWorld(ch, this.tmpVecB, ACTIVE_MAX_SPLAY_RAD[ch.finger] - 0.02);
+        }
+        return ok;
+      };
+      if (!cA.isActive && !cB.isActive) {
+        tryNudgeIdle(cA, -sign * need * 0.55, 0);
+        tryNudgeIdle(cB, sign * need * 0.55, 0);
+        const remDx = Math.abs(cB.lastTipWorld.x - cA.lastTipWorld.x);
+        if (remDx < WHITE_KEY_PITCH * 0.57) {
+          tryNudgeIdle(cB, sign * (WHITE_KEY_PITCH * 0.59 - remDx), 0.25);
+        }
+      } else if (!cB.isActive) {
+        if (!tryNudgeIdle(cB, sign * need, 0) || Math.abs(cB.lastTipWorld.x - cA.lastTipWorld.x) < WHITE_KEY_PITCH * 0.57) {
+          tryNudgeIdle(cB, sign * need * 0.5, Math.max(0, cA.lastTipWorld.y + 0.25 - cB.lastTipWorld.y));
+        }
+      } else if (!cA.isActive) {
+        if (!tryNudgeIdle(cA, -sign * need, 0) || Math.abs(cB.lastTipWorld.x - cA.lastTipWorld.x) < WHITE_KEY_PITCH * 0.57) {
+          tryNudgeIdle(cA, -sign * need * 0.5, Math.max(0, cB.lastTipWorld.y + 0.25 - cA.lastTipWorld.y));
         }
       }
     }
   }
 
-  private solveAndRenderHandRig(
+  private solveHandRigBase(
     rig: HandRig,
     otherRig: HandRig | null,
     dt: number,
@@ -4105,7 +5222,7 @@ export class HandRenderer3D {
     keyboard: PianoKeyboard3D,
     _isMutedByPractice: boolean,
     keySignature?: KeySignature,
-  ): void {
+  ): boolean {
     const upcoming = rig.poses[rig.poseIndex + 1];
     const hasActive = rig.hasActive;
     const traj = rig.hand === 'left' ? this.leftTrajState : this.rightTrajState;
@@ -4121,79 +5238,11 @@ export class HandRenderer3D {
       ? Math.max(0, upcoming.beat - snapshot.currentBeat) * 60 / Math.max(20, snapshot.effectiveBpm)
       : Infinity;
 
-    const spreadX = rig.currentPalmSpreadX;
-    const scaleX = HAND_SCALE * spreadX;
-    const invScaleX = 1 / scaleX;
+    let spreadX = rig.currentPalmSpreadX;
+    let scaleX = HAND_SCALE * spreadX;
+    let invScaleX = 1 / scaleX;
 
     this.refineActivePalmForSplayCones(rig);
-
-    const hasFreshOnset = rig.hand === 'left' ? this.leftHasFreshOnset : this.rightHasFreshOnset;
-    if (
-      this.trajectoryPlan &&
-      !isPaused &&
-      !songChanged &&
-      !beatJump &&
-      !_isMutedByPractice &&
-      rig.solvedValid
-    ) {
-      const prevX = rig.solvedTargetPalmPos.x;
-      const dxFromPrev = rig.palmCenter.x - prevX;
-      const isReattack = rig.hasActive && traj?.regime === 'SAME_KEY_REATTACK';
-      const notCrossingOpp =
-        !otherRig ||
-        otherRig.lastMuted ||
-        (rig.sign === -1
-          ? Math.max(prevX, rig.palmCenter.x) < otherRig.palmCenter.x - 1.15
-          : Math.min(prevX, rig.palmCenter.x) > otherRig.palmCenter.x + 1.15);
-      const canIdleRateCap = !rig.hasActive && secondsToAttack > 0.08 && dt > 0 && notCrossingOpp;
-      if (!isReattack && Math.abs(rig.solvedPalmOffsetX) > (hasFreshOnset ? 0.025 : 0.01) && Math.abs(dxFromPrev) > 0.01) {
-        const glideTau = rig.hasActive ? 0.042 : 0.032;
-        const glideAlpha = 1 - Math.exp(-Math.max(0, dt) / glideTau);
-        const candX = prevX + dxFromPrev * glideAlpha;
-        if (rig.hasActive) {
-          const cone = this.computeSplayConeInterval(
-            rig,
-            rig.currentPalmSpreadX,
-            rig.currentYaw,
-            rig.palmCenter.z,
-            rig.palmCenter.y,
-          );
-          const clampedCone = cone.loX <= cone.hiX ? THREE.MathUtils.clamp(candX, cone.loX, cone.hiX) : candX;
-          const maxStepX = Math.max(0.02, 62 * WHITE_KEY_PITCH * Math.max(dt, 1 / 240));
-          const stepDelta = clampedCone - prevX;
-          rig.palmCenter.x = Math.abs(stepDelta) > maxStepX ? prevX + Math.sign(stepDelta) * maxStepX : clampedCone;
-        } else {
-          if (canIdleRateCap) {
-            const maxIdleStepX = Math.max(0.02, 56 * WHITE_KEY_PITCH * Math.max(dt, 1 / 240));
-            const idleDelta = candX - prevX;
-            rig.palmCenter.x = Math.abs(idleDelta) > maxIdleStepX ? prevX + Math.sign(idleDelta) * maxIdleStepX : candX;
-          } else {
-            rig.palmCenter.x = candX;
-          }
-        }
-      } else if ((rig.hasActive || canIdleRateCap) && dt > 0) {
-        const maxStepX = Math.max(0.02, (rig.hasActive ? 62 : 56) * WHITE_KEY_PITCH * Math.max(dt, 1 / 240));
-        if (Math.abs(dxFromPrev) > maxStepX) {
-          rig.palmCenter.x = prevX + Math.sign(dxFromPrev) * maxStepX;
-        }
-      }
-      if (canIdleRateCap || (!rig.hasActive && traj?.regime === 'END_TAIL' && dt > 0)) {
-        const capSpeed = traj?.regime === 'END_TAIL' ? 13.5 : 58;
-        const maxStep3 = Math.max(0.01, capSpeed * WHITE_KEY_PITCH * Math.max(dt, 1 / 240));
-        const dx3 = rig.palmCenter.x - prevX;
-        const dy3 = rig.palmCenter.y - rig.solvedTargetPalmPos.y;
-        const dz3 = rig.palmCenter.z - rig.solvedTargetPalmPos.z;
-        const d3 = Math.hypot(dx3, dy3, dz3);
-        if (d3 > maxStep3) {
-          const s3 = maxStep3 / d3;
-          rig.palmCenter.set(
-            prevX + dx3 * s3,
-            rig.solvedTargetPalmPos.y + dy3 * s3,
-            rig.solvedTargetPalmPos.z + dz3 * s3,
-          );
-        }
-      }
-    }
 
     this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
     this.tmpPalmQuat.setFromEuler(this.tmpEuler);
@@ -4204,19 +5253,8 @@ export class HandRenderer3D {
       spreadX,
       PALM_CLEARANCE_MARGIN * 0.65,
     );
-    const prevLift = rig.hand === 'left' ? this.leftPalmLiftY : this.rightPalmLiftY;
-    let appliedLift = rawPalmLift;
-    if (this.trajectoryPlan && !isPaused && !songChanged && !beatJump && !rig.hasActive) {
-      const liftAlpha = 1 - Math.exp(-Math.max(0, dt) / 0.024);
-      appliedLift = prevLift + (rawPalmLift - prevLift) * liftAlpha;
-      if (rawPalmLift > appliedLift) {
-        appliedLift = Math.max(appliedLift, rawPalmLift * 0.35);
-      }
-    }
-    if (rig.hand === 'left') this.leftPalmLiftY = appliedLift;
-    else this.rightPalmLiftY = appliedLift;
-    if (appliedLift > 0) {
-      rig.palmCenter.y += appliedLift;
+    if (rawPalmLift > 0) {
+      rig.palmCenter.y += rawPalmLift;
     }
     this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
     rig.palmGroup.position.copy(rig.palmCenter);
@@ -4273,7 +5311,7 @@ export class HandRenderer3D {
     if (!rig.root.visible) {
       this.clearRigOverlays(rig);
       rig.lastSettled = isPaused && opacitySettled && (traj?.settled ?? true);
-      return;
+      return false;
     }
 
     let converged = isPaused && rig.loaded && opacitySettled && (traj?.settled ?? true);
@@ -4314,7 +5352,7 @@ export class HandRenderer3D {
         }
       }
       rig.lastSettled = rig.loaded ? converged : false;
-      return;
+      return false;
     }
 
     const tipRatePaused = 1 - Math.exp(-Math.max(0, dt) / PAUSE_TAU);
@@ -4599,18 +5637,8 @@ export class HandRenderer3D {
       }
 
       this.tmpDesiredPhis[i] = desiredPhi;
-      let prevEntry = this.prevTipTargetByChain.get(chain);
-      if (!prevEntry) {
-        prevEntry = { vec: new THREE.Vector3().copy(chain.targetTipLocal), valid: false };
-        this.prevTipTargetByChain.set(chain, prevEntry);
-      }
-      if (songChanged || beatJump || _isMutedByPractice) {
-        prevEntry.valid = false;
-      }
       if (chain.isActive || chain.isReattacking || snapTipsImmediate) {
         chain.currentTipLocal.copy(chain.targetTipLocal);
-        prevEntry.vec.copy(chain.targetTipLocal);
-        prevEntry.valid = true;
       } else if (isPaused) {
         chain.currentTipLocal.lerp(chain.targetTipLocal, tipRatePaused);
         if (chain.currentTipLocal.distanceTo(chain.targetTipLocal) < PAUSE_SNAP) {
@@ -4618,32 +5646,44 @@ export class HandRenderer3D {
         } else {
           converged = false;
         }
-        prevEntry.vec.copy(chain.targetTipLocal);
-        prevEntry.valid = true;
       } else {
-        const remaining = upcomingNote ? Math.max(0, secondsToAttack) : Infinity;
-        const remainingMid = Number.isFinite(remaining) ? remaining + 0.5 * dt : Infinity;
-        const tipTau = Number.isFinite(remainingMid)
-          ? Math.max(0.008, Math.min(0.036, remainingMid * 0.45))
-          : 0.036;
-        const w = Math.max(0, dt) / tipTau;
-        if (prevEntry.valid && w > 1e-4) {
-          const e = Math.exp(-w);
-          const a = 1 - e;
-          const c = w < 1e-2 ? 0.5 * w - (w * w) / 6 : 1 - a / w;
-          const u0 = prevEntry.vec;
-          const u1 = chain.targetTipLocal;
-          chain.currentTipLocal.set(
-            chain.currentTipLocal.x * e + u0.x * a + (u1.x - u0.x) * c,
-            chain.currentTipLocal.y * e + u0.y * a + (u1.y - u0.y) * c,
-            chain.currentTipLocal.z * e + u0.z * a + (u1.z - u0.z) * c,
-          );
-        } else {
-          const rate = 1 - Math.exp(-w);
-          chain.currentTipLocal.lerp(chain.targetTipLocal, rate);
+        // Exact analytical post-release blend (strictly 60Hz/165Hz frame-rate invariant):
+        // smoothly lifts from the just-released key to targetTipLocal over 0.080s with zero dt-dependent lag.
+        const secPerBeat = 60 / Math.max(20, snapshot.effectiveBpm || 120);
+        let relNote: NoteEvent | null = null;
+        let bestRelBeat = -Infinity;
+        for (let pOff = 0; pOff <= 1; pOff++) {
+          const pIdx = rig.poseIndex - pOff;
+          if (pIdx < 0 || pIdx >= rig.poses.length) continue;
+          const pNotes = rig.poses[pIdx].notes;
+          for (let k = 0; k < pNotes.length; k++) {
+            const pn = pNotes[k];
+            if (pn.finger === f && pn.release <= snapshot.currentBeat + 1e-6 && pn.release > bestRelBeat) {
+              bestRelBeat = pn.release;
+              relNote = pn;
+            }
+          }
         }
-        prevEntry.vec.copy(chain.targetTipLocal);
-        prevEntry.valid = true;
+        const RELEASE_BLEND_SEC = 0.080;
+        const secSinceRelease = relNote ? Math.max(0, (snapshot.currentBeat - bestRelBeat) * secPerBeat) : Infinity;
+        if (relNote && secSinceRelease < RELEASE_BLEND_SEC) {
+          keyboard.getKeyStrikePoint(relNote.midi, this.tmpVecB);
+          const relSpec = getCachedKeySpec(relNote.midi);
+          if (!relSpec.isBlack) this.tmpVecB.z = KEY_FRONT_Z + WHITE_STRIKE_Z_OFFSET[f];
+          const keyTopY = relSpec.isBlack ? WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT : WHITE_KEY_TOP_Y;
+          this.tmpVecB.y = keyTopY + FINGER_TIP_SKIN_RADIUS[f] + idleHoverMargin;
+          this.tmpVecA
+            .copy(this.tmpVecB)
+            .sub(rig.palmCenter)
+            .applyQuaternion(this.tmpInvPalmQuat);
+          this.tmpVecA.x *= invScaleX;
+          this.tmpVecA.y *= INV_HAND_SCALE;
+          this.tmpVecA.z *= INV_HAND_SCALE;
+          const tRel = THREE.MathUtils.smoothstep(secSinceRelease, 0, RELEASE_BLEND_SEC);
+          chain.currentTipLocal.lerpVectors(this.tmpVecA, chain.targetTipLocal, tRel);
+        } else {
+          chain.currentTipLocal.copy(chain.targetTipLocal);
+        }
       }
 
       if (isPaused) {
@@ -4672,6 +5712,11 @@ export class HandRenderer3D {
       savedPhis[i] = this.tmpDesiredPhis[i];
     }
 
+    this.resolveActiveActiveCapsuleHits(rig, scaleX, invScaleX, savedPhis);
+    spreadX = rig.currentPalmSpreadX;
+    scaleX = HAND_SCALE * spreadX;
+    invScaleX = 1 / scaleX;
+
     for (let i = 0; i < rig.chains.length; i++) {
       const chain = rig.chains[i];
       if (chain.isActive) continue;
@@ -4681,7 +5726,7 @@ export class HandRenderer3D {
           .set(this.tmpSolvedTipLocal.x * scaleX, this.tmpSolvedTipLocal.y * HAND_SCALE, this.tmpSolvedTipLocal.z * HAND_SCALE)
           .applyQuaternion(this.tmpPalmQuat)
           .add(rig.palmCenter);
-        const maxOff = WHITE_KEY_PITCH * 4.2;
+        const maxOff = WHITE_KEY_PITCH * 4.05;
         const clampedX = THREE.MathUtils.clamp(this.tmpClearWorld.x, rig.palmCenter.x - maxOff, rig.palmCenter.x + maxOff);
         if (Math.abs(clampedX - this.tmpClearWorld.x) > 1e-5) {
           this.tmpClearWorld.x = clampedX;
@@ -4696,79 +5741,65 @@ export class HandRenderer3D {
         upN && !getCachedKeySpec(upN.midi).isBlack
           ? THREE.MathUtils.smoothstep(secondsToAttack, 0.015, 0.14)
           : 1;
-      this.liftIdleTipLocalAboveKeys(rig, chain.finger, this.tmpSolvedTipLocal, scaleX, invScaleX, this.tmpIdleMargins[i], prepFeather, chain.isReattacking);
-      this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, this.tmpDesiredPhis[i]);
-      this.applyIdleFingerClearance(rig, chain, this.tmpDesiredPhis[i], scaleX, invScaleX, this.tmpIdleMargins[i], undefined, prepFeather);
+      this.liftIdleTipLocalAboveKeys(rig, chain.finger, this.tmpSolvedTipLocal, scaleX, invScaleX, savedMargins[i], prepFeather, chain.isReattacking);
+      this.solveFingerChain(rig, chain, this.tmpSolvedTipLocal, savedPhis[i]);
+      this.applyIdleFingerClearance(rig, chain, savedPhis[i], scaleX, invScaleX, savedMargins[i], undefined, prepFeather);
       this.cacheChainWorldJoints(rig, chain, scaleX);
     }
 
-    this.enforceInterFingerSeparation(rig, otherRig, scaleX, invScaleX, this.tmpIdleMargins, this.tmpDesiredPhis);
+    rig.lastSettled = converged;
+    return true;
+  }
+
+  private finalizeHandRig(
+    rig: HandRig,
+    otherRig: HandRig | null,
+    dt: number,
+    snapshot: PlaybackSnapshot,
+    keySignature?: KeySignature,
+  ): void {
+    let spreadX = rig.currentPalmSpreadX;
+    let scaleX = HAND_SCALE * spreadX;
+    let invScaleX = 1 / scaleX;
+    const savedMargins = rig.hand === 'left' ? this.tmpLeftIdleMargins : this.tmpRightIdleMargins;
+    const savedPhis = rig.hand === 'left' ? this.tmpLeftDesiredPhis : this.tmpRightDesiredPhis;
+    const badgeMode = rig.badgeMode;
+    const keySigStr = rig.keySigStr;
+    let converged = rig.lastSettled;
+
+    this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+    this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+    this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+
+    this.enforceInterFingerSeparation(rig, otherRig, scaleX, invScaleX, savedMargins, savedPhis);
 
     if (rig.hasActive) {
-      let needActiveFix = false;
-      for (let i = 0; i < 5; i++) {
-        const ch = rig.chains[i];
-        if (!ch.isActive || ch.lastActiveMidi === null) continue;
-        const spec = getCachedKeySpec(ch.lastActiveMidi);
-        const tipBot = ch.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[ch.finger];
-        if (
-          tipBot - ch.lastStrikeY > 0.035 ||
-          Math.abs(ch.lastTipWorld.x - spec.x) > WHITE_KEY_PITCH * 0.285 ||
-          (spec.isBlack
-            ? ch.lastTipWorld.z < KEY_BACK_Z + 0.085 || ch.lastTipWorld.z > KEY_BACK_Z + BLACK_KEY_DEPTH - 0.005
-            : ch.lastTipWorld.z < KEY_BACK_Z + 0.145 ||
-              ch.lastTipWorld.z > KEY_FRONT_Z - 0.03 ||
-              checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger) > 0.0115)
-        ) {
-          needActiveFix = true;
-          break;
+      const hasActiveDefect = (errLim: number): boolean => {
+        for (let i = 0; i < 5; i++) {
+          const ch = rig.chains[i];
+          if (!ch.isActive || ch.lastActiveMidi === null) continue;
+          const spec = getCachedKeySpec(ch.lastActiveMidi);
+          const tipBot = ch.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[ch.finger];
+          if (
+            tipBot - ch.lastStrikeY > 0.035 ||
+            Math.abs(ch.lastTipWorld.x - spec.x) > WHITE_KEY_PITCH * errLim ||
+            (spec.isBlack
+              ? ch.lastTipWorld.z < KEY_BACK_Z + 0.085 || ch.lastTipWorld.z > KEY_BACK_Z + BLACK_KEY_DEPTH - 0.005
+              : ch.lastTipWorld.z < KEY_BACK_Z + 0.145 ||
+                ch.lastTipWorld.z > KEY_FRONT_Z - 0.03 ||
+                checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger) > 0.0115)
+          ) {
+            return true;
+          }
         }
-      }
-      if (needActiveFix) {
-        const preFixX = rig.palmCenter.x;
-        const canCapX =
-          this.trajectoryPlan &&
-          !isPaused &&
-          !songChanged &&
-          !beatJump &&
-          !_isMutedByPractice &&
-          rig.solvedValid;
-        const prevX = rig.solvedTargetPalmPos.x;
-        const maxStepX = Math.max(0.02, 64 * WHITE_KEY_PITCH * Math.max(dt, 1 / 240));
-        const lockX = Boolean(canCapX && Math.abs(preFixX - prevX) <= maxStepX + 1e-4);
-        this.reSolveRigForPalm(rig, otherRig ?? rig, 0, lockX);
-        if (lockX) {
-          let errOver = false;
-          for (let i = 0; i < 5; i++) {
-            const ch = rig.chains[i];
-            if (!ch.isActive || ch.lastActiveMidi === null) continue;
-            if (Math.abs(ch.lastTipWorld.x - ch.lastKeyX) > WHITE_KEY_PITCH * 0.288) {
-              errOver = true;
-              break;
-            }
-          }
-          if (errOver) {
-            this.reSolveRigForPalm(rig, otherRig ?? rig, 0, false);
-            if (Math.abs(rig.palmCenter.x - prevX) > maxStepX) {
-              const stepEdgeX = prevX + Math.sign(rig.palmCenter.x - prevX) * maxStepX;
-              const savedX = rig.palmCenter.x;
-              rig.palmCenter.x = stepEdgeX;
-              this.reSolveRigForPalm(rig, otherRig ?? rig, 0, true);
-              let edgeErrOver = false;
-              for (let i = 0; i < 5; i++) {
-                const ch = rig.chains[i];
-                if (!ch.isActive || ch.lastActiveMidi === null) continue;
-                if (Math.abs(ch.lastTipWorld.x - ch.lastKeyX) > WHITE_KEY_PITCH * 0.294) {
-                  edgeErrOver = true;
-                  break;
-                }
-              }
-              if (edgeErrOver) {
-                rig.palmCenter.x = savedX;
-                this.reSolveRigForPalm(rig, otherRig ?? rig, 0, false);
-              }
-            }
-          }
+        return false;
+      };
+      if (hasActiveDefect(0.285)) {
+        // Stateless deterministic repair: try lockX=true first, fall back to lockX=false if defect remains.
+        // Avoids dt-dependent maxStepX branch divergence between 60Hz and 165Hz.
+        this.reSolveRigForPalm(rig, otherRig ?? rig, 0, true);
+        if (hasActiveDefect(0.288)) {
+          this.reSolveRigForPalm(rig, otherRig ?? rig, 0, false);
         }
       }
     }
@@ -4925,31 +5956,64 @@ export class HandRenderer3D {
       (!runLeft || this.leftRig.lastSettled) &&
       (!runRight || this.rightRig.lastSettled)
     ) {
+      // Restore solved palm pose so prepareHandRigTarget's raw traj write never wipes paused
+      // two-hand separation or collision adjustments on settled frames.
+      for (const rig of [this.leftRig, this.rightRig]) {
+        if (rig.solvedValid) {
+          rig.palmCenter.copy(rig.solvedTargetPalmPos);
+          rig.smoothPalmCenter.copy(rig.solvedTargetPalmPos);
+          rig.currentPitch = rig.solvedTargetPitch;
+          rig.currentYaw = rig.solvedTargetYaw;
+          rig.smoothYaw = rig.solvedTargetYaw;
+          rig.currentRoll = rig.solvedTargetRoll;
+          rig.currentPalmSpreadX = rig.solvedTargetSpreadX;
+          rig.smoothPalmSpreadX = rig.solvedTargetSpreadX;
+        }
+      }
       this.flushHandOverlays();
       return;
     }
 
+    const secPerBeatHold = 60 / Math.max(20, snapshot.effectiveBpm || 120);
     for (const rig of [this.leftRig, this.rightRig]) {
       if (snapshot.isPlaying && rig.hasActive && rig.activeNotes.length > 0) {
+        let latestStart = -Infinity;
         let key = '';
         for (let i = 0; i < rig.activeNotes.length; i++) {
           if (i) key += ',';
           key += rig.activeNotes[i].id;
+          if (rig.activeNotes[i].startBeat > latestStart) latestStart = rig.activeNotes[i].startBeat;
         }
-        if (key === rig.holdKey) {
-          rig.holdDurationSec += stepDt;
-        } else {
-          rig.holdKey = key;
-          rig.holdDurationSec = 0;
-        }
+        rig.holdKey = key;
+        rig.holdDurationSec = Number.isFinite(latestStart)
+          ? Math.max(0, (snapshot.currentBeat - latestStart) * secPerBeatHold)
+          : 0;
       } else {
         rig.holdKey = '';
         rig.holdDurationSec = 0;
       }
     }
 
+    if (!snapshot.isPlaying && runLeft && runRight && !muteLeft && !muteRight) {
+      this.applyTwoHandCollisionAvoidance(
+        this.leftRig,
+        this.rightRig,
+        false,
+        snapshot.currentBeat,
+        snapshot.effectiveBpm,
+      );
+      for (const rig of [this.leftRig, this.rightRig]) {
+        rig.palmCenter.set(rig.targetPalmX, rig.targetPalmY, rig.targetPalmZ);
+        rig.smoothPalmCenter.copy(rig.palmCenter);
+        rig.currentYaw = rig.targetYaw;
+        rig.smoothYaw = rig.targetYaw;
+      }
+    }
+
+    let leftNeedFinalize = false;
+    let rightNeedFinalize = false;
     if (runLeft) {
-      this.solveAndRenderHandRig(
+      leftNeedFinalize = this.solveHandRigBase(
         this.leftRig,
         runRight && !muteRight ? this.rightRig : null,
         stepDt,
@@ -4961,7 +6025,7 @@ export class HandRenderer3D {
       );
     }
     if (runRight) {
-      this.solveAndRenderHandRig(
+      rightNeedFinalize = this.solveHandRigBase(
         this.rightRig,
         runLeft && !muteLeft ? this.leftRig : null,
         stepDt,
@@ -4972,8 +6036,27 @@ export class HandRenderer3D {
         keySignature,
       );
     }
+    if (leftNeedFinalize) {
+      this.finalizeHandRig(
+        this.leftRig,
+        runRight && !muteRight ? this.rightRig : null,
+        stepDt,
+        snapshot,
+        keySignature,
+      );
+    }
+    if (rightNeedFinalize) {
+      this.finalizeHandRig(
+        this.rightRig,
+        runLeft && !muteLeft ? this.leftRig : null,
+        stepDt,
+        snapshot,
+        keySignature,
+      );
+    }
 
-    if (
+    let pass4Ran = false;
+    const bothVisible =
       runLeft &&
       runRight &&
       !muteLeft &&
@@ -4981,11 +6064,500 @@ export class HandRenderer3D {
       this.leftRig.loaded &&
       this.rightRig.loaded &&
       this.leftRig.palmGroup.visible &&
-      this.rightRig.palmGroup.visible
-    ) {
+      this.rightRig.palmGroup.visible;
+
+    if (bothVisible) {
       const hit = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
       if (hit.worstPen > 0.006) {
         this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt);
+        pass4Ran = true;
+      }
+      this.enforceTwoHandThumbAndIdleSeparation(this.leftRig, this.rightRig, snapshot.isPlaying);
+      const postThumbHit = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
+      if (postThumbHit.worstPen > 0.006) {
+        this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt);
+        pass4Ran = true;
+      }
+    }
+
+    // Post-Pass-4 non-compounding return-to-plannedX glide & per-hand END_TAIL 3D rate guard:
+    // Only runs return glide when Pass 4 did NOT run (so Pass 4 zBias & tucked fingers are never wiped out),
+    // and strictly validates active key error / Z bounds / black-key side clip / two-hand clearance.
+    if (this.trajectoryPlan && snapshot.isPlaying && stepDt > 0) {
+      const leftInEndTail = !this.leftRig.hasActive && this.leftTrajState?.regime === 'END_TAIL';
+      const rightInEndTail = !this.rightRig.hasActive && this.rightTrajState?.regime === 'END_TAIL';
+      if (leftInEndTail || rightInEndTail) {
+        const bothInEndTail = leftInEndTail && rightInEndTail;
+        const closeCrossEnd = bothInEndTail && Math.abs(this.leftRig.palmCenter.x - this.rightRig.palmCenter.x) < 2.2;
+        const maxEndStep = (closeCrossEnd ? 9.5 : 11.5) * WHITE_KEY_PITCH * stepDt;
+        const maxTotalEndStep = 14.0 * WHITE_KEY_PITCH * stepDt;
+        const pairs: Array<[HandRig, HandRig, boolean, boolean, boolean, boolean]> = [
+          [this.leftRig, this.rightRig, runLeft && !muteLeft, this.leftSongChanged, this.leftBeatJump, leftInEndTail],
+          [this.rightRig, this.leftRig, runRight && !muteRight, this.rightSongChanged, this.rightBeatJump, rightInEndTail],
+        ];
+        let anyEndClamped = false;
+        for (const [rig, other, activeRun, sChg, bJmp, inTail] of pairs) {
+          if (!inTail || !activeRun || sChg || bJmp || !rig.solvedValid || !rig.loaded || !rig.palmGroup.visible) continue;
+          const dx = rig.palmCenter.x - rig.solvedTargetPalmPos.x;
+          const dy = rig.palmCenter.y - rig.solvedTargetPalmPos.y;
+          const dz = rig.palmCenter.z - rig.solvedTargetPalmPos.z;
+          const d3 = Math.hypot(dx, dy, dz);
+          if (d3 > maxEndStep && d3 > 1e-6) {
+            const savedX = rig.palmCenter.x;
+            const savedY = rig.palmCenter.y;
+            const savedZ = rig.palmCenter.z;
+            const prePen = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+            const s = maxEndStep / d3;
+            rig.palmCenter.set(
+              rig.solvedTargetPalmPos.x + dx * s,
+              rig.solvedTargetPalmPos.y + dy * s,
+              rig.solvedTargetPalmPos.z + dz * s,
+            );
+            this.reSolveRigForPalm(rig, other, 0, true);
+            const postPen = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+            // When only one hand is in END_TAIL while the other hand is still playing, never freeze the idle hand into the active hand.
+            // When both hands are in END_TAIL, keep the smooth step and resolve any grazing overlap via bounded Y lift below.
+            if (!bothInEndTail && bothVisible && postPen > Math.max(0.006, prePen + 0.001)) {
+              rig.palmCenter.set(savedX, savedY, savedZ);
+              this.reSolveRigForPalm(rig, other, 0, true);
+            } else {
+              anyEndClamped = true;
+            }
+          }
+        }
+        if (anyEndClamped && bothVisible && this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen > 0.006) {
+          if (bothInEndTail) {
+            const upperEnd = this.leftRig.palmCenter.y >= this.rightRig.palmCenter.y ? this.leftRig : this.rightRig;
+            const lowerEnd = upperEnd === this.leftRig ? this.rightRig : this.leftRig;
+            const clampToEndBudget = (r: HandRig) => {
+              if (!r.solvedValid) return;
+              const ddx = r.palmCenter.x - r.solvedTargetPalmPos.x;
+              const ddy = r.palmCenter.y - r.solvedTargetPalmPos.y;
+              const ddz = r.palmCenter.z - r.solvedTargetPalmPos.z;
+              const d3Now = Math.hypot(ddx, ddy, ddz);
+              if (d3Now > maxTotalEndStep && d3Now > 1e-6) {
+                const clampedY = THREE.MathUtils.clamp(ddy, -maxTotalEndStep * 0.96, maxTotalEndStep * 0.96);
+                const horizRem = Math.sqrt(Math.max(0, maxTotalEndStep * maxTotalEndStep - clampedY * clampedY));
+                const horizNow = Math.hypot(ddx, ddz);
+                r.palmCenter.y = r.solvedTargetPalmPos.y + clampedY;
+                if (horizNow > 1e-6) {
+                  const hs = Math.min(1, horizRem / horizNow);
+                  r.palmCenter.x = r.solvedTargetPalmPos.x + ddx * hs;
+                  r.palmCenter.z = r.solvedTargetPalmPos.z + ddz * hs;
+                }
+              }
+            };
+            for (let liftIt = 0; liftIt < 6; liftIt++) {
+              const hEnd = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
+              if (hEnd.worstPen <= 0.005) break;
+              upperEnd.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.75, upperEnd.palmCenter.y + Math.min(0.08, hEnd.worstPen + 0.025));
+              clampToEndBudget(upperEnd);
+              this.reSolveRigForPalm(upperEnd, lowerEnd, 0, true);
+              const hEnd2 = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
+              if (hEnd2.worstPen > 0.005) {
+                lowerEnd.palmCenter.y = Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, lowerEnd.palmCenter.y - Math.min(0.05, hEnd2.worstPen + 0.02));
+                lowerEnd.palmCenter.z = Math.min(KEY_FRONT_Z + 0.55, lowerEnd.palmCenter.z + Math.min(0.04, hEnd2.worstPen + 0.015));
+                clampToEndBudget(lowerEnd);
+                this.reSolveRigForPalm(lowerEnd, upperEnd, 0, true);
+              }
+            }
+          }
+          this.enforceTwoHandThumbAndIdleSeparation(this.leftRig, this.rightRig, true);
+        }
+      }
+      if (!pass4Ran && !(leftInEndTail && rightInEndTail)) {
+        const evalRigActiveDefectScore = (rig: HandRig): number => {
+          let score = 0;
+          for (let i = 0; i < 5; i++) {
+            const ch = rig.chains[i];
+            if (!ch.isActive || ch.lastActiveMidi === null) continue;
+            const spec = getCachedKeySpec(ch.lastActiveMidi);
+            const tipBot = ch.lastTipWorld.y - FINGER_TIP_SKIN_RADIUS[ch.finger];
+            const flt = Math.max(0, tipBot - ch.lastStrikeY - 0.035);
+            const errX = Math.max(0, Math.abs(ch.lastTipWorld.x - spec.x) - WHITE_KEY_PITCH * 0.285);
+            let oobZ = 0;
+            let blk = 0;
+            if (spec.isBlack) {
+              oobZ =
+                Math.max(0, KEY_BACK_Z + 0.085 - ch.lastTipWorld.z) +
+                Math.max(0, ch.lastTipWorld.z - (KEY_BACK_Z + BLACK_KEY_DEPTH - 0.005));
+            } else {
+              oobZ =
+                Math.max(0, KEY_BACK_Z + 0.145 - ch.lastTipWorld.z) +
+                Math.max(0, ch.lastTipWorld.z - (KEY_FRONT_Z - 0.03));
+              blk = Math.max(0, checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger) - 0.0115);
+            }
+            score += flt * 10 + errX * 20 + oobZ * 24 + blk * 20;
+          }
+          return score;
+        };
+        const secPerBeatGlide = 60 / Math.max(30, snapshot.effectiveBpm || 120);
+        const pairs: Array<[HandRig, HandRig, boolean, boolean, boolean, typeof this.leftTrajState, boolean]> = [
+          [this.leftRig, this.rightRig, runLeft && !muteLeft, this.leftSongChanged, this.leftBeatJump, this.leftTrajState, leftInEndTail],
+          [this.rightRig, this.leftRig, runRight && !muteRight, this.rightSongChanged, this.rightBeatJump, this.rightTrajState, rightInEndTail],
+        ];
+        for (const [rig, other, activeRun, sChg, bJmp, traj, inTail] of pairs) {
+          if (inTail || !activeRun || sChg || bJmp || !rig.loaded || !rig.palmGroup.visible) continue;
+          if (traj?.regime === 'END_TAIL') continue;
+          // Purely idle gap inside SAME_KEY_REATTACK stays rock-steady at the repeated pose anchor
+          if (!rig.hasActive && traj?.regime === 'SAME_KEY_REATTACK') continue;
+          // Never perturb a steady sustained chord hold (strictly settles to exact 0 by 0.12s < CHORD_HOLD_ONSET_SETTLE_SEC=0.22s)
+          const maxWin = rig.hasActive ? 0.12 : 0.24;
+          if (rig.hasActive && (rig.holdDurationSec ?? 0) >= maxWin) continue;
+          const poses = rig.poses;
+          if (!poses || poses.length === 0) continue;
+          // Purely stateless, 60Hz/165Hz-invariant analytical splay-cone release glide:
+          // find the most recent note release boundary within maxWin and smoothly decay
+          // that exact released pose's deterministic splay-cone X offset to exact 0.
+          let bestRelBeat = -Infinity;
+          const loIdx = Math.max(0, rig.poseIndex - 4);
+          const hiIdx = Math.min(poses.length - 1, rig.poseIndex + 2);
+          for (let pi = loIdx; pi <= hiIdx; pi++) {
+            const p = poses[pi];
+            if (p.beat > snapshot.currentBeat + 1e-6) continue;
+            for (let ni = 0; ni < p.notes.length; ni++) {
+              const rel = p.notes[ni].release;
+              if (rel <= snapshot.currentBeat + 1e-6 && rel > bestRelBeat) {
+                bestRelBeat = rel;
+              }
+            }
+          }
+          if (!Number.isFinite(bestRelBeat)) continue;
+          const secSinceRel = Math.max(0, (snapshot.currentBeat - bestRelBeat) * secPerBeatGlide);
+          if (secSinceRel >= maxWin) continue;
+          // Use ONLY the single latest pose active immediately before bestRelBeat (poses[pi] already stores
+          // the full active chord snapshot for its span — never merge older poses across finger substitutions)
+          const relSampleBeat = bestRelBeat - 1e-4;
+          let snapPoseIdx = -1;
+          for (let pi = hiIdx; pi >= loIdx; pi--) {
+            if (poses[pi].beat <= relSampleBeat + 1e-6) {
+              snapPoseIdx = pi;
+              break;
+            }
+          }
+          if (snapPoseIdx < 0) continue;
+          const snapPose = poses[snapPoseIdx];
+          const relNotes: NoteEvent[] = [];
+          for (let ni = 0; ni < snapPose.notes.length; ni++) {
+            const pn = snapPose.notes[ni];
+            if (pn.release >= relSampleBeat - 1e-6) {
+              relNotes.push(pn);
+            }
+          }
+          if (relNotes.length === 0) continue;
+          // For SAME_KEY_REATTACK, only glide when the active (midi, finger) chord actually changed
+          // (0ms silent finger substitution); pure same-key same-finger repeats stay strictly locked.
+          if (traj?.regime === 'SAME_KEY_REATTACK' && rig.hasActive) {
+            let sameChord = rig.activeNotes.length === relNotes.length;
+            if (sameChord) {
+              for (let ai = 0; ai < rig.activeNotes.length; ai++) {
+                const an = rig.activeNotes[ai];
+                let found = false;
+                for (let ri = 0; ri < relNotes.length; ri++) {
+                  if (relNotes[ri].midi === an.midi && relNotes[ri].finger === an.finger) {
+                    found = true;
+                    break;
+                  }
+                }
+                if (!found) {
+                  sameChord = false;
+                  break;
+                }
+              }
+            }
+            if (sameChord) continue;
+          }
+          const relTraj = this.trajectoryPlanner.sample(
+            this.trajectoryPlan,
+            rig.hand,
+            relSampleBeat,
+            true,
+            1 / 60,
+            undefined,
+            rig.showDynamics,
+          );
+          let relSpread = THREE.MathUtils.clamp(relTraj.spreadX, 1.0, MAX_PALM_SPREAD_X);
+          let relYaw = relTraj.yaw;
+          let relCone = this.computeSplayConeInterval(rig, relSpread, relYaw, relTraj.z, relTraj.y, 0, relNotes);
+          if (relCone.loX > relCone.hiX && relSpread < MAX_PALM_SPREAD_X) {
+            const wCone = this.computeSplayConeInterval(rig, MAX_PALM_SPREAD_X, relYaw, relTraj.z, relTraj.y, 0, relNotes);
+            if (wCone.loX - wCone.hiX < relCone.loX - relCone.hiX) {
+              relSpread = MAX_PALM_SPREAD_X;
+              relCone = wCone;
+            }
+          }
+          if (relCone.loX > relCone.hiX) {
+            let bestScore = Infinity;
+            let bestYaw = relYaw;
+            let bestCone = relCone;
+            for (let k = -12; k <= 12; k++) {
+              const cy = k * 0.02;
+              const c = this.computeSplayConeInterval(rig, relSpread, cy, relTraj.z, relTraj.y, 0, relNotes);
+              const g = Math.max(0, c.loX - c.hiX);
+              const cx = g <= 1e-4 ? THREE.MathUtils.clamp(relTraj.x, c.loX, c.hiX) : 0.5 * (c.loX + c.hiX);
+              const sc = g * 12.0 + Math.abs(cx - relTraj.x) * 0.45 + Math.abs(cy - relTraj.yaw) * 0.35;
+              if (sc < bestScore - 1e-4) {
+                bestScore = sc;
+                bestYaw = cy;
+                bestCone = c;
+              }
+            }
+            relYaw = bestYaw;
+            relCone = bestCone;
+          } else {
+            const c0 = THREE.MathUtils.clamp(relTraj.x, relCone.loX, relCone.hiX);
+            const d0 = Math.abs(relTraj.x - c0);
+            if (d0 > 1e-4) {
+              const dirX = relTraj.x > c0 ? 1 : -1;
+              const ws = Math.min(MAX_PALM_SPREAD_X, relSpread + d0 * 0.42);
+              const wy = THREE.MathUtils.clamp(relYaw + dirX * Math.min(0.24, d0 * 0.48), -0.24, 0.24);
+              const tc = this.computeSplayConeInterval(rig, ws, wy, relTraj.z, relTraj.y, 0, relNotes);
+              if (tc.loX <= tc.hiX && Math.abs(relTraj.x - THREE.MathUtils.clamp(relTraj.x, tc.loX, tc.hiX)) < d0 - 1e-4) {
+                relSpread = ws;
+                relYaw = wy;
+                relCone = tc;
+              }
+            }
+          }
+          if (relCone.loX > relCone.hiX) continue;
+          const relSolvedX = THREE.MathUtils.clamp(relTraj.x, relCone.loX, relCone.hiX);
+          const prevOffX = relSolvedX - relTraj.x;
+          const curOffX = rig.palmCenter.x - rig.plannedX;
+          if (Math.abs(prevOffX) <= 0.008 || Math.abs(prevOffX) > 1.15) continue;
+          // For SAME_KEY_REATTACK chord entry, only glide across a large 0ms silent finger-substitution jump
+          // (>1.45 keys) so normal repeated-note run entries never incur whiplash span.
+          if (traj?.regime === 'SAME_KEY_REATTACK' && Math.abs(prevOffX - curOffX) <= WHITE_KEY_PITCH * 1.45) continue;
+          // Skip only if curOffX is already at least as far in the SAME direction as prevOffX
+          if (prevOffX * curOffX > 0 && Math.abs(curOffX) >= Math.abs(prevOffX) - 0.004) continue;
+          const glideTau = rig.hasActive ? 0.048 : 0.048;
+          const decayW =
+            Math.exp(-secSinceRel / glideTau) *
+            (1 - THREE.MathUtils.smoothstep(secSinceRel, maxWin * 0.55, maxWin));
+          if (decayW <= 1e-4) continue;
+          const decayedOffX = curOffX + (prevOffX - curOffX) * decayW;
+          let candX = rig.plannedX + decayedOffX;
+          let candYaw = rig.currentYaw;
+          let candSpr = rig.currentPalmSpreadX;
+          if (rig.hasActive) {
+            let cone = this.computeSplayConeInterval(rig, candSpr, candYaw, rig.palmCenter.z, rig.palmCenter.y);
+            if (cone.loX > cone.hiX) continue;
+            const cClamped = THREE.MathUtils.clamp(candX, cone.loX, cone.hiX);
+            const over = Math.abs(candX - cClamped);
+            if (over > 0.01) {
+              // Allow smoothly borrowing yaw/spread inside the new chord's cone to bridge 0ms substitutions
+              const dirC = candX > cClamped ? 1 : -1;
+              const trySpr = Math.min(MAX_PALM_SPREAD_X, candSpr + over * 0.45 * decayW);
+              const tryYaw = THREE.MathUtils.clamp(candYaw + dirC * Math.min(0.22, over * 0.50) * decayW, -0.24, 0.24);
+              const tc = this.computeSplayConeInterval(rig, trySpr, tryYaw, rig.palmCenter.z, rig.palmCenter.y);
+              if (tc.loX <= tc.hiX) {
+                const tcClamped = THREE.MathUtils.clamp(candX, tc.loX, tc.hiX);
+                if (Math.abs(candX - tcClamped) < over - 1e-4) {
+                  candSpr = trySpr;
+                  candYaw = tryYaw;
+                  cone = tc;
+                }
+              }
+            }
+            candX = THREE.MathUtils.clamp(candX, cone.loX, cone.hiX);
+            // Respect idle-f1 thumb-side budget when f2 is active
+            if (!rig.activeByFinger[1] && rig.activeByFinger[2] && !rig.hasCrossover) {
+              const f2X = getCachedKeySpec(rig.activeByFinger[2]!.midi).x;
+              const limX = f2X + rig.sign * WHITE_KEY_PITCH * 3.85;
+              if ((f2X - candX) * (-rig.sign) > WHITE_KEY_PITCH * 3.85) {
+                candX = limX;
+              }
+            }
+          }
+          if (Math.abs(candX - rig.palmCenter.x) <= 1e-4) continue;
+          const savedX = rig.palmCenter.x;
+          const savedY = rig.palmCenter.y;
+          const savedZ = rig.palmCenter.z;
+          const savedYaw = rig.currentYaw;
+          const savedSpr = rig.currentPalmSpreadX;
+          const prePen = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+          const preActScore = rig.hasActive ? evalRigActiveDefectScore(rig) : 0;
+          rig.palmCenter.x = candX;
+          rig.currentYaw = candYaw;
+          rig.currentPalmSpreadX = candSpr;
+          this.reSolveRigForPalm(rig, other, 0, true);
+          const postPen = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+          const postActScore = rig.hasActive ? evalRigActiveDefectScore(rig) : 0;
+          if (postPen > Math.max(0.006, prePen + 0.001) || postActScore > preActScore + 1e-5) {
+            rig.palmCenter.set(savedX, savedY, savedZ);
+            rig.currentYaw = savedYaw;
+            rig.currentPalmSpreadX = savedSpr;
+            this.reSolveRigForPalm(rig, other, 0, true);
+          }
+        }
+      }
+    }
+
+    // Post-Pass-4 residual intra-hand self-capsule, thumb-cross, same-key & non-thumb order cleanup:
+    // After right hand finalizes and/or Pass 4 lifts/shifts the opposite hand clear, re-run
+    // idle finger separation ONLY on a visible hand that still has an idle-finger defect.
+    // Never moves palms or active fingers (zero jitter / zero active error).
+    const leftVisible = runLeft && !muteLeft && this.leftRig.loaded && this.leftRig.palmGroup.visible;
+    const rightVisible = runRight && !muteRight && this.rightRig.loaded && this.rightRig.palmGroup.visible;
+    if (leftVisible || rightVisible) {
+      const rigHasSelfDefect = (rig: HandRig): boolean => {
+        const sign = rig.sign;
+        const c1 = rig.chains[0];
+        for (let k = 1; k < 5; k++) {
+          const ck = rig.chains[k];
+          if ((ck.lastTipWorld.x - c1.lastTipWorld.x) * sign < -0.018 || (ck.lastJ2World.x - c1.lastJ2World.x) * sign < -0.018) {
+            if (!rig.hasCrossover || ck.lastJ2World.y - c1.lastTipWorld.y < 0.05) {
+              return true;
+            }
+          }
+          if (!c1.isActive) {
+            const dx = Math.abs(ck.lastTipWorld.x - c1.lastTipWorld.x);
+            const dy = Math.abs(ck.lastTipWorld.y - c1.lastTipWorld.y);
+            const dz = Math.abs(ck.lastTipWorld.z - c1.lastTipWorld.z);
+            if (dy < 0.285 && dz < 0.425) {
+              if (dx < WHITE_KEY_PITCH * 0.49) return true;
+              if (ck.isActive && ck.lastActiveMidi !== null) {
+                const kSpec = getCachedKeySpec(ck.lastActiveMidi);
+                const keyHalfW = kSpec.isBlack ? WHITE_KEY_PITCH * 0.34 : WHITE_KEY_PITCH * 0.52;
+                if (Math.abs(c1.lastTipWorld.x - kSpec.x) < keyHalfW) return true;
+              }
+            }
+            if (k === 1 && dx < WHITE_KEY_PITCH * 0.56 && dy < 0.225 && dz < 0.345 && !(rig.hasCrossover && dy >= 0.09)) {
+              return true;
+            }
+          }
+        }
+        for (let f = 2; f <= 4; f++) {
+          const cA = rig.chains[f - 1];
+          const cB = rig.chains[f];
+          if (cA.isActive && cB.isActive) continue;
+          if (
+            (cB.lastTipWorld.x - cA.lastTipWorld.x) * sign < -0.008 ||
+            (cB.lastJ2World.x - cA.lastJ2World.x) * sign < -0.008 ||
+            (cB.lastJ1World.x - cA.lastJ1World.x) * sign < -0.008
+          ) {
+            return true;
+          }
+        }
+        for (let i = 0; i < 5; i++) {
+          const cA = rig.chains[i];
+          const rA = PHALANX_CAPSULE_R[cA.finger];
+          for (let j = i + 1; j < 5; j++) {
+            const cB = rig.chains[j];
+            if (cA.isActive && cB.isActive) continue;
+            const rB = PHALANX_CAPSULE_R[cB.finger];
+            const adj = j === i + 1;
+            const d11 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ1World, cB.lastJ2World);
+            const d22 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ2World, cB.lastTipWorld);
+            const d12 = segSegDist3D(cA.lastJ1World, cA.lastJ2World, cB.lastJ2World, cB.lastTipWorld);
+            const d21 = segSegDist3D(cA.lastJ2World, cA.lastTipWorld, cB.lastJ1World, cB.lastJ2World);
+            let pen = Math.max(rA[1] + rB[1] - d11, rA[2] + rB[2] - d22, rA[1] + rB[2] - d12, rA[2] + rB[1] - d21);
+            this.tmpVecA.lerpVectors(cB.lastJ0World, cB.lastJ1World, adj ? 0.45 : 0.0);
+            pen = Math.max(
+              pen,
+              rA[1] + rB[0] - segSegDist3D(cA.lastJ1World, cA.lastJ2World, this.tmpVecA, cB.lastJ1World),
+              rA[2] + rB[0] - segSegDist3D(cA.lastJ2World, cA.lastTipWorld, this.tmpVecA, cB.lastJ1World),
+            );
+            if (!(cA.finger === 1 && cB.finger === 2)) {
+              this.tmpVecA.lerpVectors(cA.lastJ0World, cA.lastJ1World, adj ? 0.45 : 0.0);
+              pen = Math.max(
+                pen,
+                rA[0] + rB[1] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ1World, cB.lastJ2World),
+                rA[0] + rB[2] - segSegDist3D(this.tmpVecA, cA.lastJ1World, cB.lastJ2World, cB.lastTipWorld),
+              );
+            }
+            if (pen > 0.0065) return true;
+          }
+        }
+        return false;
+      };
+      for (let cleanPass = 0; cleanPass < 2; cleanPass++) {
+        let anyCleaned = false;
+        for (const [rig, other, vis, otherVis, margins, phis] of [
+          [this.leftRig, this.rightRig, leftVisible, rightVisible, this.tmpLeftIdleMargins, this.tmpLeftDesiredPhis],
+          [this.rightRig, this.leftRig, rightVisible, leftVisible, this.tmpRightIdleMargins, this.tmpRightDesiredPhis],
+        ] as [HandRig, HandRig, boolean, boolean, number[], number[]][]) {
+          if (!vis || !rigHasSelfDefect(rig)) continue;
+          anyCleaned = true;
+          const pre2h = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+          const scaleX = HAND_SCALE * rig.currentPalmSpreadX;
+          const invScaleX = 1 / scaleX;
+          this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+          this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+          this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+          const oppIsOverhead =
+            otherVis &&
+            other.palmCenter.y > rig.palmCenter.y + 0.22 &&
+            Math.abs(other.palmCenter.x - rig.palmCenter.x) < 1.6;
+          this.enforceInterFingerSeparation(rig, otherVis ? other : null, scaleX, invScaleX, margins, phis, false, oppIsOverhead, false);
+          let post2h = bothVisible ? this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen : 0;
+          if (bothVisible && post2h > Math.max(0.006, pre2h + 0.001)) {
+            this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt);
+            post2h = this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen;
+          }
+          // If the opposite hand boxed rig's idle thumb into f2.s0, solve rig unobstructed and nudge the idle hand clear
+          if (bothVisible && rigHasSelfDefect(rig)) {
+            const svLx = this.leftRig.palmCenter.x, svLy = this.leftRig.palmCenter.y, svLz = this.leftRig.palmCenter.z;
+            const svLyaw = this.leftRig.currentYaw, svLspr = this.leftRig.currentPalmSpreadX;
+            const svRx = this.rightRig.palmCenter.x, svRy = this.rightRig.palmCenter.y, svRz = this.rightRig.palmCenter.z;
+            const svRyaw = this.rightRig.currentYaw, svRspr = this.rightRig.currentPalmSpreadX;
+            if (!rig.hasActive && other.hasActive) {
+              // rig itself is idle and boxed against active other: gently step rig clear and solve rig unobstructed
+              const awayDir = rig.palmCenter.x < other.palmCenter.x ? -1 : 1;
+              for (let nIt = 0; nIt < 6; nIt++) {
+                this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+                this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+                this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+                this.enforceInterFingerSeparation(rig, null, HAND_SCALE * rig.currentPalmSpreadX, 1 / (HAND_SCALE * rig.currentPalmSpreadX), margins, phis, false, false, false);
+                const nh = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
+                if (nh.worstPen <= 0.005 && !rigHasSelfDefect(rig)) break;
+                rig.palmCenter.x += awayDir * Math.min(0.16, Math.max(0.06, nh.worstPen + 0.06));
+                rig.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.45, rig.palmCenter.y + Math.min(0.12, Math.max(0.04, nh.worstPen + 0.04)));
+                rig.palmCenter.z = Math.min(KEY_FRONT_Z + 0.55, rig.palmCenter.z + 0.05);
+                this.reSolveRigForPalm(rig, other, 0, true);
+              }
+              this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+              this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+              this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+              this.enforceInterFingerSeparation(rig, null, HAND_SCALE * rig.currentPalmSpreadX, 1 / (HAND_SCALE * rig.currentPalmSpreadX), margins, phis, false, false, false);
+            } else {
+              this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+              this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+              this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+              this.enforceInterFingerSeparation(rig, null, scaleX, invScaleX, margins, phis, false, false, false);
+              const otherTraj = other.hand === 'left' ? this.leftTrajState : this.rightTrajState;
+              const otherHardLocked =
+                otherTraj?.regime === 'SUSTAIN_LOCK' || otherTraj?.regime === 'SAME_KEY_REATTACK';
+              if (!other.hasActive && !otherHardLocked) {
+                // Directly shift/lift the idle opposite hand without re-running tuckIdleFinger on rig (which would push rig.f1 back into rig.f2.s0)
+                const awayDir = other.palmCenter.x < rig.palmCenter.x ? -1 : 1;
+                for (let nIt = 0; nIt < 5; nIt++) {
+                  const nh = this.findWorstTwoHandCollision(this.leftRig, this.rightRig);
+                  if (nh.worstPen <= 0.005) break;
+                  other.palmCenter.x += awayDir * Math.min(0.14, nh.worstPen + 0.06);
+                  other.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.45, other.palmCenter.y + Math.min(0.14, nh.worstPen + 0.05));
+                  this.reSolveRigForPalm(other, rig, 0, true);
+                }
+              } else if (this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen > 0.006) {
+                this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt);
+              }
+            }
+            const afterNudge2h = this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen;
+            if (afterNudge2h > Math.max(0.006, post2h + 0.001)) {
+              this.leftRig.palmCenter.set(svLx, svLy, svLz);
+              this.leftRig.currentYaw = svLyaw;
+              this.leftRig.currentPalmSpreadX = svLspr;
+              this.rightRig.palmCenter.set(svRx, svRy, svRz);
+              this.rightRig.currentYaw = svRyaw;
+              this.rightRig.currentPalmSpreadX = svRspr;
+              this.reSolveRigForPalm(this.leftRig, this.rightRig, 0, true);
+              this.reSolveRigForPalm(this.rightRig, this.leftRig, 0, true);
+              if (this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen > Math.max(0.006, post2h + 0.001)) {
+                this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt);
+              }
+            }
+          }
+        }
+        if (!anyCleaned) break;
       }
     }
 
@@ -5081,6 +6653,42 @@ export class HandRenderer3D {
       for (let q = 0; q < PALM_COLLISION_SPHERES.length; q++) {
         const pen = radL + PALM_COLLISION_SPHERES[q].r - spL.distanceTo(this.tmpRightPalmSpheres[q]);
         if (pen > worstPen) { worstPen = pen; kind = 'pp'; fL = -1; fR = -1; }
+      }
+    }
+    // Rear wrist/heel guard when one hand trails behind the other in Z (prevents trailing idle fingers clipping the forward hand's wrist)
+    if (Math.abs(left.palmCenter.z - right.palmCenter.z) > 0.35) {
+      const wristSpheres: ReadonlyArray<{ x: number; y: number; z: number; r: number }> = [
+        { x: 0.0, y: -0.02, z: 0.36, r: 0.26 },
+        { x: -0.24, y: -0.03, z: 0.28, r: 0.23 },
+        { x: 0.24, y: -0.03, z: 0.28, r: 0.23 },
+      ];
+      for (let w = 0; w < wristSpheres.length; w++) {
+        const ws = wristSpheres[w];
+        if (left.palmCenter.z < right.palmCenter.z - 0.35) {
+          this.tmpVecA.set(ws.x * left.sign * left.currentPalmSpreadX, ws.y, ws.z).applyQuaternion(this.tmpQuatL).add(left.palmCenter);
+          for (let j = 0; j < 5; j++) {
+            const cR = right.chains[j];
+            const rR = PHALANX_CAPSULE_R[cR.finger];
+            for (let sR = 0; sR < 3; sR++) {
+              const b0 = sR === 0 ? cR.lastJ0World : sR === 1 ? cR.lastJ1World : cR.lastJ2World;
+              const b1 = sR === 0 ? cR.lastJ1World : sR === 1 ? cR.lastJ2World : cR.lastTipWorld;
+              const pen = ws.r + rR[sR] - pointSegDist3D(this.tmpVecA, b0, b1);
+              if (pen > worstPen) { worstPen = pen; kind = 'pf'; fL = -1; fR = j; }
+            }
+          }
+        } else {
+          this.tmpVecA.set(ws.x * right.sign * right.currentPalmSpreadX, ws.y, ws.z).applyQuaternion(this.tmpQuatR).add(right.palmCenter);
+          for (let j = 0; j < 5; j++) {
+            const cL = left.chains[j];
+            const rL = PHALANX_CAPSULE_R[cL.finger];
+            for (let sL = 0; sL < 3; sL++) {
+              const a0 = sL === 0 ? cL.lastJ0World : sL === 1 ? cL.lastJ1World : cL.lastJ2World;
+              const a1 = sL === 0 ? cL.lastJ1World : sL === 1 ? cL.lastJ2World : cL.lastTipWorld;
+              const pen = ws.r + rL[sL] - pointSegDist3D(this.tmpVecA, a0, a1);
+              if (pen > worstPen) { worstPen = pen; kind = 'fp'; fL = j; fR = -1; }
+            }
+          }
+        }
       }
     }
     return { worstPen, kind, fL, fR };
@@ -5281,6 +6889,13 @@ export class HandRenderer3D {
         this.cacheChainWorldJoints(rig, ch, scaleX);
         ch.lastKeyZ = ch.lastTipWorld.z;
         this.refineActiveWhiteKeyAlley(rig, ch, scaleX, invScaleX, phis[i], zBias >= 0);
+        if (
+          zBias < 0 &&
+          !spec.isBlack &&
+          checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, f) > 0.0115
+        ) {
+          this.refineActiveWhiteKeyAlley(rig, ch, scaleX, invScaleX, phis[i], true);
+        }
       }
     };
 
@@ -5304,6 +6919,7 @@ export class HandRenderer3D {
         let zBackRoom = Infinity;
         let oobZ = 0;
         let maxBlkClip = 0;
+        let worstBlkDx = 0;
         let thumbBlackClip = false;
         let thumbBlackOob = false;
         for (let i = 0; i < 5; i++) {
@@ -5351,8 +6967,18 @@ export class HandRenderer3D {
             const backLim = KEY_BACK_Z + 0.145;
             zFwdRoom = Math.min(zFwdRoom, frontLim - ch.lastTipWorld.z);
             zBackRoom = Math.min(zBackRoom, ch.lastTipWorld.z - backLim);
-            const blkPen = checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger);
-            if (blkPen > maxBlkClip) maxBlkClip = blkPen;
+            const rX = SIDE_CLIP_RX[ch.finger];
+            const rZ = SIDE_CLIP_RZ[ch.finger];
+            const hitT = measureBlackKeySidePen(ch.lastTipWorld.x, ch.lastTipWorld.y, ch.lastTipWorld.z, rX, FINGER_TIP_SKIN_RADIUS[ch.finger] * 0.85, rZ, this.tmpSidePenT);
+            const hit2 = measureBlackKeySidePen(ch.lastJ2World.x, ch.lastJ2World.y, ch.lastJ2World.z, rX, FINGER_J2_SKIN_RADIUS[ch.finger] * 0.85, rZ * 0.85, this.tmpSidePen2);
+            const hit1 = measureBlackKeySidePen(ch.lastJ1World.x, ch.lastJ1World.y, ch.lastJ1World.z, rX * 1.1, FINGER_J1_SKIN_RADIUS[ch.finger] * 0.85, rZ * 0.85, this.tmpSidePen1);
+            const blkPen = Math.max(hitT.pen, hit2.pen, hit1.pen);
+            if (blkPen > maxBlkClip) {
+              maxBlkClip = blkPen;
+              const refHit = hit2.pen >= hitT.pen && hit2.pen >= hit1.pen ? hit2 : hitT.pen >= hit1.pen ? hitT : hit1;
+              const refX = hit2.pen >= hitT.pen && hit2.pen >= hit1.pen ? ch.lastJ2World.x : hitT.pen >= hit1.pen ? ch.lastTipWorld.x : ch.lastJ1World.x;
+              worstBlkDx = refHit.targetX - refX;
+            }
             if (ch.lastTipWorld.z < backLim) {
               const d = KEY_BACK_Z + 0.19 - ch.lastTipWorld.z;
               if (d > zBackPush) zBackPush = d;
@@ -5362,7 +6988,7 @@ export class HandRenderer3D {
               if (d < zFrontPull) zFrontPull = d;
               oobZ += ch.lastTipWorld.z - (KEY_FRONT_Z - 0.03);
             } else if (blkPen > 0.0115) {
-              zBackPush = Math.max(zBackPush, 0.065);
+              zBackPush = Math.max(zBackPush, 0.085);
               if (ch.isThumb) thumbBlackClip = true;
             }
           }
@@ -5373,7 +6999,7 @@ export class HandRenderer3D {
         } else if (zBackPush > 1e-4 && zFwdRoom > 0.005) {
           zFix = Math.min(zFwdRoom, zBackPush);
         }
-        const blkPenalty = Math.max(0, maxBlkClip - 0.0114) * 4;
+        const blkPenalty = Math.max(0, maxBlkClip - 0.0114) * 18;
         const score = maxFloat * 10 + maxErrX * 14 + oobZ * 24 + blkPenalty + Math.abs(zFix) * 4;
         return {
           maxFloat,
@@ -5385,6 +7011,7 @@ export class HandRenderer3D {
           zFix,
           oobZ,
           maxBlkClip,
+          worstBlkDx,
           thumbBlackClip,
           thumbBlackOob,
           score,
@@ -5394,7 +7021,7 @@ export class HandRenderer3D {
       let bestScore = m.score;
       let bestPx = rig.palmCenter.x, bestPy = rig.palmCenter.y, bestPz = rig.palmCenter.z;
       let bestYaw = rig.currentYaw, bestSpread = spreadX;
-      for (let fixIter = 0; fixIter < 5; fixIter++) {
+      for (let fixIter = 0; fixIter < 6; fixIter++) {
         if (m.maxFloat <= 0 && m.maxErrX <= 0 && m.oobZ <= 0 && m.maxBlkClip <= 0.0114 && Math.abs(m.zFix) < 1e-4) break;
         const dropY = Math.max(
           m.maxFloat > 0 ? m.maxFloat + 0.035 : 0,
@@ -5407,8 +7034,27 @@ export class HandRenderer3D {
           if (Math.abs(rig.currentYaw) > 0.03) rig.currentYaw *= 0.42;
         } else if (m.thumbBlackClip && rig.currentYaw * rig.sign < -0.02) {
           rig.currentYaw *= 0.42;
-        } else if (m.maxBlkClip > 0.0115 && m.maxErrX <= 0 && m.oobZ <= 0 && Math.abs(rig.currentYaw) > 0.04) {
-          rig.currentYaw *= 0.45;
+        } else if (m.maxBlkClip > 0.0115 && m.maxErrX <= 0 && m.oobZ <= 0) {
+          if (Math.abs(rig.currentYaw) > 0.04 && fixIter === 0) {
+            rig.currentYaw *= 0.45;
+          } else if (Math.abs(m.worstBlkDx) > 1e-3) {
+            // Gently pivot wrist or widen spread & shift palm toward the safe white-key alley
+            if (spreadX < MAX_PALM_SPREAD_X) {
+              rig.currentPalmSpreadX = MAX_PALM_SPREAD_X;
+              spreadX = MAX_PALM_SPREAD_X;
+              scaleX = HAND_SCALE * spreadX;
+              invScaleX = 1 / scaleX;
+            }
+            if (!lockPalmX) {
+              rig.palmCenter.x += THREE.MathUtils.clamp(m.worstBlkDx * 0.85, -0.14, 0.14);
+            } else {
+              rig.currentYaw = THREE.MathUtils.clamp(
+                rig.currentYaw - Math.sign(m.worstBlkDx) * 0.045,
+                -0.22,
+                0.22,
+              );
+            }
+          }
         }
         if (m.anyCramped) {
           rig.palmCenter.z = Math.min(maxZLim, rig.palmCenter.z + 0.08);
@@ -5434,7 +7080,7 @@ export class HandRenderer3D {
         }
         if (!lockPalmX) {
           let coneFix = this.computeSplayConeInterval(rig, spreadX, rig.currentYaw, rig.palmCenter.z, rig.palmCenter.y, zBias);
-          if (coneFix.loX > coneFix.hiX && m.maxErrX > 0) {
+          if (coneFix.loX > coneFix.hiX && (m.maxErrX > 0 || m.maxBlkClip > 0.0115)) {
             let bestGap = coneFix.loX - coneFix.hiX;
             let candBestYaw = rig.currentYaw;
             for (let k = -6; k <= 6; k++) {
@@ -5464,6 +7110,45 @@ export class HandRenderer3D {
           bestYaw = rig.currentYaw; bestSpread = spreadX;
         }
       }
+      // If black-key side clip or active key error (> 0.293k) still persists, sweep palm Z, Y drop, and X/yaw offsets
+      if ((m.maxBlkClip > 0.0115 || m.maxErrX > WHITE_KEY_PITCH * 0.005) && !lockPalmX) {
+        const baseX = bestPx, baseY = bestPy, baseZ = bestPz, baseYaw = bestYaw;
+        const yDrops = baseY > floorY + 0.10 ? [0, -0.14, -0.26] : [0];
+        const zShifts = [0, 0.10, 0.22, 0.34, -0.08];
+        const refDx = m.maxBlkClip > 0.0115 ? m.worstBlkDx : m.worstDx;
+        const xShifts = [0, refDx, refDx * 1.5, 0.09, -0.09];
+        const yawTries = [0, 0.08, -0.08, 0.16, -0.16];
+        for (const dy of yDrops) {
+          const cyPos = Math.max(floorY, baseY + dy);
+          for (const dz of zShifts) {
+            const cz = THREE.MathUtils.clamp(baseZ + dz, minZReachLim, maxZLim);
+            for (const dyaw of yawTries) {
+              const cy = THREE.MathUtils.clamp(baseYaw + dyaw, -0.22, 0.22);
+              for (const dx of xShifts) {
+                rig.palmCenter.set(baseX + dx, cyPos, cz);
+                rig.currentYaw = cy;
+                rig.currentPalmSpreadX = MAX_PALM_SPREAD_X;
+                spreadX = MAX_PALM_SPREAD_X;
+                scaleX = HAND_SCALE * spreadX;
+                invScaleX = 1 / scaleX;
+                syncPalmPose();
+                solveActiveFingers();
+                const mc = evalActiveScore();
+                if (mc.score < bestScore - 1e-5) {
+                  bestScore = mc.score;
+                  bestPx = rig.palmCenter.x; bestPy = rig.palmCenter.y; bestPz = rig.palmCenter.z;
+                  bestYaw = rig.currentYaw; bestSpread = spreadX;
+                  m = mc;
+                  if (mc.maxBlkClip <= 0.0114 && mc.maxErrX <= 0 && mc.oobZ <= 0 && mc.maxFloat <= 0) break;
+                }
+              }
+              if (m.maxBlkClip <= 0.0114 && m.maxErrX <= 0 && m.oobZ <= 0 && m.maxFloat <= 0) break;
+            }
+            if (m.maxBlkClip <= 0.0114 && m.maxErrX <= 0 && m.oobZ <= 0 && m.maxFloat <= 0) break;
+          }
+          if (m.maxBlkClip <= 0.0114 && m.maxErrX <= 0 && m.oobZ <= 0 && m.maxFloat <= 0) break;
+        }
+      }
       if (m.score > bestScore + 1e-5) {
         rig.palmCenter.set(bestPx, bestPy, bestPz);
         rig.currentYaw = bestYaw;
@@ -5473,7 +7158,39 @@ export class HandRenderer3D {
         invScaleX = 1 / scaleX;
         syncPalmPose();
         solveActiveFingers();
+        m = evalActiveScore();
       }
+      // If a non-zero zBias caused active key error > 0.298 keys or residual black clip, relax zBias to 0 only if it improves
+      if (zBias !== 0 && !lockPalmX && (m.maxErrX > WHITE_KEY_PITCH * 0.010 || m.maxBlkClip > 0.0115)) {
+        const savedX = rig.palmCenter.x, savedY = rig.palmCenter.y, savedZ = rig.palmCenter.z;
+        const savedYaw = rig.currentYaw, savedSpread = rig.currentPalmSpreadX;
+        const savedErrX = m.maxErrX, savedBlk = m.maxBlkClip;
+        this.reSolveRigForPalm(rig, otherRig, 0, false);
+        let postErrX = 0;
+        let postBlk = 0;
+        for (let i = 0; i < 5; i++) {
+          const ch = rig.chains[i];
+          if (!ch.isActive || ch.lastActiveMidi === null) continue;
+          const spec = getCachedKeySpec(ch.lastActiveMidi);
+          const overX = Math.abs(spec.x - ch.lastTipWorld.x) - WHITE_KEY_PITCH * 0.288;
+          if (overX > postErrX) postErrX = overX;
+          if (!spec.isBlack) {
+            const blk = checkBlackKeySideClip(ch.lastTipWorld, ch.lastJ2World, ch.lastJ1World, ch.finger);
+            if (blk > postBlk) postBlk = blk;
+          }
+        }
+        if (postErrX >= savedErrX - 1e-4 && postBlk >= savedBlk - 1e-4) {
+          rig.palmCenter.set(savedX, savedY, savedZ);
+          rig.currentYaw = savedYaw;
+          rig.currentPalmSpreadX = savedSpread;
+          this.reSolveRigForPalm(rig, otherRig, zBias, true);
+        }
+        return;
+      }
+      this.resolveActiveActiveCapsuleHits(rig, scaleX, invScaleX, phis);
+      spreadX = rig.currentPalmSpreadX;
+      scaleX = HAND_SCALE * spreadX;
+      invScaleX = 1 / scaleX;
     }
     for (let i = 0; i < 5; i++) {
       const ch = rig.chains[i];
@@ -5519,17 +7236,9 @@ export class HandRenderer3D {
     }
   }
 
-  private enforceTwoHand3DClearance(left: HandRig, right: HandRig, isPlaying = false, dt = 1 / 60): void {
-    const idleIdleMaxShiftX =
-      this.trajectoryPlan &&
-      isPlaying &&
-      !this.leftSongChanged &&
-      !this.rightSongChanged &&
-      !this.leftBeatJump &&
-      !this.rightBeatJump &&
-      dt > 0
-        ? Math.max(0.02, 56 * WHITE_KEY_PITCH * Math.max(dt, 1 / 240))
-        : Infinity;
+  private enforceTwoHand3DClearance(left: HandRig, right: HandRig, isPlaying = false, _dt = 1 / 60): void {
+    // Keep Pass 4 stateless (frame-rate invariant across 60Hz/165Hz) — no dt-dependent shift clamp
+    const idleIdleMaxShiftX = Infinity;
     const isTrueCrossing =
       left.hasActive && right.hasActive && left.activeMeanX > right.activeMeanX + CROSSING_TRIGGER_GAP_X;
     if (!isTrueCrossing && right.palmCenter.x - left.palmCenter.x > 3.1) {
@@ -5665,7 +7374,9 @@ export class HandRenderer3D {
             );
             this.tmpVecB.y = THREE.MathUtils.lerp(this.tmpVecB.y, WHITE_KEY_TOP_Y + 0.155, penRamp);
           } else if (oppIsOverhead && innerBlockedByOpp) {
-            const wantSafeX = guardNeighbor.lastTipWorld.x + awayDir * 0.08;
+            const wantSafeX = !rig.hasCrossover
+              ? guardNeighbor.lastTipWorld.x - rig.sign * 0.03
+              : guardNeighbor.lastTipWorld.x + awayDir * 0.08;
             this.tmpVecB.x = THREE.MathUtils.lerp(this.tmpVecB.x, wantSafeX, penRamp);
             const wantSafeZ = Math.max(this.tmpVecB.z + (blocked ? 0.34 : 0.24) * penRamp, KEY_FRONT_Z - 0.05);
             this.tmpVecB.z = THREE.MathUtils.lerp(this.tmpVecB.z, wantSafeZ, penRamp);
@@ -5693,8 +7404,9 @@ export class HandRenderer3D {
           }
         } else if (oppIsOverhead) {
           const tuckLowY = WHITE_KEY_TOP_Y + 0.145;
-          const wantOvrX =
-            guardNeighbor.lastJ2World.y - tuckLowY >= 0.05
+          const wantOvrX = !rig.hasCrossover
+            ? finalX
+            : guardNeighbor.lastJ2World.y - tuckLowY >= 0.05
               ? guardNeighbor.lastTipWorld.x + awayDir * 0.14
               : finalX;
           this.tmpVecB.x = THREE.MathUtils.lerp(this.tmpVecB.x, wantOvrX, penRamp);
@@ -5862,10 +7574,232 @@ export class HandRenderer3D {
         invScaleX,
         margins,
         phis,
-        oppIsOverhead,
+        rig.hasCrossover && oppIsOverhead,
         oppIsOverhead,
         thumbTuckBehind,
       );
+      // Collision-aware idle-finger rescue: if the heuristic tuck didn't clear the two-hand hit
+      // (e.g. ducking under an overhead hand into its active key-pressing finger), test 4 clean
+      // 3D poses (outward-high, outward-low, deep-high, front-high) and pick the best non-crossing one.
+      const afterHeuristic = findWorstCollision();
+      const stillHittingThis =
+        afterHeuristic.worstPen > 0.008 &&
+        ((rig.hand === 'left' && afterHeuristic.fL === idx) || (rig.hand === 'right' && afterHeuristic.fR === idx));
+      if (stillHittingThis && !ch.isActive) {
+        const evalSelfPenForIdx = (): number => {
+          let worst = 0;
+          const rA = PHALANX_CAPSULE_R[ch.finger];
+          const sign = rig.sign;
+          for (let k = 0; k < 5; k++) {
+            if (k === idx) continue;
+            const o = rig.chains[k];
+            const rB = PHALANX_CAPSULE_R[o.finger];
+            const adj = Math.abs(k - idx) === 1;
+            const d11 = segSegDist3D(ch.lastJ1World, ch.lastJ2World, o.lastJ1World, o.lastJ2World);
+            const d22 = segSegDist3D(ch.lastJ2World, ch.lastTipWorld, o.lastJ2World, o.lastTipWorld);
+            const d12 = segSegDist3D(ch.lastJ1World, ch.lastJ2World, o.lastJ2World, o.lastTipWorld);
+            const d21 = segSegDist3D(ch.lastJ2World, ch.lastTipWorld, o.lastJ1World, o.lastJ2World);
+            let p = Math.max(rA[1] + rB[1] - d11, rA[2] + rB[2] - d22, rA[1] + rB[2] - d12, rA[2] + rB[1] - d21);
+            if (!(o.finger === 1 && ch.finger === 2)) {
+              this.tmpVecA.lerpVectors(o.lastJ0World, o.lastJ1World, adj ? 0.45 : 0.0);
+              p = Math.max(
+                p,
+                rA[1] + rB[0] - segSegDist3D(ch.lastJ1World, ch.lastJ2World, this.tmpVecA, o.lastJ1World),
+                rA[2] + rB[0] - segSegDist3D(ch.lastJ2World, ch.lastTipWorld, this.tmpVecA, o.lastJ1World),
+              );
+            }
+            if (!(ch.finger === 1 && o.finger === 2)) {
+              this.tmpVecA.lerpVectors(ch.lastJ0World, ch.lastJ1World, adj ? 0.45 : 0.0);
+              p = Math.max(
+                p,
+                rA[0] + rB[1] - segSegDist3D(this.tmpVecA, ch.lastJ1World, o.lastJ1World, o.lastJ2World),
+                rA[0] + rB[2] - segSegDist3D(this.tmpVecA, ch.lastJ1World, o.lastJ2World, o.lastTipWorld),
+              );
+            }
+            if (p > worst) worst = p;
+            // Penalize non-thumb finger order inversion across tip/j2/j1
+            if (idx >= 1 && k >= 1 && adj) {
+              const ordDir = k > idx ? sign : -sign;
+              const invTip = -(o.lastTipWorld.x - ch.lastTipWorld.x) * ordDir;
+              const invJ2 = -(o.lastJ2World.x - ch.lastJ2World.x) * ordDir;
+              const invJ1 = -(o.lastJ1World.x - ch.lastJ1World.x) * ordDir;
+              const maxInv = Math.max(invTip, invJ2, invJ1);
+              if (maxInv > -0.008) worst = Math.max(worst, 0.05 + Math.max(0, maxInv + 0.008));
+            }
+            // Penalize thumb illegal crossing
+            if ((idx === 0 && k >= 1) || (k === 0 && idx >= 1)) {
+              const c1 = rig.chains[0];
+              const ck = idx === 0 ? o : ch;
+              if ((ck.lastTipWorld.x - c1.lastTipWorld.x) * sign < -0.012 || (ck.lastJ2World.x - c1.lastJ2World.x) * sign < -0.012) {
+                if (!rig.hasCrossover || ck.lastJ2World.y - c1.lastTipWorld.y < 0.05) {
+                  worst = Math.max(worst, 0.08);
+                }
+              }
+            }
+            // Penalize tip lateral crowding
+            const dx = Math.abs(ch.lastTipWorld.x - o.lastTipWorld.x);
+            const dy = Math.abs(ch.lastTipWorld.y - o.lastTipWorld.y);
+            const dz = Math.abs(ch.lastTipWorld.z - o.lastTipWorld.z);
+            if (dy < 0.285 && dz < 0.425 && dx < WHITE_KEY_PITCH * 0.57) {
+              worst = Math.max(worst, 0.04 + (WHITE_KEY_PITCH * 0.57 - dx));
+            }
+          }
+          return Math.max(0, worst);
+        };
+        let bestScore = afterHeuristic.worstPen + Math.max(0, evalSelfPenForIdx() - 0.006) * 2.5;
+        let bestPen = afterHeuristic.worstPen;
+        let bestX = ch.lastTipWorld.x;
+        let bestY = ch.lastTipWorld.y;
+        let bestZ = ch.lastTipWorld.z;
+        const totalL = (ch.lengths[0] + ch.lengths[1] + ch.lengths[2]) * HAND_SCALE;
+        const extR = totalL * 0.93;
+        const prevCh = idx > 0 ? rig.chains[idx - 1] : null;
+        const nextCh = idx < 4 ? rig.chains[idx + 1] : null;
+        let loX = -Infinity;
+        let hiX = Infinity;
+        if (prevCh && (prevCh.isActive || idx >= 2 || (!rig.hasCrossover && idx === 1))) {
+          const pad = idx >= 2 ? WHITE_KEY_PITCH * 0.58 : 0.04;
+          const bx = prevCh.lastTipWorld.x + rig.sign * pad;
+          if (rig.sign === 1) loX = Math.max(loX, bx);
+          else hiX = Math.min(hiX, bx);
+        }
+        if (nextCh && (nextCh.isActive || idx >= 1 || (!rig.hasCrossover && idx === 0))) {
+          const pad = idx >= 1 ? WHITE_KEY_PITCH * 0.58 : 0.04;
+          const bx = nextCh.lastTipWorld.x - rig.sign * pad;
+          if (rig.sign === 1) hiX = Math.min(hiX, bx);
+          else loX = Math.max(loX, bx);
+        }
+        const clampOrdX = (x: number) => (loX <= hiX ? THREE.MathUtils.clamp(x, loX, hiX) : 0.5 * (loX + hiX));
+        const lowFlatY = WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.11;
+        const rigIsUpper = rig.palmCenter.y > otherRig.palmCenter.y + 0.14;
+        const candTargets: Array<[number, number, number]> = ch.isThumb
+          ? [
+              // Idle thumb avoidance poses: pull back/low away from opposite palm/wrist, or straight-extended high arc
+              [clampOrdX(ch.lastJ0World.x + awayDir * 0.24), WHITE_KEY_TOP_Y + 0.165, Math.min(KEY_FRONT_Z + 0.08, ch.lastJ0World.z - totalL * 0.84)],
+              [clampOrdX(ch.lastJ0World.x + awayDir * 0.40), WHITE_KEY_TOP_Y + 0.165, Math.min(KEY_FRONT_Z + 0.08, ch.lastJ0World.z - totalL * 0.80)],
+              [clampOrdX(ch.lastJ0World.x + awayDir * 0.16), WHITE_KEY_TOP_Y + 0.165, Math.min(KEY_FRONT_Z + 0.08, ch.lastJ0World.z - totalL * 0.90)],
+              [clampOrdX(ch.lastJ0World.x + awayDir * 0.20), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+              [clampOrdX(ch.lastJ0World.x - awayDir * 0.16), WHITE_KEY_TOP_Y + 0.165, Math.min(KEY_FRONT_Z + 0.08, ch.lastJ0World.z - totalL * 0.88)],
+              [clampOrdX(ch.lastTipWorld.x + awayDir * 0.28), lowFlatY, ch.lastJ0World.z - totalL * 0.96],
+              [clampOrdX(ch.lastTipWorld.x), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+              [clampOrdX(ch.lastJ0World.x + awayDir * 0.36), ch.lastJ0World.y + 0.36, ch.lastJ0World.z - extR * 0.78],
+            ]
+          : rigIsUpper
+            ? [
+                // Upper hand idle fingers stay HIGH and never scissor down into the lower hand
+                [clampOrdX(ch.lastJ0World.x + awayDir * 0.14), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+                [clampOrdX(ch.lastTipWorld.x), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+                [clampOrdX(ch.lastJ0World.x), ch.lastJ0World.y + 0.52, ch.lastJ0World.z - extR * 0.65],
+                [clampOrdX(ch.lastTipWorld.x + awayDir * 0.28), ch.lastJ0World.y + 0.46, ch.lastJ0World.z - extR * 0.72],
+                [clampOrdX(ch.lastTipWorld.x - awayDir * 0.28), ch.lastJ0World.y + 0.46, ch.lastJ0World.z - extR * 0.72],
+                [clampOrdX(ch.lastTipWorld.x + awayDir * 0.46), ch.lastJ0World.y + 0.36, ch.lastJ0World.z - extR * 0.78],
+                [clampOrdX(ch.lastTipWorld.x - awayDir * 0.46), ch.lastJ0World.y + 0.36, ch.lastJ0World.z - extR * 0.78],
+                [clampOrdX(ch.lastJ0World.x - awayDir * 0.36), ch.lastJ0World.y + 0.24, ch.lastJ0World.z - extR * 0.88],
+              ]
+            : oppIsOverhead
+              ? [
+                  // Lower hand idle fingers flatten LOW cleanly underneath the overhead hand
+                  [clampOrdX(ch.lastJ0World.x + awayDir * 0.18), lowFlatY, ch.lastJ0World.z - totalL * 0.98],
+                  [clampOrdX(ch.lastJ0World.x + awayDir * 0.32), lowFlatY, ch.lastJ0World.z - totalL * 0.96],
+                  [clampOrdX(ch.lastJ0World.x), lowFlatY, ch.lastJ0World.z - totalL * 0.985],
+                  [clampOrdX(ch.lastJ0World.x - awayDir * 0.22), lowFlatY, ch.lastJ0World.z - totalL * 0.97],
+                  [clampOrdX(ch.lastJ0World.x + awayDir * 0.22), WHITE_KEY_TOP_Y + 0.17, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - totalL * 0.94)],
+                  [clampOrdX(ch.lastTipWorld.x + awayDir * 0.18), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+                  [clampOrdX(ch.lastTipWorld.x), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+                  [clampOrdX(ch.lastTipWorld.x - awayDir * 0.18), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+                  [clampOrdX(ch.lastTipWorld.x + awayDir * 0.28), WHITE_KEY_TOP_Y + 0.18, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - extR * 0.84)],
+                  [clampOrdX(ch.lastTipWorld.x - awayDir * 0.34), WHITE_KEY_TOP_Y + 0.22, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - extR * 0.88)],
+                ]
+              : [
+          // Coplanar palms: test both straight-extended low-flat and high-arch clearance poses
+          [clampOrdX(ch.lastJ0World.x + awayDir * 0.18), lowFlatY, ch.lastJ0World.z - totalL * 0.98],
+          [clampOrdX(ch.lastJ0World.x + awayDir * 0.32), lowFlatY, ch.lastJ0World.z - totalL * 0.96],
+          [clampOrdX(ch.lastJ0World.x), lowFlatY, ch.lastJ0World.z - totalL * 0.985],
+          [clampOrdX(ch.lastJ0World.x - awayDir * 0.22), lowFlatY, ch.lastJ0World.z - totalL * 0.97],
+          [clampOrdX(ch.lastJ0World.x + awayDir * 0.22), WHITE_KEY_TOP_Y + 0.17, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - totalL * 0.94)],
+          [clampOrdX(ch.lastJ0World.x + awayDir * 0.14), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+          [clampOrdX(ch.lastTipWorld.x), ch.lastJ0World.y + totalL * 0.69, ch.lastJ0World.z - totalL * 0.71],
+          [clampOrdX(ch.lastTipWorld.x + awayDir * 0.18), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+          [clampOrdX(ch.lastTipWorld.x), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+          [clampOrdX(ch.lastTipWorld.x - awayDir * 0.18), WHITE_KEY_TOP_Y + BLACK_KEY_HEIGHT + 0.18, ch.lastJ0World.z - totalL * 0.94],
+          [clampOrdX(ch.lastTipWorld.x + awayDir * 0.28), ch.lastJ0World.y + 0.46, ch.lastJ0World.z - extR * 0.72],
+          [clampOrdX(ch.lastTipWorld.x - awayDir * 0.28), ch.lastJ0World.y + 0.46, ch.lastJ0World.z - extR * 0.72],
+          [clampOrdX(ch.lastTipWorld.x + awayDir * 0.46), ch.lastJ0World.y + 0.36, ch.lastJ0World.z - extR * 0.78],
+          [clampOrdX(ch.lastTipWorld.x - awayDir * 0.46), ch.lastJ0World.y + 0.36, ch.lastJ0World.z - extR * 0.78],
+          [clampOrdX(ch.lastTipWorld.x + awayDir * 0.28), WHITE_KEY_TOP_Y + 0.18, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - extR * 0.84)],
+          [clampOrdX(ch.lastTipWorld.x - awayDir * 0.34), WHITE_KEY_TOP_Y + 0.22, Math.min(KEY_FRONT_Z - 0.02, ch.lastJ0World.z - extR * 0.88)],
+          [clampOrdX(ch.lastJ0World.x), ch.lastJ0World.y + 0.52, ch.lastJ0World.z - extR * 0.65],
+          [clampOrdX(ch.lastJ0World.x - awayDir * 0.36), ch.lastJ0World.y + 0.14, ch.lastJ0World.z - extR * 0.92],
+        ];
+        for (let ci = 0; ci < candTargets.length; ci++) {
+          const [cx, cy, cz] = candTargets[ci];
+          this.tmpVecB.set(cx, cy, cz);
+          this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+          this.tmpSolvedTipLocal.x *= invScaleX;
+          this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+          this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+          this.liftIdleTipLocalAboveKeys(rig, ch.finger, this.tmpSolvedTipLocal, scaleX, invScaleX, margins[idx]);
+          this.solveFingerChain(rig, ch, this.tmpSolvedTipLocal, phis[idx], tuckMaxSplay);
+          this.applyIdleFingerClearance(rig, ch, phis[idx], scaleX, invScaleX, margins[idx], tuckMaxSplay);
+          this.cacheChainWorldJoints(rig, ch, scaleX);
+          const hCand = findWorstCollision();
+          const selfP = evalSelfPenForIdx();
+          const sc = hCand.worstPen + Math.max(0, selfP - 0.006) * 2.5;
+          if (sc < bestScore - 0.002) {
+            bestScore = sc;
+            bestPen = hCand.worstPen;
+            bestX = ch.lastTipWorld.x;
+            bestY = ch.lastTipWorld.y;
+            bestZ = ch.lastTipWorld.z;
+            if (bestPen <= 0.005 && selfP <= 0.006) break;
+          }
+        }
+        this.tmpVecB.set(bestX, bestY, bestZ);
+        this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+        this.tmpSolvedTipLocal.x *= invScaleX;
+        this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+        this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+        this.liftIdleTipLocalAboveKeys(rig, ch.finger, this.tmpSolvedTipLocal, scaleX, invScaleX, margins[idx]);
+        this.solveFingerChain(rig, ch, this.tmpSolvedTipLocal, phis[idx], tuckMaxSplay);
+        this.applyIdleFingerClearance(rig, ch, phis[idx], scaleX, invScaleX, margins[idx], tuckMaxSplay);
+        this.cacheChainWorldJoints(rig, ch, scaleX);
+        const penBeforeSep = findWorstCollision().worstPen;
+        const selfBeforeSep = evalSelfPenForIdx();
+        const svNums = new Float64Array(5 * 25);
+        for (let ci = 0; ci < 5; ci++) {
+          const c = rig.chains[ci];
+          const o = ci * 25;
+          svNums[o] = c.solvedJ1Aligned.x; svNums[o + 1] = c.solvedJ1Aligned.y; svNums[o + 2] = c.solvedJ1Aligned.z;
+          svNums[o + 3] = c.solvedJ2Aligned.x; svNums[o + 4] = c.solvedJ2Aligned.y; svNums[o + 5] = c.solvedJ2Aligned.z;
+          svNums[o + 6] = c.solvedTipAligned.x; svNums[o + 7] = c.solvedTipAligned.y; svNums[o + 8] = c.solvedTipAligned.z;
+          svNums[o + 9] = c.lastJ1World.x; svNums[o + 10] = c.lastJ1World.y; svNums[o + 11] = c.lastJ1World.z;
+          svNums[o + 12] = c.lastJ2World.x; svNums[o + 13] = c.lastJ2World.y; svNums[o + 14] = c.lastJ2World.z;
+          svNums[o + 15] = c.lastTipWorld.x; svNums[o + 16] = c.lastTipWorld.y; svNums[o + 17] = c.lastTipWorld.z;
+          svNums[o + 18] = c.lastSplayUsedDeg;
+          svNums[o + 19] = c.lastTheta0Deg; svNums[o + 20] = c.lastTheta1Deg; svNums[o + 21] = c.lastTheta2Deg;
+          svNums[o + 22] = c.lastPipBendDeg; svNums[o + 23] = c.lastDipBendDeg; svNums[o + 24] = c.lastDeltaYawDeg;
+        }
+        this.enforceInterFingerSeparation(rig, otherRig, scaleX, invScaleX, margins, phis, false, oppIsOverhead, thumbTuckBehind);
+        const penAfterSep = findWorstCollision().worstPen;
+        // Never allow enforceInterFingerSeparation to shove a clean tucked idle finger back into the opposite hand
+        if (penAfterSep > Math.max(0.006, penBeforeSep + 0.003) && selfBeforeSep <= 0.0065) {
+          for (let ci = 0; ci < 5; ci++) {
+            const c = rig.chains[ci];
+            if (c.isActive) continue;
+            const o = ci * 25;
+            c.solvedJ1Aligned.set(svNums[o], svNums[o + 1], svNums[o + 2]);
+            c.solvedJ2Aligned.set(svNums[o + 3], svNums[o + 4], svNums[o + 5]);
+            c.solvedTipAligned.set(svNums[o + 6], svNums[o + 7], svNums[o + 8]);
+            c.lastJ1World.set(svNums[o + 9], svNums[o + 10], svNums[o + 11]);
+            c.lastJ2World.set(svNums[o + 12], svNums[o + 13], svNums[o + 14]);
+            c.lastTipWorld.set(svNums[o + 15], svNums[o + 16], svNums[o + 17]);
+            c.lastSplayUsedDeg = svNums[o + 18];
+            c.lastTheta0Deg = svNums[o + 19]; c.lastTheta1Deg = svNums[o + 20]; c.lastTheta2Deg = svNums[o + 21];
+            c.lastPipBendDeg = svNums[o + 22]; c.lastDipBendDeg = svNums[o + 23]; c.lastDeltaYawDeg = svNums[o + 24];
+            c.bonesDirty = true;
+          }
+        }
+      }
     };
 
     const computeHeadroom = (rig: HandRig) => {
@@ -5877,34 +7811,48 @@ export class HandRenderer3D {
 
     const lReattack = this.leftTrajState?.regime === 'SAME_KEY_REATTACK';
     const rReattack = this.rightTrajState?.regime === 'SAME_KEY_REATTACK';
+    const leftSustainLocked = this.leftTrajState?.regime === 'SUSTAIN_LOCK';
+    const rightSustainLocked = this.rightTrajState?.regime === 'SUSTAIN_LOCK';
+    const leftHardLocked = leftSustainLocked || lReattack;
+    const rightHardLocked = rightSustainLocked || rReattack;
+    const inEndTailGlobal =
+      !left.hasActive &&
+      !right.hasActive &&
+      (this.leftTrajState?.regime === 'END_TAIL' || this.rightTrajState?.regime === 'END_TAIL');
     const primaryUpper: HandRig =
-      right.hasCrossover && !left.hasCrossover
-        ? right
-        : left.hasCrossover && !right.hasCrossover
-          ? left
-          : rReattack && !lReattack
-            ? left
-            : lReattack && !rReattack
-              ? right
-              : this.trajectoryPlan && Math.abs(left.palmCenter.y - right.palmCenter.y) > 0.14
-                ? left.palmCenter.y > right.palmCenter.y
-                  ? left
-                  : right
-                : left.activeNotes.length === 0
-                  ? left
-                  : right.activeNotes.length === 0
-                    ? right
-                    : leftPlanted
-                      ? right
-                      : rightPlanted
-                        ? left
-                        : (() => {
-                            const hL = computeHeadroom(left) + (this.lastPass4UpperHand === 'left' ? 0.10 : 0);
-                            const hR = computeHeadroom(right) + (this.lastPass4UpperHand === 'right' ? 0.10 : 0);
+      rightHardLocked && !leftHardLocked
+        ? left
+        : leftHardLocked && !rightHardLocked
+          ? right
+          : right.hasCrossover && !left.hasCrossover
+            ? right
+            : left.hasCrossover && !right.hasCrossover
+              ? left
+              : left.activeNotes.length === 0 && !lReattack && right.activeNotes.length > 0
+                ? left
+                : right.activeNotes.length === 0 && !rReattack && left.activeNotes.length > 0
+                  ? right
+                  : this.trajectoryPlan && Math.abs(left.palmCenter.y - right.palmCenter.y) > 0.14
+                    ? left.palmCenter.y > right.palmCenter.y
+                      ? left
+                      : right
+                    : left.activeNotes.length === 0 && !lReattack
+                      ? left
+                      : right.activeNotes.length === 0 && !rReattack
+                        ? right
+                        : leftPlanted
+                          ? right
+                          : rightPlanted
+                            ? left
+                            : (() => {
+                            const hystBiasL = !this.trajectoryPlan && this.lastPass4UpperHand === 'left' ? 0.10 : 0;
+                            const hystBiasR = !this.trajectoryPlan && this.lastPass4UpperHand === 'right' ? 0.10 : 0;
+                            const hL = computeHeadroom(left) + hystBiasL;
+                            const hR = computeHeadroom(right) + hystBiasR;
                             if (hL > hR + 0.04) return left;
                             if (hR > hL + 0.04) return right;
-                            if (this.lastPass4UpperHand === 'left') return left;
-                            if (this.lastPass4UpperHand === 'right') return right;
+                            if (!this.trajectoryPlan && this.lastPass4UpperHand === 'left') return left;
+                            if (!this.trajectoryPlan && this.lastPass4UpperHand === 'right') return right;
                             return left.palmCenter.z < right.palmCenter.z - 0.03 ? left : right;
                           })();
 
@@ -5924,8 +7872,6 @@ export class HandRenderer3D {
 
     let lastBiasL = 0;
     let lastBiasR = 0;
-    const leftSustainLocked = this.leftTrajState?.regime === 'SUSTAIN_LOCK';
-    const rightSustainLocked = this.rightTrajState?.regime === 'SUSTAIN_LOCK';
     const runPass4Role = (upper: HandRig, lower: HandRig, maxIters: number, allowFrozenFallback = false): number => {
       for (let iter = 0; iter < maxIters; iter++) {
         const hit = findWorstCollision();
@@ -5935,12 +7881,12 @@ export class HandRenderer3D {
           const lIdle = hit.fL >= 0 && !left.chains[hit.fL].isActive;
           const rIdle = hit.fR >= 0 && !right.chains[hit.fR].isActive;
           if (lIdle || rIdle) {
-            if ((leftPlanted || leftSustainLocked) && rIdle) {
+            if ((leftPlanted || leftHardLocked) && rIdle) {
               tuckIdleFinger(right, left, hit.fR, hit.worstPen);
               const afterMovingTuck = findWorstCollision();
               if (afterMovingTuck.worstPen < hit.worstPen - 0.012 || afterMovingTuck.worstPen <= 0.006) continue;
               if (lIdle) tuckIdleFinger(left, right, hit.fL, afterMovingTuck.worstPen);
-            } else if ((rightPlanted || rightSustainLocked) && lIdle) {
+            } else if ((rightPlanted || rightHardLocked) && lIdle) {
               tuckIdleFinger(left, right, hit.fL, hit.worstPen);
               const afterMovingTuck = findWorstCollision();
               if (afterMovingTuck.worstPen < hit.worstPen - 0.012 || afterMovingTuck.worstPen <= 0.006) continue;
@@ -5955,37 +7901,60 @@ export class HandRenderer3D {
         }
 
         const useZBias = activeKeysClose || iter >= 2 || hit.kind === 'pp';
-        const biasL = !useZBias ? 0 : upper === left ? -1 : 1;
-        const biasR = !useZBias ? 0 : upper === right ? -1 : 1;
+        const upperPlanted = upper === left ? leftPlanted : rightPlanted;
+        const lowerPlanted = lower === left ? leftPlanted : rightPlanted;
+        const upperHard = upper === left ? leftHardLocked : rightHardLocked;
+        const lowerHard = lower === left ? leftHardLocked : rightHardLocked;
+        // Keep a single SUSTAIN_LOCK / SAME_KEY_REATTACK hand strictly frozen during iter < 7 even
+        // under allowFrozenFallback so the unlocked hand exhausts full emergency avoidance first.
+        const upperLocked =
+          upperHard && !lowerHard
+            ? !allowFrozenFallback || iter < 7
+            : !allowFrozenFallback && upperPlanted;
+        const lowerLocked =
+          lowerHard && !upperHard
+            ? !allowFrozenFallback || iter < 7
+            : !allowFrozenFallback && lowerPlanted;
+        // If lower is already planted in front (smaller Z) and moving upper arrived behind it, keep upper behind (+z)
+        // instead of forcing the planted hand backward in Z (prevents SUSTAIN_LOCK hold jitter on shared keys).
+        const keepUpperBehind = !upperLocked && lowerPlanted && upper.palmCenter.z > lower.palmCenter.z + 0.12;
+        const biasL = !useZBias ? 0 : upper === left ? (keepUpperBehind ? 1 : -1) : (keepUpperBehind ? -1 : 1);
+        const biasR = !useZBias ? 0 : upper === right ? (keepUpperBehind ? 1 : -1) : (keepUpperBehind ? -1 : 1);
         lastBiasL = biasL;
         lastBiasR = biasR;
 
-        const upperPlanted = upper === left ? leftPlanted : rightPlanted;
-        const lowerPlanted = lower === left ? leftPlanted : rightPlanted;
-        const upperLocked = !allowFrozenFallback && (upperPlanted || ((upper === left ? leftSustainLocked : rightSustainLocked) &&
-          !(upper === left ? rightSustainLocked : leftSustainLocked) && !lowerPlanted));
-        const lowerLocked = !allowFrozenFallback && (lowerPlanted || ((lower === left ? leftSustainLocked : rightSustainLocked) &&
-          !(lower === left ? rightSustainLocked : leftSustainLocked) && !upperPlanted));
-
         const stepRamp = THREE.MathUtils.smoothstep(hit.worstPen, 0.006, 0.025);
         const zShiftStep = Math.min(0.22, hit.worstPen * 0.95 + 0.07 * stepRamp);
-        const upperMinZ = this.computeMinAllowedPalmZ(upper);
-        const candUpperZ = Math.max(upperMinZ, upper.palmCenter.z - zShiftStep);
+        const upperMinZ = this.computeMinAllowedPalmZ(upper, allowFrozenFallback || hit.kind === 'pp' || !upperLocked);
+        const upperMaxZ = this.computeMaxAllowedPalmZ(upper);
+        const candUpperZ = keepUpperBehind
+          ? Math.min(upperMaxZ, upper.palmCenter.z + zShiftStep * 0.65)
+          : Math.max(upperMinZ, upper.palmCenter.z - zShiftStep);
         if (!upperLocked) {
           if (upper.hasActive) {
-            const curCone = this.computeSplayConeInterval(upper, upper.currentPalmSpreadX, upper.currentYaw, upper.palmCenter.z, upper.palmCenter.y);
-            const nextCone = this.computeSplayConeInterval(upper, upper.currentPalmSpreadX, upper.currentYaw, candUpperZ, upper.palmCenter.y);
-            if (nextCone.loX <= nextCone.hiX || (nextCone.loX - nextCone.hiX) <= (curCone.loX - curCone.hiX) + 0.01) {
+            if (keepUpperBehind || allowFrozenFallback || hit.kind === 'pp' || iter >= 2) {
               upper.palmCenter.z = candUpperZ;
+            } else {
+              const sprU = upper.currentPalmSpreadX;
+              const curCone = this.computeSplayConeInterval(upper, sprU, upper.currentYaw, upper.palmCenter.z, upper.palmCenter.y, -1);
+              const nextCone = this.computeSplayConeInterval(upper, sprU, upper.currentYaw, candUpperZ, upper.palmCenter.y, -1);
+              if (nextCone.loX <= nextCone.hiX || (nextCone.loX - nextCone.hiX) <= (curCone.loX - curCone.hiX) + 0.01) {
+                upper.palmCenter.z = candUpperZ;
+              }
             }
           } else {
-            upper.palmCenter.z = Math.max(KEY_BACK_Z + 0.90, upper.palmCenter.z - zShiftStep);
+            upper.palmCenter.z = keepUpperBehind
+              ? Math.min(KEY_FRONT_Z + 0.55, upper.palmCenter.z + zShiftStep * 0.65)
+              : Math.max(KEY_BACK_Z + 0.90, upper.palmCenter.z - zShiftStep);
           }
         }
 
         const lowerMaxZ = this.computeMaxAllowedPalmZ(lower);
-        if (!lowerLocked && !((leftPlanted && lower === left) || (rightPlanted && lower === right))) {
-          lower.palmCenter.z = Math.min(lowerMaxZ, lower.palmCenter.z + zShiftStep * 0.95);
+        if (!lowerLocked && !keepUpperBehind && (allowFrozenFallback || !((leftPlanted && lower === left) || (rightPlanted && lower === right)))) {
+          lower.palmCenter.z = Math.min(
+            lower.hasActive ? lowerMaxZ : KEY_FRONT_Z + 0.55,
+            lower.palmCenter.z + zShiftStep * 0.95,
+          );
         }
 
         const sepDir =
@@ -5995,12 +7964,17 @@ export class HandRenderer3D {
               ? -1
               : 1;
         const pushStep = Math.min(0.24, hit.worstPen * 0.85 + 0.06 * stepRamp);
-        const allowMoveLeft = (allowFrozenFallback && iter >= 2) || (!leftSustainLocked && (!leftPlanted || iter >= 6));
-        const allowMoveRight = (allowFrozenFallback && iter >= 2) || (!rightSustainLocked && (!rightPlanted || iter >= 6));
-        const inEndTail =
-          !left.hasActive &&
-          !right.hasActive &&
-          (this.leftTrajState?.regime === 'END_TAIL' || this.rightTrajState?.regime === 'END_TAIL');
+        const leftSoftFreeze = leftHardLocked && !rightHardLocked && (!allowFrozenFallback || iter < 7);
+        const rightSoftFreeze = rightHardLocked && !leftHardLocked && (!allowFrozenFallback || iter < 7);
+        const allowMoveLeft =
+          !leftSoftFreeze &&
+          ((allowFrozenFallback && (leftHardLocked ? iter >= 7 : iter >= 1)) ||
+            (!leftLocked && (!leftPlanted || iter >= 6)));
+        const allowMoveRight =
+          !rightSoftFreeze &&
+          ((allowFrozenFallback && (rightHardLocked ? iter >= 7 : iter >= 1)) ||
+            (!rightLocked && (!rightPlanted || iter >= 6)));
+        const inEndTail = inEndTailGlobal;
         const tailPushCap = inEndTail ? Math.min(0.012, pushStep) : pushStep * 0.65;
         const tailLiftCap = inEndTail ? 0.016 * stepRamp : 0.16 * stepRamp;
         const bothCollidingIdle =
@@ -6010,12 +7984,16 @@ export class HandRenderer3D {
           !(hit.fL === 0 && hit.fR === 0) &&
           !left.chains[hit.fL].isActive &&
           !right.chains[hit.fR].isActive;
+        const preLx = left.palmCenter.x, preLy = left.palmCenter.y, preLz = left.palmCenter.z, preLyaw = left.currentYaw, preLspr = left.currentPalmSpreadX;
+        const preRx = right.palmCenter.x, preRy = right.palmCenter.y, preRz = right.palmCenter.z, preRyaw = right.currentYaw, preRspr = right.currentPalmSpreadX;
         if (left.hasActive && allowMoveLeft) {
-          const candYawL = THREE.MathUtils.clamp(left.currentYaw - sepDir * 0.05 * stepRamp, -0.24, 0.24);
-          const coneYawL = this.computeSplayConeInterval(left, left.currentPalmSpreadX, candYawL, left.palmCenter.z, left.palmCenter.y, biasL);
+          const sprL = allowFrozenFallback || (!leftHardLocked && iter >= 2) ? MAX_PALM_SPREAD_X : left.currentPalmSpreadX;
+          const candYawL = THREE.MathUtils.clamp(left.currentYaw - sepDir * (allowFrozenFallback ? 0.07 : 0.05 * stepRamp), -0.24, 0.24);
+          const coneYawL = this.computeSplayConeInterval(left, sprL, candYawL, left.palmCenter.z, left.palmCenter.y, biasL);
           if (coneYawL.loX <= coneYawL.hiX) left.currentYaw = candYawL;
-          const coneL = this.computeSplayConeInterval(left, left.currentPalmSpreadX, left.currentYaw, left.palmCenter.z, left.palmCenter.y, biasL);
+          const coneL = this.computeSplayConeInterval(left, sprL, left.currentYaw, left.palmCenter.z, left.palmCenter.y, biasL);
           if (coneL.loX <= coneL.hiX) {
+            if (allowFrozenFallback || (!leftHardLocked && iter >= 2)) left.currentPalmSpreadX = sprL;
             let nextLx = THREE.MathUtils.clamp(left.palmCenter.x - sepDir * pushStep, coneL.loX, coneL.hiX);
             if (bothCollidingIdle && left.solvedValid && Number.isFinite(idleIdleMaxShiftX)) {
               nextLx = THREE.MathUtils.clamp(
@@ -6024,18 +8002,24 @@ export class HandRenderer3D {
                 left.solvedTargetPalmPos.x + idleIdleMaxShiftX,
               );
             }
+            if (!left.activeByFinger[1] && left.activeByFinger[2] && !left.hasCrossover) {
+              const f2Lx = getCachedKeySpec(left.activeByFinger[2]!.midi).x;
+              nextLx = Math.max(nextLx, f2Lx - WHITE_KEY_PITCH * 4.10);
+            }
             left.palmCenter.x = nextLx;
           }
-        } else if (!left.hasActive) {
+        } else if (!left.hasActive && !leftSoftFreeze && (!leftHardLocked || (allowFrozenFallback && iter >= 7))) {
           left.palmCenter.x -= sepDir * tailPushCap;
-          left.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.25, left.palmCenter.y + tailLiftCap);
+          left.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.55, left.palmCenter.y + tailLiftCap);
         }
         if (right.hasActive && allowMoveRight) {
-          const candYawR = THREE.MathUtils.clamp(right.currentYaw + sepDir * 0.05 * stepRamp, -0.24, 0.24);
-          const coneYawR = this.computeSplayConeInterval(right, right.currentPalmSpreadX, candYawR, right.palmCenter.z, right.palmCenter.y, biasR);
+          const sprR = allowFrozenFallback || (!rightHardLocked && iter >= 2) ? MAX_PALM_SPREAD_X : right.currentPalmSpreadX;
+          const candYawR = THREE.MathUtils.clamp(right.currentYaw + sepDir * (allowFrozenFallback ? 0.07 : 0.05 * stepRamp), -0.24, 0.24);
+          const coneYawR = this.computeSplayConeInterval(right, sprR, candYawR, right.palmCenter.z, right.palmCenter.y, biasR);
           if (coneYawR.loX <= coneYawR.hiX) right.currentYaw = candYawR;
-          const coneR = this.computeSplayConeInterval(right, right.currentPalmSpreadX, right.currentYaw, right.palmCenter.z, right.palmCenter.y, biasR);
+          const coneR = this.computeSplayConeInterval(right, sprR, right.currentYaw, right.palmCenter.z, right.palmCenter.y, biasR);
           if (coneR.loX <= coneR.hiX) {
+            if (allowFrozenFallback || (!rightHardLocked && iter >= 2)) right.currentPalmSpreadX = sprR;
             let nextRx = THREE.MathUtils.clamp(right.palmCenter.x + sepDir * pushStep, coneR.loX, coneR.hiX);
             if (bothCollidingIdle && right.solvedValid && Number.isFinite(idleIdleMaxShiftX)) {
               nextRx = THREE.MathUtils.clamp(
@@ -6044,28 +8028,64 @@ export class HandRenderer3D {
                 right.solvedTargetPalmPos.x + idleIdleMaxShiftX,
               );
             }
+            if (!right.activeByFinger[1] && right.activeByFinger[2] && !right.hasCrossover) {
+              const f2Rx = getCachedKeySpec(right.activeByFinger[2]!.midi).x;
+              nextRx = Math.min(nextRx, f2Rx + WHITE_KEY_PITCH * 4.10);
+            }
             right.palmCenter.x = nextRx;
           }
-        } else if (!right.hasActive) {
+        } else if (!right.hasActive && !rightSoftFreeze && (!rightHardLocked || (allowFrozenFallback && iter >= 7))) {
           right.palmCenter.x += sepDir * tailPushCap;
-          right.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.25, right.palmCenter.y + tailLiftCap);
+          right.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.55, right.palmCenter.y + tailLiftCap);
         }
 
         const liftStep = Math.min(0.24, hit.worstPen * 1.05 + 0.07 * stepRamp);
-        const maxUpperY = this.computeMaxSafePalmY(upper, -1);
+        const maxUpperYNeg = this.computeMaxSafePalmY(upper, -1);
+        const maxUpperYZero = this.computeMaxSafePalmY(upper, 0);
+        const preferZeroBiasUpper = hit.kind !== 'pp' && maxUpperYZero > maxUpperYNeg + 0.04;
+        const maxUpperY = !upper.hasActive ? WHITE_KEY_TOP_Y + 1.60 : preferZeroBiasUpper ? maxUpperYZero : maxUpperYNeg;
         if (!upperLocked) {
           upper.palmCenter.y = Math.min(maxUpperY, upper.palmCenter.y + liftStep);
         }
-        if (lower.hasActive && !lowerLocked && !((leftPlanted && lower === left) || (rightPlanted && lower === right))) {
-          lower.palmCenter.y = Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, lower.palmCenter.y - 0.07 * stepRamp);
+        if (lower.hasActive && !lowerLocked && (allowFrozenFallback || !((leftPlanted && lower === left) || (rightPlanted && lower === right)))) {
+          const dropStep = allowFrozenFallback ? Math.max(0.09, hit.worstPen * 1.5 + 0.06) : 0.07 * stepRamp;
+          lower.palmCenter.y = Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, lower.palmCenter.y - dropStep);
         }
-        if (leftPlanted && !leftSustainLocked && iter >= 6) {
+        if (leftPlanted && !leftLocked && !leftSoftFreeze && iter >= 6) {
           left.palmCenter.z = Math.min(lowerMaxZ, left.palmCenter.z + zShiftStep * 0.45);
-        } else if (rightPlanted && !rightSustainLocked && iter >= 6) {
+        } else if (rightPlanted && !rightLocked && !rightSoftFreeze && iter >= 6) {
           right.palmCenter.z = Math.min(lowerMaxZ, right.palmCenter.z + zShiftStep * 0.45);
         }
-        this.reSolveRigForPalm(left, right, biasL);
-        this.reSolveRigForPalm(right, left, biasR);
+        const leftPalmMoved =
+          Math.abs(left.palmCenter.x - preLx) > 1e-5 ||
+          Math.abs(left.palmCenter.y - preLy) > 1e-5 ||
+          Math.abs(left.palmCenter.z - preLz) > 1e-5 ||
+          Math.abs(left.currentYaw - preLyaw) > 1e-5 ||
+          Math.abs(left.currentPalmSpreadX - preLspr) > 1e-5;
+        const rightPalmMoved =
+          Math.abs(right.palmCenter.x - preRx) > 1e-5 ||
+          Math.abs(right.palmCenter.y - preRy) > 1e-5 ||
+          Math.abs(right.palmCenter.z - preRz) > 1e-5 ||
+          Math.abs(right.currentYaw - preRyaw) > 1e-5 ||
+          Math.abs(right.currentPalmSpreadX - preRspr) > 1e-5;
+        const effBiasL =
+          leftSoftFreeze || (leftHardLocked && !allowFrozenFallback)
+            ? 0
+            : preferZeroBiasUpper && upper === left
+              ? 0
+              : biasL;
+        const effBiasR =
+          rightSoftFreeze || (rightHardLocked && !allowFrozenFallback)
+            ? 0
+            : preferZeroBiasUpper && upper === right
+              ? 0
+              : biasR;
+        if (leftPalmMoved || effBiasL !== 0 || !leftHardLocked) {
+          this.reSolveRigForPalm(left, right, effBiasL);
+        }
+        if (rightPalmMoved || effBiasR !== 0 || !rightHardLocked) {
+          this.reSolveRigForPalm(right, left, effBiasR);
+        }
         const postRunH = findWorstCollision();
         if (postRunH.worstPen > 0.006 && postRunH.kind !== 'pp') {
           for (let pt = 0; pt < 3; pt++) {
@@ -6138,9 +8158,13 @@ export class HandRenderer3D {
       }
       this.lastPass4UpperHand = chosenUpper.hand;
     } else if (postTuckHit.worstPen > 0.007) {
+      // Save pre-gentle baseline so altUpper & frozen fallback explore cleanly without bias from the gentle pass
+      const initLx = left.palmCenter.x, initLy = left.palmCenter.y, initLz = left.palmCenter.z;
+      const initLyaw = left.currentYaw, initLspr = left.currentPalmSpreadX;
+      const initRx = right.palmCenter.x, initRy = right.palmCenter.y, initRz = right.palmCenter.z;
+      const initRyaw = right.currentYaw, initRspr = right.currentPalmSpreadX;
+
       // Gentle bounded Y/Z + unlocked-only X clearance refinement with monotonic rollback
-      const leftSustainLocked = this.leftTrajState?.regime === 'SUSTAIN_LOCK';
-      const rightSustainLocked = this.rightTrajState?.regime === 'SUSTAIN_LOCK';
       const upper = primaryUpper;
       const lower = upper === left ? right : left;
       const sepDir =
@@ -6161,6 +8185,8 @@ export class HandRenderer3D {
       for (let it = 0; it < 8; it++) {
         const h = findWorstCollision();
         if (h.worstPen <= 0.005) break;
+        const preGLx = left.palmCenter.x, preGLy = left.palmCenter.y, preGLz = left.palmCenter.z, preGLyaw = left.currentYaw, preGLspr = left.currentPalmSpreadX;
+        const preGRx = right.palmCenter.x, preGRy = right.palmCenter.y, preGRz = right.palmCenter.z, preGRyaw = right.currentYaw, preGRspr = right.currentPalmSpreadX;
 
         const sameKeyFF = !isTrueCrossing && activeKeysClose && h.kind === 'ff';
         const fUpper = upper === left ? h.fL : h.fR;
@@ -6180,33 +8206,33 @@ export class HandRenderer3D {
             const pc = ((n.midi % 12) + 12) % 12;
             return pc !== 0 && pc !== 4 && pc !== 5 && pc !== 11;
           });
-        const lowerSustainLocked =
-          (lower === left ? this.leftTrajState?.regime : this.rightTrajState?.regime) === 'SUSTAIN_LOCK';
-        const upperSustainLocked =
-          (upper === left ? this.leftTrajState?.regime : this.rightTrajState?.regime) === 'SUSTAIN_LOCK';
+        const lowerHardLockedGentle = lower === left ? leftHardLocked : rightHardLocked;
+        const upperHardLockedGentle = upper === left ? leftHardLocked : rightHardLocked;
         const lowerPlantedLock = lower === left ? leftPlanted : rightPlanted;
         const upperPlantedLock = upper === left ? leftPlanted : rightPlanted;
-        const upperFreeze = upperPlantedLock || (upperSustainLocked && !lowerSustainLocked && !lowerPlantedLock);
-        const lowerFreeze = lowerPlantedLock || (lowerSustainLocked && !upperSustainLocked && !upperPlantedLock);
+        const upperFreeze = upperPlantedLock || (upperHardLockedGentle && !lowerHardLockedGentle && !lowerPlantedLock);
+        const lowerFreeze = lowerPlantedLock || (lowerHardLockedGentle && !upperHardLockedGentle && !upperPlantedLock);
+        const keepUpperBehindGentle = !upperFreeze && lowerPlantedLock && upper.palmCenter.z > lower.palmCenter.z + 0.12;
         if (!upperFreeze) {
           const maxY = !upper.hasActive
             ? Math.max(WHITE_KEY_TOP_Y + 1.55, lower.palmCenter.y + 0.72)
             : this.computeMaxSafePalmY(upper, upperHasWhiteThumb ? 0 : -1);
           upper.palmCenter.y = Math.min(maxY, upper.palmCenter.y + lift);
           const upperIdleInFront = !upper.hasActive && upper.palmCenter.z > lower.palmCenter.z + 0.08;
-          if (upperInFront || upperIdleInFront) {
+          if (upperInFront || upperIdleInFront || keepUpperBehindGentle) {
             upper.palmCenter.z = Math.min(
-              upper.hasActive ? this.computeMaxAllowedPalmZ(upper) : Math.max(upper.palmCenter.z, KEY_FRONT_Z + 1.75),
+              upper.hasActive ? this.computeMaxAllowedPalmZ(upper) : Math.max(upper.palmCenter.z, KEY_FRONT_Z + 0.55),
               upper.palmCenter.z + lift * 0.45,
             );
           } else {
             upper.palmCenter.z = Math.max(this.computeMinAllowedPalmZ(upper, !upperHasWhiteThumb), upper.palmCenter.z - lift * 0.6);
           }
         }
-        const allowLowerZ = !lowerFreeze || (!lowerSustainLocked && h.worstPen > 0.025);
+        const allowLowerZ = !keepUpperBehindGentle && (!lowerFreeze || (!lowerHardLockedGentle && h.worstPen > 0.025));
         if (allowLowerZ) {
-          lower.palmCenter.z = Math.min(this.computeMaxAllowedPalmZ(lower), lower.palmCenter.z + lift * 0.65);
-          if (lower.hasActive && !lowerSustainLocked) {
+          const lowerCapZ = lower.hasActive ? this.computeMaxAllowedPalmZ(lower) : Math.max(lower.palmCenter.z, KEY_FRONT_Z + 0.55);
+          lower.palmCenter.z = Math.min(lowerCapZ, lower.palmCenter.z + lift * 0.65);
+          if (lower.hasActive && !lowerHardLockedGentle) {
             lower.palmCenter.y = Math.max(WHITE_KEY_TOP_Y + PALM_MIN_Y_OFFSET, lower.palmCenter.y - lift * 0.45);
           }
         }
@@ -6216,11 +8242,11 @@ export class HandRenderer3D {
             ? Math.min(0.14, h.worstPen * 1.1 + 0.04)
             : Math.min(0.09, h.worstPen * 0.75 + 0.025);
         const allowEmergXLeft = sameKeyFF
-          ? !leftSustainLocked && h.worstPen > 0.014
-          : !leftSustainLocked && h.worstPen > 0.025;
+          ? !leftHardLocked && h.worstPen > 0.014
+          : !leftHardLocked && h.worstPen > 0.025;
         const allowEmergXRight = sameKeyFF
-          ? !rightSustainLocked && h.worstPen > 0.014
-          : !rightSustainLocked && h.worstPen > 0.025;
+          ? !rightHardLocked && h.worstPen > 0.014
+          : !rightHardLocked && h.worstPen > 0.025;
         const allowPlantedYield = sameKeyFF && h.worstPen > 0.014;
         const bothIdleInGentle =
           h.kind === 'ff' &&
@@ -6251,10 +8277,14 @@ export class HandRenderer3D {
                 left.solvedTargetPalmPos.x + idleIdleMaxShiftX,
               );
             }
+            if (!left.activeByFinger[1] && left.activeByFinger[2] && !left.hasCrossover) {
+              const f2Lx = getCachedKeySpec(left.activeByFinger[2]!.midi).x;
+              nextLx = Math.max(nextLx, f2Lx - WHITE_KEY_PITCH * 4.10);
+            }
             left.palmCenter.x = nextLx;
           }
-        } else if (!left.hasActive && !leftLocked && (left.nextBeatDist >= 0.35 || h.worstPen > 0.04)) {
-          const idlePushScale = left.nextBeatDist < 0.35 ? 0.45 : 1.4;
+        } else if (!left.hasActive && !leftLocked && (left.nextBeatDist >= 0.35 || h.worstPen > 0.008)) {
+          const idlePushScale = left.nextBeatDist < 0.35 ? 0.65 : 1.4;
           left.palmCenter.x -= sepDir * xStep * idlePushScale;
         }
         if (right.hasActive && (!rightPlanted || allowPlantedYield) && (!rightLocked || allowEmergXRight)) {
@@ -6279,17 +8309,38 @@ export class HandRenderer3D {
                 right.solvedTargetPalmPos.x + idleIdleMaxShiftX,
               );
             }
+            if (!right.activeByFinger[1] && right.activeByFinger[2] && !right.hasCrossover) {
+              const f2Rx = getCachedKeySpec(right.activeByFinger[2]!.midi).x;
+              nextRx = Math.min(nextRx, f2Rx + WHITE_KEY_PITCH * 4.10);
+            }
             right.palmCenter.x = nextRx;
           }
-        } else if (!right.hasActive && !rightLocked && (right.nextBeatDist >= 0.35 || h.worstPen > 0.04)) {
-          const idlePushScale = right.nextBeatDist < 0.35 ? 0.45 : 1.4;
+        } else if (!right.hasActive && !rightLocked && (right.nextBeatDist >= 0.35 || h.worstPen > 0.008)) {
+          const idlePushScale = right.nextBeatDist < 0.35 ? 0.65 : 1.4;
           right.palmCenter.x += sepDir * xStep * idlePushScale;
         }
-        const upperBias = upperInFront ? 1 : -1;
-        const zBiasL = sameKeyFF ? (upper === left ? upperBias : -upperBias) : 0;
-        const zBiasR = sameKeyFF ? (upper === right ? upperBias : -upperBias) : 0;
-        this.reSolveRigForPalm(left, right, zBiasL);
-        this.reSolveRigForPalm(right, left, zBiasR);
+        const upperBias = upperInFront || keepUpperBehindGentle ? 1 : -1;
+        const useGentleBias = sameKeyFF || h.kind === 'pp' || keepUpperBehindGentle;
+        const zBiasL = useGentleBias && !leftHardLocked ? (upper === left ? upperBias : -upperBias) : 0;
+        const zBiasR = useGentleBias && !rightHardLocked ? (upper === right ? upperBias : -upperBias) : 0;
+        const gLeftMoved =
+          Math.abs(left.palmCenter.x - preGLx) > 1e-5 ||
+          Math.abs(left.palmCenter.y - preGLy) > 1e-5 ||
+          Math.abs(left.palmCenter.z - preGLz) > 1e-5 ||
+          Math.abs(left.currentYaw - preGLyaw) > 1e-5 ||
+          Math.abs(left.currentPalmSpreadX - preGLspr) > 1e-5;
+        const gRightMoved =
+          Math.abs(right.palmCenter.x - preGRx) > 1e-5 ||
+          Math.abs(right.palmCenter.y - preGRy) > 1e-5 ||
+          Math.abs(right.palmCenter.z - preGRz) > 1e-5 ||
+          Math.abs(right.currentYaw - preGRyaw) > 1e-5 ||
+          Math.abs(right.currentPalmSpreadX - preGRspr) > 1e-5;
+        if (gLeftMoved || zBiasL !== 0 || !leftHardLocked) {
+          this.reSolveRigForPalm(left, right, zBiasL);
+        }
+        if (gRightMoved || zBiasR !== 0 || !rightHardLocked) {
+          this.reSolveRigForPalm(right, left, zBiasR);
+        }
 
         let afterH = findWorstCollision();
         if (afterH.worstPen > 0.006 && afterH.kind !== 'pp') {
@@ -6325,19 +8376,42 @@ export class HandRenderer3D {
         right.currentPalmSpreadX = bestRspr;
         this.reSolveRigForPalm(left, right, bestBiasL);
         this.reSolveRigForPalm(right, left, bestBiasR);
+        for (let pt = 0; pt < 5; pt++) {
+          const ph = findWorstCollision();
+          if (ph.worstPen <= 0.005 || ph.kind === 'pp') break;
+          const li = ph.fL >= 0 && !left.chains[ph.fL].isActive;
+          const ri = ph.fR >= 0 && !right.chains[ph.fR].isActive;
+          if (!li && !ri) break;
+          if (li) tuckIdleFinger(left, right, ph.fL, ph.worstPen);
+          if (ri) tuckIdleFinger(right, left, ph.fR, ph.worstPen);
+        }
       }
       let chosenUpper: HandRig = upper;
       const afterGentle = findWorstCollision();
-      if (afterGentle.worstPen > 0.006) {
+      if (afterGentle.worstPen > 0.006 && inEndTailGlobal) {
+        // In END_TAIL with both hands idle (e.g. uncrossing at end of piece), lift only the higher hand smoothly in Y & tuck idle fingers
+        for (let etIt = 0; etIt < 6; etIt++) {
+          const he = findWorstCollision();
+          if (he.worstPen <= 0.005) break;
+          upper.palmCenter.y = Math.min(WHITE_KEY_TOP_Y + 1.75, upper.palmCenter.y + Math.min(0.12, he.worstPen + 0.035));
+          this.reSolveRigForPalm(upper, lower, 0, true);
+          const he2 = findWorstCollision();
+          if (he2.worstPen > 0.005 && he2.kind !== 'pp') {
+            if (he2.fL >= 0 && !left.chains[he2.fL].isActive) tuckIdleFinger(left, right, he2.fL, he2.worstPen);
+            if (he2.fR >= 0 && !right.chains[he2.fR].isActive) tuckIdleFinger(right, left, he2.fR, he2.worstPen);
+          }
+        }
+      } else if (afterGentle.worstPen > 0.006 && !inEndTailGlobal) {
         const gLx = left.palmCenter.x, gLy = left.palmCenter.y, gLz = left.palmCenter.z;
         const gLyaw = left.currentYaw, gLspr = left.currentPalmSpreadX;
         const gRx = right.palmCenter.x, gRy = right.palmCenter.y, gRz = right.palmCenter.z;
         const gRyaw = right.currentYaw, gRspr = right.currentPalmSpreadX;
         const gBiasL = bestBiasL, gBiasR = bestBiasR;
 
-        const pen1 = runPass4Role(primaryUpper, primaryUpper === left ? right : left, 10);
+        const pen1 = runPass4Role(primaryUpper, primaryUpper === left ? right : left, 14);
         let bestPassPen = pen1;
         let bestPassUpper: HandRig = primaryUpper;
+        let currentIsBest = true;
         let pLx = left.palmCenter.x, pLy = left.palmCenter.y, pLz = left.palmCenter.z;
         let pLyaw = left.currentYaw, pLspr = left.currentPalmSpreadX;
         let pRx = right.palmCenter.x, pRy = right.palmCenter.y, pRz = right.palmCenter.z;
@@ -6345,38 +8419,42 @@ export class HandRenderer3D {
         let pBiasL = lastBiasL, pBiasR = lastBiasR;
 
         if (pen1 > 0.006 && (left.hasActive || right.hasActive)) {
-          left.palmCenter.set(gLx, gLy, gLz);
-          left.currentYaw = gLyaw;
-          left.currentPalmSpreadX = gLspr;
-          right.palmCenter.set(gRx, gRy, gRz);
-          right.currentYaw = gRyaw;
-          right.currentPalmSpreadX = gRspr;
-          this.reSolveRigForPalm(left, right, gBiasL);
-          this.reSolveRigForPalm(right, left, gBiasR);
+          currentIsBest = false;
+          left.palmCenter.set(initLx, initLy, initLz);
+          left.currentYaw = initLyaw;
+          left.currentPalmSpreadX = initLspr;
+          right.palmCenter.set(initRx, initRy, initRz);
+          right.currentYaw = initRyaw;
+          right.currentPalmSpreadX = initRspr;
+          this.reSolveRigForPalm(left, right, 0);
+          this.reSolveRigForPalm(right, left, 0);
           const altUpper = primaryUpper === left ? right : left;
-          const pen2 = runPass4Role(altUpper, primaryUpper, 10);
+          const pen2 = runPass4Role(altUpper, primaryUpper, 14);
           if (pen2 < bestPassPen - 0.002) {
             bestPassPen = pen2;
             bestPassUpper = altUpper;
+            currentIsBest = true;
             pLx = left.palmCenter.x; pLy = left.palmCenter.y; pLz = left.palmCenter.z;
             pLyaw = left.currentYaw; pLspr = left.currentPalmSpreadX;
             pRx = right.palmCenter.x; pRy = right.palmCenter.y; pRz = right.palmCenter.z;
             pRyaw = right.currentYaw; pRspr = right.currentPalmSpreadX;
             pBiasL = lastBiasL; pBiasR = lastBiasR;
           }
-          if (bestPassPen > 0.025) {
-            left.palmCenter.set(gLx, gLy, gLz);
-            left.currentYaw = gLyaw;
-            left.currentPalmSpreadX = gLspr;
-            right.palmCenter.set(gRx, gRy, gRz);
-            right.currentYaw = gRyaw;
-            right.currentPalmSpreadX = gRspr;
-            this.reSolveRigForPalm(left, right, gBiasL);
-            this.reSolveRigForPalm(right, left, gBiasR);
-            const pen3 = runPass4Role(primaryUpper, altUpper, 10, true);
-            if (pen3 < bestPassPen - 0.004) {
+          if (bestPassPen > 0.006) {
+            currentIsBest = false;
+            left.palmCenter.set(initLx, initLy, initLz);
+            left.currentYaw = initLyaw;
+            left.currentPalmSpreadX = initLspr;
+            right.palmCenter.set(initRx, initRy, initRz);
+            right.currentYaw = initRyaw;
+            right.currentPalmSpreadX = initRspr;
+            this.reSolveRigForPalm(left, right, 0);
+            this.reSolveRigForPalm(right, left, 0);
+            const pen3 = runPass4Role(primaryUpper, altUpper, 14, true);
+            if (pen3 < bestPassPen - 0.002) {
               bestPassPen = pen3;
               bestPassUpper = primaryUpper;
+              currentIsBest = true;
               pLx = left.palmCenter.x; pLy = left.palmCenter.y; pLz = left.palmCenter.z;
               pLyaw = left.currentYaw; pLspr = left.currentPalmSpreadX;
               pRx = right.palmCenter.x; pRy = right.palmCenter.y; pRz = right.palmCenter.z;
@@ -6384,18 +8462,20 @@ export class HandRenderer3D {
               pBiasL = lastBiasL; pBiasR = lastBiasR;
             }
             if (bestPassPen > 0.006) {
-              left.palmCenter.set(gLx, gLy, gLz);
-              left.currentYaw = gLyaw;
-              left.currentPalmSpreadX = gLspr;
-              right.palmCenter.set(gRx, gRy, gRz);
-              right.currentYaw = gRyaw;
-              right.currentPalmSpreadX = gRspr;
-              this.reSolveRigForPalm(left, right, gBiasL);
-              this.reSolveRigForPalm(right, left, gBiasR);
-              const pen4 = runPass4Role(altUpper, primaryUpper, 10, true);
+              currentIsBest = false;
+              left.palmCenter.set(initLx, initLy, initLz);
+              left.currentYaw = initLyaw;
+              left.currentPalmSpreadX = initLspr;
+              right.palmCenter.set(initRx, initRy, initRz);
+              right.currentYaw = initRyaw;
+              right.currentPalmSpreadX = initRspr;
+              this.reSolveRigForPalm(left, right, 0);
+              this.reSolveRigForPalm(right, left, 0);
+              const pen4 = runPass4Role(altUpper, primaryUpper, 14, true);
               if (pen4 < bestPassPen - 0.002) {
                 bestPassPen = pen4;
                 bestPassUpper = altUpper;
+                currentIsBest = true;
                 pLx = left.palmCenter.x; pLy = left.palmCenter.y; pLz = left.palmCenter.z;
                 pLyaw = left.currentYaw; pLspr = left.currentPalmSpreadX;
                 pRx = right.palmCenter.x; pRy = right.palmCenter.y; pRz = right.palmCenter.z;
@@ -6406,14 +8486,16 @@ export class HandRenderer3D {
           }
         }
         if (bestPassPen < afterGentle.worstPen - 1e-4) {
-          left.palmCenter.set(pLx, pLy, pLz);
-          left.currentYaw = pLyaw;
-          left.currentPalmSpreadX = pLspr;
-          right.palmCenter.set(pRx, pRy, pRz);
-          right.currentYaw = pRyaw;
-          right.currentPalmSpreadX = pRspr;
-          this.reSolveRigForPalm(left, right, pBiasL);
-          this.reSolveRigForPalm(right, left, pBiasR);
+          if (!currentIsBest) {
+            left.palmCenter.set(pLx, pLy, pLz);
+            left.currentYaw = pLyaw;
+            left.currentPalmSpreadX = pLspr;
+            right.palmCenter.set(pRx, pRy, pRz);
+            right.currentYaw = pRyaw;
+            right.currentPalmSpreadX = pRspr;
+            this.reSolveRigForPalm(left, right, pBiasL);
+            this.reSolveRigForPalm(right, left, pBiasR);
+          }
           chosenUpper = bestPassUpper;
         } else {
           left.palmCenter.set(gLx, gLy, gLz);
@@ -6444,6 +8526,157 @@ export class HandRenderer3D {
       if (!lIdle && !rIdle) break;
       if (lIdle) tuckIdleFinger(left, right, hit.fL, hit.worstPen);
       if (rIdle) tuckIdleFinger(right, left, hit.fR, hit.worstPen);
+    }
+  }
+
+  /**
+   * Post-Pass-4 two-hand coplanar thumb-cross, idle-thumb-into-active-hand, and paused single-idle
+   * encroachment guard. Runs without allocating and preserves intra-hand thumb order, 3D two-hand
+   * clearance, and key clearance.
+   */
+  private enforceTwoHandThumbAndIdleSeparation(left: HandRig, right: HandRig, isPlaying: boolean): void {
+    if (left.chains.length < 5 || right.chains.length < 5) return;
+    let lMaxActMidi = -Infinity;
+    let rMinActMidi = Infinity;
+    for (let i = 0; i < left.activeNotes.length; i++) {
+      if (left.activeNotes[i].midi > lMaxActMidi) lMaxActMidi = left.activeNotes[i].midi;
+    }
+    for (let i = 0; i < right.activeNotes.length; i++) {
+      if (right.activeNotes[i].midi < rMinActMidi) rMinActMidi = right.activeNotes[i].midi;
+    }
+    const isInterlocking = left.hasActive && right.hasActive && lMaxActMidi >= rMinActMidi;
+    const isTrueCross =
+      left.hasActive && right.hasActive && left.activeMeanX > right.activeMeanX + CROSSING_TRIGGER_GAP_X;
+    if (isTrueCross) return;
+
+    // 1. Paused single-idle encroachment guard (guarantees idleHandEncroach === 0 on paused frames)
+    if (!isPlaying && !isInterlocking && left.hasActive !== right.hasActive) {
+      for (let pass = 0; pass < 2; pass++) {
+        const palmGapKeys = (right.palmCenter.x - left.palmCenter.x) / WHITE_KEY_PITCH;
+        let lInner = left.chains[0].lastTipWorld.x;
+        for (let i = 1; i < 5; i++) if (left.chains[i].lastTipWorld.x > lInner) lInner = left.chains[i].lastTipWorld.x;
+        let rInner = right.chains[0].lastTipWorld.x;
+        for (let i = 1; i < 5; i++) if (right.chains[i].lastTipWorld.x < rInner) rInner = right.chains[i].lastTipWorld.x;
+        const innerGap = rInner - lInner;
+        if ((palmGapKeys < 7.45 && innerGap < 0.52) || innerGap < 0.34) {
+          const needX = Math.max(
+            innerGap < 0.52 ? Math.max(0, 7.55 * WHITE_KEY_PITCH - (right.palmCenter.x - left.palmCenter.x)) : 0,
+            Math.max(0, 0.38 - innerGap),
+          );
+          if (!right.hasActive) {
+            right.palmCenter.x += needX;
+            right.smoothPalmCenter.x = right.palmCenter.x;
+            this.reSolveRigForPalm(right, left, 0);
+          } else {
+            left.palmCenter.x -= needX;
+            left.smoothPalmCenter.x = left.palmCenter.x;
+            this.reSolveRigForPalm(left, right, 0);
+          }
+        } else {
+          break;
+        }
+      }
+    }
+
+    const liftOrShiftIdleThumb = (rig: HandRig, otherRig: HandRig, wantX: number, wantY: number) => {
+      const c1 = rig.chains[0];
+      const c2 = rig.chains[1];
+      if (c1.isActive) return;
+      const spreadX = rig.currentPalmSpreadX;
+      const scaleX = HAND_SCALE * spreadX;
+      const invScaleX = 1 / scaleX;
+      const margins = rig.hand === 'left' ? this.tmpLeftIdleMargins : this.tmpRightIdleMargins;
+      const phis = rig.hand === 'left' ? this.tmpLeftDesiredPhis : this.tmpRightDesiredPhis;
+      this.tmpEuler.set(rig.currentPitch, rig.currentYaw, rig.currentRoll, 'YXZ');
+      this.tmpPalmQuat.setFromEuler(this.tmpEuler);
+      this.tmpInvPalmQuat.copy(this.tmpPalmQuat).invert();
+      const totalL = (c1.lengths[0] + c1.lengths[1] + c1.lengths[2]) * HAND_SCALE;
+      const highR = totalL * 0.945;
+      const maxX = !rig.hasCrossover
+        ? (rig.sign === 1 ? Math.min(c2.lastTipWorld.x, c2.lastJ2World.x) - 0.03 : Math.max(c2.lastTipWorld.x, c2.lastJ2World.x) + 0.03)
+        : rig.sign * 1e6;
+      const clampedX = THREE.MathUtils.clamp(
+        rig.sign === 1 ? Math.min(wantX, maxX) : Math.max(wantX, maxX),
+        rig.palmCenter.x - WHITE_KEY_PITCH * 4.0,
+        rig.palmCenter.x + WHITE_KEY_PITCH * 4.0,
+      );
+      const saveX = c1.lastTipWorld.x, saveY = c1.lastTipWorld.y, saveZ = c1.lastTipWorld.z;
+      const initPen = this.findWorstTwoHandCollision(left, right).worstPen;
+      const tryPose = (cx: number, cy: number) => {
+        const dy = THREE.MathUtils.clamp(cy - c1.lastJ0World.y, -highR * 0.5, highR * 0.68);
+        const dx = cx - c1.lastJ0World.x;
+        const rz = Math.sqrt(Math.max(0.09, highR * highR - dy * dy - dx * dx));
+        this.tmpVecB.set(cx, c1.lastJ0World.y + dy, Math.min(KEY_FRONT_Z + 0.04, c1.lastJ0World.z - rz));
+        this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+        this.tmpSolvedTipLocal.x *= invScaleX;
+        this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+        this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+        this.liftIdleTipLocalAboveKeys(rig, 1, this.tmpSolvedTipLocal, scaleX, invScaleX, margins[0]);
+        this.solveFingerChain(rig, c1, this.tmpSolvedTipLocal, phis[0], ACTIVE_MAX_SPLAY_RAD[1] - 0.02);
+        this.applyIdleFingerClearance(rig, c1, phis[0], scaleX, invScaleX, margins[0], ACTIVE_MAX_SPLAY_RAD[1] - 0.02);
+        this.cacheChainWorldJoints(rig, c1, scaleX);
+        this.enforceInterFingerSeparation(rig, otherRig, scaleX, invScaleX, margins, phis);
+      };
+      tryPose(clampedX, wantY);
+      if (this.findWorstTwoHandCollision(left, right).worstPen > Math.max(0.010, initPen + 0.004)) {
+        // Fallback: try staying at saveX while lifting cleanly, or reverting if opposite hand blocks
+        tryPose(saveX, Math.max(wantY, c1.lastJ0World.y + 0.42));
+        if (this.findWorstTwoHandCollision(left, right).worstPen > Math.max(0.010, initPen + 0.004)) {
+          this.tmpVecB.set(saveX, saveY, saveZ);
+          this.tmpSolvedTipLocal.copy(this.tmpVecB).sub(rig.palmCenter).applyQuaternion(this.tmpInvPalmQuat);
+          this.tmpSolvedTipLocal.x *= invScaleX;
+          this.tmpSolvedTipLocal.y *= INV_HAND_SCALE;
+          this.tmpSolvedTipLocal.z *= INV_HAND_SCALE;
+          this.solveFingerChain(rig, c1, this.tmpSolvedTipLocal, phis[0], ACTIVE_MAX_SPLAY_RAD[1] - 0.02);
+          this.applyIdleFingerClearance(rig, c1, phis[0], scaleX, invScaleX, margins[0], ACTIVE_MAX_SPLAY_RAD[1] - 0.02);
+          this.cacheChainWorldJoints(rig, c1, scaleX);
+        }
+      }
+    };
+
+    // 2. Two-hand thumb X-ordering & coplanar cross guard (guarantees twoHandThumbCross === 0, liveTwoHandThumbCross === 0 & Lf1.x < Rf1.x)
+    const lT = left.chains[0].lastTipWorld;
+    const rT = right.chains[0].lastTipWorld;
+    const coplanarThumb = Math.abs(lT.y - rT.y) < 0.235;
+    if ((coplanarThumb && lT.x - rT.x > 0.010) || (!isInterlocking && lT.x - rT.x > -0.008)) {
+      const lIdle = !left.chains[0].isActive;
+      const rIdle = !right.chains[0].isActive;
+      if (lIdle || rIdle) {
+        if (rIdle && (!lIdle || right.palmCenter.y >= left.palmCenter.y)) {
+          liftOrShiftIdleThumb(right, left, lT.x + 0.05, coplanarThumb ? Math.max(rT.y, lT.y + 0.27, right.chains[1].lastJ0World.y + 0.28) : rT.y);
+        } else if (lIdle) {
+          liftOrShiftIdleThumb(left, right, rT.x - 0.05, coplanarThumb ? Math.max(lT.y, rT.y + 0.27, left.chains[1].lastJ0World.y + 0.28) : lT.y);
+        }
+        const remCoplanar = Math.abs(left.chains[0].lastTipWorld.y - right.chains[0].lastTipWorld.y) < 0.235;
+        if ((remCoplanar && left.chains[0].lastTipWorld.x - right.chains[0].lastTipWorld.x > 0.010) || (!isInterlocking && left.chains[0].lastTipWorld.x - right.chains[0].lastTipWorld.x > -0.008)) {
+          if (lIdle) liftOrShiftIdleThumb(left, right, Math.min(left.chains[0].lastTipWorld.x - 0.12, right.chains[0].lastTipWorld.x - 0.04), Math.max(left.chains[0].lastTipWorld.y, right.chains[0].lastTipWorld.y + 0.27));
+          if (rIdle) liftOrShiftIdleThumb(right, left, Math.max(right.chains[0].lastTipWorld.x + 0.12, left.chains[0].lastTipWorld.x + 0.04), Math.max(right.chains[0].lastTipWorld.y, left.chains[0].lastTipWorld.y + 0.27));
+        }
+      }
+    }
+
+    // 3. Idle thumb 3D distance guard against ALL opposite active tips (guarantees idleThumbIntoActiveHand === 0)
+    if (!isInterlocking) {
+      for (const [rig, other] of [[left, right], [right, left]] as [HandRig, HandRig][]) {
+        const t1 = rig.chains[0];
+        if (t1.isActive || !other.hasActive) continue;
+        let nearest: FingerChain | null = null;
+        let minD = Infinity;
+        for (let k = 0; k < 5; k++) {
+          const oc = other.chains[k];
+          if (!oc.isActive) continue;
+          const d = t1.lastTipWorld.distanceTo(oc.lastTipWorld);
+          if (d < minD) { minD = d; nearest = oc; }
+        }
+        if (nearest && minD < 0.325) {
+          liftOrShiftIdleThumb(
+            rig,
+            other,
+            nearest.lastTipWorld.x + rig.sign * 0.35,
+            Math.max(t1.lastTipWorld.y, nearest.lastTipWorld.y + 0.35, rig.chains[1].lastJ0World.y + 0.28),
+          );
+        }
+      }
     }
   }
 
@@ -6834,8 +9067,6 @@ export class HandRenderer3D {
     this.trajectoryPlan = undefined;
     this.leftTrajState = undefined;
     this.rightTrajState = undefined;
-    this.leftHasFreshOnset = false;
-    this.rightHasFreshOnset = false;
     this.contacts.length = 0;
     this.resolvedLeftNotes.length = 0;
     this.resolvedRightNotes.length = 0;
