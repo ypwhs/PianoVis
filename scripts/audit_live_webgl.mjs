@@ -794,6 +794,40 @@ function formatBeatTag(beat) {
   return String(beat).replace(/[^0-9a-zA-Z.-]/g, '_');
 }
 
+async function readPlayButtonState(cdp) {
+  return cdp.evaluate(`(() => {
+    const btn = document.querySelector('.btn-play');
+    if (!btn) return null;
+    const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
+    const rect = btn.getBoundingClientRect();
+    return {
+      isPlaying: aria.includes('暂停') || aria.includes('pause'),
+      x: rect.left + rect.width * 0.5,
+      y: rect.top + rect.height * 0.5,
+    };
+  })()`, false);
+}
+
+async function ensurePaused(cdp) {
+  let clickedPause = false;
+  let stablePausedCount = 0;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const state = await readPlayButtonState(cdp);
+    if (!state) return clickedPause;
+    if (state.isPlaying) {
+      clickedPause = true;
+      stablePausedCount = 0;
+      await clickCenter(cdp, state.x, state.y);
+      await sleep(250);
+    } else {
+      stablePausedCount++;
+      if (stablePausedCount >= 2) return clickedPause;
+      await sleep(180);
+    }
+  }
+  return clickedPause;
+}
+
 async function runSuiteAgainstDist({
   label,
   repoDir,
@@ -911,23 +945,9 @@ async function runSuiteAgainstDist({
           }
         }
 
-        // Pause playback if auto-playing
-        const playBtnState = await cdp.evaluate(`(() => {
-          const btn = document.querySelector('.btn-play');
-          if (!btn) return null;
-          const aria = (btn.getAttribute('aria-label') || '').toLowerCase();
-          const rect = btn.getBoundingClientRect();
-          return {
-            isPlaying: aria.includes('暂停') || aria.includes('pause'),
-            x: rect.left + rect.width * 0.5,
-            y: rect.top + rect.height * 0.5,
-          };
-        })()`, false);
-
-        if (playBtnState?.isPlaying) {
-          await clickCenter(cdp, playBtnState.x, playBtnState.y);
-          await sleep(250);
-        }
+        // Wait past VisualizerPage's 500ms auto-play startup timer, then ensure paused
+        await sleep(650);
+        await ensurePaused(cdp);
 
         const sliderBox = await cdp.evaluate(`(() => {
           const el = document.querySelector('[role="slider"]');
@@ -945,12 +965,21 @@ async function runSuiteAgainstDist({
           const clickY = sliderBox.y + sliderBox.height * 0.5;
 
           await clickCenter(cdp, clickX, clickY);
-          await sleep(450);
+          const pausedAfterSeek = await ensurePaused(cdp);
+          if (pausedAfterSeek) {
+            // Re-seek cleanly once paused so exact beat is sampled without playback drift
+            await clickCenter(cdp, clickX, clickY);
+            await ensurePaused(cdp);
+          }
+          await sleep(300);
 
           const burst = await cdp.evaluate(`(() => new Promise((resolve) => {
             let warm = 0;
             function settleStep() {
-              if (++warm < 24) {
+              warm++;
+              const cur = window.__PIANOVIS_AUDIT__();
+              const settled = Boolean(cur && cur.kinematics && cur.kinematics.leftSettled && cur.kinematics.rightSettled);
+              if (warm < 24 || (!settled && warm < 60)) {
                 requestAnimationFrame(settleStep);
                 return;
               }
