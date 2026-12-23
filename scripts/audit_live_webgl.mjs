@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * 30-Song Headless Chrome CDP Visual Regression & Live WebGL Audit Suite.
+ * Headless Chrome CDP Live WebGL E2E Audit Suite.
  *
  * Pure Node.js v21+ (built-in WebSocket + fetch + http + esbuild) driving
  * system Chrome/Chromium via Chrome DevTools Protocol with SwiftShader WebGL.
  *
  * Usage:
- *   node scripts/visual_regression_30songs.mjs [options]
+ *   node scripts/audit_live_webgl.mjs [options]
  *
  * Options:
  *   --baseline-ref <git-ref>   Capture baseline screenshots/metrics from <git-ref>
@@ -14,7 +14,7 @@
  *   --baseline-dir <dir>       Reuse previously captured baseline outputs from <dir>
  *   --baseline-only            Only capture baseline from --baseline-ref (skip current dist)
  *   --out-dir <dir>            Output directory (must be outside the git repository;
- *                              defaults to <os.tmpdir()>/pianovis-visual-regression)
+ *                              defaults to <os.tmpdir()>/pianovis-live-webgl-e2e)
  *   --songs <comma-list>       Optional filter by catalog ID, score ID, or slug
  *   --build                    Run `npm run build` before testing current dist/
  *   --help                     Show help
@@ -102,7 +102,7 @@ function parseCliArgs(argv) {
     baselineRef: null,
     baselineDir: null,
     baselineOnly: false,
-    outDir: path.join(os.tmpdir(), 'pianovis-visual-regression'),
+    outDir: path.join(os.tmpdir(), 'pianovis-live-webgl-e2e'),
     songsFilter: null,
     screenshotsOnFail: false,
     build: false,
@@ -142,10 +142,10 @@ function parseCliArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`30-Song Headless Chrome CDP Visual Regression Suite
+  console.log(`Headless Chrome CDP Live WebGL E2E Audit Suite
 
 Usage:
-  node scripts/visual_regression_30songs.mjs [options]
+  node scripts/audit_live_webgl.mjs [options]
 
 Options:
   --baseline-ref <ref>   Build <ref> in temporary git worktree and capture baseline
@@ -164,7 +164,7 @@ function assertOutsideRepo(targetDir) {
   const rel = path.relative(resolvedRoot, resolvedTarget);
   if (rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))) {
     throw new Error(
-      `Refusing to write visual regression artifacts inside git repository: ${resolvedTarget}. Pass --out-dir under os.tmpdir().`,
+      `Refusing to write live WebGL E2E artifacts inside git repository: ${resolvedTarget}. Pass --out-dir under os.tmpdir().`,
     );
   }
 }
@@ -1389,7 +1389,7 @@ async function main() {
   const summaryOut = path.join(opts.outDir, 'summary.json');
   fs.writeFileSync(summaryOut, JSON.stringify(finalReport, null, 2));
 
-  console.log('\n=== 30-Song Headless Chrome CDP Visual Regression Summary ===');
+  console.log('\n=== Headless Chrome CDP Live WebGL E2E Audit Summary ===');
   console.log(
     `Songs: ${currentSummary.passedSongs}/${currentSummary.checkedSongs} passed | ` +
       `Console errors: ${currentSummary.consoleErrors.length} | Network errors: ${currentSummary.failedRequests.length}`,
@@ -1409,6 +1409,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(`[visual_regression_30songs] Fatal: ${err?.stack || err}`);
+  console.error(`[audit_live_webgl] Fatal: ${err?.stack || err}`);
   process.exit(1);
 });
