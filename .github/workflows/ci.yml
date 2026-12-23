@@ -284,7 +284,7 @@ jobs:
           CHROME_BIN: ${{ steps.detect-chrome.outputs.chrome-path || steps.setup-chrome.outputs.chrome-path }}
         run: node scripts/audit_site_smoke.mjs --lanes piano,routes,loading --workers 1
 
-  site-e2e-instruments:
+  site-e2e-violin:
     needs: changes
     if: needs.changes.outputs.site_instruments == 'true'
     runs-on: ubuntu-latest
@@ -322,7 +322,50 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Run violin, guitar, and drums headless Chrome checks
+      - name: Run violin headless Chrome checks
         env:
           CHROME_BIN: ${{ steps.detect-chrome.outputs.chrome-path || steps.setup-chrome.outputs.chrome-path }}
-        run: node scripts/audit_site_smoke.mjs --lanes violin,guitar,drums --workers 1
+        run: node scripts/audit_site_smoke.mjs --lanes violin --workers 1
+
+  site-e2e-guitar-drums:
+    needs: changes
+    if: needs.changes.outputs.site_instruments == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production dist
+        run: npx vite build
+
+      - name: Detect preinstalled Chrome
+        id: detect-chrome
+        run: |
+          if [ -x /usr/bin/google-chrome ]; then
+            echo "chrome-path=/usr/bin/google-chrome" >> "$GITHUB_OUTPUT"
+            /usr/bin/google-chrome --version
+          else
+            echo "chrome-path=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Chrome for headless WebGL
+        id: setup-chrome
+        if: steps.detect-chrome.outputs.chrome-path == ''
+        uses: browser-actions/setup-chrome@v2
+        with:
+          chrome-version: stable
+
+      - name: Run guitar and drums headless Chrome checks
+        env:
+          CHROME_BIN: ${{ steps.detect-chrome.outputs.chrome-path || steps.setup-chrome.outputs.chrome-path }}
+        run: node scripts/audit_site_smoke.mjs --lanes guitar,drums --workers 1

@@ -2347,7 +2347,14 @@ async function runWholeSiteChecks(opts) {
             await seekSliderRatio(cdp, 0.18);
             await sleep(220);
             await waitFrames(cdp, 5);
-            const postSeek = await readSheetAndControlBarState(cdp);
+            let postSeek = await readSheetAndControlBarState(cdp);
+            if (postSeek.activeCount <= 0) {
+              const seekDeadline = Date.now() + 1200;
+              while (postSeek.activeCount <= 0 && Date.now() < seekDeadline) {
+                await sleep(100);
+                postSeek = await readSheetAndControlBarState(cdp);
+              }
+            }
 
             if (preSeek.transformX !== null && postSeek.transformX !== null) {
               const totalTransformDelta = postSeek.transformX - first.transformX;
