@@ -56,6 +56,9 @@ const LATENCY_MAX_CLAMP_SEC = 0.25;
 const LATENCY_PROBE_INTERVAL_MS = 50;
 const LATENCY_SMOOTH_TAU_SEC = 0.6;
 const VOICE_CLEANUP_SWEEP_MS = 160;
+const IDLE_SUSPEND_AFTER_STOP_MS = 2300;
+const IDLE_SUSPEND_AFTER_TAIL_MS = 2600;
+const PENDING_INTERACTIVE_MAX_AGE_MS = 650;
 const MAX_SUSTAIN_SAFETY_SEC = 10.0;
 const CHORD_CONCURRENCY_WINDOW_SEC = 0.14;
 const SAMPLE_FETCH_CONCURRENCY = 6;
@@ -607,6 +610,12 @@ export class GuitarAudioEngine implements AudioClockSource {
   private readonly allVoices = new Set<ActiveGuitarVoice>();
   private readonly pendingCleanupVoices = new Set<ActiveGuitarVoice>();
   private cleanupSweepTimer: ReturnType<typeof globalThis.setInterval> | null = null;
+  private idleSuspendTimer: ReturnType<typeof globalThis.setTimeout> | null = null;
+  private lastClockReadMs = 0;
+  private readonly pendingInteractiveNotes = new Map<
+    string,
+    { midi: number; velocity: number; options?: GuitarNoteOnOptions; released: boolean; queuedAtMs: number }
+  >();
 
   private readonly audioStateListeners = new Set<(state: AudioContextState) => void>();
   private handleCtxStateChange: (() => void) | null = null;
@@ -630,6 +639,7 @@ export class GuitarAudioEngine implements AudioClockSource {
   /** Authoritative hardware clock (`AudioContext.currentTime`) when running, or monotonic fallback. */
   getCurrentTime(): number {
     if (this.ctx && this.ctx.state === 'running') {
+      this.lastClockReadMs = nowPerfMs();
       this.observeHardwareClock(this.ctx);
       return this.ctx.currentTime;
     }
@@ -956,6 +966,7 @@ export class GuitarAudioEngine implements AudioClockSource {
    */
   async ensureReady(): Promise<void> {
     if (this.disposed) return;
+    this.clearIdleSuspendTimer();
     if (typeof document !== 'undefined' && document.hidden) {
       return;
     }
@@ -1001,6 +1012,12 @@ export class GuitarAudioEngine implements AudioClockSource {
 
     if (this.ctx) {
       this.observeHardwareClock(this.ctx);
+      if (this.ctx.state === 'running') {
+        this.flushPendingInteractiveNotes();
+        if (this.allVoices.size === 0) {
+          this.scheduleIdleSuspend(IDLE_SUSPEND_AFTER_STOP_MS);
+        }
+      }
     }
   }
 
@@ -1024,6 +1041,7 @@ export class GuitarAudioEngine implements AudioClockSource {
   ): void {
     if (this.disposed || !Number.isFinite(midi)) return;
 
+    this.clearIdleSuspendTimer();
     const ctx = this.ctx ?? this.ensureContext();
     if (!ctx || !this.sampleBusInput || !this.synthBodyInput || ctx.state === 'closed') {
       return;
@@ -1031,22 +1049,38 @@ export class GuitarAudioEngine implements AudioClockSource {
     if (this.sampleBuffers.size < SAMPLE_LOAD_PRIORITY.length && !this.sampleLoadPromise) {
       void this.loadSamples();
     }
+    const clampedMidi = clamp(Math.round(midi), GUITAR_MIN_MIDI - 12, GUITAR_MAX_MIDI + 12);
+    const stringIndex: GuitarStringIndex =
+      options?.plan?.stringIndex ??
+      options?.stringIndex ??
+      inferDefaultStringIndex(clampedMidi);
     if (ctx.state !== 'running') {
       if (when !== undefined) {
         return;
       }
       this.kickWebKitClock(ctx);
-      void resumeContextBounded(ctx);
+      const resumeP = resumeContextBounded(ctx);
+      if ((ctx.state as string) !== 'running') {
+        const pKey = `${clampedMidi}:${stringIndex}`;
+        this.pendingInteractiveNotes.set(pKey, {
+          midi: clampedMidi,
+          velocity,
+          options,
+          released: false,
+          queuedAtMs: nowPerfMs(),
+        });
+        void resumeP.then(() => {
+          if (!this.disposed && this.ctx === ctx && ctx.state === 'running') {
+            this.flushPendingInteractiveNotes();
+          }
+        });
+        return;
+      }
     }
     this.observeHardwareClock(ctx);
 
     const now = ctx.currentTime;
-    const clampedMidi = clamp(Math.round(midi), GUITAR_MIN_MIDI - 12, GUITAR_MAX_MIDI + 12);
     const vel = normalizeVelocity(velocity);
-    const stringIndex: GuitarStringIndex =
-      options?.plan?.stringIndex ??
-      options?.stringIndex ??
-      inferDefaultStringIndex(clampedMidi);
 
     const { plan, bpm, tempoScale, durationSec } = buildPlanForPhysics(
       clampedMidi,
@@ -1171,6 +1205,18 @@ export class GuitarAudioEngine implements AudioClockSource {
     if (!ctx || ctx.state === 'closed') return;
 
     const clampedMidi = clamp(Math.round(midi), GUITAR_MIN_MIDI - 12, GUITAR_MAX_MIDI + 12);
+    if (this.pendingInteractiveNotes.size > 0) {
+      for (const req of this.pendingInteractiveNotes.values()) {
+        if (
+          req.midi === clampedMidi &&
+          (stringIndex === undefined ||
+            (req.options?.plan?.stringIndex ?? req.options?.stringIndex ?? inferDefaultStringIndex(req.midi)) ===
+              stringIndex)
+        ) {
+          req.released = true;
+        }
+      }
+    }
     const bucket = this.voicesByMidi.get(clampedMidi);
     if (!bucket || bucket.length === 0) return;
 
@@ -1282,6 +1328,7 @@ export class GuitarAudioEngine implements AudioClockSource {
   stopAll(): void {
     this.voicesByMidi.clear();
     this.voicesByString.clear();
+    this.pendingInteractiveNotes.clear();
 
     const ctx = this.ctx;
     const isOpen = Boolean(ctx && ctx.state !== 'closed');
@@ -1316,6 +1363,9 @@ export class GuitarAudioEngine implements AudioClockSource {
           this.cleanupVoice(voice);
         }
       }
+    }
+    if (this.allVoices.size === 0) {
+      this.scheduleIdleSuspend(IDLE_SUSPEND_AFTER_STOP_MS);
     }
   }
 
@@ -1368,8 +1418,10 @@ export class GuitarAudioEngine implements AudioClockSource {
     }
     this.unbindForegroundLifecycle();
     this.stopAll();
+    this.clearIdleSuspendTimer();
     this.clearCleanupSweepTimer();
     this.pendingCleanupVoices.clear();
+    this.pendingInteractiveNotes.clear();
     this.audioStateListeners.clear();
     this.sampleBuffers.clear();
     this.sampleAttackOffsets.clear();
@@ -1411,7 +1463,9 @@ export class GuitarAudioEngine implements AudioClockSource {
   }
 
   private teardownContextOnly(): void {
+    this.clearIdleSuspendTimer();
     this.clearCleanupSweepTimer();
+    this.pendingInteractiveNotes.clear();
     for (const controller of this.sampleAbortControllers) {
       controller.abort();
     }
@@ -2133,6 +2187,56 @@ export class GuitarAudioEngine implements AudioClockSource {
     }
   }
 
+  private clearIdleSuspendTimer(): void {
+    if (this.idleSuspendTimer !== null) {
+      globalThis.clearTimeout(this.idleSuspendTimer);
+      this.idleSuspendTimer = null;
+    }
+  }
+
+  private scheduleIdleSuspend(delayMs = IDLE_SUSPEND_AFTER_STOP_MS): void {
+    this.clearIdleSuspendTimer();
+    const ctx = this.ctx;
+    if (this.disposed || !ctx || ctx.state !== 'running') return;
+    if (this.allVoices.size > 0 || this.pendingInteractiveNotes.size > 0) return;
+    if (typeof ctx.suspend !== 'function') return;
+    const timer = globalThis.setTimeout(() => {
+      this.idleSuspendTimer = null;
+      const curCtx = this.ctx;
+      if (this.disposed || !curCtx || curCtx.state !== 'running') return;
+      if (this.allVoices.size > 0 || this.pendingInteractiveNotes.size > 0) return;
+      if (nowPerfMs() - this.lastClockReadMs < 1500) {
+        this.scheduleIdleSuspend(1600);
+        return;
+      }
+      if (typeof curCtx.suspend === 'function') {
+        void curCtx.suspend().catch(() => {});
+      }
+    }, delayMs);
+    (timer as unknown as { unref?: () => void })?.unref?.();
+    this.idleSuspendTimer = timer;
+  }
+
+  private flushPendingInteractiveNotes(): void {
+    if (this.pendingInteractiveNotes.size === 0) return;
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const batch = Array.from(this.pendingInteractiveNotes.values());
+    this.pendingInteractiveNotes.clear();
+    const nowMs = nowPerfMs();
+    for (const req of batch) {
+      if (nowMs - req.queuedAtMs > PENDING_INTERACTIVE_MAX_AGE_MS) continue;
+      this.noteOn(req.midi, req.velocity, undefined, req.options);
+      if (req.released) {
+        this.noteOff(
+          req.midi,
+          ctx.currentTime + 0.08,
+          req.options?.plan?.stringIndex ?? req.options?.stringIndex,
+        );
+      }
+    }
+  }
+
   private cleanupVoice(voice: ActiveGuitarVoice): void {
     if (voice.isDisposed) return;
     voice.isDisposed = true;
@@ -2160,6 +2264,9 @@ export class GuitarAudioEngine implements AudioClockSource {
       } catch {
         // already disconnected
       }
+    }
+    if (this.allVoices.size === 0) {
+      this.scheduleIdleSuspend(IDLE_SUSPEND_AFTER_TAIL_MS);
     }
   }
 

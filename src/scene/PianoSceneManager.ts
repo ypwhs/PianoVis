@@ -19,6 +19,7 @@ import {
   registerDiagSnapshotProvider,
   reportClientEvent,
 } from '../utils/clientErrorLogger';
+import { broadcastRenderActivity, shouldRenderFrame } from '../utils/framePacer';
 
 export interface PianoVisAuditFingertip {
   hand: 'left' | 'right';
@@ -136,7 +137,8 @@ export class PianoSceneManager {
   private disposed = false;
   private contextLost = false;
   private needsRender = true;
-  private lastRenderActivityEmit: boolean | null = null;
+  private forceNextFrame = true;
+  private lastRenderActive: boolean | null = null;
   private lastWidth = 0;
   private lastHeight = 0;
   private lastDpr = 0;
@@ -215,7 +217,7 @@ export class PianoSceneManager {
       antialias: true,
       alpha: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
     });
     const rect = container.getBoundingClientRect();
     const initW = Math.max(1, Math.floor(rect.width || window.innerWidth));
@@ -277,7 +279,7 @@ export class PianoSceneManager {
 
     // 3D subsystems sharing exact musicTheory geometry constants
     const maxAnisotropy = Math.min(
-      16,
+      4,
       Math.max(1, this.renderer.capabilities.getMaxAnisotropy() || 4),
     );
     this.keyboard = new PianoKeyboard3D(maxAnisotropy);
@@ -335,6 +337,7 @@ export class PianoSceneManager {
     this.boundContextRestored = () => {
       this.contextLost = false;
       this.cameraSettled = false;
+      this.forceNextFrame = true;
       this.lastFrameTime = performance.now();
       this.resetJankWindow();
       this.callbacks.onContextRestored?.();
@@ -378,13 +381,9 @@ export class PianoSceneManager {
   }
 
   private setRenderActivity(active: boolean): void {
-    if (this.lastRenderActivityEmit === active) return;
-    this.lastRenderActivityEmit = active;
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('pianovis:render-activity', { detail: { active } }),
-      );
-    }
+    if (this.lastRenderActive === active) return;
+    this.lastRenderActive = active;
+    broadcastRenderActivity(active);
   }
 
   private cancelScheduledFrame(): void {
@@ -416,6 +415,7 @@ export class PianoSceneManager {
       this.setRenderActivity(false);
       return;
     }
+    this.forceNextFrame = true;
     this.lastFrameTime = performance.now();
     this.resetJankWindow();
     this.setRenderActivity(true);
@@ -521,6 +521,7 @@ export class PianoSceneManager {
     this.renderer.setSize(width, height, false);
     this.cameraTargetDirty = true;
     this.cameraSettled = false;
+    this.forceNextFrame = true;
     this.requestRender();
   }
 
@@ -616,6 +617,7 @@ export class PianoSceneManager {
 
     this.keyboard.setTheme(theme);
     this.waterfall.setTheme(theme);
+    this.forceNextFrame = true;
     this.requestRender();
   }
 
@@ -1103,6 +1105,12 @@ export class PianoSceneManager {
       this.setRenderActivity(false);
       return;
     }
+
+    if (!this.forceNextFrame && !shouldRenderFrame(now)) {
+      this.rafId = requestAnimationFrame(this.boundTick);
+      return;
+    }
+    this.forceNextFrame = false;
 
     const rawFrameMs = now - this.lastFrameTime;
     const dt = Math.min(0.05, Math.max(0.001, rawFrameMs / 1000));

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useAppPreferences } from '../i18n';
+import { getLatestRenderActivity, shouldRenderFrame } from '../utils/framePacer';
 
 const INITIAL_FPS = 60;
 
@@ -39,7 +40,8 @@ const FpsMonitorBadgeInner: React.FC = () => {
     let lastFps = INITIAL_FPS;
     let lastTone = 'fps-good';
     let lastTooltip = '';
-    let renderActive = true;
+    const initialActivity = getLatestRenderActivity();
+    let renderActive = initialActivity ?? true;
     let disposed = false;
 
     const cancelFrame = () => {
@@ -94,6 +96,11 @@ const FpsMonitorBadgeInner: React.FC = () => {
       rafRef.current = null;
       if (disposed || !renderActive) return;
       if (typeof document !== 'undefined' && document.hidden) return;
+
+      if (!shouldRenderFrame(now)) {
+        rafRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
 
       const dt = now - lastTs;
       lastTs = now;
@@ -188,7 +195,11 @@ const FpsMonitorBadgeInner: React.FC = () => {
       document.addEventListener('visibilitychange', handleVisibilityChange);
     }
 
-    startLoop();
+    if (renderActive) {
+      startLoop();
+    } else {
+      showIdleState();
+    }
     return () => {
       disposed = true;
       window.removeEventListener('pianovis:render-activity', handleRenderActivity);
