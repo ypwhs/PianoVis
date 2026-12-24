@@ -5,7 +5,7 @@ Output layout:
   ios/build/appstore-screenshots/{zh-Hans,en-US}/{iphone-6.9,ipad-13}/NN_name.png
 Every final PNG is an opaque RGB image with an App Store Connect accepted size.
 Only the Simulator app is reinstalled; physical devices are never touched.
-Run with a Python that has Pillow, e.g. /Users/ypw/miniconda3/bin/python3.
+Run with a python3 that has Pillow installed.
 """
 
 import argparse
