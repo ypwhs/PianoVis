@@ -260,9 +260,10 @@ test('PianoSceneManager: the last light pulse settles and stops scheduling pause
       renderer: { render() {} }, resolvedTwoHand: { left: [], right: [] },
       cameraSettled: true, cameraDragMode: 'none', activePointers: new Map(), warmingHands: [],
       keyLight: new THREE.DirectionalLight(0xffffff, 2.45), keyLightBaseIntensity: 2.45,
+      smoothedKeyLightIntensity: 2.45, lastFlushedKeyLightIntensity: 2.45,
     });
     manager.tick(1000 / hz);
-    assert.ok(manager.keyLight.intensity > 2.29 && manager.keyLight.intensity < 2.45);
+    assert.ok(manager.smoothedKeyLightIntensity > 2.29 && manager.smoothedKeyLightIntensity < 2.45);
     assert.notEqual(manager.rafId, null);
     for (let i = 2; i <= hz && manager.rafId !== null; i++) manager.tick(i * 1000 / hz);
     assert.equal(manager.rafId, null, `still rendering at ${hz} Hz`);

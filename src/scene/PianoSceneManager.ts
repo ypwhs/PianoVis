@@ -190,6 +190,8 @@ export class PianoSceneManager {
   private targetLookAt = new THREE.Vector3(-0.3, 0.3, -1.75);
   private cameraInitialized = false;
   private keyLightBaseIntensity = 2.25;
+  private smoothedKeyLightIntensity = 2.45;
+  private lastFlushedKeyLightIntensity = -1;
   private currentTheme: 'dark' | 'light' = 'dark';
 
   // User-adjustable camera offsets (damped inside rAF loop, zero React churn)
@@ -281,6 +283,7 @@ export class PianoSceneManager {
 
     // Warm overhead/front concert key light (also pulses subtly with active note density)
     this.keyLightBaseIntensity = 2.45;
+    this.smoothedKeyLightIntensity = this.keyLightBaseIntensity;
     this.keyLight = new THREE.DirectionalLight(0xfff3dc, this.keyLightBaseIntensity);
     this.keyLight.position.set(1.8, 9.2, 6.8);
     this.keyLight.castShadow = false;
@@ -616,7 +619,9 @@ export class PianoSceneManager {
       this.hemiLight.intensity = 1.32;
       this.keyLight.color.setHex(0xfff8eb);
       this.keyLightBaseIntensity = 2.25;
+      this.smoothedKeyLightIntensity = this.keyLightBaseIntensity;
       this.keyLight.intensity = this.keyLightBaseIntensity;
+      this.lastFlushedKeyLightIntensity = this.keyLightBaseIntensity;
       this.rimLight.color.setHex(0xdbeafe);
       this.rimLight.intensity = 1.38;
       this.renderer.toneMappingExposure = 1.08;
@@ -629,7 +634,9 @@ export class PianoSceneManager {
       this.hemiLight.intensity = 1.18;
       this.keyLight.color.setHex(0xfff3dc);
       this.keyLightBaseIntensity = 2.45;
+      this.smoothedKeyLightIntensity = this.keyLightBaseIntensity;
       this.keyLight.intensity = this.keyLightBaseIntensity;
+      this.lastFlushedKeyLightIntensity = this.keyLightBaseIntensity;
       this.rimLight.color.setHex(0x93c5fd);
       this.rimLight.intensity = 1.58;
       this.renderer.toneMappingExposure = 1.16;
@@ -1289,11 +1296,21 @@ export class PianoSceneManager {
       // Even sub-0.0001 steps must accumulate at high refresh rates or paused frames never settle.
       const targetIntensity =
         this.keyLightBaseIntensity - 0.16 + Math.min(0.46, playback.activeNotes.length * 0.08);
-      const diff = targetIntensity - this.keyLight.intensity;
-      const keyLightAnimating = Math.abs(diff) > 0.002;
-      this.keyLight.intensity = keyLightAnimating
-        ? this.keyLight.intensity + diff * (1 - Math.exp(-dt / 0.14))
-        : targetIntensity;
+      const diff = targetIntensity - this.smoothedKeyLightIntensity;
+      let keyLightAnimating = false;
+      if (Math.abs(diff) > 0.002) {
+        this.smoothedKeyLightIntensity += diff * (1 - Math.exp(-dt / 0.14));
+        keyLightAnimating = true;
+      } else {
+        this.smoothedKeyLightIntensity = targetIntensity;
+      }
+      if (
+        Math.abs(this.smoothedKeyLightIntensity - this.lastFlushedKeyLightIntensity) > 0.008 ||
+        (!keyLightAnimating && this.smoothedKeyLightIntensity !== this.lastFlushedKeyLightIntensity)
+      ) {
+        this.keyLight.intensity = this.smoothedKeyLightIntensity;
+        this.lastFlushedKeyLightIntensity = this.smoothedKeyLightIntensity;
+      }
 
       const handsAnimating = this.areHandsStillAnimating(settings);
       keepAlive =
