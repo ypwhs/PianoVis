@@ -109,6 +109,7 @@ async function loadStageModules() {
         resolveDir: path.join(ROOT, 'src'),
         contents: `
           export { PianoKeyboard3D } from './scene/PianoKeyboard3D';
+          export { PianoSceneManager } from './scene/PianoSceneManager';
           export { WaterfallNotes3D } from './scene/WaterfallNotes3D';
           export { ViolinBow3D } from './scene/violin/ViolinBow3D';
           export { ViolinHighway3D } from './scene/violin/ViolinHighway3D';
@@ -241,6 +242,33 @@ function maxTransformDelta(snapA, snapB) {
 }
 
 const stage = await loadStageModules();
+
+test('PianoSceneManager: the last light pulse settles and stops scheduling paused frames at high refresh rates', (t) => {
+  const raf = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = () => 1;
+  t.after(() => {
+    if (raf) globalThis.requestAnimationFrame = raf;
+    else delete globalThis.requestAnimationFrame;
+  });
+
+  for (const hz of [60, 165, 240]) {
+    const manager = Object.assign(Object.create(stage.PianoSceneManager.prototype), {
+      lastFrameTime: 0, latestSnapshot: { isPlaying: false, activeNotes: [] },
+      latestSettings: stage.DEFAULT_SETTINGS, latestSong: {}, latestManualNotes: [],
+      hands: { contactSnapshot: (snapshot) => snapshot, update() {} },
+      keyboard: { update: () => false }, waterfall: { update: () => false },
+      renderer: { render() {} }, resolvedTwoHand: { left: [], right: [] },
+      cameraSettled: true, cameraDragMode: 'none', activePointers: new Map(), warmingHands: [],
+      keyLight: new THREE.DirectionalLight(0xffffff, 2.45), keyLightBaseIntensity: 2.45,
+    });
+    manager.tick(1000 / hz);
+    assert.ok(manager.keyLight.intensity > 2.29 && manager.keyLight.intensity < 2.45);
+    assert.notEqual(manager.rafId, null);
+    for (let i = 2; i <= hz && manager.rafId !== null; i++) manager.tick(i * 1000 / hz);
+    assert.equal(manager.rafId, null, `still rendering at ${hz} Hz`);
+    assert.ok(Math.abs(manager.keyLight.intensity - 2.29) < 1e-6);
+  }
+});
 
 test('PianoKeyboard3D: active key matrixWorld depresses across registers and returns cleanly to rest', () => {
   const scene = new THREE.Scene();
