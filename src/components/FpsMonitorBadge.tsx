@@ -78,14 +78,19 @@ function getChartPalette(
 
 function applyToneClass(el: HTMLElement | null, tone: FpsTone): void {
   if (!el) return;
-  if (el.classList) {
+  if (el.classList && !el.classList.contains(tone)) {
     el.classList.remove('fps-good', 'fps-warn', 'fps-bad');
     el.classList.add(tone);
   }
 }
 
+function updateText(el: HTMLElement | null, text: string): void {
+  if (el && el.textContent !== text) el.textContent = text;
+}
+
 function drawFpsChart(
   canvas: HTMLCanvasElement,
+  size: { width: number; height: number },
   points: Float32Array,
   count: number,
   currentFps: number,
@@ -98,8 +103,8 @@ function drawFpsChart(
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  const cssW = Math.max(160, Math.round(canvas.clientWidth || CHART_FALLBACK_WIDTH));
-  const cssH = Math.max(72, Math.round(canvas.clientHeight || CHART_FALLBACK_HEIGHT));
+  const cssW = Math.max(160, Math.round(size.width));
+  const cssH = Math.max(72, Math.round(size.height));
   const dpr = Math.min(
     2,
     typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1,
@@ -274,6 +279,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
   const avgStatRef = useRef<HTMLElement | null>(null);
   const frameTimeRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const chartSizeRef = useRef({ width: CHART_FALLBACK_WIDTH, height: CHART_FALLBACK_HEIGHT });
   const rafRef = useRef<number | null>(null);
   const refreshPopoverRef = useRef<(() => void) | null>(null);
 
@@ -322,7 +328,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
 
       const statusEl = statusRef.current;
       if (statusEl) {
-        statusEl.textContent = isIdle ? text.statusIdle : text.statusLive;
+        updateText(statusEl, isIdle ? text.statusIdle : text.statusLive);
         if (statusEl.classList) {
           statusEl.classList.toggle('is-idle', isIdle);
         }
@@ -330,26 +336,21 @@ const FpsMonitorBadgeInner: React.FC = () => {
 
       const currentEl = currentStatRef.current;
       if (currentEl) {
-        currentEl.textContent = String(snap.currentFps);
+        updateText(currentEl, String(snap.currentFps));
         applyToneClass(currentEl, curveTone);
       }
 
       const lowEl = low1PctStatRef.current;
       if (lowEl) {
-        lowEl.textContent = String(snap.low1PctFps);
+        updateText(lowEl, String(snap.low1PctFps));
         applyToneClass(lowEl, lowTone);
       }
 
-      if (avgStatRef.current) {
-        avgStatRef.current.textContent = String(snap.avgFps);
-      }
-
-      if (frameTimeRef.current) {
-        frameTimeRef.current.textContent = text.frameTimeSummary(
-          snap.avgMs.toFixed(1),
-          snap.maxMs.toFixed(1),
-        );
-      }
+      updateText(avgStatRef.current, String(snap.avgFps));
+      updateText(frameTimeRef.current, text.frameTimeSummary(
+        snap.avgMs.toFixed(1),
+        snap.maxMs.toFixed(1),
+      ));
 
       const canvas = canvasRef.current;
       if (canvas) {
@@ -360,6 +361,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
         }
         drawFpsChart(
           canvas,
+          chartSizeRef.current,
           curveScratch,
           count,
           snap.currentFps,
@@ -394,9 +396,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
           idleFpsText.ariaRateIdle(lastMeasuredFps),
         );
       }
-      if (valueRef.current) {
-        valueRef.current.textContent = `${lastMeasuredFps} FPS`;
-      }
+      updateText(valueRef.current, `${lastMeasuredFps} FPS`);
       lastFps = -1;
       if (openRef.current) {
         refreshPopover();
@@ -477,9 +477,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
 
         if (fpsChanged) {
           lastFps = fps;
-          if (valueRef.current) {
-            valueRef.current.textContent = `${fps} FPS`;
-          }
+          updateText(valueRef.current, `${fps} FPS`);
           if (badgeEl) {
             badgeEl.setAttribute('aria-label', liveFpsText.ariaRate(fps));
           }
@@ -566,6 +564,17 @@ const FpsMonitorBadgeInner: React.FC = () => {
   useEffect(() => {
     if (!open) return;
 
+    // Avoid flushing layout by measuring the canvas immediately after updating stats.
+    const canvas = canvasRef.current;
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const { width, height } = entry.contentRect;
+      if (!width || !height) return;
+      chartSizeRef.current = { width, height };
+      refreshPopoverRef.current?.();
+    });
+    if (canvas) observer?.observe(canvas);
+
     const handlePointerDown = (event: Event) => {
       const target = (event as PointerEvent).target as Node | null;
       if (target && containerRef.current?.contains?.(target)) return;
@@ -585,6 +594,7 @@ const FpsMonitorBadgeInner: React.FC = () => {
     document.addEventListener('pointerdown', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown, true);
     return () => {
+      observer?.disconnect();
       document.removeEventListener('pointerdown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown, true);
     };

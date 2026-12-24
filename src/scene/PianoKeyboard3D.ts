@@ -703,6 +703,7 @@ export class PianoKeyboard3D {
 
     const feltMat = new THREE.MeshLambertMaterial({
       color: CRIMSON_FELT_HEX,
+      depthFunc: THREE.LessDepth,
       emissive: 0x3b080e,
       emissiveIntensity: 0.50,
     });
@@ -728,7 +729,7 @@ export class PianoKeyboard3D {
     // The keys cover most of the bed, which in turn covers the broad top of the apron.
     // Defer these two opaque surfaces so depth testing rejects their hidden pixels.
     // Strict LessDepth keeps the original foreground winner at equal depth.
-    bed.renderOrder = 1;
+    bed.renderOrder = 3;
     this.freezeStatic(bed);
     this.group.add(bed);
     this.disposables.push(bedGeo);
@@ -788,7 +789,7 @@ export class PianoKeyboard3D {
 
     const ebonyBody = new THREE.Mesh(mergedEbonyGeo, ebonyMat);
     ebonyBody.name = 'PianoEbonyChassisMerged';
-    ebonyBody.renderOrder = 2;
+    ebonyBody.renderOrder = 4;
     this.freezeStatic(ebonyBody);
     this.group.add(ebonyBody);
     this.disposables.push(mergedEbonyGeo);
@@ -827,6 +828,7 @@ export class PianoKeyboard3D {
     // 6. Deep crimson felt strip nestled right along KEY_BACK_Z
     const feltGeo = new THREE.BoxGeometry(totalW + 0.04, 0.056, 0.068);
     const felt = new THREE.Mesh(feltGeo, feltMat);
+    felt.renderOrder = 2;
     felt.position.set(0, WHITE_KEY_TOP_Y + 0.026, KEY_BACK_Z - 0.012);
     this.freezeStatic(felt);
     this.group.add(felt);
@@ -911,7 +913,7 @@ export class PianoKeyboard3D {
     floor.name = 'ConcertHallFloor';
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, -0.59, -3.5);
-    floor.renderOrder = 3;
+    floor.renderOrder = 6;
     this.freezeStatic(floor);
     this.group.add(floor);
     this.disposables.push(floorGeo, this.floorMat);
@@ -978,7 +980,11 @@ export class PianoKeyboard3D {
     const whiteMat = this.createInstancedKeyMaterial(0x55524a, 92);
     const blackMat = this.createInstancedKeyMaterial(0x64748b, 58);
 
+    // Black keys cover the backs of the white keys, which overlap the felt.
+    // Keep that priority at equal depth as well, including individual MSAA samples.
+    whiteMat.depthFunc = THREE.LessDepth;
     this.whiteKeyInstanced = new THREE.InstancedMesh(whiteGeo, whiteMat, whiteSpecs.length);
+    this.whiteKeyInstanced.renderOrder = 1;
     this.whiteKeyInstanced.name = 'WhiteKeysInstanced';
     this.whiteKeyInstanced.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.whiteKeyInstanced.frustumCulled = false;

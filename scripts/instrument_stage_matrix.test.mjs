@@ -340,7 +340,7 @@ test('WaterfallNotes3D: note transforms advance across beats and restore cleanly
   const waterfall = new stage.WaterfallNotes3D(4);
   scene.add(waterfall.group);
 
-  const sampleAtBeat = (beat) => {
+  const sampleAtBeat = (beat, camera) => {
     waterfall.update(
       0.016,
       {
@@ -354,6 +354,8 @@ test('WaterfallNotes3D: note transforms advance across beats and restore cleanly
       },
       song,
       settings,
+      undefined,
+      camera,
     );
     scene.updateMatrixWorld(false);
     assertObjectMatricesFinite(waterfall.group, `WaterfallNotes3D beat=${beat}`);
@@ -380,6 +382,19 @@ test('WaterfallNotes3D: note transforms advance across beats and restore cleanly
     rewindResidual.maxAttr < 1e-3 && rewindResidual.maxInstance < 1e-3 && rewindResidual.maxWorld < 1e-3,
     `Waterfall did not restore on rewind to beat 0: ${JSON.stringify(rewindResidual)}`,
   );
+  // A fixed overhead view can omit distant notes, but must not resize the
+  // retained bars. Starting an orbit at the same beat restores the full list.
+  const fullCount = waterfall.barGeo.instanceCount;
+  const original = waterfall.barInterleaved.array.slice(0, fullCount * 10);
+  const camera = new THREE.PerspectiveCamera(38, 2, 0.1, 80);
+  camera.position.set(0, 7, 3);
+  camera.lookAt(0, 0, -1);
+  sampleAtBeat(0, camera);
+  const kept = waterfall.barGeo.instanceCount;
+  assert.ok(kept > 0 && kept < fullCount, `Expected a visible prefix, got ${kept}/${fullCount}`);
+  assert.deepEqual(waterfall.barInterleaved.array.slice(0, kept * 10), original.slice(0, kept * 10));
+  sampleAtBeat(0);
+  assert.equal(waterfall.barGeo.instanceCount, fullCount);
   waterfall.dispose();
 });
 
