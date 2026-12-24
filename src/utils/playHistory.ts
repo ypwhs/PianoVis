@@ -289,7 +289,11 @@ export function createPlaybackProgressTracker(
           lastTickSec = null;
         }
         flush(true);
-        if (totalDurationSec > 0 && safePlayhead >= totalDurationSec - 0.25) {
+        if (
+          totalDurationSec > 0 &&
+          (safePlayhead >= totalDurationSec - 0.25 ||
+            (lastPlayheadSec >= threshold && safePlayhead < totalDurationSec * 0.15))
+        ) {
           sessionPlayedSec = 0;
           creditedInCycle = false;
         }

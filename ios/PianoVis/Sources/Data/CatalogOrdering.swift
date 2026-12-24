@@ -398,7 +398,9 @@ final class PlaybackProgressTracker {
                 lastTickSec = nil
             }
             flush(forceMin: true)
-            if totalDurationSec > 0 && safePlayhead >= totalDurationSec - 0.25 {
+            if totalDurationSec > 0 &&
+                (safePlayhead >= totalDurationSec - 0.25 ||
+                    (lastPlayheadSec >= thresholdSec && safePlayhead < totalDurationSec * 0.15)) {
                 sessionPlayedSec = 0
                 creditedInCycle = false
             }

@@ -1503,44 +1503,4 @@ final class AppViewModel: ObservableObject {
             ICloudSyncManager.shared.pushSettings(settings)
         }
     }
-
-    private func categoryTitle(_ category: SongCategory) -> String {
-        switch category {
-        case .beginner: return isEnglish ? "Beginner" : "启蒙音乐"
-        case .etude: return isEnglish ? "Etudes" : "练习曲"
-        case .classical: return isEnglish ? "Classical" : "古典音乐"
-        case .modern: return isEnglish ? "Modern Piano" : "现代钢琴"
-        case .ost: return isEnglish ? "Soundtracks" : "影视原声"
-        case .pop: return isEnglish ? "Pop" : "流行音乐"
-        }
-    }
-
-    private func categorySubtitle(_ category: SongCategory) -> String {
-        switch category {
-        case .beginner: return isEnglish ? "Simple melodies for learning keys and basic coordination" : "旋律简单好听，适合入门认键与双手配合"
-        case .etude: return isEnglish ? "Beyer, Czerny, Burgmüller, Hanon & Clementi exercises" : "拜厄、车尔尼、布格缪勒、哈农与克莱门蒂经典练习"
-        case .classical: return isEnglish ? "Baroque, Classical, Romantic & Impressionist repertoire" : "巴洛克、古典、浪漫与印象派经典钢琴曲"
-        case .modern: return isEnglish ? "Contemporary solo piano, new age & instrumental favorites" : "当代独奏钢琴、新世纪与轻音乐精选"
-        case .ost: return isEnglish ? "Film, TV, anime & game soundtracks" : "电影、电视剧、动漫与游戏配乐"
-        case .pop: return isEnglish ? "Curated Mandarin & international pop piano songs" : "精选华语与国际流行钢琴改编"
-        }
-    }
-
-    private func difficultySubtitle(_ grade: Int) -> String {
-        if isEnglish {
-            switch grade {
-            case 1...2: return "Starter · Hand position & simple rhythm"
-            case 3...5: return "Early Intermediate · Coordination & phrasing"
-            case 6...8: return "Upper Intermediate · Expressive repertoire"
-            default: return "Concert Level · Virtuoso technique"
-            }
-        } else {
-            switch grade {
-            case 1...2: return "启蒙阶段 · 基础手型与节奏"
-            case 3...5: return "初中级 · 双手配合与分句"
-            case 6...8: return "中高级 · 表现力与完整曲式"
-            default: return "演奏级 · 高难度音乐会技巧"
-            }
-        }
-    }
 }

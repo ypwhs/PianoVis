@@ -289,6 +289,12 @@ test('playHistory 50% threshold tracker ranks <50% by seconds and >=50% by count
   for (let t = 30; t <= 41; t += 1) tracker.tick(true, t - 30, 20, t);
   assert.equal(commits.filter((c) => c.inc).length, 2);
 
+  // Paused seek-to-start (e.g. handleRestart: pause() + seekBeat(0)) resets cycle -> credits count=3
+  tracker.tick(false, 11, 20, 41);
+  tracker.tick(false, 0, 20, 42);
+  for (let t = 50; t <= 61; t += 1) tracker.tick(true, t - 50, 20, t);
+  assert.equal(commits.filter((c) => c.inc).length, 3);
+
   // Verify ordering: <50% song ranked by playedSeconds; >=50% song strictly ahead
   const baseA = { id: 'a', popularityScore: 50, difficulty: 1, titleZh: 'A', titleEn: 'A' };
   const baseB = { id: 'b', popularityScore: 50, difficulty: 1, titleZh: 'B', titleEn: 'B' };

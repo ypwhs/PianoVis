@@ -109,6 +109,14 @@ final class CatalogOrderingTests: XCTestCase {
         }
         XCTAssertEqual(commits.filter(\.inc).count, 2)
 
+        // Paused seek-to-start (pause + scrub back to 0) resets cycle -> credits count=3.
+        tracker.tick(isPlaying: false, currentTimeSec: 11, totalDurationSec: 20, nowSec: 41)
+        tracker.tick(isPlaying: false, currentTimeSec: 0, totalDurationSec: 20, nowSec: 42)
+        for t in 50...61 {
+            tracker.tick(isPlaying: true, currentTimeSec: Double(t - 50), totalDurationSec: 20, nowSec: Double(t))
+        }
+        XCTAssertEqual(commits.filter(\.inc).count, 3)
+
         // Ordering: <50% songs rank by seconds; >=50% song ranks strictly above both.
         let sA = makeEntry(id: "a", titleZh: "A", titleEn: "A", popularityScore: 50)
         let sB = makeEntry(id: "b", titleZh: "B", titleEn: "B", popularityScore: 50)
