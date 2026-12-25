@@ -129,6 +129,10 @@ export class PianoSceneManager {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly staticCanvas: HTMLCanvasElement | null;
   private readonly staticCtx: CanvasRenderingContext2D | null;
+  private staticBlitScene: THREE.Scene | null = null;
+  private staticBlitCamera: THREE.OrthographicCamera | null = null;
+  private staticBlitMaterial: THREE.ShaderMaterial | null = null;
+  private staticBlitMesh: THREE.Mesh | null = null;
   private readonly gridOverlayEl: HTMLDivElement | null;
   private readonly gridLineEls: HTMLDivElement[] = [];
   private readonly gridLineIsMeas: boolean[] = [];
@@ -294,9 +298,10 @@ export class PianoSceneManager {
       }
     }
 
-    // Native alpha:true keeps ANGLE D3D11 fast and lets partial-region sub-canvas composite cleanly over the static 4K layer.
+    // Keep the dynamic overlay free of per-frame 4K MSAA resolve to cut GPU clocks and power;
+    // the static resting piano layer is still rendered via a temporary WebGL2 4x MSAA target.
     this.renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: false,
       alpha: true,
       stencil: false,
       powerPreference: 'high-performance',
@@ -846,8 +851,73 @@ export class PianoSceneManager {
     if (wf.sparkMesh) wf.sparkMesh.visible = false;
     this.keyboard.prepareStaticCapture();
 
-    this.renderer.render(this.scene, this.camera);
-    this.staticCtx.drawImage(this.renderer.domElement, 0, 0, pxW, pxH, 0, 0, pxW, pxH);
+    if (this.renderer.capabilities.isWebGL2) {
+      const msaaSamples = Math.min(4, this.renderer.capabilities.maxSamples || 4);
+      const rt = new THREE.WebGLRenderTarget(pxW, pxH, {
+        samples: msaaSamples,
+        minFilter: THREE.NearestFilter,
+        magFilter: THREE.NearestFilter,
+        depthBuffer: true,
+        stencilBuffer: false,
+      });
+      rt.texture.colorSpace = THREE.SRGBColorSpace;
+      // Force RGBA8 on both the multisampled renderbuffer and resolved texture so glBlitFramebuffer formats match.
+      rt.texture.internalFormat = 'RGBA8';
+      // Match default framebuffer ACESFilmic tone mapping and sRGB output without extra shader variants.
+      (rt as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+
+      try {
+        this.renderer.setRenderTarget(rt);
+        this.renderer.render(this.scene, this.camera);
+        this.renderer.setRenderTarget(null);
+
+        if (!this.staticBlitScene || !this.staticBlitCamera || !this.staticBlitMaterial) {
+          this.staticBlitScene = new THREE.Scene();
+          this.staticBlitCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+          this.staticBlitMaterial = new THREE.ShaderMaterial({
+            uniforms: { uMap: { value: null } },
+            vertexShader: /* glsl */ `
+              varying vec2 vUv;
+              void main() {
+                vUv = uv;
+                gl_Position = vec4(position.xy, 0.0, 1.0);
+              }
+            `,
+            fragmentShader: /* glsl */ `
+              /* colorspace-passthrough: srgb */
+              uniform sampler2D uMap;
+              varying vec2 vUv;
+              void main() {
+                gl_FragColor = texture2D(uMap, vUv);
+              }
+            `,
+            depthTest: false,
+            depthWrite: false,
+            toneMapped: false,
+            blending: THREE.NoBlending,
+          });
+          this.staticBlitMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(2, 2),
+            this.staticBlitMaterial,
+          );
+          this.staticBlitMesh.frustumCulled = false;
+          this.staticBlitScene.add(this.staticBlitMesh);
+        }
+
+        this.staticBlitMaterial.uniforms.uMap.value = rt.texture;
+        this.renderer.setViewport(0, this.allocPxH - pxH, pxW, pxH);
+        this.renderer.setScissorTest(false);
+        this.renderer.render(this.staticBlitScene, this.staticBlitCamera);
+        this.staticBlitMaterial.uniforms.uMap.value = null;
+        this.staticCtx.drawImage(this.renderer.domElement, 0, 0, pxW, pxH, 0, 0, pxW, pxH);
+      } finally {
+        this.renderer.setRenderTarget(null);
+        rt.dispose();
+      }
+    } else {
+      this.renderer.render(this.scene, this.camera);
+      this.staticCtx.drawImage(this.renderer.domElement, 0, 0, pxW, pxH, 0, 0, pxW, pxH);
+    }
 
     this.keyboard.restoreAfterStaticCapture();
     if (wasPartial) {
@@ -869,10 +939,7 @@ export class PianoSceneManager {
     return true;
   }
 
-  private updatePartialDynamicFrame(
-    settings: VisualizerSettings,
-    isPlaying: boolean,
-  ): void {
+  private updatePartialDynamicFrame(settings: VisualizerSettings): void {
     if (!this.staticCanvas || !this.staticCtx) {
       if (this.partialActive) {
         this.exitPartialDynamicMode();
@@ -891,7 +958,6 @@ export class PianoSceneManager {
     const canPartial =
       !this.disposed &&
       !this.contextLost &&
-      isPlaying &&
       this.cameraSettled &&
       this.cameraDragMode === 'none' &&
       !this.twoFingerGestureActive &&
@@ -1853,7 +1919,7 @@ export class PianoSceneManager {
 
     if (this.warmingHands.length) this.finishHandWarmup();
     if (this.latestSettings) {
-      this.updatePartialDynamicFrame(this.latestSettings, isPlaying);
+      this.updatePartialDynamicFrame(this.latestSettings);
     }
     this.renderer.render(this.scene, this.camera);
 
@@ -1921,6 +1987,16 @@ export class PianoSceneManager {
     this.releaseWarmingHands();
     this.hands.dispose();
     this.waterfall.dispose();
+    if (this.staticBlitMesh) {
+      this.staticBlitMesh.geometry.dispose();
+      this.staticBlitMesh = null;
+    }
+    if (this.staticBlitMaterial) {
+      this.staticBlitMaterial.dispose();
+      this.staticBlitMaterial = null;
+    }
+    this.staticBlitScene = null;
+    this.staticBlitCamera = null;
     this.scene.clear();
 
     this.latestSnapshot = null;
