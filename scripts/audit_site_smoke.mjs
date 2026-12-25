@@ -1680,12 +1680,39 @@ async function captureElementPng(cdp, selector, savePath = null, scale = 1) {
       if (!el) return null;
       const r = el.getBoundingClientRect();
       if (r.width <= 0 || r.height <= 0) return null;
-      return {
-        x: Math.max(0, Math.floor(r.left)),
-        y: Math.max(0, Math.floor(r.top)),
-        width: Math.max(1, Math.min(window.innerWidth - Math.max(0, Math.floor(r.left)), Math.floor(r.width))),
-        height: Math.max(1, Math.min(window.innerHeight - Math.max(0, Math.floor(r.top)), Math.floor(r.height))),
-      };
+      let left = r.left;
+      let top = r.top;
+      let right = r.right;
+      let bottom = r.bottom;
+      for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        const clipX =
+          cs.overflowX === 'hidden' ||
+          cs.overflowX === 'clip' ||
+          cs.overflowX === 'auto' ||
+          cs.overflowX === 'scroll';
+        const clipY =
+          cs.overflowY === 'hidden' ||
+          cs.overflowY === 'clip' ||
+          cs.overflowY === 'auto' ||
+          cs.overflowY === 'scroll';
+        if (!clipX && !clipY) continue;
+        const pr = p.getBoundingClientRect();
+        if (clipX) {
+          left = Math.max(left, pr.left);
+          right = Math.min(right, pr.right);
+        }
+        if (clipY) {
+          top = Math.max(top, pr.top);
+          bottom = Math.min(bottom, pr.bottom);
+        }
+      }
+      const x = Math.max(0, Math.floor(left));
+      const y = Math.max(0, Math.floor(top));
+      const width = Math.max(0, Math.min(window.innerWidth, Math.floor(right)) - x);
+      const height = Math.max(0, Math.min(window.innerHeight, Math.floor(bottom)) - y);
+      if (width <= 0 || height <= 0) return null;
+      return { x, y, width, height };
     })()`,
     false,
   );
