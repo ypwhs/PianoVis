@@ -460,3 +460,68 @@ test('iOS app stays purely local + Apple iCloud with .pianodb and zero networkin
     'RELEASE_CHECKLIST.md must not describe removed URL import flow',
   );
 });
+
+test('iOS real-time audio engine eliminates tryLock drops, uses native sample rate with 23.2ms buffer, and runs lock-free sequencer on audio thread', () => {
+  for (const relPath of [
+    'ios/PianoVis/Sources/Audio/PianoAudioEngine.swift',
+    'ios/PianoVis/Sources/Audio/MetronomeEngine.swift',
+    'ios/PianoVis/Sources/Audio/SolfegeVoiceEngine.swift',
+  ]) {
+    const src = readRepoFile(relPath);
+    assert.equal(
+      src.includes('tryLock('),
+      false,
+      `${relPath} must not call tryLock() inside real-time audio rendering paths`,
+    );
+  }
+
+  const session = readRepoFile('ios/PianoVis/Sources/Audio/AudioSessionManager.swift');
+  assert.equal(
+    session.includes('setPreferredSampleRate(44_100'),
+    false,
+    'AudioSessionManager.swift must not force 44.1 kHz sample rate (follow native hardware rate)',
+  );
+  assert.ok(
+    session.includes('0.0232'),
+    'AudioSessionManager.swift must set preferredIOBufferDuration to 0.0232 s (~1024 frames)',
+  );
+  assert.match(
+    session,
+    /sessionQueue\s*=\s*DispatchQueue\([\s\S]{0,120}qos:\s*\.userInteractive/,
+    'AudioSessionManager.swift sessionQueue must run at .userInteractive QoS',
+  );
+
+  const pianoAudio = readRepoFile('ios/PianoVis/Sources/Audio/PianoAudioEngine.swift');
+  assert.match(
+    pianoAudio,
+    /engineQueue\s*=\s*DispatchQueue\([\s\S]{0,120}qos:\s*\.userInteractive/,
+    'PianoAudioEngine.swift engineQueue must run at .userInteractive QoS',
+  );
+  assert.ok(
+    pianoAudio.includes('AudioCommandRingBuffer'),
+    'PianoAudioEngine.swift must enqueue commands over a pre-allocated lock-free ring buffer',
+  );
+  assert.ok(
+    pianoAudio.includes('fireSequencerEventsAtCurrentBeatRealtime'),
+    'PianoAudioEngine.swift must schedule notes, pedals, solfege, and metronome inside the real-time render callback',
+  );
+  assert.ok(
+    pianoAudio.includes('makeUserDataAddSource'),
+    'PianoAudioEngine.swift must signal track completion via DispatchSource.makeUserDataAddSource',
+  );
+
+  const playback = readRepoFile('ios/PianoVis/Sources/Engine/PlaybackEngine.swift');
+  assert.equal(
+    playback.includes('repeating: .milliseconds(16)'),
+    false,
+    'PlaybackEngine.swift must not run a 16 ms main-thread background polling timer',
+  );
+  assert.ok(
+    playback.includes('onSequencerEnded'),
+    'PlaybackEngine.swift must wake on real-time sequencer completion via onSequencerEnded',
+  );
+  assert.ok(
+    playback.includes('readSequencerTelemetry'),
+    'PlaybackEngine.swift must synchronize display frames against the real-time audio clock',
+  );
+});

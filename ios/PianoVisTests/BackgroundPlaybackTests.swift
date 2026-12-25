@@ -305,4 +305,245 @@ final class BackgroundPlaybackTests: XCTestCase {
         XCTAssertTrue(view.isPlaying)
         XCTAssertTrue(view.rendersContinuously)
     }
+
+    func testRealtimeSequencerSubSlicePrecisionIn4096FrameBuffer() async throws {
+        let sampleRate = 48_000.0
+        let frameCount = 4096
+        let onsetFrame = 1200 // beat 0.05 at 120 BPM (2 beats/sec -> 24_000 samples/beat)
+
+        let audio = PianoAudioEngine.makeForTesting(sampleRate: sampleRate)
+        audio.setVolume(0.9)
+        audio.setVocalSolfege(mode: .fixed, volume: 0.85)
+
+        var endedSessionId: UInt64 = 0
+        audio.onSequencerEnded = { sessionId in
+            endedSessionId = sessionId
+        }
+
+        let timeline = CompiledSequencerTimeline(
+            notes: [
+                RTNoteEvent(startBeat: 0.05, durationBeats: 0.20, midi: 60, handRaw: 0, velocity: 0.85, detuneCents: 0.0),
+            ],
+            pedals: [
+                RTPedalEvent(beat: 0.0, active: true),
+                RTPedalEvent(beat: 0.10, active: false),
+            ],
+            leads: [
+                RTLeadEvent(startBeat: 0.05, durationBeats: 0.20, midi: 60, handRaw: 0, fixedSyllableIndex: 0, movableSyllableIndex: 0, velocity: 0.8),
+            ],
+            metronomes: [
+                RTMetronomeEvent(beat: 0.05, isAccent: true),
+            ],
+            totalBeats: 0.16,
+            baseBpm: 120.0
+        )
+
+        audio.loadSequencerTimeline(timeline)
+        audio.updateSequencerConfig(
+            tempoScale: 1.0,
+            handMode: .both,
+            showPedal: true,
+            metronomeEnabled: true,
+            vocalMode: .fixed
+        )
+        let sessionId: UInt64 = 42
+        audio.playSequencer(fromBeat: 0.0, sessionId: sessionId)
+
+        let pianoL = UnsafeMutablePointer<Float>.allocate(capacity: frameCount)
+        let pianoR = UnsafeMutablePointer<Float>.allocate(capacity: frameCount)
+        let metroL = UnsafeMutablePointer<Float>.allocate(capacity: frameCount)
+        let metroR = UnsafeMutablePointer<Float>.allocate(capacity: frameCount)
+        defer {
+            pianoL.deallocate()
+            pianoR.deallocate()
+            metroL.deallocate()
+            metroR.deallocate()
+        }
+
+        let result = audio.renderOfflineBlockForTesting(
+            frameCount: frameCount,
+            pianoLeft: pianoL,
+            pianoRight: pianoR,
+            metronomeLeft: metroL,
+            metronomeRight: metroR
+        )
+        XCTAssertTrue(result.pianoRendered)
+        XCTAssertTrue(result.metronomeRendered)
+
+        // Exact sub-slice silence before frame 1200 for both piano/solfege and metronome.
+        for frame in 0..<onsetFrame {
+            XCTAssertEqual(pianoL[frame], 0.0, "Expected zero piano sample before onset frame \(onsetFrame), got \(pianoL[frame]) at \(frame)")
+            XCTAssertEqual(metroL[frame], 0.0, "Expected zero metronome sample before onset frame \(onsetFrame), got \(metroL[frame]) at \(frame)")
+        }
+
+        var pianoPeakAfter: Float = 0.0
+        var metroPeakAfter: Float = 0.0
+        for frame in onsetFrame..<frameCount {
+            pianoPeakAfter = max(pianoPeakAfter, abs(pianoL[frame]))
+            metroPeakAfter = max(metroPeakAfter, abs(metroL[frame]))
+        }
+        XCTAssertGreaterThan(pianoPeakAfter, 0.001, "Expected piano/solfege audio starting at frame \(onsetFrame)")
+        XCTAssertGreaterThan(metroPeakAfter, 0.001, "Expected metronome click starting at frame \(onsetFrame)")
+
+        let telemetry = audio.readSequencerTelemetry()
+        XCTAssertTrue(telemetry.hasReachedEnd)
+        XCTAssertFalse(telemetry.isPlaying)
+        XCTAssertEqual(telemetry.beat, 0.16, accuracy: 1e-6)
+        XCTAssertEqual(telemetry.sessionId, sessionId)
+
+        try await waitForCondition(timeout: 2.0, "main-thread onSequencerEnded woken by audio thread") {
+            endedSessionId == sessionId
+        }
+
+        // Verify solfege independently produces sample-accurate audio in a 4096-frame block.
+        let solfegeAudio = PianoAudioEngine.makeForTesting(sampleRate: sampleRate)
+        solfegeAudio.setVolume(0.9)
+        solfegeAudio.setVocalSolfege(mode: .fixed, volume: 0.9)
+        let solfegeTimeline = CompiledSequencerTimeline(
+            notes: [],
+            pedals: [],
+            leads: [
+                RTLeadEvent(startBeat: 0.05, durationBeats: 0.25, midi: 64, handRaw: 0, fixedSyllableIndex: 2, movableSyllableIndex: 2, velocity: 0.9),
+            ],
+            metronomes: [],
+            totalBeats: 0.50,
+            baseBpm: 120.0
+        )
+        solfegeAudio.loadSequencerTimeline(solfegeTimeline)
+        solfegeAudio.updateSequencerConfig(
+            tempoScale: 1.0,
+            handMode: .both,
+            showPedal: false,
+            metronomeEnabled: false,
+            vocalMode: .fixed
+        )
+        solfegeAudio.playSequencer(fromBeat: 0.0, sessionId: 99)
+
+        _ = solfegeAudio.renderOfflineBlockForTesting(
+            frameCount: frameCount,
+            pianoLeft: pianoL,
+            pianoRight: pianoR
+        )
+        for frame in 0..<onsetFrame {
+            XCTAssertEqual(pianoL[frame], 0.0, "Expected zero solfege sample before onset frame \(onsetFrame)")
+        }
+        var solfegePeakAfter: Float = 0.0
+        for frame in onsetFrame..<frameCount {
+            solfegePeakAfter = max(solfegePeakAfter, abs(pianoL[frame]))
+        }
+        XCTAssertGreaterThan(solfegePeakAfter, 0.0005, "Expected solfege vocal audio after onset frame \(onsetFrame)")
+    }
+
+    func testLockFreeAudioRenderNeverDropsSilentFramesUnderConcurrentProducerStress() {
+        let audio = PianoAudioEngine.makeForTesting(sampleRate: 48_000.0)
+        audio.setVolume(0.85)
+        audio.setVocalSolfege(mode: .fixed, volume: 0.7)
+        audio.setManualPedal(true)
+        audio.noteOn(midi: 60, velocity: 0.9, durationSec: 4.0)
+        audio.noteOn(midi: 64, velocity: 0.85, durationSec: 4.0)
+        audio.noteOn(midi: 67, velocity: 0.85, durationSec: 4.0)
+
+        let blockFrames = 512
+        let blockCount = 200
+        let leftBuf = UnsafeMutablePointer<Float>.allocate(capacity: blockFrames)
+        let rightBuf = UnsafeMutablePointer<Float>.allocate(capacity: blockFrames)
+        let metroBuf = UnsafeMutablePointer<Float>.allocate(capacity: blockFrames)
+        defer {
+            leftBuf.deallocate()
+            rightBuf.deallocate()
+            metroBuf.deallocate()
+        }
+
+        // Prime initial chord voices so every subsequent block must carry audible signal.
+        _ = audio.renderOfflineBlockForTesting(
+            frameCount: blockFrames,
+            pianoLeft: leftBuf,
+            pianoRight: rightBuf,
+            metronomeLeft: metroBuf,
+            metronomeRight: nil
+        )
+
+        let stopFlag = AudioAtomicInt32(0)
+        let producerGroup = DispatchGroup()
+        for worker in 0..<3 {
+            producerGroup.enter()
+            DispatchQueue.global(qos: .userInteractive).async {
+                var iter = 0
+                while stopFlag.load() == 0 {
+                    switch (iter + worker) % 6 {
+                    case 0:
+                        audio.noteOn(midi: 60 + (iter % 12), velocity: 0.8, durationSec: 2.0)
+                    case 1:
+                        audio.setScorePedal(iter % 2 == 0)
+                    case 2:
+                        audio.setManualPedal(true)
+                    case 3:
+                        audio.setVolume(0.75 + 0.1 * Double(iter % 3))
+                    case 4:
+                        audio.setVocalSolfege(mode: .fixed, volume: 0.65)
+                    default:
+                        audio.playMetronomeClick(isAccent: iter % 4 == 0)
+                    }
+                    iter += 1
+                }
+                producerGroup.leave()
+            }
+        }
+
+        var silentBlocks = 0
+        let renderDone = DispatchGroup()
+        renderDone.enter()
+        DispatchQueue.global(qos: .userInteractive).async {
+            for _ in 0..<blockCount {
+                _ = audio.renderOfflineBlockForTesting(
+                    frameCount: blockFrames,
+                    pianoLeft: leftBuf,
+                    pianoRight: rightBuf,
+                    metronomeLeft: metroBuf,
+                    metronomeRight: nil
+                )
+                var peak: Float = 0.0
+                for frame in 0..<blockFrames {
+                    let a = abs(leftBuf[frame])
+                    if a > peak { peak = a }
+                }
+                if peak < 0.0001 {
+                    silentBlocks += 1
+                }
+            }
+            renderDone.leave()
+        }
+
+        renderDone.wait()
+        stopFlag.store(1)
+        producerGroup.wait()
+
+        XCTAssertEqual(silentBlocks, 0, "Lock-free render callback must never drop a silent frame under producer contention")
+    }
+
+    func testAudioSessionPreferredBufferDurationMatchesRealtimeTarget() {
+        XCTAssertEqual(AudioSessionManager.preferredIOBufferDuration, 0.0232, accuracy: 1e-6)
+    }
+
+    func testBackgroundModeDoesNotPollLiveRenderSnapshotsAt60Hz() async throws {
+        let engine = PlaybackEngine()
+        defer { engine.stop() }
+
+        let song = makeShortSong(id: "bg-no-poll", bpm: 240, totalBeats: 1.2)
+        var endedCount = 0
+        engine.onEnded = { endedCount += 1 }
+
+        engine.setBackgroundMode(true)
+        engine.loadSong(song)
+        engine.play()
+
+        let startMutation = engine.liveState.readRenderSnapshot().mutationVersion
+        try await waitForCondition(timeout: 3.0, "background one-shot completion fires onEnded") {
+            endedCount >= 1
+        }
+        let endMutation = engine.liveState.readRenderSnapshot().mutationVersion
+
+        // Background mode must only mutate on completion (no 16 ms polling loop).
+        XCTAssertLessThanOrEqual(endMutation - startMutation, 4)
+    }
 }

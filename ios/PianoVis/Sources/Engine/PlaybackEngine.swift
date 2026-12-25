@@ -133,8 +133,10 @@ public final class PlaybackHudState: ObservableObject {
     public init() {}
 }
 
-/// High-precision CADisplayLink playback engine driving `PianoAudioEngine.shared`,
-/// `LiveFrameState` (60/120fps), and throttled SwiftUI `PlaybackHudState` (~5Hz).
+/// Visual playback synchronizer backed by `PianoAudioEngine.shared`'s sample-accurate
+/// CoreAudio real-time sequencer. Foreground `CADisplayLink` only reads the lock-free
+/// audio clock to update `LiveFrameState` and throttled `PlaybackHudState`; background
+/// mode does zero periodic polling and wakes only on track completion.
 public final class PlaybackEngine: ObservableObject {
     @Published public private(set) var snapshot: PlaybackSnapshot = .empty
     @Published public private(set) var leadMelodyNotes: [LeadMelodyNote] = []
@@ -154,6 +156,7 @@ public final class PlaybackEngine: ObservableObject {
     public var onPlaybackProgressTick: ((String, Bool, Double, Double) -> Void)? = nil
     private var lastProgressTickMediaTime: CFTimeInterval = 0
     public var currentSong: SongDefinition? { song }
+
     private var currentBeat: Double = 0
     private var anchorMediaTime: CFTimeInterval = 0
     private var anchorBeat: Double = 0
@@ -161,18 +164,15 @@ public final class PlaybackEngine: ObservableObject {
 
     private var maxNoteDuration: Double = 0
     private var pedalTransitions: [PedalTransition] = []
-
-    // Monotonic playback cursors
-    private var nextNoteIndex: Int = 0
-    private var nextLeadIndex: Int = 0
-    private var nextPedalTransitionIndex: Int = 0
-    private var lastMetronomeGridIndex: Int? = nil
     private var scorePedalActive: Bool = false
-    private var lastDispatchedScorePedal: Bool = false
-    private var lastDispatchedManualPedal: Bool = false
+
+    // Monotonic session tracking so telemetry from previous engines/songs never collides.
+    private static let globalSessionLock = OSAllocatedUnfairLock(initialState: UInt64(0))
+    private var playbackSessionId: UInt64 = 0
+    private var sessionStartHeartbeat: Int64 = 0
 
     private var displayLink: CADisplayLink? = nil
-    private var backgroundTimer: DispatchSourceTimer? = nil
+    private var backgroundEndWatchdog: DispatchSourceTimer? = nil
     private let beatEps: Double = 1e-6
     private let snapshotIntervalSec: CFTimeInterval = 1.0 / 5.0
 
@@ -191,20 +191,40 @@ public final class PlaybackEngine: ObservableObject {
         let bpmInt: Int
     }
 
+    private struct ResolvedClock {
+        let beat: Double
+        let audioActive: Bool
+        let reachedEnd: Bool
+        let scorePedal: Bool
+        let anchorMediaTime: CFTimeInterval
+        let anchorBeat: Double
+        let beatsPerSecond: Double
+    }
+
     public init() {}
 
     deinit {
         stopPlaybackLoopOnly()
     }
 
+    private static func nextGlobalSessionId() -> UInt64 {
+        globalSessionLock.withLock { counter in
+            counter &+= 1
+            if counter == 0 { counter = 1 }
+            return counter
+        }
+    }
+
     // MARK: - Public API
 
     public func loadSong(_ song: SongDefinition) {
         stopPlaybackLoopOnly()
-        PianoAudioEngine.shared.stopAll()
-        PianoAudioEngine.shared.stopSolfege()
-        PianoAudioEngine.shared.setScorePedal(false)
-        PianoAudioEngine.shared.setManualPedal(manualPedalActive)
+        let audio = PianoAudioEngine.shared
+        audio.stopSequencer()
+        audio.stopAll()
+        audio.stopSolfege()
+        audio.setScorePedal(false)
+        audio.setManualPedal(manualPedalActive)
 
         let sortedNotes = song.notes.sorted { lhs, rhs in
             if lhs.startBeat != rhs.startBeat {
@@ -233,13 +253,20 @@ public final class PlaybackEngine: ObservableObject {
         self.leadMelodyNotes = extractedLeads
         self.activeLeadNote = nil
 
+        let compiledTimeline = buildRealtimeTimeline(
+            song: normalizedSong,
+            pedalTransitions: pedalTransitions,
+            leads: extractedLeads
+        )
+        audio.loadSequencerTimeline(compiledTimeline)
+        pushSequencerConfigToAudio()
+
         self.isPlaying = false
         self.currentBeat = 0
         self.anchorBeat = 0
         self.scorePedalActive = false
-        self.lastDispatchedScorePedal = false
-        self.lastDispatchedManualPedal = manualPedalActive
-        resetPlaybackCursors(toBeat: 0)
+        self.playbackSessionId = 0
+        self.sessionStartHeartbeat = audio.renderHeartbeat
 
         liveState.songId = normalizedSong.id
         liveState.notes = sortedNotes
@@ -264,17 +291,36 @@ public final class PlaybackEngine: ObservableObject {
         isBackgroundMode = inBackground
 
         if isPlaying {
-            currentBeat = computeCurrentBeat(now: CACurrentMediaTime())
+            let now = CACurrentMediaTime()
+            let clock = resolveAudioOrFallbackClock(now: now)
+            currentBeat = clock.beat
+            scorePedalActive = clock.scorePedal
             stopPlaybackLoopOnly()
             startPlaybackLoop()
         }
 
         if !inBackground {
+            let now = CACurrentMediaTime()
             if isPlaying {
-                currentBeat = computeCurrentBeat(now: CACurrentMediaTime())
+                let clock = resolveAudioOrFallbackClock(now: now)
+                currentBeat = clock.beat
+                scorePedalActive = clock.scorePedal
+                if clock.reachedEnd {
+                    finishSongPlayback(now: now)
+                    return
+                }
+                updateLiveFrameState(
+                    atBeat: clock.beat,
+                    sampleTime: clock.anchorMediaTime,
+                    anchorBeatOverride: clock.anchorBeat,
+                    bpsOverride: clock.beatsPerSecond,
+                    bumpMutation: true
+                )
+            } else {
+                updateLiveFrameState(atBeat: currentBeat, sampleTime: now, bumpMutation: true)
             }
-            updateLiveFrameState(atBeat: currentBeat, bumpMutation: true)
             publishSnapshot(force: true)
+            emitProgressTick(now: now, force: true)
             liveState.notifyStateMutation()
         }
     }
@@ -283,47 +329,38 @@ public final class PlaybackEngine: ObservableObject {
         let prev = settings
         let tempoChanged = abs(prev.tempoScale - newSettings.tempoScale) > 1e-6
         let handChanged = prev.handMode != newSettings.handMode
-        let metronomeChanged = prev.metronomeEnabled != newSettings.metronomeEnabled
         let vocalChanged = prev.vocalSolfegeMode != newSettings.vocalSolfegeMode
             || abs(prev.vocalSolfegeVolume - newSettings.vocalSolfegeVolume) > 1e-6
         let volumeChanged = abs(prev.volume - newSettings.volume) > 1e-6
-        let pedalVisibilityChanged = prev.showPedal != newSettings.showPedal
 
         if isPlaying && (tempoChanged || handChanged) {
-            currentBeat = computeCurrentBeat(now: CACurrentMediaTime())
+            let now = CACurrentMediaTime()
+            let clock = resolveAudioOrFallbackClock(now: now)
+            currentBeat = clock.beat
+            scorePedalActive = clock.scorePedal
         }
 
         settings = newSettings
 
+        let audio = PianoAudioEngine.shared
         if volumeChanged {
-            PianoAudioEngine.shared.setVolume(newSettings.volume)
+            audio.setVolume(newSettings.volume)
         }
         if vocalChanged {
-            PianoAudioEngine.shared.setVocalSolfege(
+            audio.setVocalSolfege(
                 mode: newSettings.vocalSolfegeMode,
                 volume: newSettings.vocalSolfegeVolume
             )
             if newSettings.vocalSolfegeMode == .off {
-                PianoAudioEngine.shared.stopSolfege()
+                audio.stopSolfege()
             }
         }
+        pushSequencerConfigToAudio()
 
-        if isPlaying {
-            if tempoChanged || handChanged {
-                reanchorClock(atBeat: currentBeat)
-                if handChanged {
-                    PianoAudioEngine.shared.stopAll()
-                    PianoAudioEngine.shared.stopSolfege()
-                }
-                resetPlaybackCursors(toBeat: currentBeat)
-                syncPedalToAudio(atBeat: currentBeat, force: true)
-            } else if metronomeChanged {
-                lastMetronomeGridIndex = newSettings.metronomeEnabled
-                    ? computeMetronomeGridIndex(beat: currentBeat) - 1
-                    : nil
-            }
-            if pedalVisibilityChanged {
-                syncPedalToAudio(atBeat: currentBeat, force: true)
+        if isPlaying && tempoChanged {
+            reanchorClock(atBeat: currentBeat)
+            if isBackgroundMode {
+                scheduleBackgroundEndWatchdog()
             }
         }
 
@@ -338,9 +375,13 @@ public final class PlaybackEngine: ObservableObject {
     public func play() {
         guard let song, !isPlaying else { return }
 
-        PianoAudioEngine.shared.startIfNeeded()
-        PianoAudioEngine.shared.setVolume(settings.volume)
-        PianoAudioEngine.shared.setVocalSolfege(
+        let audio = PianoAudioEngine.shared
+        audio.onSequencerEnded = { [weak self] endedSessionId in
+            self?.handleSequencerEndedFromAudioThread(sessionId: endedSessionId)
+        }
+        audio.startIfNeeded()
+        audio.setVolume(settings.volume)
+        audio.setVocalSolfege(
             mode: settings.vocalSolfegeMode,
             volume: settings.vocalSolfegeVolume
         )
@@ -349,15 +390,19 @@ public final class PlaybackEngine: ObservableObject {
             currentBeat = 0
         }
 
+        playbackSessionId = PlaybackEngine.nextGlobalSessionId()
+        sessionStartHeartbeat = audio.renderHeartbeat
         isPlaying = true
         reanchorClock(atBeat: currentBeat)
-        resetPlaybackCursors(toBeat: currentBeat)
-        syncPedalToAudio(atBeat: currentBeat, force: true)
-        triggerEventsOnStart(atBeat: currentBeat)
+        scorePedalActive = computeScorePedalActive(atBeat: currentBeat)
 
-        updateLiveFrameState(atBeat: currentBeat, bumpMutation: true)
+        pushSequencerConfigToAudio()
+        audio.playSequencer(fromBeat: currentBeat, sessionId: playbackSessionId)
+
+        let now = CACurrentMediaTime()
+        updateLiveFrameState(atBeat: currentBeat, sampleTime: now, bumpMutation: true)
         publishSnapshot(force: true)
-        emitProgressTick(now: CACurrentMediaTime(), force: true)
+        emitProgressTick(now: now, force: true)
         startPlaybackLoop()
         liveState.notifyStateMutation()
         onStateChanged?()
@@ -365,18 +410,21 @@ public final class PlaybackEngine: ObservableObject {
 
     public func pause() {
         guard isPlaying else { return }
-        currentBeat = computeCurrentBeat(now: CACurrentMediaTime())
+        let now = CACurrentMediaTime()
+        let clock = resolveAudioOrFallbackClock(now: now)
+        currentBeat = clock.beat
         isPlaying = false
         stopPlaybackLoopOnly()
 
-        PianoAudioEngine.shared.stopAll()
-        PianoAudioEngine.shared.stopSolfege()
+        let audio = PianoAudioEngine.shared
+        audio.pauseSequencer()
+        audio.stopAll()
+        audio.stopSolfege()
         scorePedalActive = false
-        dispatchPedalIfNeeded(force: true)
 
-        updateLiveFrameState(atBeat: currentBeat, bumpMutation: true)
+        updateLiveFrameState(atBeat: currentBeat, sampleTime: now, bumpMutation: true)
         publishSnapshot(force: true)
-        emitProgressTick(now: CACurrentMediaTime(), force: true)
+        emitProgressTick(now: now, force: true)
         liveState.notifyStateMutation()
         onStateChanged?()
     }
@@ -408,22 +456,28 @@ public final class PlaybackEngine: ObservableObject {
         currentBeat = clamped
         anchorBeat = clamped
 
-        PianoAudioEngine.shared.stopAll()
-        PianoAudioEngine.shared.stopSolfege()
-        resetPlaybackCursors(toBeat: clamped)
+        let audio = PianoAudioEngine.shared
+        audio.stopAll()
+        audio.stopSolfege()
 
         if isPlaying {
+            playbackSessionId = PlaybackEngine.nextGlobalSessionId()
+            sessionStartHeartbeat = audio.renderHeartbeat
             reanchorClock(atBeat: clamped)
-            syncPedalToAudio(atBeat: clamped, force: true)
-            triggerEventsOnStart(atBeat: clamped)
+            scorePedalActive = computeScorePedalActive(atBeat: clamped)
+            audio.seekSequencer(toBeat: clamped, sessionId: playbackSessionId)
+            if isBackgroundMode {
+                scheduleBackgroundEndWatchdog()
+            }
         } else {
             scorePedalActive = computeScorePedalActive(atBeat: clamped)
-            dispatchPedalIfNeeded(force: true)
+            audio.seekSequencer(toBeat: clamped, sessionId: playbackSessionId)
         }
 
-        updateLiveFrameState(atBeat: clamped, bumpMutation: true)
+        let now = CACurrentMediaTime()
+        updateLiveFrameState(atBeat: clamped, sampleTime: now, bumpMutation: true)
         publishSnapshot(force: true)
-        emitProgressTick(now: CACurrentMediaTime(), force: true)
+        emitProgressTick(now: now, force: true)
         liveState.notifyStateMutation()
         onStateChanged?()
     }
@@ -432,7 +486,6 @@ public final class PlaybackEngine: ObservableObject {
         guard manualPedalActive != active else { return }
         manualPedalActive = active
         liveState.manualPedal = active
-        lastDispatchedManualPedal = active
         PianoAudioEngine.shared.setManualPedal(active)
         updateLiveFrameState(atBeat: currentBeat, bumpMutation: true)
         publishSnapshot(force: true)
@@ -445,25 +498,29 @@ public final class PlaybackEngine: ObservableObject {
         currentBeat = 0
         anchorBeat = 0
         scorePedalActive = false
-        resetPlaybackCursors(toBeat: 0)
+        playbackSessionId = 0
 
-        PianoAudioEngine.shared.stopAll()
-        PianoAudioEngine.shared.stopSolfege()
-        dispatchPedalIfNeeded(force: true)
+        let audio = PianoAudioEngine.shared
+        audio.stopSequencer()
+        audio.stopAll()
+        audio.stopSolfege()
+        audio.setScorePedal(false)
+        audio.setManualPedal(manualPedalActive)
 
-        updateLiveFrameState(atBeat: 0, bumpMutation: true)
+        let now = CACurrentMediaTime()
+        updateLiveFrameState(atBeat: 0, sampleTime: now, bumpMutation: true)
         publishSnapshot(force: true)
-        emitProgressTick(now: CACurrentMediaTime(), force: true)
+        emitProgressTick(now: now, force: true)
         liveState.notifyStateMutation()
         onStateChanged?()
     }
 
-    // MARK: - Foreground CADisplayLink & Background DispatchSourceTimer Loops
+    // MARK: - Foreground CADisplayLink & Background One-Shot Completion Wake
 
     private func startPlaybackLoop() {
         stopPlaybackLoopOnly()
         if isBackgroundMode {
-            startBackgroundTimer()
+            scheduleBackgroundEndWatchdog()
         } else {
             startDisplayLink()
         }
@@ -474,27 +531,47 @@ public final class PlaybackEngine: ObservableObject {
         let proxy = DisplayLinkProxy(owner: self)
         let link = CADisplayLink(target: proxy, selector: #selector(DisplayLinkProxy.handleFrame(_:)))
         if #available(iOS 15.0, *) {
-            // 60 Hz audio clock keeps note scheduling within +/-8 ms without running a duplicate 120 Hz main-thread loop.
+            // 60 Hz display sync reads the lock-free CoreAudio clock without scheduling audio on the main thread.
             link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
         }
         link.add(to: .main, forMode: .common)
         displayLink = link
     }
 
-    private func startBackgroundTimer() {
-        invalidateBackgroundTimer()
-        let timer = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
-        timer.schedule(deadline: .now() + .milliseconds(16), repeating: .milliseconds(16), leeway: .milliseconds(4))
+    /// One-shot watchdog used exclusively as a safety net for simulators without hardware
+    /// audio output. On real hardware, the CoreAudio thread wakes `onSequencerEnded` directly
+    /// with zero periodic background timers or snapshot polling.
+    private func scheduleBackgroundEndWatchdog() {
+        invalidateBackgroundWatchdog()
+        guard isPlaying, isBackgroundMode, let song else { return }
+
+        let bps = max(0.01, beatsPerSecond)
+        let remainingSec = max(0.0, (song.totalBeats - currentBeat) / bps)
+        let delayMs = max(20, Int(ceil((remainingSec + 0.05) * 1000.0)))
+
+        let timer = DispatchSource.makeTimerSource(flags: [], queue: .main)
+        timer.schedule(deadline: .now() + .milliseconds(delayMs), leeway: .milliseconds(25))
         timer.setEventHandler { [weak self] in
-            self?.handlePlaybackTick(now: CACurrentMediaTime())
+            guard let self else { return }
+            self.invalidateBackgroundWatchdog()
+            guard self.isPlaying, self.isBackgroundMode else { return }
+            let now = CACurrentMediaTime()
+            let clock = self.resolveAudioOrFallbackClock(now: now)
+            self.currentBeat = clock.beat
+            self.scorePedalActive = clock.scorePedal
+            if clock.reachedEnd {
+                self.finishSongPlayback(now: now)
+            } else {
+                self.scheduleBackgroundEndWatchdog()
+            }
         }
-        backgroundTimer = timer
+        backgroundEndWatchdog = timer
         timer.resume()
     }
 
     private func stopPlaybackLoopOnly() {
         invalidateDisplayLink()
-        invalidateBackgroundTimer()
+        invalidateBackgroundWatchdog()
     }
 
     private func invalidateDisplayLink() {
@@ -502,48 +579,60 @@ public final class PlaybackEngine: ObservableObject {
         displayLink = nil
     }
 
-    private func invalidateBackgroundTimer() {
-        if let timer = backgroundTimer {
+    private func invalidateBackgroundWatchdog() {
+        if let timer = backgroundEndWatchdog {
             timer.setEventHandler {}
             timer.cancel()
-            backgroundTimer = nil
+            backgroundEndWatchdog = nil
         }
     }
 
     fileprivate func handleDisplayLinkTick(_ link: CADisplayLink) {
-        handlePlaybackTick(now: CACurrentMediaTime())
+        handleForegroundSyncTick(now: CACurrentMediaTime())
     }
 
-    private func handlePlaybackTick(now: CFTimeInterval) {
-        guard isPlaying, let song else { return }
+    private func handleForegroundSyncTick(now: CFTimeInterval) {
+        guard isPlaying, song != nil else { return }
 
-        let prevBeat = currentBeat
-        let nextBeat = computeCurrentBeat(now: now)
-        currentBeat = nextBeat
+        let clock = resolveAudioOrFallbackClock(now: now)
+        currentBeat = clock.beat
+        scorePedalActive = clock.scorePedal
 
-        processAudioEvents(fromBeat: prevBeat, toBeat: nextBeat)
-        updateLiveFrameState(atBeat: nextBeat, sampleTime: now)
-
-        if nextBeat >= song.totalBeats - beatEps {
-            currentBeat = song.totalBeats
-            isPlaying = false
-            stopPlaybackLoopOnly()
-            PianoAudioEngine.shared.stopSolfege()
-            scorePedalActive = false
-            dispatchPedalIfNeeded(force: true)
-            updateLiveFrameState(atBeat: currentBeat, sampleTime: now)
-            publishSnapshot(force: true)
-            emitProgressTick(now: now, force: true)
-            onStateChanged?()
-            onEnded?()
+        if clock.reachedEnd {
+            finishSongPlayback(now: now)
             return
         }
 
+        updateLiveFrameState(
+            atBeat: clock.beat,
+            sampleTime: clock.anchorMediaTime,
+            anchorBeatOverride: clock.anchorBeat,
+            bpsOverride: clock.beatsPerSecond
+        )
         emitProgressTick(now: now, force: false)
 
-        if !isBackgroundMode && now - lastSnapshotPublishTime >= snapshotIntervalSec {
+        if now - lastSnapshotPublishTime >= snapshotIntervalSec {
             publishSnapshot(force: false)
         }
+    }
+
+    private func handleSequencerEndedFromAudioThread(sessionId: UInt64) {
+        guard isPlaying, sessionId == playbackSessionId else { return }
+        finishSongPlayback(now: CACurrentMediaTime())
+    }
+
+    private func finishSongPlayback(now: CFTimeInterval) {
+        guard isPlaying, let song else { return }
+        currentBeat = song.totalBeats
+        isPlaying = false
+        stopPlaybackLoopOnly()
+        scorePedalActive = false
+
+        updateLiveFrameState(atBeat: currentBeat, sampleTime: now, bumpMutation: true)
+        publishSnapshot(force: true)
+        emitProgressTick(now: now, force: true)
+        onStateChanged?()
+        onEnded?()
     }
 
     private func emitProgressTick(now: CFTimeInterval, force: Bool) {
@@ -556,7 +645,7 @@ public final class PlaybackEngine: ObservableObject {
         onPlaybackProgressTick(song.id, isPlaying, currentBeat / bps, song.totalBeats / bps)
     }
 
-    // MARK: - Clock & Event Scheduling
+    // MARK: - Clock & Realtime Timeline Compilation
 
     private var effectiveBpm: Double {
         let baseBpm = max(20.0, song?.meta.bpm ?? 120.0)
@@ -573,166 +662,153 @@ public final class PlaybackEngine: ObservableObject {
         anchorMediaTime = CACurrentMediaTime()
     }
 
-    private func computeCurrentBeat(now: CFTimeInterval) -> Double {
-        guard let song else { return 0 }
-        let elapsed = max(0.0, now - anchorMediaTime)
-        let computed = anchorBeat + elapsed * beatsPerSecond
-        return min(song.totalBeats, max(currentBeat, computed))
-    }
-
-    private func resetPlaybackCursors(toBeat beat: Double) {
+    private func resolveAudioOrFallbackClock(now: CFTimeInterval) -> ResolvedClock {
         guard let song else {
-            nextNoteIndex = 0
-            nextLeadIndex = 0
-            nextPedalTransitionIndex = 0
-            lastMetronomeGridIndex = nil
-            scorePedalActive = false
-            return
-        }
-
-        nextNoteIndex = lowerBoundNotes(song.notes, beat: beat - beatEps)
-        nextLeadIndex = lowerBoundLeads(leadMelodyNotes, beat: beat - beatEps)
-
-        var pedalIdx = 0
-        while pedalIdx < pedalTransitions.count && pedalTransitions[pedalIdx].beat <= beat + beatEps {
-            pedalIdx += 1
-        }
-        nextPedalTransitionIndex = pedalIdx
-        scorePedalActive = computeScorePedalActive(atBeat: beat)
-        lastMetronomeGridIndex = nil
-    }
-
-    private func triggerEventsOnStart(atBeat beat: Double) {
-        guard let song else { return }
-        let bps = max(0.01, beatsPerSecond)
-        let audio = PianoAudioEngine.shared
-
-        // Trigger notes starting exactly at the playhead beat
-        while nextNoteIndex < song.notes.count {
-            let note = song.notes[nextNoteIndex]
-            if note.startBeat > beat + beatEps { break }
-            nextNoteIndex += 1
-            if note.startBeat >= beat - beatEps && matchesHandMode(note.hand) {
-                let durSec = max(0.04, note.durationBeats / bps)
-                audio.noteOn(
-                    midi: note.midi,
-                    velocity: note.velocity,
-                    durationSec: durSec,
-                    detuneCents: note.detuneCents ?? 0
-                )
-            }
-        }
-
-        if settings.vocalSolfegeMode != .off {
-            while nextLeadIndex < leadMelodyNotes.count {
-                let lead = leadMelodyNotes[nextLeadIndex]
-                if lead.startBeat > beat + beatEps { break }
-                nextLeadIndex += 1
-                if lead.startBeat >= beat - beatEps && matchesHandMode(lead.hand) {
-                    let durSec = max(0.06, lead.durationBeats / bps)
-                    audio.singSolfegeNote(
-                        midi: lead.midi,
-                        syllable: lead.vocalSyllable(mode: settings.vocalSolfegeMode),
-                        durationSec: durSec,
-                        velocity: lead.velocity
-                    )
-                }
-            }
-        }
-
-        if settings.metronomeEnabled {
-            let step = metronomeStepBeats()
-            let gridIdx = Int(floor((beat + 1e-4) / step))
-            if abs(Double(gridIdx) * step - beat) <= 0.02 {
-                fireMetronome(gridBeat: Double(gridIdx) * step, step: step)
-                lastMetronomeGridIndex = gridIdx
-            } else {
-                lastMetronomeGridIndex = gridIdx
-            }
-        }
-    }
-
-    private func processAudioEvents(fromBeat: Double, toBeat: Double) {
-        guard let song else { return }
-        let bps = max(0.01, beatsPerSecond)
-        let audio = PianoAudioEngine.shared
-
-        // 1. Pedal transitions
-        while nextPedalTransitionIndex < pedalTransitions.count {
-            let transition = pedalTransitions[nextPedalTransitionIndex]
-            if transition.beat > toBeat + beatEps { break }
-            nextPedalTransitionIndex += 1
-            scorePedalActive = transition.active
-            dispatchPedalIfNeeded(force: false)
-        }
-
-        // 2. Piano notes
-        let notes = song.notes
-        while nextNoteIndex < notes.count {
-            let note = notes[nextNoteIndex]
-            if note.startBeat > toBeat + beatEps { break }
-            nextNoteIndex += 1
-            if note.startBeat < fromBeat - beatEps { continue }
-            if !matchesHandMode(note.hand) { continue }
-
-            let durSec = max(0.04, note.durationBeats / bps)
-            audio.noteOn(
-                midi: note.midi,
-                velocity: note.velocity,
-                durationSec: durSec,
-                detuneCents: note.detuneCents ?? 0
+            return ResolvedClock(
+                beat: 0,
+                audioActive: false,
+                reachedEnd: false,
+                scorePedal: false,
+                anchorMediaTime: now,
+                anchorBeat: 0,
+                beatsPerSecond: beatsPerSecond
             )
         }
 
-        // 3. Vocal solfege lead melody
-        if settings.vocalSolfegeMode != .off {
-            while nextLeadIndex < leadMelodyNotes.count {
-                let lead = leadMelodyNotes[nextLeadIndex]
-                if lead.startBeat > toBeat + beatEps { break }
-                nextLeadIndex += 1
-                if lead.startBeat < fromBeat - beatEps { continue }
-                if !matchesHandMode(lead.hand) { continue }
+        let telemetry = PianoAudioEngine.shared.readSequencerTelemetry()
+        let audioActive = (telemetry.sessionId == playbackSessionId)
+            && (playbackSessionId != 0)
+            && (telemetry.renderHeartbeat > sessionStartHeartbeat)
 
-                let durSec = max(0.06, lead.durationBeats / bps)
-                audio.singSolfegeNote(
-                    midi: lead.midi,
-                    syllable: lead.vocalSyllable(mode: settings.vocalSolfegeMode),
-                    durationSec: durSec,
-                    velocity: lead.velocity
+        if audioActive {
+            if telemetry.hasReachedEnd {
+                return ResolvedClock(
+                    beat: song.totalBeats,
+                    audioActive: true,
+                    reachedEnd: true,
+                    scorePedal: false,
+                    anchorMediaTime: now,
+                    anchorBeat: song.totalBeats,
+                    beatsPerSecond: max(0.01, telemetry.beatsPerSecond)
                 )
             }
+            let activeBps = telemetry.beatsPerSecond > 0.01 ? telemetry.beatsPerSecond : beatsPerSecond
+            let elapsed = max(0.0, min(0.1, now - telemetry.mediaTime))
+            let rawBeat = telemetry.isPlaying ? (telemetry.beat + elapsed * activeBps) : telemetry.beat
+            let clamped = min(song.totalBeats, max(currentBeat, rawBeat))
+            return ResolvedClock(
+                beat: clamped,
+                audioActive: true,
+                reachedEnd: clamped >= song.totalBeats - beatEps,
+                scorePedal: telemetry.scorePedalActive,
+                anchorMediaTime: telemetry.mediaTime,
+                anchorBeat: telemetry.beat,
+                beatsPerSecond: activeBps
+            )
         }
 
-        // 4. Metronome clicks
-        if settings.metronomeEnabled {
-            let step = metronomeStepBeats()
-            var gridIdx = lastMetronomeGridIndex.map { $0 + 1 }
-                ?? Int(ceil((fromBeat - 1e-4) / step))
-            while Double(gridIdx) * step <= toBeat + beatEps {
-                let gridBeat = Double(gridIdx) * step
-                if gridBeat <= song.totalBeats + beatEps {
-                    fireMetronome(gridBeat: gridBeat, step: step)
-                }
-                lastMetronomeGridIndex = gridIdx
-                gridIdx += 1
+        // Fallback software clock while the engine warms up or on simulators without audio hardware.
+        let elapsed = max(0.0, now - anchorMediaTime)
+        let computed = anchorBeat + elapsed * beatsPerSecond
+        let clamped = min(song.totalBeats, max(currentBeat, computed))
+        return ResolvedClock(
+            beat: clamped,
+            audioActive: false,
+            reachedEnd: clamped >= song.totalBeats - beatEps,
+            scorePedal: computeScorePedalActive(atBeat: clamped),
+            anchorMediaTime: anchorMediaTime,
+            anchorBeat: anchorBeat,
+            beatsPerSecond: beatsPerSecond
+        )
+    }
+
+    private func pushSequencerConfigToAudio() {
+        PianoAudioEngine.shared.updateSequencerConfig(
+            tempoScale: settings.tempoScale,
+            handMode: settings.handMode,
+            showPedal: settings.showPedal,
+            metronomeEnabled: settings.metronomeEnabled,
+            vocalMode: settings.vocalSolfegeMode
+        )
+    }
+
+    private func buildRealtimeTimeline(
+        song: SongDefinition,
+        pedalTransitions: [PedalTransition],
+        leads: [LeadMelodyNote]
+    ) -> CompiledSequencerTimeline {
+        var rtNotes: [RTNoteEvent] = []
+        rtNotes.reserveCapacity(song.notes.count)
+        for note in song.notes {
+            rtNotes.append(
+                RTNoteEvent(
+                    startBeat: note.startBeat,
+                    durationBeats: note.durationBeats,
+                    midi: Int16(max(0, min(127, note.midi))),
+                    handRaw: note.hand == .right ? 0 : 1,
+                    velocity: Float(note.velocity.isFinite ? note.velocity : 0.72),
+                    detuneCents: Float(note.detuneCents ?? 0.0)
+                )
+            )
+        }
+
+        var rtPedals: [RTPedalEvent] = []
+        rtPedals.reserveCapacity(pedalTransitions.count)
+        for tr in pedalTransitions {
+            rtPedals.append(RTPedalEvent(beat: tr.beat, active: tr.active))
+        }
+
+        var rtLeads: [RTLeadEvent] = []
+        rtLeads.reserveCapacity(leads.count)
+        for lead in leads {
+            let fixedIdx = SolfegeVoiceEngine.normalizeSyllableIndex(lead.vocalSyllable(mode: .fixed))
+            let movableIdx = SolfegeVoiceEngine.normalizeSyllableIndex(lead.vocalSyllable(mode: .movable))
+            rtLeads.append(
+                RTLeadEvent(
+                    startBeat: lead.startBeat,
+                    durationBeats: lead.durationBeats,
+                    midi: Int16(max(0, min(127, lead.midi))),
+                    handRaw: lead.hand == .right ? 0 : 1,
+                    fixedSyllableIndex: UInt8(max(0, min(6, fixedIdx))),
+                    movableSyllableIndex: UInt8(max(0, min(6, movableIdx))),
+                    velocity: Float(lead.velocity.isFinite ? lead.velocity : 0.8)
+                )
+            )
+        }
+
+        let step = metronomeStepBeats(for: song)
+        var rtMetronomes: [RTMetronomeEvent] = []
+        if step > 0.01 && song.totalBeats > 0.0 {
+            let estimated = Int(ceil(song.totalBeats / step)) + 2
+            rtMetronomes.reserveCapacity(estimated)
+            var idx = 0
+            while true {
+                let gridBeat = Double(idx) * step
+                if gridBeat > song.totalBeats + beatEps { break }
+                let info = MusicTheory.beatToMeasureInfo(
+                    beat: gridBeat,
+                    timeSignature: song.meta.timeSignature,
+                    pickupBeats: song.pickupBeats,
+                    timeSignatureChanges: song.timeSignatureChanges
+                )
+                let isAccent = !info.isPickup && info.beatInMeasure < 1e-3
+                rtMetronomes.append(RTMetronomeEvent(beat: gridBeat, isAccent: isAccent))
+                idx += 1
             }
         }
-    }
 
-    private func fireMetronome(gridBeat: Double, step: Double) {
-        guard let song else { return }
-        let info = MusicTheory.beatToMeasureInfo(
-            beat: gridBeat,
-            timeSignature: song.meta.timeSignature,
-            pickupBeats: song.pickupBeats,
-            timeSignatureChanges: song.timeSignatureChanges
+        return CompiledSequencerTimeline(
+            notes: rtNotes,
+            pedals: rtPedals,
+            leads: rtLeads,
+            metronomes: rtMetronomes,
+            totalBeats: song.totalBeats,
+            baseBpm: max(20.0, song.meta.bpm)
         )
-        let isAccent = !info.isPickup && info.beatInMeasure < 1e-3
-        PianoAudioEngine.shared.playMetronomeClick(isAccent: isAccent)
     }
 
-    private func metronomeStepBeats() -> Double {
-        guard let ts = song?.meta.timeSignature else { return 1.0 }
+    private func metronomeStepBeats(for song: SongDefinition) -> Double {
+        let ts = song.meta.timeSignature
         if ts.denominator == 8 && ts.numerator >= 6 && ts.numerator % 3 == 0 {
             return 1.5
         }
@@ -742,16 +818,13 @@ public final class PlaybackEngine: ObservableObject {
         return 1.0
     }
 
-    private func computeMetronomeGridIndex(beat: Double) -> Int {
-        let step = metronomeStepBeats()
-        return Int(ceil((beat - 1e-4) / step))
-    }
-
     // MARK: - Live State & Snapshot
 
     private func updateLiveFrameState(
         atBeat beat: Double,
         sampleTime: CFTimeInterval = CACurrentMediaTime(),
+        anchorBeatOverride: Double? = nil,
+        bpsOverride: Double? = nil,
         notesOverride: [NoteEvent]? = nil,
         songIdOverride: String? = nil,
         bumpMutation: Bool = false
@@ -759,7 +832,8 @@ public final class PlaybackEngine: ObservableObject {
         let activeChanged = fillActiveNotesBuffer(atBeat: beat)
         let effectivePedal = (settings.showPedal && scorePedalActive) || manualPedalActive
         let lead = queryActiveLeadNote(atBeat: beat)
-        let bps = beatsPerSecond
+        let bps = bpsOverride ?? beatsPerSecond
+        let resolvedAnchorBeat = anchorBeatOverride ?? beat
         let total = song?.totalBeats ?? liveState.totalBeats
 
         liveState.currentBeat = beat
@@ -770,7 +844,7 @@ public final class PlaybackEngine: ObservableObject {
         liveState.pedalActive = effectivePedal
         liveState.effectiveBpm = effectiveBpm
         liveState.anchorMediaTime = sampleTime
-        liveState.anchorBeat = beat
+        liveState.anchorBeat = resolvedAnchorBeat
         liveState.beatsPerSecond = bps
         liveState.totalBeats = total
         liveState.activeLeadNote = lead
@@ -781,7 +855,7 @@ public final class PlaybackEngine: ObservableObject {
             activeNotes: liveState.activeNotes,
             pedalActive: effectivePedal,
             anchorMediaTime: sampleTime,
-            anchorBeat: beat,
+            anchorBeat: resolvedAnchorBeat,
             beatsPerSecond: bps,
             totalBeats: total,
             notes: notesOverride,
@@ -976,23 +1050,6 @@ public final class PlaybackEngine: ObservableObject {
         return false
     }
 
-    private func syncPedalToAudio(atBeat beat: Double, force: Bool) {
-        scorePedalActive = computeScorePedalActive(atBeat: beat)
-        dispatchPedalIfNeeded(force: force)
-    }
-
-    private func dispatchPedalIfNeeded(force: Bool) {
-        let scoreEffective = isPlaying && settings.showPedal && scorePedalActive
-        if force || scoreEffective != lastDispatchedScorePedal {
-            lastDispatchedScorePedal = scoreEffective
-            PianoAudioEngine.shared.setScorePedal(scoreEffective)
-        }
-        if force || manualPedalActive != lastDispatchedManualPedal {
-            lastDispatchedManualPedal = manualPedalActive
-            PianoAudioEngine.shared.setManualPedal(manualPedalActive)
-        }
-    }
-
     private func buildPedalTransitions(_ pedals: [PedalEvent]) -> [PedalTransition] {
         guard !pedals.isEmpty else { return [] }
         var merged: [PedalEvent] = []
@@ -1021,20 +1078,6 @@ public final class PlaybackEngine: ObservableObject {
         while low < high {
             let mid = (low + high) >> 1
             if notes[mid].startBeat < beat {
-                low = mid + 1
-            } else {
-                high = mid
-            }
-        }
-        return low
-    }
-
-    private func lowerBoundLeads(_ leads: [LeadMelodyNote], beat: Double) -> Int {
-        var low = 0
-        var high = leads.count
-        while low < high {
-            let mid = (low + high) >> 1
-            if leads[mid].startBeat < beat {
                 low = mid + 1
             } else {
                 high = mid
