@@ -105,6 +105,9 @@ export function buildTwoHandPosesForSong(
     if (!recent.length) return;
     // Even a short release tail still occupies its side of the keyboard.
     const crosses = (n: NoteEvent) => active.some(m => m.startBeat < beat - BEAT_EPS && (n.midi - m.midi) * sign <= 0);
+    // A repeated key can stay under the same hand when its new partner
+    // is out of reach. The following chord may itself need reassigning.
+    const tooWide = fresh.length === 2 && fresh[1].midi - fresh[0].midi > MAX_HAND_SPAN_SEMITONES;
     // Two neighbouring dyads can move as a unit, even with one step changed.
     const pair = fresh.length === 2 && last.notes.length === 2 && fresh[0].durationBeats === fresh[1].durationBeats &&
       fresh[1].midi - fresh[0].midi <= 5 &&
@@ -123,7 +126,7 @@ export function buildTwoHandPosesForSong(
         if (a.startBeat < beat + n.durationBeats - BEAT_EPS) return;
         if (a.midi === n.midi && !a.isCrossover) returns = true;
       }
-      if ((repeated && returns && (held.length || across)) || (far && (repeated || near))) {
+      if ((repeated && (tooWide || (returns && (held.length || across)))) || (far && (repeated || near))) {
         markRescued(pair ? fresh : [n], hand);
         return;
       }

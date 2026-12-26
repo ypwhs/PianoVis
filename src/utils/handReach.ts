@@ -138,6 +138,19 @@ function restoreSplitDyadsPass2(getOut: () => NoteEvent[], setLeft: (idx: number
       let countTotal = activeLeft.length + leftIdx.length;
       for (const idx of rightIdx.slice().sort((a, b) => out[a].midi - out[b].midi)) {
         const n = out[idx];
+        // If the bass steps across an inner note while the treble holds,
+        // take that note with the bass at its attack, before the crossing.
+        if (!activeLeft.length && activeRight.length === 1 && leftIdx.length === 1 && rightIdx.length === 1 &&
+            topHeldMidi - n.midi > MAX_HAND_SPAN_SEMITONES && n.midi <= MAX_LEFT_RESCUE_MIDI) {
+          const bass = out[leftIdx[0]], next = out[indices[indices.length - 1] + 1];
+          if (next?.hand === 'left' && ![bass, n, next, activeRight[0]].some(m => m.isCrossover) &&
+              bass.midi < n.midi && n.midi < next.midi && n.midi - bass.midi <= MAX_RESCUE_GAP_SEMITONES &&
+              next.midi - bass.midi <= MAX_CROSS_BEAT_SPAN_SEMITONES && next.startBeat === noteEnd(bass) &&
+              next.startBeat < noteEnd(n) && noteEnd(n) <= Math.min(noteEnd(next), noteEnd(activeRight[0]))) {
+            setLeft(idx);
+            break;
+          }
+        }
         const nextMinVel = Math.min(curMinVel, n.velocity);
         const nextMaxVel = Math.max(curMaxVel, n.velocity);
         const nextMin = Math.min(curMin, n.midi);

@@ -2559,6 +2559,28 @@ test('held bass, moving melody, nearby black keys and pedal tails follow the sam
   }
 });
 
+test('a repeated inner key in a wide dyad stays with its previous hand on the first pass', () => {
+  const song = loadPianoStudy('cls-bach-wtc2-f24', 72);
+  const planner = createHandPlanner();
+  const handsAt = currentBeat => planner.contactSnapshot({ currentBeat }, song, { handMode: 'both', showHands: true })
+    .activeNotes.map(n => [n.hand, n.id]);
+  const before = handsAt(43.6), after = handsAt(43.8);
+  assert.deepEqual(before.map(n => n[0]), ['left', 'left', 'right']);
+  assert.deepEqual(after, [before[1], ['left', song.notes.find(n => n.startBeat === 43.75).id], before[2]]);
+  const first = hands.TranslucentHands3D.computePlannedHands(song, 'both');
+  const second = hands.TranslucentHands3D.computePlannedHands(first.displaySong, 'both');
+  for (const beat of [57, 58.5, 60.5]) {
+    const pair = song.notes.filter(n => n.startBeat === beat).sort((a, b) => a.midi - b.midi);
+    assert.equal(pair.length, 2);
+    assert.ok(pair[1].midi - pair[0].midi > hands.MAX_HAND_SPAN_SEMITONES);
+    for (const plan of [first, second]) {
+      for (const [poses, note] of [[plan.leftPoses, pair[0]], [plan.rightPoses, pair[1]]]) {
+        assert.ok(poses.some(p => p.beat === beat && p.notes.some(n => n.id === note.id)));
+      }
+    }
+  }
+});
+
 test('a short pedal bridge keeps the bar until the finger releases in two-hand mode', () => {
   const song = loadPianoStudy('wu-wang-xin-an', 130);
   const planner = createHandPlanner(), currentBeat = 49.99;
