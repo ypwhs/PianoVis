@@ -103,6 +103,7 @@ export interface PianoVisAuditState {
 export interface PianoSceneCallbacks {
   onUserNoteOn?: (midi: number, velocity: number) => void;
   onUserNoteOff?: (midi: number) => void;
+  onSongReady?: () => void;
   onCameraAdjusted?: (adjusted: boolean) => void;
   onContextLost?: () => void;
   onContextRestored?: () => void;
@@ -182,8 +183,10 @@ export class PianoSceneManager {
   private readonly keyboard: PianoKeyboard3D;
   private readonly hands: TranslucentHands3D;
   private readonly warmingHands: THREE.Object3D[] = [];
+  private readonly scenePrograms: THREE.WebGLProgram[];
+  private pendingSongFrame = false;
   private readonly handPrograms: THREE.WebGLProgram[] = [];
-  private handWarmupDeadline = 0;
+  private warmupDeadline = 0;
   private readonly waterfall: WaterfallNotes3D;
   private readonly hemiLight: THREE.HemisphereLight;
   private readonly keyLight: THREE.DirectionalLight;
@@ -410,10 +413,12 @@ export class PianoSceneManager {
     this.hands = new TranslucentHands3D(maxAnisotropy);
     this.scene.add(this.keyboard.group, this.waterfall.group, this.hands.group);
 
-    // Submit all variants & pre-upload static/atlas textures before first draw
+    // The first contact snapshot packs the hand badges using the solved chord lookup.
     this.waterfall.initTextures(this.renderer);
     this.hands.initTextures(this.renderer);
     this.renderer.compile(this.scene, this.camera);
+    this.scenePrograms = this.renderer.info.programs?.slice() ?? [];
+    this.warmupDeadline = performance.now() + 500;
     this.hands.group.traverse((node) => {
       if (node instanceof THREE.Group) node.addEventListener('childadded', this.onHandAdded);
     });
@@ -463,6 +468,7 @@ export class PianoSceneManager {
       this.cancelScheduledFrame();
       this.setRenderActivity(false);
       this.resetJankWindow();
+      this.scenePrograms.length = 0;
       this.releaseWarmingHands();
       reportClientEvent('webgl_context_lost', {
         songId: this.lastSongId,
@@ -621,29 +627,24 @@ export class PianoSceneManager {
         this.requestRender();
         return;
       }
-      if (!this.warmingHands.length) this.handWarmupDeadline = performance.now() + 500;
+      if (!this.warmingHands.length && !this.scenePrograms.length) this.warmupDeadline = performance.now() + 500;
       child.visible = false;
       this.warmingHands.push(child);
       this.requestRender();
     });
   };
 
-  private finishHandWarmup(): void {
+  // Poll in the existing render loop. Reading uniforms before parallel linking
+  // finishes blocks the browser until the GPU can draw the entire scene.
+  private programsReady(programs: THREE.WebGLProgram[]): boolean {
     const gl = this.renderer.getContext();
     const extension = gl.getExtension('KHR_parallel_shader_compile');
-    // Fall back to normal rendering if the driver never signals completion.
-    if (!extension || gl.isContextLost() || performance.now() >= this.handWarmupDeadline) {
-      this.releaseWarmingHands();
-      return;
+    if (!extension || gl.isContextLost() || performance.now() >= this.warmupDeadline) return true;
+    for (const shader of programs) {
+      if (!gl.getProgramParameter(shader.program, extension.COMPLETION_STATUS_KHR)) return false;
     }
-    // Poll in the existing frame loop so leaving the page cancels the work.
-    // Both hands share programs. Resolve their uniforms together before any
-    // draw calls are queued between the depth and glass passes.
-    for (const shader of this.handPrograms) {
-      if (!gl.getProgramParameter(shader.program, extension.COMPLETION_STATUS_KHR)) return;
-    }
-    for (const shader of this.handPrograms) shader.getUniforms();
-    this.releaseWarmingHands();
+    for (const shader of programs) shader.getUniforms();
+    return true;
   }
 
   private releaseWarmingHands(): void {
@@ -1677,7 +1678,7 @@ export class PianoSceneManager {
 
     if (song.id !== this.lastSongId) {
       this.lastSongId = song.id;
-      this.hands.setSong(song, this.renderer);
+      this.pendingSongFrame = true;
       const bounds = getSongMidiBounds(song.notes);
       this.songCenterX = bounds.centerX;
       this.songSpanWidth = bounds.width;
@@ -1722,11 +1723,20 @@ export class PianoSceneManager {
       return;
     }
 
+    if (this.scenePrograms.length) {
+      if (!this.programsReady(this.scenePrograms)) {
+        this.rafId = requestAnimationFrame(this.boundTick);
+        return;
+      }
+      this.scenePrograms.length = 0;
+    }
     if (!this.forceNextFrame && !shouldRenderFrame(now)) {
       this.rafId = requestAnimationFrame(this.boundTick);
       return;
     }
     this.forceNextFrame = false;
+
+    if (this.warmingHands.length && this.programsReady(this.handPrograms)) this.releaseWarmingHands();
 
     const rawFrameMs = now - this.lastFrameTime;
     const dt = Math.min(0.05, Math.max(0.001, rawFrameMs / 1000));
@@ -1917,7 +1927,6 @@ export class PianoSceneManager {
         this.latestManualNotes.length > 0;
     }
 
-    if (this.warmingHands.length) this.finishHandWarmup();
     if (this.latestSettings) {
       this.updatePartialDynamicFrame(this.latestSettings);
     }
@@ -1929,6 +1938,13 @@ export class PianoSceneManager {
     } else {
       this.resetJankWindow();
       this.setRenderActivity(false);
+    }
+
+    // Starting playback with cached samples can synchronously request another frame.
+    if (this.pendingSongFrame && !this.warmingHands.length &&
+        (!this.latestSettings?.showHands || (this.hands.leftRig.loaded && this.hands.rightRig.loaded))) {
+      this.pendingSongFrame = false;
+      this.callbacks.onSongReady?.();
     }
   }
 

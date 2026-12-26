@@ -25,7 +25,7 @@ import {
   VisualizerSettings,
 } from '../types/piano';
 import { PlaybackEngine } from '../engine/playbackEngine';
-import { pianoAudio } from '../audio/pianoAudio';
+import { pianoAudio, SALAMANDER_SAMPLE_NOTES } from '../audio/pianoAudio';
 import { metronomeAudio } from '../audio/metronomeAudio';
 import { solfegeVoiceAudio } from '../audio/solfegeVoiceAudio';
 import { LeadMelodyNote } from '../utils/leadMelody';
@@ -157,7 +157,12 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
   const autoAdvanceTimerRef = useRef<number | null>(null);
 
   const heldKeysRef = useRef<Map<string, number>>(new Map());
-  const autoPlayRef = useRef<{ startup: Promise<void>; timer?: number } | null>(null);
+  const autoPlayRef = useRef<{
+    startup: Promise<void>;
+    timer?: number;
+    onSongReady?: () => void;
+    unsubscribe?: () => void;
+  } | null>(null);
   const [manualActiveNotes, setManualActiveNotes] = useState<number[]>([]);
   const [manualPedal, setManualPedal] = useState(false);
   const manualPedalRef = useRef(false);
@@ -358,6 +363,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
 
   const clearAutoPlayTimer = useCallback(() => {
     window.clearTimeout(autoPlayRef.current?.timer);
+    autoPlayRef.current?.unsubscribe?.();
     autoPlayRef.current = null;
   }, []);
 
@@ -746,14 +752,16 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
     };
   }, [song, clearAutoPlayTimer, clearAutoAdvanceTimer, cancelPlayLagMeasure, requestPlayback, syncDomFromSnapshot, syncEffectivePedal, clearManualPedal]);
 
-  // Preserve the original 500 ms for samples and hands to settle after WebGL
-  // initialization. A manual transport action can cancel this even before mount.
+  const handleSongReady = useCallback(() => autoPlayRef.current?.onSongReady?.(), []);
+
+  // Start as soon as the stage and samples are both ready. Preserve the
+  // previous timeout for slow downloads or unavailable graphics.
   useEffect(() => {
     const engine = engineRef.current;
     const autoPlay = autoPlayRef.current;
     if (!mountStage || !engine || !autoPlay) return;
-    autoPlay.timer = window.setTimeout(() => {
-      autoPlayRef.current = null;
+    const start = () => {
+      clearAutoPlayTimer();
       if (engineRef.current !== engine) return;
       requestPlayback(engine, autoPlay.startup);
       // A pending home gesture may take longer than the initial render. Only
@@ -765,8 +773,18 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
           }
         });
       }
-    }, 500);
-  }, [mountStage, song, requestPlayback]);
+    };
+    autoPlay.timer = window.setTimeout(start, 500);
+    autoPlay.onSongReady = () => {
+      if (pianoAudio.getLoadedSampleCount() === SALAMANDER_SAMPLE_NOTES.length) {
+        start();
+      } else {
+        autoPlay.unsubscribe = pianoAudio.onStatusChange((_, loaded, total) => {
+          if (loaded === total) start();
+        });
+      }
+    };
+  }, [mountStage, song, requestPlayback, clearAutoPlayTimer]);
 
   // Keep engine settings and audio volume synchronized
   useEffect(() => {
@@ -1508,6 +1526,7 @@ export const VisualizerPage: React.FC<VisualizerPageProps> = ({
               manualActiveNotes={manualActiveNotes}
               cameraResetNonce={cameraResetNonce}
               onCameraAdjusted={setCameraAdjusted}
+              onSongReady={handleSongReady}
               onUserNoteOn={handleUserNoteOn}
               onUserNoteOff={handleUserNoteOff}
             />
