@@ -5,12 +5,15 @@ import UIKit
 @MainActor
 final class SongSearchInput: NSObject, ObservableObject, UITextFieldDelegate {
     @Published private(set) var hasText = false
+    @Published private(set) var isEditing = false
     private weak var field: UITextField?
+    private var confirmedText = ""
     private var pendingSearch: Task<Void, Never>?
     var query: Binding<String> = .constant("")
 
     func attach(to field: UITextField) {
         self.field = field
+        confirmedText = field.text ?? ""
         field.delegate = self
         field.addTarget(self, action: #selector(edited), for: .editingChanged)
     }
@@ -19,6 +22,7 @@ final class SongSearchInput: NSObject, ObservableObject, UITextFieldDelegate {
         pendingSearch?.cancel()
         if hasText != field.hasText { hasText = field.hasText }
         guard field.markedTextRange == nil else { return }
+        confirmedText = field.text ?? ""
         if !field.hasText {
             commit()
             return
@@ -38,6 +42,7 @@ final class SongSearchInput: NSObject, ObservableObject, UITextFieldDelegate {
     func syncQuery(_ text: String) {
         pendingSearch?.cancel()
         guard let field else { return }
+        confirmedText = text
         if field.text != text {
             field.unmarkText()
             field.text = text
@@ -52,9 +57,17 @@ final class SongSearchInput: NSObject, ObservableObject, UITextFieldDelegate {
 
     func endEditing() {
         guard let field, field.isFirstResponder else { return }
-        // Selecting a visible result must not turn unfinished pinyin into a new filter.
-        if field.markedTextRange != nil { syncQuery(query.wrappedValue) }
         field.resignFirstResponder()
+    }
+
+    func textFieldDidBeginEditing(_ textField: UITextField) {
+        isEditing = true
+    }
+
+    func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
+        // Both scrolling and selecting a result must discard unfinished pinyin.
+        if textField.markedTextRange != nil { syncQuery(confirmedText) }
+        return true
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
@@ -64,6 +77,7 @@ final class SongSearchInput: NSObject, ObservableObject, UITextFieldDelegate {
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
+        isEditing = false
         pendingSearch?.cancel()
         commit()
     }

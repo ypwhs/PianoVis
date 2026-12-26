@@ -498,6 +498,7 @@ struct VisualizerView: View {
     private func hudTitleStack(metrics: AdaptiveLayoutMetrics) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(song.meta.displayTitle(isEnglish: isEnglish))
+                .accessibilityIdentifier("playingTrack.\(song.id)")
                 .font(.system(size: metrics.isCompactHeight ? 13 : (metrics.isTightSingleRowHud ? 13.5 : 14.5), weight: .bold))
                 .foregroundColor(theme.textPrimary)
                 .lineLimit(1)

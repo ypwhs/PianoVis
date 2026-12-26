@@ -175,7 +175,17 @@ struct RTSequencerTelemetry {
 /// Built on `AVAudioEngine` + `AVAudioSourceNode` + `AVAudioUnitReverb` with zero locks
 /// and zero heap allocations inside real-time audio render callbacks.
 final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
-    static let shared = PianoAudioEngine()
+    // Decide before constructing the shared engine. Tests must never attach a
+    // hardware output, activate an audio session or take over media controls.
+    static let isUIAutomation = ProcessInfo.processInfo.environment["PIANOVIS_UI_TEST"] == "1"
+    static let usesOfflineAudio: Bool = {
+        let process = ProcessInfo.processInfo
+        return isUIAutomation || process.arguments.contains("-demoAuditTransition")
+            || process.environment["XCTestConfigurationFilePath"] != nil
+            || process.environment["XCTestBundlePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
+    }()
+    static let shared = PianoAudioEngine(sampleRate: 48_000.0, isTestInstance: usesOfflineAudio)
 
     @Published private(set) var engineMode: String = "synth"
     var onAudioInterruption: ((Bool) -> Void)?
@@ -449,10 +459,6 @@ final class PianoAudioEngine: ObservableObject, @unchecked Sendable {
     }
 
     // MARK: - Init / Deinit
-
-    private convenience init() {
-        self.init(sampleRate: 48_000.0, isTestInstance: false)
-    }
 
     private init(sampleRate: Double, isTestInstance: Bool) {
         let validRate = sampleRate > 8_000 ? sampleRate : 48_000.0

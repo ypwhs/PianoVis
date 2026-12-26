@@ -1007,6 +1007,8 @@ final class AppViewModel: ObservableObject {
                 if let seekBeat {
                     self.playbackEngine.seek(toBeat: max(0, min(seekBeat, definition.score.totalBeats)))
                     self.playbackEngine.pause()
+                } else if PianoAudioEngine.isUIAutomation {
+                    self.playbackEngine.pause()
                 } else if immediatePlay || self.isAppInBackground {
                     PianoAudioEngine.shared.startIfNeeded()
                     self.playbackEngine.setBackgroundMode(self.isAppInBackground)
