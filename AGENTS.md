@@ -24,11 +24,21 @@
 - **五线谱与唱名**：五线谱在各类屏幕比例下完整显示不裁切；和弦统一显示和弦名，不堆砌散音；唱名去掉八度数字，支持固定调/首调与显隐切换，严格过滤伴奏、流畅断句、不加“下一句”、不录对不上的歌词；人声唱音保持自然音域，消除气音炸耳、高音电音与快音结巴。
 - **曲库、首图与文案**：曲库按热度加浏览器本地点击量加权排序，流行按歌手、古典按作曲家筛选；首图选取代表性 30–60 秒横轴纯瀑布流（无面积填充与跳线）；曲目介绍以 `detailedIntro` 为中英文唯一正文源，保持双语同步、零模板套话，不使用“骨骼”等生硬措辞。
 
+## iOS 端测试、合规与合并前审查
+
+- **只跑真测试，禁用文本搜源码伪测试**：凡涉及 `ios/` 改动，提交 PR 与合并前必须在本机 Mac 跑通真实编译与模拟器测试 `bash ios/scripts/test_ios.sh`（覆盖全量 Swift `XCTest` 与切换稳定性实测）；改动曲库导出脚本时追加 `node --test scripts/ios_library_sqlite.test.mjs`。不要编写正则搜索 Swift 源码的伪测试，也不要为此新增 Linux CI 任务。
+- **提交与合并 PR 前必查清单**：
+  - **纯本地与 iCloud 边界（保障中国大陆区 ICP 备案例外）**：`ios/PianoVis/Sources` 严禁引入 `URLSession`、`URLRequest`、`CFNetwork`、`WKWebView`、`Darwin.socket` 等自定义网络接口或网址下载逻辑；`Info.plist` 保持 `CFBundlePackageType = APPL`、`UIBackgroundModes = audio`、`.pianodb` 专属文档类型（`com.ypw.pianovis.library`，`LSHandlerRank = Owner`，兼容 `.sqlite` / `.db`），不含 `CFBundleURLTypes`、`pianovis://` 或旧后缀 `.pvlib`。
+  - **版权与合规一致性**：内置曲库默认 `--edition=public-domain`；Swift 源码与界面不引用 `SCORE_SOURCES.md`、不使用“完整曲库 / 公有领域”字样、商店文案不写死精确曲目数字；`ios/appstore/privacy-policy.html`、`ios/appstore/support.html` 与 `public/` 同名文件逐字节一致。
+  - **音频、同步与交互核心要求**：实时音频保持音频线程无锁采样级排程与退后台平滑发声（锁屏与控制中心控制完整，退后台暂停 Metal 与五线谱刷新）；iCloud 同步保留 `.icloud` 未下载存根、内部状态放私有 `SyncData/`、就地打开 `.pianodb` 走 `NSFileCoordinator`；搜索输入防抖并隔离键盘安全区，进出演奏页无异常放大与返回突变。
+  - **纯 iOS 改动隔离**：纯 iOS 改动不得触发或顺带重新部署网页应用（若更新隐私政策或支持页，仅同步对应静态 HTML）。
+
 ## 自主协作、验收与交付习惯
 
 - **自主推进与并行协作**：工程方案清晰时直接决定并端到端推进，不反复反问卡进度；对多轮提到的历史问题主动逐项清点核对。主控保持及时响应，耗时实现、批量审谱或构建发布可分发给并行成员，排查问题后顺手修完并验证，不只查不改。
 - **主动全量自查**：代码、手部或谱面改动后必须跑通：
   - `npm test`、`npm run qa:check`、`npm run build`
+  - iOS 改动追加 `bash ios/scripts/test_ios.sh`（改动导出脚本再跑 `node --test scripts/ios_library_sqlite.test.mjs`），并逐项核对上方“iOS 端测试、合规与合并前审查”清单
   - 手部或指法改动追加 `node scripts/fingering_benchmark.test.mjs`、`node --test scripts/etude_fingering.test.mjs` 与 `node scripts/audit_hand_key_alignment.mjs`
   - 涉及界面或三维视觉改动，先复现并用无界面浏览器采集改前/改后同配置对比图（改前标红、改后标绿），亲自目视检查无异常后再交付
 - **直接合并上线**：若当前环境已配置生产站点发布凭据，改动通过全部测试、脚本审计、生产构建与无界面浏览器核验后，可直接压缩合并 PR、按 `vYYYY.M.D.P` 打附注标签并推送，在该标签提交上重新构建并同步更新线上站点，校验核心静态资源 HTTP 200 与线上 `pianovis-version` 元信息（无发布凭据时止步于 PR 与验证报告）。

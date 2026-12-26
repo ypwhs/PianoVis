@@ -11,7 +11,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/**'
-      - 'ios/**'
+      - 'ios/scripts/*.mjs'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -27,7 +27,7 @@ on:
       - 'src/**'
       - 'public/**'
       - 'scripts/**'
-      - 'ios/**'
+      - 'ios/scripts/*.mjs'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -55,13 +55,12 @@ jobs:
     timeout-minutes: 5
     outputs:
       web_offline: ${{ steps.filter.outputs.web_offline }}
-      ios_guards: ${{ steps.filter.outputs.ios_guards }}
       multiframe: ${{ steps.filter.outputs.multiframe }}
       webgl: ${{ steps.filter.outputs.webgl }}
       site_piano: ${{ steps.filter.outputs.site_piano }}
       site_instruments: ${{ steps.filter.outputs.site_instruments }}
     steps:
-      - name: Classify changed files for web and iOS checks
+      - name: Classify changed files for web checks
         id: filter
         env:
           GH_TOKEN: ${{ github.token }}
@@ -75,24 +74,23 @@ jobs:
 
           write_outputs() {
             echo "web_offline=$1" >> "$GITHUB_OUTPUT"
-            echo "ios_guards=$2" >> "$GITHUB_OUTPUT"
-            echo "multiframe=$3" >> "$GITHUB_OUTPUT"
-            echo "webgl=$4" >> "$GITHUB_OUTPUT"
-            echo "site_piano=$5" >> "$GITHUB_OUTPUT"
-            echo "site_instruments=$6" >> "$GITHUB_OUTPUT"
-            echo "Selected checks: web_offline=$1 ios_guards=$2 multiframe=$3 webgl=$4 site_piano=$5 site_instruments=$6"
+            echo "multiframe=$2" >> "$GITHUB_OUTPUT"
+            echo "webgl=$3" >> "$GITHUB_OUTPUT"
+            echo "site_piano=$4" >> "$GITHUB_OUTPUT"
+            echo "site_instruments=$5" >> "$GITHUB_OUTPUT"
+            echo "Selected checks: web_offline=$1 multiframe=$2 webgl=$3 site_piano=$4 site_instruments=$5"
           }
 
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "Manual dispatch: running all checks."
-            write_outputs true true true true true true
+            write_outputs true true true true true
             exit 0
           fi
 
           if [ "$EVENT_NAME" = "pull_request" ]; then
             if ! files="$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" --jq '.[].filename')" || [ -z "$files" ]; then
               echo "Warning: failed to load PR file list or empty response; falling back to running all checks."
-              write_outputs true true true true true true
+              write_outputs true true true true true
               exit 0
             fi
           else
@@ -102,14 +100,13 @@ jobs:
               files="$(gh api --paginate "repos/${REPO}/compare/${BEFORE_SHA}...${CURRENT_SHA}" --jq '.files[].filename' || true)"
             fi
             if [ -z "$files" ]; then
-              echo "Warning: failed to load push file list or empty response; falling back to running offline and iOS guard checks."
-              write_outputs true true false false false false
+              echo "Warning: failed to load push file list or empty response; falling back to running web offline checks."
+              write_outputs true false false false false
               exit 0
             fi
           fi
 
           web_offline=false
-          ios_guards=false
           multiframe=false
           webgl=false
           site_piano=false
@@ -121,13 +118,7 @@ jobs:
             count=$((count + 1))
 
             case "$file" in
-              ios/*|scripts/ios_static_guards.test.mjs|scripts/audit_dist_release.mjs|public/privacy-policy.html|public/support.html|package.json|.github/workflows/ci.yml)
-                ios_guards=true
-                ;;
-            esac
-
-            case "$file" in
-              ios/PianoVis/*|ios/PianoVisTests/*|ios/PianoVis.xcodeproj/*|ios/appstore/*|ios/scripts/*.sh|ios/scripts/*.py|ios/ExportOptions.plist|scripts/ios_static_guards.test.mjs)
+              ios/PianoVis/*|ios/PianoVisTests/*|ios/PianoVis.xcodeproj/*|ios/appstore/*|ios/scripts/*.sh|ios/scripts/*.py|ios/ExportOptions.plist)
                 ;;
               *)
                 web_offline=true
@@ -169,35 +160,18 @@ jobs:
 
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$count" -ge 3000 ]; then
             echo "Warning: changed file count ($count) reached PR API limit; falling back to running all checks."
-            write_outputs true true true true true true
+            write_outputs true true true true true
             exit 0
           fi
 
           if [ "$EVENT_NAME" = "push" ] && [ "$count" -ge 300 ]; then
-            echo "Warning: changed file count ($count) reached compare API limit; falling back to running offline and iOS guard checks."
-            write_outputs true true false false false false
+            echo "Warning: changed file count ($count) reached compare API limit; falling back to running web offline checks."
+            write_outputs true false false false false
             exit 0
           fi
 
           echo "Classified $count changed file(s)."
-          write_outputs "$web_offline" "$ios_guards" "$multiframe" "$webgl" "$site_piano" "$site_instruments"
-
-  ios-static-guards:
-    needs: changes
-    if: needs.changes.outputs.ios_guards == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
-      - name: Run iOS static regression guards
-        run: node --test scripts/ios_static_guards.test.mjs
+          write_outputs "$web_offline" "$multiframe" "$webgl" "$site_piano" "$site_instruments"
 
   ci-offline-60hz:
     needs: changes
