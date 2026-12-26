@@ -252,6 +252,29 @@ test('buildSilentWavBytes and clampPositionState produce valid payloads', () => 
   });
 });
 
+test('macOS avoids both Now Playing triggers while retaining controls and iPad desktop-mode playback', (t) => {
+  const { createMediaSessionController } = loadTsModule('src/utils/mediaSessionBridge.ts');
+  const device = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 0 };
+  t.mock.getter(globalThis, 'navigator', () => device);
+  for (const touches of [0, 5]) {
+    device.maxTouchPoints = touches;
+    const actions = new Map();
+    const ms = { playbackState: 'none', setActionHandler: (action, fn) => actions.set(action, fn) };
+    let plays = 0, pauses = 0;
+    const controller = createMediaSessionController({
+      getMediaSession: () => ms,
+      createKeepaliveAudio: () => ({ play: () => plays++, pause() {} }),
+    });
+    controller.update({ title: 'Test', artist: '', currentTimeSec: 0, totalTimeSec: 60, isPlaying: true },
+      { onPlay() {}, onPause: () => pauses++ });
+    assert.equal(plays, touches ? 1 : 0);
+    assert.equal(ms.playbackState, touches ? 'playing' : 'none');
+    actions.get('pause')();
+    assert.equal(pauses, 1);
+    controller.clear();
+  }
+});
+
 test('createMediaSessionController wires metadata, audioSession, keepalive audio, and remote actions', () => {
   const { createMediaSessionController } = loadTsModule('src/utils/mediaSessionBridge.ts');
 

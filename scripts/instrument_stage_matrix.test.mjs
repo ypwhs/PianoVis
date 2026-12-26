@@ -109,6 +109,7 @@ async function loadStageModules() {
         resolveDir: path.join(ROOT, 'src'),
         contents: `
           export { PianoKeyboard3D } from './scene/PianoKeyboard3D';
+          export { HandVisualOverlays } from './scene/hands/HandVisualOverlays';
           export { PianoSceneManager } from './scene/PianoSceneManager';
           export { WaterfallNotes3D } from './scene/WaterfallNotes3D';
           export { ViolinBow3D } from './scene/violin/ViolinBow3D';
@@ -243,6 +244,61 @@ function maxTransformDelta(snapA, snapB) {
 
 const stage = await loadStageModules();
 
+test('Hand labels draw only the final packing, with one shadow per hand and one texture upload', () => {
+  const overlay = new stage.HandVisualOverlays(new THREE.Group());
+  const ctx = overlay.badgeAtlasCtx;
+  let fills = 0, labels = 0, uploads = 0;
+  ctx.fill = () => fills++;
+  ctx.fillText = () => labels++;
+  const rig = () => ({ badgeEntry: [], lastBadgeMidi: [], lastBadgeFinger: [], lastBadgeLabel: [] });
+  const chords = Array.from({ length: 200 }, (_, i) => ({ symbol: String(i) }));
+  const song = { notes: [] };
+  const lookup = { combined: chords, byNoteId: new Map(), singleHandByNoteId: new Map() };
+  const renderer = { initTexture(tex) { if (tex === overlay.badgeAtlasTex) uploads++; } };
+  overlay.initTextures(renderer);
+  overlay.setSong(song, rig(), rig(), lookup, renderer);
+  assert.ok(overlay.badgeAtlasScale < 1);
+  assert.equal(fills, 2);
+  assert.equal(uploads, 1);
+  assert.equal(labels, overlay.badgeAtlasEntries.left.size + overlay.badgeAtlasEntries.right.size);
+  for (const { symbol } of chords) assert.ok(overlay.badgeAtlasEntries.right.has(symbol));
+  const extra = overlay.getOrCreateBadgeTexture('left', 'extra');
+  assert.ok(extra);
+  assert.equal(overlay.getOrCreateBadgeTexture('left', 'extra'), extra);
+  assert.equal(fills, 3);
+  overlay.dispose();
+});
+
+test('PianoSceneManager defers uniform reads until linking completes and signals readiness once after drawing', (t) => {
+  const raf = globalThis.requestAnimationFrame;
+  let scheduled = 0;
+  globalThis.requestAnimationFrame = () => ++scheduled;
+  t.after(() => {
+    if (raf) globalThis.requestAnimationFrame = raf;
+    else delete globalThis.requestAnimationFrame;
+  });
+  const events = [];
+  let linked = false;
+  const gl = { getExtension: () => ({}), getProgramParameter: () => linked, isContextLost: () => false };
+  const manager = Object.assign(Object.create(stage.PianoSceneManager.prototype), {
+    renderer: { getContext: () => gl, render: () => events.push('draw') },
+    scenePrograms: [{ getUniforms: () => events.push('uniforms') }],
+    warmupDeadline: Infinity, warmingHands: [], pendingSongFrame: true,
+    callbacks: { onSongReady() {
+      events.push('ready');
+      manager.requestRender();
+    } },
+  });
+  manager.tick(0);
+  assert.deepEqual(events, []);
+  assert.equal(manager.rafId, 1);
+  linked = true;
+  manager.tick(16);
+  assert.equal(scheduled, 2, 'a synchronous play request must schedule only one more frame');
+  manager.tick(32);
+  assert.deepEqual(events, ['uniforms', 'draw', 'ready', 'draw']);
+});
+
 test('PianoSceneManager: the last light pulse settles and stops scheduling paused frames at high refresh rates', (t) => {
   const raf = globalThis.requestAnimationFrame;
   globalThis.requestAnimationFrame = () => 1;
@@ -258,7 +314,7 @@ test('PianoSceneManager: the last light pulse settles and stops scheduling pause
       hands: { contactSnapshot: (snapshot) => snapshot, update() {} },
       keyboard: { update: () => false }, waterfall: { update: () => false },
       renderer: { render() {} }, resolvedTwoHand: { left: [], right: [] },
-      cameraSettled: true, cameraDragMode: 'none', activePointers: new Map(), warmingHands: [],
+      cameraSettled: true, cameraDragMode: 'none', activePointers: new Map(), warmingHands: [], scenePrograms: [],
       keyLight: new THREE.DirectionalLight(0xffffff, 2.45), keyLightBaseIntensity: 2.45,
       smoothedKeyLightIntensity: 2.45, lastFlushedKeyLightIntensity: 2.45,
     });

@@ -1220,7 +1220,6 @@ export class WaterfallNotes3D {
   public initTextures(renderer: THREE.WebGLRenderer): void {
     renderer.initTexture(this.backdropTex);
     renderer.initTexture(this.sparkTex);
-    renderer.initTexture(this.badgeAtlasTex);
   }
 
   private updateSparkPulses(): void {
