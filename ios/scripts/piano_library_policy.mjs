@@ -428,6 +428,7 @@ const EOP_CLASSICAL_IDS = new Set([
   'cls-marquina-espana-cani',
   'cls-offenbach-can-can',
   'cls-rossini-william-tell',
+  'cls-jessel-tin-soldiers',
 ]);
 
 const MUTOPIA_CLASSICAL_IDS = new Set([
@@ -604,6 +605,15 @@ const LYNRI_IDS = new Set([
   'ost-star-wars-imperial-march',
   'ost-oscar-titanic-portrait',
   'ost-zimmer-interstellar-first-step',
+  'mod-liszt-rhap06-arr',
+  'mod-saint-saens-danse-macabre',
+  'mod-turkish-march-jazz',
+  'mod-volodos-turkish-march',
+  'ost-film-james-bond-theme',
+  'ost-oscar-mission-impossible',
+  'ost-oscar-reflection-mulan',
+  'ost-oscar-skyfall',
+  'ost-oscar-surface-pressure',
 ]);
 
 const ADL_PIANO_MIDI_IDS = new Set([
