@@ -29,6 +29,14 @@ import {
 const EMPTY_NOTES: NoteEvent[] = [];
 /** Hardware audio-clock lookahead window in seconds (immune to UI stalls). */
 const LOOKAHEAD_SEC = 0.18;
+/**
+ * Maximum lookahead window when a background tab throttles scheduling timers
+ * or falls back to main-thread setInterval. Remains at LOOKAHEAD_SEC while a
+ * healthy Web Worker ticks on time so voice pools stay unpressured.
+ */
+const MAX_HIDDEN_LOOKAHEAD_SEC = 1.15;
+/** Scheduler interval in seconds above which a hidden tab is treated as throttled. */
+const HIDDEN_THROTTLE_DETECT_SEC = 0.12;
 /** Scheduler timer interval driven from an off-main-thread Web Worker. */
 const SCHEDULER_INTERVAL_MS = 25;
 /** Tiny lead when starting/seeking so the first event lands cleanly in the future. */
@@ -172,6 +180,8 @@ export class PlaybackEngine {
   private scheduledLeadNote: LeadMelodyNote | null = null;
   private lastScheduledMetronomeIdx: number | null = null;
   private lastScheduledPedalState = false;
+  private lastSchedulePerfMs = -1;
+  private hiddenLookaheadSec = LOOKAHEAD_SEC;
 
   // Timers
   private rafId: number | null = null;
@@ -250,6 +260,36 @@ export class PlaybackEngine {
     this.lastVisualPerfMs = -1;
   }
 
+  private resetLookaheadState(): void {
+    this.lastSchedulePerfMs = -1;
+    this.hiddenLookaheadSec = LOOKAHEAD_SEC;
+  }
+
+  private computeLookaheadSec(perfNowMs: number): number {
+    const isHidden = typeof document !== 'undefined' && document.hidden === true;
+    if (!isHidden) {
+      this.hiddenLookaheadSec = LOOKAHEAD_SEC;
+      this.lastSchedulePerfMs = perfNowMs;
+      return LOOKAHEAD_SEC;
+    }
+    if (this.fallbackTimerId !== null) {
+      this.hiddenLookaheadSec = MAX_HIDDEN_LOOKAHEAD_SEC;
+      this.lastSchedulePerfMs = perfNowMs;
+      return this.hiddenLookaheadSec;
+    }
+    if (this.lastSchedulePerfMs >= 0) {
+      const dtSec = (perfNowMs - this.lastSchedulePerfMs) / 1000;
+      if (dtSec > HIDDEN_THROTTLE_DETECT_SEC) {
+        const adapted = Math.min(MAX_HIDDEN_LOOKAHEAD_SEC, dtSec * 1.2 + 0.08);
+        if (adapted > this.hiddenLookaheadSec) {
+          this.hiddenLookaheadSec = adapted;
+        }
+      }
+    }
+    this.lastSchedulePerfMs = perfNowMs;
+    return this.hiddenLookaheadSec;
+  }
+
   /** Registers a listener invoked on pause/stop/seek/tempo-change to cancel future voices. */
   onCancelScheduled(cb: CancelScheduledListener): () => void {
     this.cancelScheduledListeners.add(cb);
@@ -306,6 +346,7 @@ export class PlaybackEngine {
     this.currentBeat = 0;
     this.anchorSongSec = 0;
     this.resetVisualClock();
+    this.resetLookaheadState();
     this.resetQueryCursors();
     this.pedalActive = false;
     this.resetScheduleCursors(0);
@@ -323,6 +364,7 @@ export class PlaybackEngine {
     this.scheduleEpoch++;
     this.lastRawAudioTime = -1;
     this.lastRawAdvancePerfMs = 0;
+    this.resetLookaheadState();
     this.emitCancelScheduled();
 
     this.reanchorClock(this.currentBeat, true);
@@ -345,6 +387,7 @@ export class PlaybackEngine {
     this.currentBeat = this.computeVisualBeat();
     this.isPlaying = false;
     this.resetVisualClock();
+    this.resetLookaheadState();
     this.scheduleEpoch++;
     this.stopSchedulerTimer();
     this.cancelRaf();
@@ -366,6 +409,7 @@ export class PlaybackEngine {
     this.currentBeat = 0;
     this.anchorSongSec = 0;
     this.resetVisualClock();
+    this.resetLookaheadState();
     this.resetQueryCursors();
     this.resetScheduleCursors(0);
     this.releaseAllScheduledNotes();
@@ -388,8 +432,14 @@ export class PlaybackEngine {
    */
   resumeVisualLoop(): void {
     if (this.disposed || !this.song) return;
-    this.resetClockTracker();
+    this.resetLookaheadState();
     if (this.isPlaying) {
+      // Keep the existing audio anchor intact when AudioContext ran continuously
+      // in the background; re-anchoring to latency-compensated visual beat shifts
+      // subsequent notes later by outputLatency on every tab return.
+      this.lastRawAudioTime = -1;
+      this.lastRawAdvancePerfMs = 0;
+      this.resetVisualClock();
       this.currentBeat = this.computeVisualBeat();
       this.pedalActive = this.computePedalActiveAtBeat(this.currentBeat);
       this.emitSnapshot();
@@ -397,6 +447,7 @@ export class PlaybackEngine {
         this.rafId = requestAnimationFrame(this.tick);
       }
     } else {
+      this.resetClockTracker();
       this.emitSnapshot();
     }
   }
@@ -406,6 +457,7 @@ export class PlaybackEngine {
     const clamped = Math.max(0, Math.min(this.song.totalBeats, beat));
     this.currentBeat = clamped;
     this.scheduleEpoch++;
+    this.resetLookaheadState();
     this.resetQueryCursors();
     this.releaseAllScheduledNotes();
     this.emitCancelScheduled();
@@ -794,7 +846,8 @@ export class PlaybackEngine {
     const epoch = this.scheduleEpoch;
 
     const { clockTime, useAudio } = this.ensureClockContinuity();
-    const horizonClock = clockTime + LOOKAHEAD_SEC;
+    const lookaheadSec = this.computeLookaheadSec(performance.now());
+    const horizonClock = clockTime + lookaheadSec;
     const horizonBeat = Math.min(
       this.song.totalBeats,
       this.scaledSecToBeat(
@@ -971,6 +1024,7 @@ export class PlaybackEngine {
     this.currentBeat = this.song.totalBeats;
     this.isPlaying = false;
     this.resetVisualClock();
+    this.resetLookaheadState();
     this.scheduleEpoch++;
     this.stopSchedulerTimer();
     this.cancelRaf();
@@ -1026,6 +1080,13 @@ export class PlaybackEngine {
         this.scheduleAhead,
         SCHEDULER_INTERVAL_MS,
       );
+      if (
+        this.isPlaying &&
+        typeof document !== 'undefined' &&
+        document.hidden === true
+      ) {
+        this.scheduleAhead();
+      }
     }
   }
 
