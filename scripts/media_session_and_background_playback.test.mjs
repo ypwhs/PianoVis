@@ -538,3 +538,152 @@ test('Web App and all 4 visualizers keep playing when hidden and wire webMediaSe
     );
   }
 });
+
+test('PlaybackEngine.resumeVisualLoop preserves continuous audio anchor without outputLatency drift', () => {
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+  const prevWindow = globalThis.window;
+  const prevWorker = globalThis.Worker;
+  const prevDoc = globalThis.document;
+  const prevPerf = globalThis.performance;
+
+  let intervalCb = null;
+  let simMs = 1000;
+  let audioTime = 10.0;
+  globalThis.Worker = undefined;
+  globalThis.document = { hidden: false };
+  globalThis.performance = { now: () => simMs };
+  globalThis.requestAnimationFrame = () => 1;
+  globalThis.cancelAnimationFrame = () => {};
+  globalThis.window = {
+    setInterval: (cb) => {
+      intervalCb = cb;
+      return 1;
+    },
+    clearInterval: () => {
+      intervalCb = null;
+    },
+  };
+
+  try {
+    const { PlaybackEngine } = loadTsModule('src/engine/playbackEngine.ts');
+    const engine = new PlaybackEngine();
+    engine.setClockSource({
+      getCurrentTime: () => audioTime,
+      getOutputLatencySec: () => 0.08,
+      isRunning: () => true,
+    });
+
+    const notes = [];
+    for (let i = 0; i < 24; i++) {
+      notes.push({ id: `d${i}`, midi: 60 + (i % 8), startBeat: i, durationBeats: 0.5, velocity: 0.8, hand: 'right' });
+    }
+    engine.loadSong({
+      ...makeShortSong(120, 24),
+      notes,
+    });
+
+    const onWhens = [];
+    engine.onNoteOn((note, when) => onWhens.push({ id: note.id, when }));
+    engine.play();
+
+    for (let ms = 0; ms < 10000; ms += 25) {
+      simMs += 25;
+      audioTime += 0.025;
+      if (ms > 0 && ms % 2000 === 0) {
+        engine.resumeVisualLoop();
+      }
+      intervalCb();
+    }
+
+    assert.ok(onWhens.length >= 16);
+    for (let i = 1; i < onWhens.length; i++) {
+      const gapMs = (onWhens[i].when - onWhens[i - 1].when) * 1000;
+      assert.ok(
+        Math.abs(gapMs - 500) < 0.5,
+        `expected exact 500ms beat spacing across tab resumes, got ${gapMs.toFixed(2)}ms at index ${i}`,
+      );
+    }
+    engine.dispose();
+  } finally {
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCaf;
+    globalThis.window = prevWindow;
+    globalThis.Worker = prevWorker;
+    globalThis.document = prevDoc;
+    globalThis.performance = prevPerf;
+  }
+});
+
+test('PlaybackEngine expands lookahead in hidden fallback mode so 250ms/500ms/1000ms throttled ticks schedule on time', () => {
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+  const prevWindow = globalThis.window;
+  const prevWorker = globalThis.Worker;
+  const prevDoc = globalThis.document;
+  const prevPerf = globalThis.performance;
+
+  for (const periodMs of [250, 500, 1000]) {
+    let intervalCb = null;
+    let simMs = 1000;
+    let audioTime = 10.0;
+    globalThis.Worker = undefined;
+    globalThis.document = { hidden: true };
+    globalThis.performance = { now: () => simMs };
+    globalThis.requestAnimationFrame = () => 1;
+    globalThis.cancelAnimationFrame = () => {};
+    globalThis.window = {
+      setInterval: (cb) => {
+        intervalCb = cb;
+        return 1;
+      },
+      clearInterval: () => {
+        intervalCb = null;
+      },
+    };
+
+    try {
+      const { PlaybackEngine } = loadTsModule('src/engine/playbackEngine.ts');
+      const engine = new PlaybackEngine();
+      engine.setClockSource({
+        getCurrentTime: () => audioTime,
+        getOutputLatencySec: () => 0.02,
+        isRunning: () => true,
+      });
+
+      const notes = [];
+      for (let i = 0; i < 64; i++) {
+        notes.push({ id: `t${i}`, midi: 60 + (i % 12), startBeat: i * 0.25, durationBeats: 0.2, velocity: 0.78, hand: 'right' });
+      }
+      engine.loadSong({
+        ...makeShortSong(120, 16),
+        notes,
+      });
+
+      let lateCount = 0;
+      let totalScheduled = 0;
+      engine.onNoteOn((_note, when) => {
+        totalScheduled++;
+        if (when < audioTime - 0.0005) lateCount++;
+      });
+      engine.play();
+
+      for (let elapsed = 0; elapsed < 6000; elapsed += periodMs) {
+        simMs += periodMs;
+        audioTime += periodMs / 1000;
+        intervalCb();
+      }
+
+      assert.ok(totalScheduled >= 40, `expected scheduled notes at ${periodMs}ms period`);
+      assert.equal(lateCount, 0, `expected zero late notes at hidden ${periodMs}ms throttle, got ${lateCount}`);
+      engine.dispose();
+    } finally {
+      globalThis.requestAnimationFrame = prevRaf;
+      globalThis.cancelAnimationFrame = prevCaf;
+      globalThis.window = prevWindow;
+      globalThis.Worker = prevWorker;
+      globalThis.document = prevDoc;
+      globalThis.performance = prevPerf;
+    }
+  }
+});
