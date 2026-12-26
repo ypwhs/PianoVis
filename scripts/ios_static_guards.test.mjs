@@ -525,3 +525,43 @@ test('iOS real-time audio engine eliminates tryLock drops, uses native sample ra
     'PlaybackEngine.swift must synchronize display frames against the real-time audio clock',
   );
 });
+
+test('CI workflow routes ios/** changes to ios-static-guards without triggering full web offline build', () => {
+  const ci = readRepoFile('.github/workflows/ci.yml');
+  const pushPaths = ci.match(/push:\s*branches:\s*\[master\]\s*paths:\s*([\s\S]*?)pull_request:/);
+  assert.ok(pushPaths, 'Could not locate on.push.paths in .github/workflows/ci.yml');
+  assert.ok(
+    pushPaths[1].includes("- 'ios/**'"),
+    '.github/workflows/ci.yml on.push.paths must watch ios/**',
+  );
+
+  const prPaths = ci.match(/pull_request:\s*branches:\s*\[master\]\s*paths:\s*([\s\S]*?)workflow_dispatch:/);
+  assert.ok(prPaths, 'Could not locate on.pull_request.paths in .github/workflows/ci.yml');
+  assert.ok(
+    prPaths[1].includes("- 'ios/**'"),
+    '.github/workflows/ci.yml on.pull_request.paths must watch ios/**',
+  );
+
+  const iosJob = ci.match(/  ios-static-guards:([\s\S]*?)  ci-offline-60hz:/);
+  assert.ok(iosJob, 'Could not locate ios-static-guards job in .github/workflows/ci.yml');
+  assert.ok(
+    iosJob[1].includes("if: needs.changes.outputs.ios_guards == 'true'"),
+    'ios-static-guards job must be gated by needs.changes.outputs.ios_guards',
+  );
+  assert.ok(
+    iosJob[1].includes('node --test scripts/ios_static_guards.test.mjs'),
+    'ios-static-guards job must run node --test scripts/ios_static_guards.test.mjs',
+  );
+
+  const webOfflineJob = ci.match(/  ci-offline-60hz:([\s\S]*?)  ci-multiframe:/);
+  assert.ok(webOfflineJob, 'Could not locate ci-offline-60hz job in .github/workflows/ci.yml');
+  assert.ok(
+    webOfflineJob[1].includes("if: needs.changes.outputs.web_offline == 'true'"),
+    'ci-offline-60hz job must be gated by needs.changes.outputs.web_offline',
+  );
+  assert.match(
+    ci,
+    /ios\/PianoVis\/\*\|ios\/PianoVisTests\/\*[\s\S]{0,160}scripts\/ios_static_guards\.test\.mjs\)\s*;;/,
+    'changes filter must exclude pure iOS files and ios_static_guards.test.mjs from web_offline',
+  );
+});
