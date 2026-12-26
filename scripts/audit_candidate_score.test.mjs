@@ -131,6 +131,27 @@ test('existing clean songs pass spot-check including --check-hands', async () =>
   assert.equal(r2.metrics.handAudit?.passed, true);
 });
 
+test('Croatian Rhapsody releases adjacent bass notes and keeps the reprise playable', async () => {
+  const id = 'ost-croatian-rhapsody';
+  const score = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/scores', id + '.json'), 'utf8'));
+  const result = await auditScore({ scoreData: score, id, category: 'modern', existingCheck: false });
+  assert.equal(result.passed, true, result.failures.join('; '));
+  assert.equal(score.notes.length, 1957);
+
+  // Check what is still ringing when the next bass note starts, including pedal holds.
+  const ringing = new Map();
+  for (const { midi, startBeat, durationBeats } of score.notes) {
+    if (midi > 53) continue; // Bass line through F3
+    for (const [key, end] of ringing) {
+      if (end <= startBeat) ringing.delete(key);
+      else assert.ok(key === midi || Math.abs(key - midi) > 2, `Bass clash at beat ${startBeat}`);
+    }
+    const off = startBeat + durationBeats;
+    const pedal = score.pedalEvents.find(p => p.startBeat <= off && off < p.endBeat);
+    ringing.set(midi, pedal?.endBeat ?? off);
+  }
+});
+
 test('Gate 1 catches AMT off-grid drift, classical AMT entropy, semitone clusters, glitches, stuck notes, flat velocity', async () => {
   // 1a. Non-classical off-grid >= 2%
   const offScore = makeCleanScore();
