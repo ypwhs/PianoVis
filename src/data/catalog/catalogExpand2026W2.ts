@@ -1822,7 +1822,7 @@ export const CATALOG_EXPAND_2026_W2: SongCatalogEntry[] = [
     },
     pickupBeats: 0,
     totalBeats: 348.0,
-    noteCount: 1363,
+    noteCount: 1361,
     description: "《秋叶（李闰珉）》（Autumn Leaves (Yiruma)）是 李闰珉 Yiruma 于 2005 年推出的现代钢琴作品。",
     techniqueFocus: ["柔美旋律线与连奏", "左手分解和弦匀称", "通透延音踏板层次"],
     accentColor: "#6366f1",

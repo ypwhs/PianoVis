@@ -1003,7 +1003,7 @@ export const SONG_META_EN_EXPAND_2026_W2: SongEnglishSourceMap = {
     "year": "2005",
     "originalLang": "en",
     "catalogOpus": "",
-    "detailedIntro": "Autumn Leaves (Yiruma) is a contemporary piano work by Yiruma (2005).\n\nThis solo piano version is set in A Minor (4/4, ~87 BPM, ~4:00) across roughly 87 bars, 1,363 notes (LH 654, RH 709), and 156 pedal events spanning C1 to D7.",
+    "detailedIntro": "Autumn Leaves (Yiruma) is a contemporary piano work by Yiruma (2005).\n\nThis solo piano version is set in A Minor (4/4, ~87 BPM, ~4:00) across roughly 87 bars, 1,361 notes (LH 652, RH 709), and 156 pedal events spanning C1 to D7.",
     "practiceTips": [
       "Keep the 4/4 phrasing supple in A Minor and voice the right-hand melody clearly above the left-hand accompaniment.",
       "Follow the 156 pedal changes carefully so the harmony stays transparent throughout the C1–D7 range."
