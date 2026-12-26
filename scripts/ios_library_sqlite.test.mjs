@@ -300,23 +300,23 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     assert.equal(pd.meta.edition, 'public-domain');
     assert.equal(pd.meta.pack_id, 'builtin-pd');
     assert.equal(pd.meta.compression, 'deflate-raw');
-    assert.equal(pd.song_count, 986);
-    assert.equal(pd.score_count, 986);
-    assert.equal(pd.preview_count, 986);
+    assert.equal(pd.song_count, 996);
+    assert.equal(pd.score_count, 996);
+    assert.equal(pd.preview_count, 996);
     assert.equal(pd.asset_count, 0);
     assert.equal(pd.meta.i18n_locales, 'zh-Hans,zh-Hant,en,ja,ko,fr,de,es');
-    assert.equal(pd.meta.i18n_row_count, String(986 * 6));
-    assert.equal(pd.i18n_count, 986 * 6);
+    assert.equal(pd.meta.i18n_row_count, String(996 * 6));
+    assert.equal(pd.i18n_count, 996 * 6);
     assert.deepEqual(pd.i18n_by_locale, {
-      'zh-Hant': 986,
-      ja: 986,
-      ko: 986,
-      fr: 986,
-      de: 986,
-      es: 986,
+      'zh-Hant': 996,
+      ja: 996,
+      ko: 996,
+      fr: 996,
+      de: 996,
+      es: 996,
     });
     assert.ok(pd.clair_ja && pd.clair_ja[0].includes('月の光'), 'Expected ja title for clair-de-lune');
-    assert.deepEqual(pd.categories, { beginner: 58, etude: 481, classical: 447 });
+    assert.deepEqual(pd.categories, { beginner: 58, etude: 481, classical: 457 });
     assert.deepEqual(pd.quick_check, ['ok']);
     assert.deepEqual(pd.fk_errors, []);
     assert.equal(pd.bad_previews, 0);
@@ -337,7 +337,7 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     assert.equal(pdManifestJson.format, 'pianovis-library-manifest');
     assert.equal(pdManifestJson.schemaVersion, 2);
     assert.equal(pdManifestJson.edition, 'public-domain');
-    assert.equal(pdManifestJson.songCount, 986);
+    assert.equal(pdManifestJson.songCount, 996);
     assert.equal(pdManifestJson.byteSize, pdBytes.length);
     assert.equal(pdManifestJson.sha256, createHash('sha256').update(pdBytes).digest('hex'));
     assert.equal(pdManifestJson.url, 'pd.sqlite');
@@ -356,12 +356,12 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     assert.equal(full.meta.pack_id, 'pianovis-full');
     assert.equal(full.meta.pack_name_zh, '曲库');
     assert.equal(full.meta.pack_name_en, 'Score Library');
-    assert.equal(full.song_count, 1573);
-    assert.equal(full.score_count, 1573);
-    assert.equal(full.preview_count, 1573);
+    assert.equal(full.song_count, 1700);
+    assert.equal(full.score_count, 1700);
+    assert.equal(full.preview_count, 1700);
     assert.equal(full.asset_count, 0);
-    assert.equal(full.i18n_count, 1573 * 6);
-    assert.equal(full.meta.i18n_row_count, String(1573 * 6));
+    assert.equal(full.i18n_count, 1700 * 6);
+    assert.equal(full.meta.i18n_row_count, String(1700 * 6));
 
     const fullManifestJson = JSON.parse(readFileSync(fullManifest, 'utf8'));
     const fullBytes = readFileSync(fullDb);
@@ -371,17 +371,17 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     assert.equal(fullManifestJson.packId, 'pianovis-full');
     assert.equal(fullManifestJson.packNameZh, '曲库');
     assert.equal(fullManifestJson.packNameEn, 'Score Library');
-    assert.equal(fullManifestJson.songCount, 1573);
+    assert.equal(fullManifestJson.songCount, 1700);
     assert.equal(fullManifestJson.byteSize, fullBytes.length);
     assert.equal(fullManifestJson.sha256, createHash('sha256').update(fullBytes).digest('hex'));
     assert.equal(fullManifestJson.url, 'full.sqlite');
     assert.deepEqual(full.categories, {
       beginner: 108,
       etude: 481,
-      classical: 447,
-      modern: 57,
-      ost: 108,
-      pop: 372,
+      classical: 457,
+      modern: 101,
+      ost: 135,
+      pop: 418,
     });
     assert.deepEqual(full.quick_check, ['ok']);
     assert.deepEqual(full.fk_errors, []);
@@ -404,15 +404,15 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     const exp = inspectDb(expDb);
     assert.equal(exp.meta.edition, 'expansion');
     assert.equal(exp.meta.pack_id, 'pianovis-expansion');
-    assert.equal(exp.song_count, 587);
-    assert.equal(exp.score_count, 587);
-    assert.equal(exp.preview_count, 587);
-    assert.equal(exp.i18n_count, 587 * 6);
+    assert.equal(exp.song_count, 704);
+    assert.equal(exp.score_count, 704);
+    assert.equal(exp.preview_count, 704);
+    assert.equal(exp.i18n_count, 704 * 6);
     assert.deepEqual(exp.categories, {
       beginner: 50,
-      modern: 57,
-      ost: 108,
-      pop: 372,
+      modern: 101,
+      ost: 135,
+      pop: 418,
     });
     assert.deepEqual(exp.quick_check, ['ok']);
     assert.deepEqual(exp.fk_errors, []);
@@ -428,11 +428,11 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     // 4. Merge expansion into a copy of PD and verify exact parity + idempotency
     execFileSync('cp', [pdDb, mergedDb]);
     const firstMerge = mergeIntoTarget(mergedDb, expDb);
-    assert.equal(firstMerge.added, 587);
+    assert.equal(firstMerge.added, 704);
     assert.equal(firstMerge.updated, 0);
     assert.equal(firstMerge.skipped, 0);
-    assert.equal(firstMerge.total_songs, 1573);
-    assert.equal(firstMerge.total_i18n, 1573 * 6);
+    assert.equal(firstMerge.total_songs, 1700);
+    assert.equal(firstMerge.total_i18n, 1700 * 6);
     assert.deepEqual(firstMerge.quick_check, ['ok']);
     assert.deepEqual(firstMerge.fk_errors, []);
     assert.deepEqual(firstMerge.order_rows, full.order_rows);
@@ -440,9 +440,9 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     const secondMerge = mergeIntoTarget(mergedDb, expDb);
     assert.equal(secondMerge.added, 0);
     assert.equal(secondMerge.updated, 0);
-    assert.equal(secondMerge.skipped, 587);
-    assert.equal(secondMerge.total_songs, 1573);
-    assert.equal(secondMerge.total_i18n, 1573 * 6);
+    assert.equal(secondMerge.skipped, 704);
+    assert.equal(secondMerge.total_songs, 1700);
+    assert.equal(secondMerge.total_i18n, 1700 * 6);
     assert.deepEqual(secondMerge.quick_check, ['ok']);
     assert.deepEqual(secondMerge.fk_errors, []);
   } finally {
