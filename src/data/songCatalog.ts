@@ -23,6 +23,7 @@ import { POP_CATALOG } from './catalog/popCatalog';
 import { POP_EXTRA_CATALOG } from './catalog/popExtraCatalog';
 import { MODERN_POP_EXPAND_CATALOG } from './catalog/modernPopExpandCatalog';
 import { CATALOG_EXPAND_2026 } from './catalog/catalogExpand2026';
+import { CATALOG_EXPAND_2026_W2 } from './catalog/catalogExpand2026W2';
 import { CLASSICAL_EXTRA_CATALOG } from './catalog/classicalExtraCatalog';
 import { CLASSICAL_MORE_CATALOG } from './catalog/classicalMoreCatalog';
 import { MODERN_PIANO_CATALOG } from './catalog/modernPianoCatalog';
@@ -39,6 +40,7 @@ import { PD_ETUDE_EXPAND_SONG_DETAILS } from './songDetailsPdEtudeExpand';
 import { POP_EXTRA_SONG_DETAILS } from './songDetailsPopExtra';
 import { MODERN_POP_EXPAND_SONG_DETAILS } from './songDetailsModernPopExpand';
 import { EXPAND_2026_SONG_DETAILS } from './songDetailsExpand2026';
+import { EXPAND_2026_W2_SONG_DETAILS } from './songDetailsExpand2026W2';
 import { CLASSICAL_EXTRA_SONG_DETAILS } from './songDetailsClassicalExtra';
 import { CLASSICAL_MORE_SONG_DETAILS } from './songDetailsClassicalMore';
 import { MODERN_PIANO_SONG_DETAILS } from './songDetailsModernPiano';
@@ -75,6 +77,7 @@ const EXTRA_DETAILS_MAP: Record<string, SongDetailedMeta> = {
   ...POP_EXTRA_SONG_DETAILS,
   ...MODERN_POP_EXPAND_SONG_DETAILS,
   ...EXPAND_2026_SONG_DETAILS,
+  ...EXPAND_2026_W2_SONG_DETAILS,
 };
 
 /** Preserve paragraph boundaries for the drawer and remove editorial markup. */
@@ -195,6 +198,10 @@ function buildCatalog(): SongCatalogEntry[] {
   }
 
   for (const entry of CATALOG_EXPAND_2026) {
+    pushUnique(entry);
+  }
+
+  for (const entry of CATALOG_EXPAND_2026_W2) {
     pushUnique(entry);
   }
 

@@ -13,6 +13,7 @@ import { SONG_META_EN_MODERN_POP_EXPAND } from './songMetaEnModernPopExpand';
 import { SONG_META_EN_PD_CLASSICAL_MASTERS } from './songMetaEnPdClassicalMasters';
 import { SONG_META_EN_PD_ETUDE_EXPAND } from './songMetaEnPdEtudeExpand';
 import { SONG_META_EN_EXPAND_2026 } from './songMetaEnExpand2026';
+import { SONG_META_EN_EXPAND_2026_W2 } from './songMetaEnExpand2026W2';
 
 /**
  * Consolidated pure-English metadata map covering every song in the catalog.
@@ -32,6 +33,7 @@ const sources = {
   ...SONG_META_EN_PD_CLASSICAL_MASTERS,
   ...SONG_META_EN_PD_ETUDE_EXPAND,
   ...SONG_META_EN_EXPAND_2026,
+  ...SONG_META_EN_EXPAND_2026_W2,
 };
 
 export const SONG_META_EN: SongEnglishMetaMap = Object.fromEntries(

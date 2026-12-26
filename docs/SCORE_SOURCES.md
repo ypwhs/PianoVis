@@ -8,17 +8,17 @@
 
 ## 一、曲库总览
 
-当前版本共收录 **1700 首** 钢琴曲目（全部 1700 份均统一存于 `public/scores/*.json`；已全部移除 GPL-3.0 来源乐谱，保留全部流行/影视/现代曲目）：
+当前版本共收录 **1837 首** 钢琴曲目（全部 1837 份均统一存于 `public/scores/*.json`；已全部移除 GPL-3.0 来源乐谱，保留全部流行/影视/现代曲目）：
 
 | 分类 | 数量 | 主要来源 |
 | --- | ---: | --- |
 | 启蒙音乐（Beginner） | 108 | `ypwhs/PianoVis` 教学编配 5 首 + `musetrainer/library` 4 首 + `POP909-Dataset` 经典儿歌 8 首 + `ya-luotao/dacapo` 14 首 + `hsdllcw/everyonepiano-music-database` 56 首 + `inq-OS/pianor` 2 首 + `HOAI-droid/Pianooo` 10 首 + Mutopia Project 9 首 |
 | 练习曲（Etude） | 481 | `ya-luotao/dacapo` + `kimyir111/PPP`（CC0/PD） + `inq-OS/pianor`（MIT/CC0） + Mutopia Project（含 `HOAI-droid/Pianooo`） + `piano-midi.de` + `hsdllcw/everyonepiano-music-database` + `pianoml.org` + `wwelder/fur-elise` + `ArturoBarrios/MusicClassification` + `humdrum-tools/inventions` + `craigsapp/scarlatti-keyboard-sonatas` |
-| 古典音乐（Classical） | 457 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 180 首 + Mutopia Project 17 首 + `hsdllcw/everyonepiano-music-database` 22 首 + `humdrum-tools/bach-wtc` 92 乐章 + `pl-wnifc/humdrum-chopin-first-editions` + `craigsapp` Humdrum `**kern` 24 首 |
-| 现代钢琴（Modern Piano） | 101 | 马克西姆、神秘园、李闰珉、班得瑞、DJ Okawari、高至豪 Pianoboy、雅尼、凯文·科恩、布莱恩·克莱恩、乔治·温斯顿、阿南亮子、奥拉维尔·阿纳尔兹、马克斯·里希特、乔恩·施密特、石进、理查德·克莱德曼、艾奥迪、喜多郎、坂本龙一、林海、格什温、拉赫玛尼诺夫、皮亚佐拉、拉威尔等（`everyonepiano-music-database` + `lucasnfe/adl-piano-midi` + `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `ypwhs/PianoVis`） |
-| 影视原声（OST） | 135 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database`（含汉斯·季默、1990–2025 奥斯卡音乐奖影片、《星球大战：帝国反击战》《红色警戒3》《不能说的秘密》《海上钢琴师》《你的名字。》《言叶之庭》《爱乐之城》等） |
-| 华语与欧美流行（Pop） | 418 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 201 首 + `quangvu16/Piano-Led` 6 首 + `lucasnfe/adl-piano-midi` 6 首 |
-| **合计** | **1700** | **全部统一存于 `public/scores/*.json`（1700 份）** |
+| 古典音乐（Classical） | 459 | `musetrainer/library` 37 首 + `piano-midi.de` / `ClassicalPianoMIDI-dataset` 181 首 + Mutopia Project 17 首 + `hsdllcw/everyonepiano-music-database` 23 首 + `humdrum-tools/bach-wtc` 92 乐章 + `pl-wnifc/humdrum-chopin-first-editions` + `craigsapp` Humdrum `**kern` 24 首 |
+| 现代钢琴（Modern Piano） | 168 | 马克西姆、神秘园、李闰珉、班得瑞、DJ Okawari、高至豪 Pianoboy、雅尼、凯文·科恩、布莱恩·克莱恩、乔治·温斯顿、阿南亮子、奥拉维尔·阿纳尔兹、马克斯·里希特、乔恩·施密特、石进、理查德·克莱德曼、艾奥迪、喜多郎、坂本龙一、林海、久石让、The Daydream、July、S.E.N.S.、格什温、拉赫玛尼诺夫、皮亚佐拉、拉威尔、圣桑、沃洛多斯等（`everyonepiano-music-database` + `lucasnfe/adl-piano-midi` + `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `ypwhs/PianoVis`） |
+| 影视原声（OST） | 150 | `Lynri-Watts/midi-model-fork` + `quangvu16/Piano-Led` + `hsdllcw/everyonepiano-music-database`（含汉斯·季默、1990–2025 奥斯卡音乐奖影片、《007》《碟中谍》《星球大战：帝国反击战》《红色警戒3》《不能说的秘密》《海上钢琴师》《你的名字。》《言叶之庭》《爱乐之城》《魔法满屋》《花木兰》等） |
+| 华语与欧美流行（Pop） | 471 | `music-x-lab/POP909-Dataset` 205 首 + `hsdllcw/everyonepiano-music-database` 254 首 + `quangvu16/Piano-Led` 6 首 + `lucasnfe/adl-piano-midi` 6 首 |
+| **合计** | **1837** | **全部统一存于 `public/scores/*.json`（1837 份）** |
 
 ---
 
@@ -300,10 +300,15 @@ SOFTWARE.
 
 | 乐器专区 | 曲目数 | 完整来源与核验文档 |
 | --- | ---: | --- |
-| 钢琴（`/`） | 1,700 | 本文档（1,700 份统一 JSON，覆盖 24 个谱源；`everyonepiano-music-database`、`piano-midi.de` 与 `POP909-Dataset` 为主要来源） |
+| 钢琴（`/`） | 1,837 | 本文档（1,837 份统一 JSON，覆盖 24 个谱源；`everyonepiano-music-database`、`piano-midi.de` 与 `POP909-Dataset` 为主要来源） |
 | 小提琴（`/violin`） | 340 | [`VIOLIN_SCORE_SOURCES.md`](VIOLIN_SCORE_SOURCES.md)（27 个外部开源仓库 / 语料库） |
 | 吉他（`/guitar`） | 361 | [`GUITAR_SCORE_SOURCES.md`](GUITAR_SCORE_SOURCES.md)（6 个外部开源仓库 / 语料库） |
 | 架子鼓（`/drums`） | 83 | [`DRUMS_SCORE_SOURCES.md`](DRUMS_SCORE_SOURCES.md)（5 个真实开源/实录谱源，51 首附带同源多轨伴奏） |
+
+### 2. 第二批扩充与邓紫棋《泡沫》原谱替换记录（2026-12）
+
+- **《泡沫》（`pop-famous-gem-paomo`）原谱替换**：将旧版 `流行/泡沫-邓紫棋`（96 BPM、单一力度、0 踏板、主歌旋律落入低音区且右手反复敲击 E5+F5 小二度双音）替换为同仓库 [`hsdllcw/everyonepiano-music-database`](https://github.com/hsdllcw/everyonepiano-music-database) 的 `流行/泡沫-还原好听版`（C 大调、4/4 拍、68 BPM、71 个完整小节加 1.5 拍弱起、1,284 个音符、112 处踏板变化、6 档真实力度、时长约 4 分 12 秒，起音贴合节拍网点 100%）。手动将第 38.5 拍伴奏音 G3 归回左手后，已重新固化指法并通过离线与多帧三维手部审核。
+- **第二批扩充（+137 首，`src/data/catalog/catalogExpand2026W2.ts`）**：净增现代钢琴 67 首、影视原声 15 首、华语流行 53 首与古典进行曲/画展名作 2 首（`hsdllcw/everyonepiano-music-database` 127 首、`Lynri-Watts/midi-model-fork` 9 首、`piano-midi.de` 1 首）。全部曲目通过去重、跨拍联合跨度裁剪、同键冲突清除、指法固化与离线/多帧三维手部审核，并同步更新 `src/data/songPopularity.ts`（全库 1,837 首均已评分）。
 
 ### 2. 3D 模型、音源采样与网页字体
 

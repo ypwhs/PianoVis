@@ -249,6 +249,20 @@ const KNOWN_COMPOSER_EN: Readonly<Record<string, string>> = {
   '雅克·奥芬巴赫': 'Jacques Offenbach',
   '焦阿基诺·罗西尼': 'Gioachino Rossini',
   '格拉纳多斯': 'Enrique Granados',
+  '莱昂·耶塞尔': 'Léon Jessel',
+  '理查德·瓦格纳': 'Richard Wagner',
+  '古斯塔夫·霍尔斯特': 'Gustav Holst',
+  '沃洛多斯': 'Arcadi Volodos',
+  '埃尼奥·莫里康内': 'Ennio Morricone',
+  '圣桑': 'Camille Saint-Saëns',
+  '白日梦': 'The Daydream',
+  '萨姆·史密斯': 'Sam Smith',
+  '蒙蒂·诺曼': 'Monty Norman',
+  '拉罗·施夫林': 'Lalo Schifrin',
+  '马修·怀尔德': 'Matthew Wilder',
+  '林-曼努尔·米兰达': 'Lin-Manuel Miranda',
+  '阿梅代奥·托马西': 'Amedeo Tommasi',
+  '路德维科·伊诺第': 'Ludovico Einaudi',
 };
 
 const CJK_RE = /[\u4e00-\u9fff]/;
