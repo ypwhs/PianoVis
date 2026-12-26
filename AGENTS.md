@@ -26,7 +26,10 @@
 
 ## iOS 端测试、合规与合并前审查
 
-- **只跑真测试，禁用文本搜源码伪测试**：凡涉及 `ios/` 改动，提交 PR 与合并前必须在本机 Mac 跑通真实编译与模拟器测试 `bash ios/scripts/test_ios.sh`（覆盖全量 Swift `XCTest` 与切换稳定性实测）；改动曲库导出脚本时追加 `node --test scripts/ios_library_sqlite.test.mjs`。不要编写正则搜索 Swift 源码的伪测试，也不要为此新增 Linux CI 任务。
+- **按影响范围做真实验证**：原生代码在本机 Mac 编译并用模拟器运行相关 XCTest。禁止用正则搜索 Swift 源码代替运行测试，不为原生交互新增 Linux CI。仅修改规则或文档时核对条款、命令和触发路径即可。
+- **自动测试全程静音**：测试进程从启动起隔离音频，模拟器与真机均不得连接扬声器、抢占音频会话或接管系统媒体控制。界面测试禁止延迟自动播放，音频测试使用离线渲染。网页自动化在浏览器进程内静音。不得修改电脑、设备或用户应用的音量、静音状态及偏好设置。无法保证静音时先停下可能外放的用例。
+- **搜索框、输入法与列表交互**：复用现有内置曲库。用 `python3 ios/scripts/generate_xcodeproj.py` 生成常规工程，以 `xcodebuild test` 的 `-only-testing:PianoVisTests/PlaylistQueueTests` 运行相关单元测试。用 `python3 ios/scripts/generate_xcodeproj.py --ui-tests` 生成独立工程，运行 `ios/build/PianoVis.xcodeproj` 的 `PianoVisUITests` 方案。使用屏幕键盘，在曲库和播放列表验证首次滑动收起键盘、保留已确认文字、再次输入后点选并打开对应曲目。模拟器、真机与输入法组合状态的验证结果分别报告。
+- **其他 iOS 改动**：按受影响模块选择用例。跨模块或涉及进出演奏页时，用 `bash ios/scripts/test_ios.sh --skip-export` 执行完整原生回归与页面切换检查。仅在内置资源缺失或相关源数据有变时准备资源。修改曲库导出逻辑时运行 `node --test scripts/ios_library_sqlite.test.mjs` 和 `bash ios/scripts/test_ios.sh`。
 - **提交与合并 PR 前必查清单**：
   - **纯本地与 iCloud 边界（保障中国大陆区 ICP 备案例外）**：`ios/PianoVis/Sources` 严禁引入 `URLSession`、`URLRequest`、`CFNetwork`、`WKWebView`、`Darwin.socket` 等自定义网络接口或网址下载逻辑；`Info.plist` 保持 `CFBundlePackageType = APPL`、`UIBackgroundModes = audio`、`.pianodb` 专属文档类型（`com.ypw.pianovis.library`，`LSHandlerRank = Owner`，兼容 `.sqlite` / `.db`），不含 `CFBundleURLTypes`、`pianovis://` 或旧后缀 `.pvlib`。
   - **版权与合规一致性**：内置曲库默认 `--edition=public-domain`；Swift 源码与界面不引用 `SCORE_SOURCES.md`、不使用“完整曲库 / 公有领域”字样、商店文案不写死精确曲目数字；`ios/appstore/privacy-policy.html`、`ios/appstore/support.html` 与 `public/` 同名文件逐字节一致。
@@ -36,10 +39,10 @@
 ## 自主协作、验收与交付习惯
 
 - **自主推进与并行协作**：工程方案清晰时直接决定并端到端推进，不反复反问卡进度；对多轮提到的历史问题主动逐项清点核对。主控保持及时响应，耗时实现、批量审谱或构建发布可分发给并行成员，排查问题后顺手修完并验证，不只查不改。
-- **主动全量自查**：代码、手部或谱面改动后必须跑通：
-  - `npm test`、`npm run qa:check`、`npm run build`
-  - iOS 改动追加 `bash ios/scripts/test_ios.sh`（改动导出脚本再跑 `node --test scripts/ios_library_sqlite.test.mjs`），并逐项核对上方“iOS 端测试、合规与合并前审查”清单
-  - 手部或指法改动追加 `node scripts/fingering_benchmark.test.mjs`、`node --test scripts/etude_fingering.test.mjs` 与 `node scripts/audit_hand_key_alignment.mjs`
-  - 涉及界面或三维视觉改动，先复现并用无界面浏览器采集改前/改后同配置对比图（改前标红、改后标绿），亲自目视检查无异常后再交付
-- **直接合并上线**：若当前环境已配置生产站点发布凭据，改动通过全部测试、脚本审计、生产构建与无界面浏览器核验后，可直接压缩合并 PR、按 `vYYYY.M.D.P` 打附注标签并推送，在该标签提交上重新构建并同步更新线上站点，校验核心静态资源 HTTP 200 与线上 `pianovis-version` 元信息（无发布凭据时止步于 PR 与验证报告）。
+- **按改动影响范围自查**：先定位受影响的功能和平台。开发中集中修改、定向验证，改动稳定后统一补齐必要回归。相同代码与资源已有有效结果时复用证据。编译、模拟器、曲库导出和高负载检查错开执行，限制并发，测试完成后关闭本次启动的模拟器。
+  - 仅改 iOS 原生界面时按上方 iOS 清单执行，跳过全量 `npm test`、`npm run qa:check`、网页构建、指法审计和曲库导出。仅改网页时不启动手机、模拟器或原生编译。
+  - 网页功能按模块运行对应测试。涉及网页构建、资源打包或曲库一致性时分别补 `npm run build` 或 `npm run qa:check`。跨模块改动影响广泛时再跑全量 `npm test`。共享逻辑改动覆盖实际使用它的各平台。
+  - 手部、指法或相关曲谱改动按影响范围运行 `node scripts/fingering_benchmark.test.mjs`、`node --test scripts/etude_fingering.test.mjs` 与 `node scripts/audit_hand_key_alignment.mjs`。
+  - 界面或三维视觉改动先复现，用目标平台采集同配置前后对比图（改前标红、改后标绿），目视核对。网页使用无界面浏览器，原生应用使用模拟器或真机。
+- **直接合并上线**：仅在涉及网页部署且当前环境已配置生产站点发布凭据时，改动通过相关测试、脚本审计、生产构建与无界面浏览器核验后，可直接压缩合并 PR、按 `vYYYY.M.D.P` 打附注标签并推送，在该标签提交上重新构建并同步更新线上站点，校验核心静态资源 HTTP 200 与线上 `pianovis-version` 元信息（无发布凭据时止步于 PR 与验证报告）。
 - **清晰交付与位置表述**：交付开头用表格汇总项目、PR/提交、状态与改动摘要；说明谱面或画面位置时直接写“第 X 小节第 Y 拍（几分几秒）”，不直接甩 `b=6` 这类内部累计拍号。

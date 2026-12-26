@@ -76,7 +76,7 @@ struct HomeView: View {
                         .padding(.bottom, 28)
                         .frame(maxWidth: .infinity)
                     }
-                    .scrollDismissesKeyboard(.interactively)
+                    .scrollDismissesKeyboard(.immediately)
                 }
             }
         }
@@ -492,6 +492,7 @@ struct HomeView: View {
                         ) {
                             appVM.selectSong(entry)
                         }
+                        .accessibilityIdentifier("libraryTrack.\(entry.id)")
                     } else {
                         SongCardView(
                             entry: entry,
@@ -502,6 +503,7 @@ struct HomeView: View {
                         ) {
                             appVM.selectSong(entry)
                         }
+                        .accessibilityIdentifier("libraryTrack.\(entry.id)")
                     }
                 }
             }

@@ -213,6 +213,7 @@ final class PlaylistQueueTests: XCTestCase {
     }
 
     func testSearchCompositionResetAndKeyboardOnManualSelection() async throws {
+        guard PianoAudioEngine.usesOfflineAudio else { return XCTFail("The test host must isolate hardware audio.") }
         let vm = AppViewModel()
         vm.playOrderMode = .listLoop
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
@@ -257,8 +258,16 @@ final class PlaylistQueueTests: XCTestCase {
         field.insertText("肖邦")
         field.unmarkText()
         field.sendActions(for: .editingChanged)
-        try await waitForCondition("committed Chinese search") { vm.searchQuery == "肖邦" }
+        // A new composition may begin before the confirmed query reaches the list.
+        XCTAssertEqual(vm.searchQuery, "")
+        field.setMarkedText("ye", selectedRange: NSRange(location: 2, length: 0))
+        field.sendActions(for: .editingChanged)
+        XCTAssertTrue(field.resignFirstResponder())
+        XCTAssertEqual(field.text, "肖邦")
+        XCTAssertEqual(vm.searchQuery, "肖邦")
         let entry = try XCTUnwrap(vm.filteredEntries.first)
+
+        XCTAssertTrue(field.becomeFirstResponder())
         field.setMarkedText("ye", selectedRange: NSRange(location: 2, length: 0))
         field.sendActions(for: .editingChanged)
         vm.selectSong(entry, seekBeat: 0)
@@ -292,6 +301,7 @@ final class PlaylistQueueTests: XCTestCase {
         XCTAssertEqual(vm.playlistState.baseEntries.map(\.id), visible.map(\.id))
         XCTAssertEqual(vm.playlistState.source.searchQuery, "肖邦")
         XCTAssertEqual(vm.searchQuery, "肖邦zzz")
+        XCTAssertFalse(PianoAudioEngine.shared.isRunning)
     }
 
     func testGlobalSearchFallbackOmitsInactiveFiltersFromPlaylistSource() async throws {

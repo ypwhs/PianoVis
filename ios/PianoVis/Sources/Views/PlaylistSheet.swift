@@ -7,6 +7,7 @@ struct PlaylistSheet: View {
 
     @StateObject private var search = SongSearchInput()
     @State private var searchQuery: String = ""
+    @State private var detent: PresentationDetent = .medium
 
     private var isEnglish: Bool { appVM.isEnglish }
     private var state: PlaylistState { appVM.playlistState }
@@ -68,7 +69,11 @@ struct PlaylistSheet: View {
         }
         .preferredColorScheme(theme.colorScheme)
         .presentationDragIndicator(.visible)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $detent)
+        .onChange(of: search.isEditing) { editing in
+            // Keep the keyboard-expanded sheet in place through the first scroll.
+            if editing { detent = .large }
+        }
     }
 
     // MARK: - Top Controls
@@ -376,7 +381,7 @@ struct PlaylistSheet: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                 }
-                .scrollDismissesKeyboard(.interactively)
+                .scrollDismissesKeyboard(.immediately)
             }
         }
     }
@@ -462,6 +467,7 @@ struct PlaylistSheet: View {
             )
             .contentShape(Rectangle())
         }
+        .accessibilityIdentifier("queueTrack.\(item.entry.id)")
         .buttonStyle(.plain)
     }
 
