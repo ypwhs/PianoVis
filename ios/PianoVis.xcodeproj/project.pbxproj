@@ -48,6 +48,7 @@
 		ECEEFDE66660BF7AB59B59BE /* SolfegeRibbonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9354FB3431DAD90F9BF34260 /* SolfegeRibbonView.swift */; };
 		4C574861A7F4348EAD3E7A22 /* SongCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B041383C2777D76E05F26C94 /* SongCardView.swift */; };
 		F62ABBAED187016D58E15346 /* SongInfoSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66964E217E898DDB3C209C8C /* SongInfoSheet.swift */; };
+		3B1C8B05D00F4A5C1BA0A961 /* SongSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64ADA8BB092DE262CBEAB4D /* SongSearchField.swift */; };
 		B15750A6A842172762FCD29C /* VisualizerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A60033A013882B675CCF344C /* VisualizerView.swift */; };
 		E72080FD71128C6786C1756C /* AdaptiveLayoutAndOrientationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88699AC5A5D2456E5DE1EE6F /* AdaptiveLayoutAndOrientationTests.swift */; };
 		A9B3F2010F981BFC978C8C45 /* BackgroundPlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B1453B3202A07A9A3925D5F /* BackgroundPlaybackTests.swift */; };
@@ -119,6 +120,7 @@
 		9354FB3431DAD90F9BF34260 /* SolfegeRibbonView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SolfegeRibbonView.swift"; sourceTree = "<group>"; };
 		B041383C2777D76E05F26C94 /* SongCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SongCardView.swift"; sourceTree = "<group>"; };
 		66964E217E898DDB3C209C8C /* SongInfoSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SongInfoSheet.swift"; sourceTree = "<group>"; };
+		B64ADA8BB092DE262CBEAB4D /* SongSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SongSearchField.swift"; sourceTree = "<group>"; };
 		A60033A013882B675CCF344C /* VisualizerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VisualizerView.swift"; sourceTree = "<group>"; };
 		88699AC5A5D2456E5DE1EE6F /* AdaptiveLayoutAndOrientationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdaptiveLayoutAndOrientationTests.swift"; sourceTree = "<group>"; };
 		6B1453B3202A07A9A3925D5F /* BackgroundPlaybackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BackgroundPlaybackTests.swift"; sourceTree = "<group>"; };
@@ -312,6 +314,7 @@
 				9354FB3431DAD90F9BF34260,
 				B041383C2777D76E05F26C94,
 				66964E217E898DDB3C209C8C,
+				B64ADA8BB092DE262CBEAB4D,
 				A60033A013882B675CCF344C,
 			);
 			path = "Views";
@@ -482,6 +485,7 @@
 				ECEEFDE66660BF7AB59B59BE /* SolfegeRibbonView.swift in Sources */,
 				4C574861A7F4348EAD3E7A22 /* SongCardView.swift in Sources */,
 				F62ABBAED187016D58E15346 /* SongInfoSheet.swift in Sources */,
+				3B1C8B05D00F4A5C1BA0A961 /* SongSearchField.swift in Sources */,
 				B15750A6A842172762FCD29C /* VisualizerView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

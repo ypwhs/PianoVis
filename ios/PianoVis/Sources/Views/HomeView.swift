@@ -5,8 +5,7 @@ struct HomeView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var appVM: AppViewModel
-    @State private var searchDraft: String = ""
-    @State private var searchDebounceTask: Task<Void, Never>? = nil
+    @StateObject private var search = SongSearchInput()
 
     private var isEnglish: Bool { appVM.isEnglish }
 
@@ -82,22 +81,8 @@ struct HomeView: View {
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onAppear {
-            if searchDraft != appVM.searchQuery {
-                searchDraft = appVM.searchQuery
-            }
-        }
-        .onChange(of: appVM.searchQuery) { newValue in
-            if searchDraft != newValue {
-                searchDebounceTask?.cancel()
-                searchDebounceTask = nil
-                searchDraft = newValue
-            }
-        }
-        .onDisappear {
-            searchDebounceTask?.cancel()
-            searchDebounceTask = nil
-        }
+        .onReceive(appVM.$searchQuery.dropFirst()) { search.syncQuery($0) }
+        .onReceive(appVM.willSelectSong) { search.endEditing() }
         .sheet(isPresented: $appVM.showLibraryManager) {
             LibraryManagerSheet(appVM: appVM)
         }
@@ -154,6 +139,7 @@ struct HomeView: View {
             HStack(spacing: 6) {
                 Button {
                     HapticsManager.selection()
+                    search.endEditing()
                     appVM.showLibraryManager = true
                 } label: {
                     HStack(spacing: 4) {
@@ -204,74 +190,29 @@ struct HomeView: View {
                 .font(.system(size: 13, weight: .medium))
                 .foregroundColor(theme.gold)
 
-            TextField(
-                isEnglish ? "Search title, composer, opus, key…" : "搜索曲名、作曲家、编号、调号…",
-                text: $searchDraft
+            SongSearchField(
+                input: search,
+                query: $appVM.searchQuery,
+                placeholder: isEnglish ? "Search title, composer, opus, key…" : "搜索曲名、作曲家、编号、调号…",
+                fontSize: 13.5
             )
-            .font(.system(size: 13.5))
-            .foregroundColor(theme.textPrimary)
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            .submitLabel(.search)
-            .onSubmit {
-                commitSearchImmediately()
-                dismissKeyboard()
-            }
-            .onChange(of: searchDraft) { nextDraft in
-                scheduleSearchCommit(for: nextDraft)
-            }
+            .fixedSize(horizontal: false, vertical: true)
 
-            if !searchDraft.isEmpty {
+            if search.hasText || !appVM.searchQuery.isEmpty {
                 Button {
-                    searchDebounceTask?.cancel()
-                    searchDebounceTask = nil
-                    searchDraft = ""
-                    if appVM.searchQuery != "" {
-                        appVM.searchQuery = ""
-                    }
+                    search.clear()
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.system(size: 14))
                         .foregroundColor(theme.textMuted)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(isEnglish ? "Clear search" : "清空搜索")
             }
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 7)
         .glassCard(theme: theme, cornerRadius: 11)
-    }
-
-    private func scheduleSearchCommit(for nextDraft: String) {
-        searchDebounceTask?.cancel()
-        if nextDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            if appVM.searchQuery != "" {
-                appVM.searchQuery = ""
-            }
-            return
-        }
-        searchDebounceTask = Task { @MainActor in
-            do {
-                try await Task.sleep(nanoseconds: 150_000_000)
-            } catch {
-                return
-            }
-            if appVM.searchQuery != nextDraft {
-                appVM.searchQuery = nextDraft
-            }
-        }
-    }
-
-    private func commitSearchImmediately() {
-        searchDebounceTask?.cancel()
-        searchDebounceTask = nil
-        if appVM.searchQuery != searchDraft {
-            appVM.searchQuery = searchDraft
-        }
-    }
-
-    private func dismissKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private var categoryPills: some View {
