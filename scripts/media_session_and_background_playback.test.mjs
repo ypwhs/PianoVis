@@ -45,7 +45,10 @@ function loadTsModule(relPath, extraMocks = {}) {
           },
         };
       }
-      if (spec === '../utils/musicTheory') {
+      if (spec === '../utils/scorePedal') {
+        return loadTsModule('src/utils/scorePedal.ts');
+      }
+      if (spec === '../utils/musicTheory' || spec === './musicTheory') {
         return {
           beatToMeasureInfo: (beat, tsSig) => ({
             measure: Math.floor(beat / (tsSig?.numerator || 4)) + 1,

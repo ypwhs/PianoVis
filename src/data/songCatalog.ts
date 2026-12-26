@@ -10,6 +10,7 @@ import type {
   TempoChange,
   TimeSignatureChange,
 } from '../types/piano';
+import { resolveScorePedals } from '../utils/scorePedal';
 import { assignRolledVoices } from '../utils/handReach';
 import { BEGINNER_CORE_CATALOG } from './catalog/beginnerCoreCatalog';
 import { MUSETRAINER_CATALOG } from './catalog/musetrainerCatalog';
@@ -356,7 +357,9 @@ export async function loadSongBySlug(
       techniqueFocus: entry.techniqueFocus,
       accentColor: entry.accentColor,
       notes: assignRolledVoices(payload.notes),
-      pedalEvents: Array.isArray(payload.pedalEvents) ? payload.pedalEvents : [],
+      pedalEvents: resolveScorePedals(
+        payload.notes, Array.isArray(payload.pedalEvents) ? payload.pedalEvents : [], entry.timeSignature, entry.bpm,
+      ),
       dynamics: Array.isArray(payload.dynamics) ? payload.dynamics : [],
     };
 

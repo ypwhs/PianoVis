@@ -8,6 +8,7 @@ import {
   type SongDefinition,
   type VisualizerSettings,
 } from '../types/piano';
+import { separatePedalChanges } from '../utils/scorePedal';
 import {
   beatToMeasureInfo,
   getBeatsPerMeasure,
@@ -78,22 +79,10 @@ function matchesHandMode(note: NoteEvent, handMode: HandPracticeMode): boolean {
 }
 
 function buildPedalTransitions(pedalEvents: PedalEvent[]): PedalTransition[] {
-  if (pedalEvents.length === 0) return [];
-  const merged: { startBeat: number; endBeat: number }[] = [];
-  for (let i = 0; i < pedalEvents.length; i++) {
-    const ev = pedalEvents[i];
-    if (ev.endBeat <= ev.startBeat + BEAT_EPS) continue;
-    const prev = merged[merged.length - 1];
-    if (prev && ev.startBeat <= prev.endBeat + BEAT_EPS) {
-      if (ev.endBeat > prev.endBeat) prev.endBeat = ev.endBeat;
-    } else {
-      merged.push({ startBeat: ev.startBeat, endBeat: ev.endBeat });
-    }
-  }
   const transitions: PedalTransition[] = [];
-  for (let i = 0; i < merged.length; i++) {
-    transitions.push({ beat: merged[i].startBeat, active: true });
-    transitions.push({ beat: merged[i].endBeat, active: false });
+  for (const { startBeat, endBeat } of pedalEvents) {
+    transitions.push({ beat: startBeat, active: true });
+    transitions.push({ beat: endBeat, active: false });
   }
   return transitions;
 }
@@ -303,9 +292,7 @@ export class PlaybackEngine {
     const notes = song.notes
       .slice()
       .sort((a, b) => a.startBeat - b.startBeat || a.midi - b.midi);
-    const pedalEvents = song.pedalEvents
-      .slice()
-      .sort((a, b) => a.startBeat - b.startBeat);
+    const pedalEvents = separatePedalChanges(song.pedalEvents);
     const dynamics = song.dynamics.slice().sort((a, b) => a.beat - b.beat);
     const tempoChanges = song.tempoChanges
       ? song.tempoChanges.slice().sort((a, b) => a.beat - b.beat)

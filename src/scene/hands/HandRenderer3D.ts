@@ -156,6 +156,7 @@ export class HandRenderer3D {
   private rightOnsetBeat = Number.NaN;
   private leftBeatJump = false;
   private rightBeatJump = false;
+  private heldClearance?: { left: string; right: string; palms: PalmPairSnapshot };
   private leftSongChanged = false;
   private rightSongChanged = false;
 
@@ -2844,7 +2845,20 @@ export class HandRenderer3D {
     const rightVis = runRight && !muteRight && this.rightRig.loaded && this.rightRig.palmGroup.visible;
     const bothVis = leftVis && rightVis;
 
-    if (bothVis) {
+    // Keep a solved interlocking grip stable until either hand changes contacts.
+    if (this.heldClearance) {
+      const { left, right, palms } = this.heldClearance;
+      if (bothVis && !this.leftSongChanged && !this.rightSongChanged && !this.leftBeatJump && !this.rightBeatJump &&
+          this.leftRig.holdKey === left && this.rightRig.holdKey === right) {
+        this.restorePalmPair(this.leftRig, this.rightRig, palms);
+        this.reSolveRigForPalm(this.leftRig, this.rightRig, 0, true);
+        this.reSolveRigForPalm(this.rightRig, this.leftRig, 0, true);
+        pass4Ran = this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen <= 0.006 &&
+          this.evalActiveChainStatus(this.leftRig).score === 0 && this.evalActiveChainStatus(this.rightRig).score === 0;
+      }
+      if (!pass4Ran) this.heldClearance = undefined;
+    }
+    if (bothVis && !pass4Ran) {
       if (this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen > 0.006) { this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt); pass4Ran = true; }
       this.enforceTwoHandThumbAndIdleSeparation(this.leftRig, this.rightRig, snapshot.isPlaying);
       if (this.findWorstTwoHandCollision(this.leftRig, this.rightRig).worstPen > 0.006) { this.enforceTwoHand3DClearance(this.leftRig, this.rightRig, snapshot.isPlaying, stepDt); pass4Ran = true; }
@@ -2997,7 +3011,12 @@ export class HandRenderer3D {
           }
         }
         for (let f = 2; f <= 4; f++) {
-          if (!(rig.chains[f - 1].isActive && rig.chains[f].isActive) && this.nonThumbOrderGap(rig, f) < -0.008) return true;
+          const a = rig.chains[f - 1], b = rig.chains[f];
+          if (a.isActive && b.isActive) continue;
+          if (this.nonThumbOrderGap(rig, f) < -0.008 ||
+              (Math.abs(a.lastTipWorld.x - b.lastTipWorld.x) < WHITE_KEY_PITCH * 0.56 &&
+               Math.abs(a.lastTipWorld.y - b.lastTipWorld.y) < 0.225 &&
+               Math.abs(a.lastTipWorld.z - b.lastTipWorld.z) < 0.345)) return true;
         }
         for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
           if (!(rig.chains[i].isActive && rig.chains[j].isActive) && this.evalIntraPairPen(rig.chains[i], rig.chains[j], j === i + 1) > 0.0065) return true;
@@ -3065,6 +3084,41 @@ export class HandRenderer3D {
           }
         }
         if (!anyCleaned) break;
+      }
+
+      // With both hands planted, tucking an idle finger can undo the opposite hand's
+      // clearance. Try a small wrist shift and check both grips together before committing.
+      const left = this.leftRig, right = this.rightRig;
+      if (bothVis && left.hasActive && right.hasActive && Math.abs(left.palmCenter.x - right.palmCenter.x) < 3.1) {
+        const collision = this.findWorstTwoHandCollision(left, right).worstPen;
+        if (collision > 0.008 || rigHasSelfDefect(left) || rigHasSelfDefect(right)) {
+          const origin = this.capturePalmPair(left, right);
+          const solve = (rig: HandRig, other: HandRig, dx: number, dz: number) => {
+            this.restorePalmPair(left, right, origin);
+            rig.palmCenter.x += dx;
+            rig.palmCenter.z += dz;
+            this.reSolveRigForPalm(other, rig, 0, true);
+            this.reSolveRigForPalm(rig, other, 0, true);
+            return !rigHasSelfDefect(left) && !rigHasSelfDefect(right) &&
+              this.evalActiveChainStatus(left).score === 0 && this.evalActiveChainStatus(right).score === 0 &&
+              this.findWorstTwoHandCollision(left, right).worstPen <= 0.006;
+          };
+          let resolved = false;
+          search: for (const step of [0.06, 0.14, 0.28, 0.4]) {
+            for (const [rig, other] of cleanPairs) {
+              const dx = rig.sign * step;
+              if (solve(rig, other, dx, 0) || solve(rig, other, dx, step) ||
+                  solve(rig, other, dx, -step) || solve(rig, other, -dx, -step)) {
+                resolved = true;
+                break search;
+              }
+            }
+          }
+          if (!resolved) solve(left, right, 0, 0);
+          else if (left.holdKey && right.holdKey) {
+            this.heldClearance = { left: left.holdKey, right: right.holdKey, palms: this.capturePalmPair(left, right) };
+          }
+        }
       }
     }
 
