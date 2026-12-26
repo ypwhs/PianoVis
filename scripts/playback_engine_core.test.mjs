@@ -20,6 +20,7 @@ const modPromise = (async () => {
       resolveDir: path.join(ROOT, 'src'),
       contents: `
         export { PlaybackEngine } from './engine/playbackEngine';
+        export { resolveScorePedals } from './utils/scorePedal';
         export { DEFAULT_SETTINGS } from './types/piano';
       `,
     },
@@ -516,4 +517,45 @@ test('variable tempoChanges and fermata slowdown drive exact playback durations,
     engine.dispose();
     v.restore();
   }
+});
+
+test('two touching pedal markings release notes on the boundary and re-engage afterwards', async () => {
+  const { PlaybackEngine } = await modPromise;
+  const v = makeVirtualClock();
+  const engine = new PlaybackEngine();
+  try {
+    engine.setClockSource(v.clockSource);
+    engine.loadSong(makeSong({ pedalEvents: [{ startBeat: 2, endBeat: 4 }, { startBeat: 0, endBeat: 2 }] }));
+    const events = [];
+    engine.onPedalChange((active, when) => events.push({ active, when }));
+    engine.play();
+    v.advanceTo(2500, 25);
+    assert.deepEqual(events.map(e => e.active), [true, false, true, false]);
+    assert.ok(events[1].when < 11 && events[2].when > 11);
+  } finally {
+    engine.dispose();
+    v.restore();
+  }
+});
+
+test('regular full/half bars clear only sustained bass seconds, including a release at pedal down', async () => {
+  const { resolveScorePedals } = await modPromise;
+  const meter = { numerator: 4, denominator: 4 };
+  const pedals = [0, 4, 6, 8].map(startBeat => ({ startBeat, endBeat: startBeat + (startBeat === 0 ? 3.92 : 1.92) }));
+  const notes = [
+    { midi: 43, startBeat: 0, durationBeats: 3 },
+    { midi: 44, startBeat: 1, durationBeats: 3 },
+    { midi: 42, startBeat: 4, durationBeats: 0.5 },
+    { midi: 43, startBeat: 5, durationBeats: 1 },
+  ];
+  const result = resolveScorePedals(notes, pedals, meter, 120);
+  assert.deepEqual(result[0], pedals[0], 'do not split intentional held dissonance');
+  assert.ok(result[1].startBeat > 4 && result[1].endBeat < 5 && result[2].startBeat > 5);
+  assert.deepEqual(resolveScorePedals(notes, result, meter, 120), result);
+  const free = [{ startBeat: 3.973, endBeat: 5.95 }];
+  assert.deepEqual(resolveScorePedals(notes, free, meter, 120), free);
+  const long = [{ startBeat: 0, endBeat: 120 }];
+  const repeated = Array.from({ length: 90 }, (_, startBeat) =>
+    [42, 43].map(midi => ({ midi, startBeat, durationBeats: 0.5 }))).flat();
+  assert.deepEqual(resolveScorePedals(repeated, long, meter, 120), long);
 });

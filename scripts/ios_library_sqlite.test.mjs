@@ -166,6 +166,32 @@ print(json.dumps([
   }
 }
 
+function checkPerformanceEvents(dbPath) {
+  const issues = runPythonJson(`
+import json, pathlib, sqlite3, sys, zlib
+conn = sqlite3.connect(sys.argv[1])
+issues = []
+for stem, payload, bpm in conn.execute("SELECT score_stem, payload, bpm FROM scores JOIN songs ON id=song_id"):
+    source = json.loads((pathlib.Path(sys.argv[2]) / (stem + ".json")).read_bytes())
+    score = json.loads(zlib.decompress(payload, -15))
+    if score["notes"] != source["notes"]:
+        issues.append([stem, "changed notes"])
+    previous = -1
+    for p in score.get("pedalEvents", []):
+        start, end = p["startBeat"], p["endBeat"]
+        if start <= previous or end <= start:
+            issues.append([stem, "missing pedal lift", start])
+        previous = end
+        if (end - start) * 60 / bpm >= 20:
+            keys = [n["midi"] for n in score["notes"] if start <= n["startBeat"] < end]
+            if len(keys) >= 48 and len(set(keys)) >= 12 and len({k % 12 for k in keys}) >= 6:
+                issues.append([stem, "unbroken dense pedal", start])
+conn.close()
+print(json.dumps(issues))
+`, [dbPath, path.join(repoRoot, 'public/scores')]);
+  assert.deepEqual(issues, []);
+}
+
 function mergeIntoTarget(targetDb, expansionDb) {
   return runPythonJson(
     `
@@ -388,6 +414,7 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     assert.equal(full.bad_previews, 0);
     assert.equal(full.hash_mismatch, 0);
     sampleCheckScores(fullDb);
+    checkPerformanceEvents(fullDb);
 
     const creditsMap = parseCreditsPianoSources();
     assert.equal(creditsMap.size, 24, 'Expected 24 piano sources in CreditsSection.tsx');

@@ -2438,3 +2438,51 @@ test('Sandwiched white note across opposite-hand sub-knots and solo pinky white-
     harness.dispose();
   }
 });
+
+test('only continuous held chord buildups can reserve the thumb for the final attack', () => {
+  const chord = () => [1, 2, 3, 4, 5].map(size => ({
+    beat: (size - 1) / 4,
+    notes: Array.from({ length: size }, (_, i) => ({
+      id: String(i), midi: 48 + i * 3, finger: 5 - i, startBeat: i / 4, durationBeats: 2 - i / 4, release: 2,
+    })),
+  }));
+  const reserved = poses => hands.reservesThumbForHeldChord(poses, 3);
+  assert.equal(reserved(chord()), true);
+  assert.equal(reserved(chord().slice(0, 4)), false);
+  for (const disrupt of [
+    p => { p[4].notes[3].finger = 3; },
+    p => { p[4].notes[3].id = 'reattack'; },
+    p => { p[4].notes[4].finger = 2; },
+    p => { p[4].notes[4].midi++; },
+    p => { p[4].notes.forEach(n => { n.release = 1.01; }); },
+    p => { p[4].beat = p[4].notes[4].startBeat = 1.5; },
+  ]) {
+    const poses = chord();
+    disrupt(poses);
+    assert.equal(reserved(poses), false);
+  }
+});
+
+test('interlocking octaves clear both hands while retaining all four contacts', async () => {
+  const { inst, kb, mod, dispose } = await createNodeHandsHarness();
+  try {
+    const id = 'etude-pd-scarlatti-k307', currentBeat = 124;
+    const score = JSON.parse(readFileSync(new URL(`../public/scores/${id}.json`, import.meta.url), 'utf8'));
+    const song = { ...score, id, bpm: 156, notes: mod.assignRolledVoices(score.notes) };
+    const settings = { showHands: true, showDynamics: true, handMode: 'both', noteBadgeMode: 'none', solfegeSystem: 'fixed', playbackSpeed: 1 };
+    const activeNotes = song.notes.filter(n => n.startBeat <= currentBeat && n.startBeat + n.durationBeats > currentBeat);
+    inst.setSong(song);
+    const rigs = [inst.leftRig, inst.rightRig];
+    const fingers = rig => rig.chains.filter(c => c.isActive).map(c => c.lastActiveMidi).sort((a, b) => a - b);
+    const expected = rigs.map(rig => activeNotes.filter(n => n.hand === rig.hand).map(n => n.midi).sort((a, b) => a - b));
+    for (let frame = 0; frame < 8; frame++) {
+      const beat = currentBeat + frame * song.bpm / 3600;
+      const snap = inst.contactSnapshot({ isPlaying: true, currentBeat: beat, effectiveBpm: song.bpm, activeNotes }, song, settings);
+      inst.update(1 / 60, snap, settings, kb);
+      assert.deepEqual(rigs.map(fingers), expected);
+      assert.ok(inst.findWorstTwoHandCollision(...rigs).worstPen <= 0.006, `frame ${frame}`);
+    }
+  } finally {
+    dispose();
+  }
+});

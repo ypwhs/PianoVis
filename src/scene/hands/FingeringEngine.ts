@@ -1235,6 +1235,19 @@ function buildPoseStructureMasks(poses: HandPose[]) {
   return { isRollBuildup, isRollBridge, isBrokenBuildup, attackIndex, octaveLink };
 }
 
+/** A wide partial grip can reserve the thumb only if it completes a sustained broken chord. */
+export function reservesThumbForHeldChord(poses: HandPose[], index: number): boolean {
+  const prev = poses[index - 1], cur = poses[index], next = poses[index + 1];
+  if (!prev || !next || next.notes.length !== cur.notes.length + 1 || cur.notes.some(n => n.finger === 1)) return false;
+  const low = next.notes[0], high = next.notes[next.notes.length - 1];
+  const thumb = low.finger === 1 && high.finger === 5 ? low : high.finger === 1 && low.finger === 5 ? high : null;
+  if (!thumb || Math.abs(thumb.startBeat - next.beat) > BEAT_EPS) return false;
+  if (next.notes.some(n => n.release - next.beat < ROLLED_CHORD_MIN_OVERLAP_BEATS - BEAT_EPS)) return false;
+  const retained = (n: Contact) => next.notes.some(c => c.id === n.id && c.midi === n.midi && c.finger === n.finger);
+  return prev.notes.every(retained) && cur.notes.every(retained) &&
+    buildPoseStructureMasks([prev, cur, next]).isBrokenBuildup[1] === 1;
+}
+
 const _otherCtx = {
   otherCursor: 0, maxMidi: -Infinity, minMidi: Infinity, hasNear: false,
   crossedHold: false, across: false, adjacentInner: false, insideFinger: 0, adjacentToCrossing: false,
