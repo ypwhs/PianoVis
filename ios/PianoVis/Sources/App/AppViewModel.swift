@@ -106,6 +106,7 @@ final class AppViewModel: ObservableObject {
     @Published private(set) var lastICloudSyncDate: Date? = nil
     @Published var iCloudManualFeedback: String? = nil
     @Published var iCloudManualFeedbackIsError: Bool = false
+    let willSelectSong = PassthroughSubject<Void, Never>()
     @Published var selectedSong: SongDefinition?
     @Published var loadingSongId: String?
     @Published var loadError: String?
@@ -839,7 +840,7 @@ final class AppViewModel: ObservableObject {
             ICloudSyncManager.shared.pushImportedMidi(id: parsed.entry.id)
             loadError = nil
             HapticsManager.light()
-            selectSong(parsed.entry)
+            selectSong(parsed.entry, isImportedList: true)
         } catch {
             loadError = isEnglish
                 ? "Failed to import MIDI: \(error.localizedDescription)"
@@ -929,9 +930,9 @@ final class AppViewModel: ObservableObject {
             return .importedMidi
         }
         return PlaylistSourceInfo(
-            category: selectedCategory,
-            difficulty: selectedDifficulty,
-            keyFilter: keyFilter,
+            category: isCrossCategorySearchFallback ? nil : selectedCategory,
+            difficulty: isCrossCategorySearchFallback ? nil : selectedDifficulty,
+            keyFilter: isCrossCategorySearchFallback ? .all : keyFilter,
             sortBy: sortBy,
             groupBy: groupBy,
             searchQuery: searchQuery,
@@ -941,10 +942,11 @@ final class AppViewModel: ObservableObject {
 
     func selectSong(_ entry: SongCatalogEntry, seekBeat: Double? = nil, isImportedList: Bool = false) {
         guard loadingSongId == nil else { return }
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        // Ending editing can commit a new search. Queue the results the user actually tapped.
         let baseList = isImportedList ? importedEntries : orderedHomeEntries
         let queueEntries = baseList.contains(where: { $0.id == entry.id }) ? baseList : [entry]
         let source = currentHomePlaylistSource(isImportedList: isImportedList)
+        willSelectSong.send()
         let nextQueue = PlaylistQueueEngine.create(
             baseEntries: queueEntries,
             currentId: entry.id,
@@ -1043,10 +1045,12 @@ final class AppViewModel: ObservableObject {
     }
 
     func playlistPrev(immediatePlay: Bool = false) {
+        willSelectSong.send()
         applyPlaylistStep(PlaylistQueueEngine.stepPrev(playlistState), immediatePlay: immediatePlay)
     }
 
     func playlistNext(manual: Bool = true, immediatePlay: Bool = false) {
+        if manual { willSelectSong.send() }
         applyPlaylistStep(PlaylistQueueEngine.stepNext(playlistState, manual: manual), immediatePlay: immediatePlay)
     }
 
@@ -1055,6 +1059,7 @@ final class AppViewModel: ObservableObject {
     }
 
     func playlistJump(to index: Int) {
+        willSelectSong.send()
         applyPlaylistStep(PlaylistQueueEngine.jump(in: playlistState, to: index), immediatePlay: false)
     }
 
