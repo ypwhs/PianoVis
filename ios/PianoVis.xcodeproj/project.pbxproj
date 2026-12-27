@@ -41,6 +41,7 @@
 		6C5EFBC54BEC7C80B9D7AB58 /* WaterfallNotes3DNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AD6F17116428BADB2DE2FBA /* WaterfallNotes3DNode.swift */; };
 		C3599BD6EBAD855AAB8C9E54 /* ComposerSongsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10097421A512F87ABDC0C510 /* ComposerSongsView.swift */; };
 		14AECC415D9FA9C0C596C2EF /* ControlBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6DA644F50A35A6508C92B41 /* ControlBarView.swift */; };
+		83C02394EF43C56E53E3EED1 /* DuoNavigationHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54840F4A911CD191119E1E5F /* DuoNavigationHelpers.swift */; };
 		32A442A14D7D40247A7EC089 /* FavoritesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47A8D7A02DEAFCB550A17806 /* FavoritesView.swift */; };
 		00A4E95E13A28189D8BA908D /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5E047E9E951314A3008CF06 /* HomeView.swift */; };
 		331ED0D9ECD1317AC750E3AC /* LibraryManagerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96A73EF601DD5FD48FD7656C /* LibraryManagerSheet.swift */; };
@@ -121,6 +122,7 @@
 		3AD6F17116428BADB2DE2FBA /* WaterfallNotes3DNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WaterfallNotes3DNode.swift"; sourceTree = "<group>"; };
 		10097421A512F87ABDC0C510 /* ComposerSongsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ComposerSongsView.swift"; sourceTree = "<group>"; };
 		C6DA644F50A35A6508C92B41 /* ControlBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ControlBarView.swift"; sourceTree = "<group>"; };
+		54840F4A911CD191119E1E5F /* DuoNavigationHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DuoNavigationHelpers.swift"; sourceTree = "<group>"; };
 		47A8D7A02DEAFCB550A17806 /* FavoritesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FavoritesView.swift"; sourceTree = "<group>"; };
 		A5E047E9E951314A3008CF06 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HomeView.swift"; sourceTree = "<group>"; };
 		96A73EF601DD5FD48FD7656C /* LibraryManagerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LibraryManagerSheet.swift"; sourceTree = "<group>"; };
@@ -323,6 +325,7 @@
 			children = (
 				10097421A512F87ABDC0C510,
 				C6DA644F50A35A6508C92B41,
+				54840F4A911CD191119E1E5F,
 				47A8D7A02DEAFCB550A17806,
 				A5E047E9E951314A3008CF06,
 				96A73EF601DD5FD48FD7656C,
@@ -502,6 +505,7 @@
 				6C5EFBC54BEC7C80B9D7AB58 /* WaterfallNotes3DNode.swift in Sources */,
 				C3599BD6EBAD855AAB8C9E54 /* ComposerSongsView.swift in Sources */,
 				14AECC415D9FA9C0C596C2EF /* ControlBarView.swift in Sources */,
+				83C02394EF43C56E53E3EED1 /* DuoNavigationHelpers.swift in Sources */,
 				32A442A14D7D40247A7EC089 /* FavoritesView.swift in Sources */,
 				00A4E95E13A28189D8BA908D /* HomeView.swift in Sources */,
 				331ED0D9ECD1317AC750E3AC /* LibraryManagerSheet.swift in Sources */,

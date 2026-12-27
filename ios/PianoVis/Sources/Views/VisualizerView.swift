@@ -34,6 +34,8 @@ struct VisualizerView: View {
     @State private var hasHandShifts = false
     @State private var showSettings = false
     @State private var showSongInfo = false
+    @State private var openSongInfoToComposer = false
+    @State private var isLocallyFavorite = false
     @State private var showPlaylist = false
     #if DEBUG
     @State private var currentFps: Int = 60
@@ -51,47 +53,57 @@ struct VisualizerView: View {
     var body: some View {
         GeometryReader { safeProxy in
             let realBottomSafeInset = safeProxy.safeAreaInsets.bottom
+            // 在导航容器外读取安全区，避免竖栏改变内容尺寸后反复切换可见性。
+            let navigationMetrics = AdaptiveLayoutMetrics(
+                size: safeProxy.size,
+                safeAreaInsets: safeProxy.safeAreaInsets,
+                horizontalSizeClass: horizontalSizeClass,
+                verticalSizeClass: verticalSizeClass
+            )
 
-            GeometryReader { geometry in
-                let effectiveSafeInsets = EdgeInsets(
-                    top: geometry.safeAreaInsets.top,
-                    leading: geometry.safeAreaInsets.leading,
-                    bottom: max(geometry.safeAreaInsets.bottom, realBottomSafeInset),
-                    trailing: geometry.safeAreaInsets.trailing
-                )
-                let metrics = AdaptiveLayoutMetrics(
-                    size: CGSize(
-                        width: geometry.size.width,
-                        height: max(1, geometry.size.height - effectiveSafeInsets.bottom)
-                    ),
-                    safeAreaInsets: effectiveSafeInsets,
-                    horizontalSizeClass: horizontalSizeClass,
-                    verticalSizeClass: verticalSizeClass
-                )
-                let topHudOcclusion = activeTopHudOcclusion(in: geometry)
+            NavigationStack {
+                GeometryReader { geometry in
+                    let effectiveSafeInsets = EdgeInsets(
+                        top: geometry.safeAreaInsets.top,
+                        leading: geometry.safeAreaInsets.leading,
+                        bottom: max(geometry.safeAreaInsets.bottom, realBottomSafeInset),
+                        trailing: geometry.safeAreaInsets.trailing
+                    )
+                    let metrics = AdaptiveLayoutMetrics(
+                        size: CGSize(
+                            width: geometry.size.width,
+                            height: max(1, geometry.size.height - effectiveSafeInsets.bottom)
+                        ),
+                        safeAreaInsets: effectiveSafeInsets,
+                        horizontalSizeClass: horizontalSizeClass,
+                        verticalSizeClass: verticalSizeClass
+                    )
+                    let topHudOcclusion = activeTopHudOcclusion(in: geometry)
 
-                VStack(spacing: 0) {
-                    // 1. Top Concert HUD Bar
-                    topConcertHUD(metrics: metrics, topHudOcclusion: topHudOcclusion)
-
-                    // 2. Main Concert Stage (.stage-workspace)
-                    GeometryReader { stageGeo in
-                        let sheetHeight = metrics.sheetPaneHeight(forStageHeight: stageGeo.size.height)
-                        let stageViewportSize = CGSize(
-                            width: stageGeo.size.width,
-                            height: max(1, stageGeo.size.height - (settings.mode == .sheet ? sheetHeight : 0))
+                    VStack(spacing: 0) {
+                        // 1. Top Concert HUD Bar
+                        topConcertHUD(
+                            metrics: metrics, topHudOcclusion: topHudOcclusion,
+                            usesNativeToolbar: navigationMetrics.usesDuoVerticalToolbar
                         )
 
-                        VStack(spacing: 0) {
-                            // Top Sheet Pane (only when mode == .sheet)
-                            if settings.mode == .sheet {
-                                sheetPane(height: sheetHeight, metrics: metrics)
-                                    .transition(.move(edge: .top).combined(with: .opacity))
-                            }
+                        // 2. Main Concert Stage (.stage-workspace)
+                        GeometryReader { stageGeo in
+                            let sheetHeight = metrics.sheetPaneHeight(forStageHeight: stageGeo.size.height)
+                            let stageViewportSize = CGSize(
+                                width: stageGeo.size.width,
+                                height: max(1, stageGeo.size.height - (settings.mode == .sheet ? sheetHeight : 0))
+                            )
 
-                            // Persistent 3D Piano Stage — NEVER torn down across waterfall <-> sheet!
-                            ZStack {
-                                if stageViewportSize.width > 10 && stageViewportSize.height > 10 {
+                            VStack(spacing: 0) {
+                                // Top Sheet Pane (only when mode == .sheet)
+                                if settings.mode == .sheet {
+                                    sheetPane(height: sheetHeight, metrics: metrics)
+                                        .transition(.move(edge: .top).combined(with: .opacity))
+                                }
+
+                                // 舞台始终保留，切换显示模式或折叠时的短暂零尺寸不再移除三维视图。
+                                ZStack {
                                     PianoStage3DView(
                                         song: song,
                                         engine: engine,
@@ -118,74 +130,85 @@ struct VisualizerView: View {
                                             }
                                         }
                                     )
-                                } else {
-                                    stageWorkspaceBackdrop
+
+                                    stageOverlays(metrics: metrics)
                                 }
-
-                                stageOverlays(metrics: metrics)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .clipped()
                             }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .clipped()
                         }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(stageWorkspaceBackdrop)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .background(stageWorkspaceBackdrop)
 
-                    // 3. Bottom Concert Console Control Bar (with docked frameless brass 3-pedal lyre)
-                    ControlBarView(
-                        song: song,
-                        engine: engine,
-                        hudState: engine.hudState,
-                        snapshot: engine.snapshot,
-                        settings: settings,
-                        metrics: metrics,
-                        isEnglish: isEnglish,
-                        manualPedal: manualPedal,
-                        onManualPedalChange: { pressed in
-                            manualPedal = pressed
-                            engine.setManualPedal(pressed)
-                        },
-                        onTogglePlay: {
-                            appVM.togglePlay()
-                        },
-                        onRestart: {
-                            appVM.restartCurrentTrack()
-                        },
-                        onSeekBeat: { beat in
-                            appVM.seekCurrentTrack(toBeat: beat)
-                        },
-                        onResetCamera: {
-                            resetCameraView()
-                        },
-                        onUpdateSettings: { patch in
-                            appVM.updateSettings(patch)
-                        },
-                        playlistState: appVM.playlistState,
-                        onPrevTrack: {
-                            appVM.playlistPrev()
-                        },
-                        onNextTrack: {
-                            appVM.playlistNext(manual: true)
-                        },
-                        onCyclePlayOrderMode: {
-                            appVM.cyclePlayOrderMode()
-                        },
-                        onOpenPlaylist: {
-                            showPlaylist = true
-                        }
-                    )
+                        // 3. Bottom Concert Console Control Bar (with docked frameless brass 3-pedal lyre)
+                        ControlBarView(
+                            song: song,
+                            engine: engine,
+                            hudState: engine.hudState,
+                            snapshot: engine.snapshot,
+                            settings: settings,
+                            metrics: metrics,
+                            isEnglish: isEnglish,
+                            manualPedal: manualPedal,
+                            onManualPedalChange: { pressed in
+                                manualPedal = pressed
+                                engine.setManualPedal(pressed)
+                            },
+                            onTogglePlay: {
+                                appVM.togglePlay()
+                            },
+                            onRestart: {
+                                appVM.restartCurrentTrack()
+                            },
+                            onSeekBeat: { beat in
+                                appVM.seekCurrentTrack(toBeat: beat)
+                            },
+                            onResetCamera: {
+                                resetCameraView()
+                            },
+                            onUpdateSettings: { patch in
+                                appVM.updateSettings(patch)
+                            },
+                            playlistState: appVM.playlistState,
+                            onPrevTrack: {
+                                appVM.playlistPrev()
+                            },
+                            onNextTrack: {
+                                appVM.playlistNext(manual: true)
+                            },
+                            onCyclePlayOrderMode: {
+                                appVM.cyclePlayOrderMode()
+                            },
+                            onOpenPlaylist: {
+                                showPlaylist = true
+                            }
+                        )
+                    }
+                    .background(stageWorkspaceBackdrop.ignoresSafeArea())
+                    #if DEBUG
+                    .onAppear {
+                        logLayoutMetricsIfNeeded(metrics, geometry: geometry)
+                    }
+                    .onChange(of: metrics) { next in
+                        logLayoutMetricsIfNeeded(next, geometry: geometry)
+                    }
+                    #endif
                 }
-                .background(stageWorkspaceBackdrop.ignoresSafeArea())
-                #if DEBUG
-                .onAppear {
-                    logLayoutMetricsIfNeeded(metrics, geometry: geometry)
+                .ignoresSafeArea(edges: .bottom)
+                .background(TransparentNavigationBacking(barTintColor: UIColor(theme.gold)))
+                .applyClearNavigationContainer()
+                .navigationBarBackButtonHidden(true)
+                .navigationBarTitleDisplayMode(.inline)
+                .applyHiddenNavigationBarBackground()
+                .applyNativeVerticalToolbarBehavior()
+                .toolbar(navigationMetrics.usesDuoVerticalToolbar ? .visible : .hidden, for: .navigationBar)
+                .toolbar {
+                    if navigationMetrics.usesDuoVerticalToolbar {
+                        duoToolbar
+                    }
                 }
-                .onChange(of: metrics) { next in
-                    logLayoutMetricsIfNeeded(next, geometry: geometry)
-                }
-                #endif
             }
-            .ignoresSafeArea(edges: .bottom)
+            .background(stageWorkspaceBackdrop.ignoresSafeArea())
         }
         .transaction { $0.animation = nil }
         .statusBarHidden(false)
@@ -206,6 +229,8 @@ struct VisualizerView: View {
         }
         .onChange(of: song.id) { _ in
             releaseAllManualNotes()
+            isLocallyFavorite = false
+            openSongInfoToComposer = false
         }
         .sheet(isPresented: $showSettings) {
             SettingsSheet(
@@ -218,6 +243,7 @@ struct VisualizerView: View {
             .environment(\.pianoTheme, theme)
         }
         .sheet(isPresented: $showSongInfo) {
+            // 后续融合时在此把 openSongInfoToComposer 传给曲目详情的作曲家跳转参数。
             SongInfoSheet(song: song, isEnglish: isEnglish)
                 .environment(\.pianoTheme, theme)
         }
@@ -229,6 +255,77 @@ struct VisualizerView: View {
 
     private var stageWorkspaceBackdrop: Color {
         theme.isDark ? Color(hex: 0x07090D) : Color(hex: 0xE6EAF2)
+    }
+
+    private func presentSongInfo(toComposer: Bool = false) {
+        openSongInfoToComposer = toComposer
+        showSongInfo = true
+    }
+
+    private func toggleCurrentSongFavorite() {
+        // 后续融合改为 appVM.toggleFavorite(song.id)，图标状态改读 appVM.isFavorite(song.id)。
+        // 当前只保留本页状态，切歌时清除，不写入收藏存储。
+        isLocallyFavorite.toggle()
+    }
+
+    @ToolbarContentBuilder
+    private var duoToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            DuoNativeToolbarIconButton(systemImage: "book.closed", accessibilityLabel: isEnglish ? "Song Info" : "曲目详情") {
+                presentSongInfo()
+            }
+            .accessibilityIdentifier("duoRail.songInfo")
+        }
+        .applyVerticalPreferredAxis()
+
+        ToolbarItem(placement: .topBarTrailing) {
+            DuoNativeToolbarIconButton(
+                systemImage: isLocallyFavorite ? "heart.fill" : "heart",
+                accessibilityLabel: isLocallyFavorite
+                    ? (isEnglish ? "Remove Favorite" : "取消收藏")
+                    : (isEnglish ? "Favorite" : "收藏"),
+                action: toggleCurrentSongFavorite
+            )
+            .accessibilityIdentifier("duoRail.favorite")
+        }
+        .applyVerticalPreferredAxis()
+
+        ToolbarItem(placement: .topBarTrailing) {
+            DuoNativeToolbarIconButton(
+                systemImage: "backward.end.fill",
+                accessibilityLabel: isEnglish ? "Previous track" : "上一首",
+                isDisabled: !appVM.playlistState.canStep
+            ) {
+                appVM.playlistPrev()
+            }
+            .accessibilityIdentifier("duoRail.previous")
+        }
+        .applyVerticalPreferredAxis()
+
+        ToolbarItem(placement: .topBarTrailing) {
+            DuoNativeToolbarIconButton(
+                systemImage: engine.snapshot.isPlaying ? "pause.fill" : "play.fill",
+                accessibilityLabel: engine.snapshot.isPlaying
+                    ? (isEnglish ? "Pause" : "暂停")
+                    : (isEnglish ? "Play" : "播放")
+            ) {
+                appVM.togglePlay()
+            }
+            .accessibilityIdentifier("duoRail.playPause")
+        }
+        .applyVerticalPreferredAxis()
+
+        ToolbarItem(placement: .topBarTrailing) {
+            DuoNativeToolbarIconButton(
+                systemImage: "forward.end.fill",
+                accessibilityLabel: isEnglish ? "Next track" : "下一首",
+                isDisabled: !appVM.playlistState.canStep
+            ) {
+                appVM.playlistNext(manual: true)
+            }
+            .accessibilityIdentifier("duoRail.next")
+        }
+        .applyVerticalPreferredAxis()
     }
 
     // MARK: - Top Sheet Split Pane (.stage-sheet-pane)
@@ -291,7 +388,11 @@ struct VisualizerView: View {
         return nil
     }
 
-    private func topConcertHUD(metrics: AdaptiveLayoutMetrics, topHudOcclusion: CGRect? = nil) -> some View {
+    private func topConcertHUD(
+        metrics: AdaptiveLayoutMetrics,
+        topHudOcclusion: CGRect? = nil,
+        usesNativeToolbar: Bool = false
+    ) -> some View {
         let moveModeToggleToLeft: Bool = {
             guard metrics.isHudSingleRow else { return false }
             if let occ = topHudOcclusion {
@@ -312,7 +413,7 @@ struct VisualizerView: View {
                     occlusionMinX: localOccMinX,
                     occlusionMaxX: localOccMaxX
                 ) {
-                    hudLeftCluster(metrics: metrics, includeModeToggle: moveModeToggleToLeft)
+                    hudLeftCluster(metrics: metrics, includeModeToggle: moveModeToggleToLeft, usesNativeToolbar: usesNativeToolbar)
                     hudBadgesScrollStrip(
                         metrics: metrics,
                         compact: metrics.isCompactHeight || metrics.size.width < 680
@@ -325,7 +426,7 @@ struct VisualizerView: View {
                 let row2IconSize: CGFloat = metrics.isDuoInnerExpanded ? 34 : 26
                 // Row 1: Back, Title+Composer, Info, Mode Switcher, Orientation Lock, Settings
                 HStack(spacing: 6) {
-                    hudLeftCluster(metrics: metrics)
+                    hudLeftCluster(metrics: metrics, usesNativeToolbar: usesNativeToolbar)
                     Spacer(minLength: 4)
                     modeToggleSegmented(compact: true, tall: metrics.isDuoInnerExpanded)
                     orientationLockButton(size: row1IconSize)
@@ -370,7 +471,11 @@ struct VisualizerView: View {
         .ignoresSafeArea(edges: .top)
     }
 
-    private func hudLeftCluster(metrics: AdaptiveLayoutMetrics, includeModeToggle: Bool = false) -> some View {
+    private func hudLeftCluster(
+        metrics: AdaptiveLayoutMetrics,
+        includeModeToggle: Bool = false,
+        usesNativeToolbar: Bool = false
+    ) -> some View {
         let ultraTight = metrics.isHudSingleRow && metrics.size.width < 680
         let tight = metrics.isCompactHeight || metrics.isTightSingleRowHud
         let iconSize: CGFloat = metrics.isCompactHeight
@@ -465,35 +570,37 @@ struct VisualizerView: View {
             }
             .layoutPriority(1)
 
-            // Song Info button
-            Button {
-                HapticsManager.selection()
-                showSongInfo = true
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "book.closed")
-                        .font(.system(size: iconSize >= 34 ? 14 : 12, weight: .semibold))
-                    if metrics.showInfoButtonLabel {
-                        Text(isEnglish ? "Notes" : "曲目详情")
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .lineLimit(1)
-                            .fixedSize(horizontal: true, vertical: false)
+            if !usesNativeToolbar {
+                // Song Info button
+                Button {
+                    HapticsManager.selection()
+                    presentSongInfo()
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "book.closed")
+                            .font(.system(size: iconSize >= 34 ? 14 : 12, weight: .semibold))
+                        if metrics.showInfoButtonLabel {
+                            Text(isEnglish ? "Notes" : "曲目详情")
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .lineLimit(1)
+                                .fixedSize(horizontal: true, vertical: false)
+                        }
                     }
+                    .foregroundColor(showSongInfo ? theme.goldBright : theme.gold)
+                    .padding(.horizontal, metrics.showInfoButtonLabel ? 9 : 0)
+                    .frame(minWidth: iconSize, minHeight: iconSize)
+                    .background(
+                        RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
+                            .fill(showSongInfo ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
+                            .strokeBorder(showSongInfo ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
+                    )
                 }
-                .foregroundColor(showSongInfo ? theme.goldBright : theme.gold)
-                .padding(.horizontal, metrics.showInfoButtonLabel ? 9 : 0)
-                .frame(minWidth: iconSize, minHeight: iconSize)
-                .background(
-                    RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
-                        .fill(showSongInfo ? theme.goldSoft : theme.surfaceHover.opacity(0.75))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: infoCornerRadius, style: .continuous)
-                        .strokeBorder(showSongInfo ? theme.borderGold : theme.borderHairline, lineWidth: 0.8)
-                )
+                .buttonStyle(.plain)
+                .accessibilityLabel(isEnglish ? "Song Info" : "曲目详情")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isEnglish ? "Song Info" : "曲目详情")
 
             if includeModeToggle {
                 modeToggleSegmented(compact: tight, tall: metrics.isDuoInnerExpanded)
@@ -510,11 +617,19 @@ struct VisualizerView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
 
-            Text(song.meta.displayComposer(isEnglish: isEnglish))
-                .font(.system(size: metrics.isCompactHeight ? 10 : 10.5, weight: .medium))
-                .foregroundColor(theme.textMuted)
-                .lineLimit(1)
-                .truncationMode(.tail)
+            Button {
+                presentSongInfo(toComposer: true)
+            } label: {
+                Text(song.meta.displayComposer(isEnglish: isEnglish))
+                    .font(.system(size: metrics.isCompactHeight ? 10 : 10.5, weight: .medium))
+                    .foregroundColor(theme.textMuted)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel((isEnglish ? "Composer: " : "作曲家：") + song.meta.displayComposer(isEnglish: isEnglish))
+            .accessibilityIdentifier("playingComposer")
         }
     }
 
