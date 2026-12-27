@@ -350,6 +350,7 @@ async function runPage(browser, baseUrl, width, height, kind) {
           step = '打开 ' + name;
           await click(trigger);
           await visible(panel);
+          await wait('(() => { const el = ' + query(panel) + '; if (!el) return false; const r = el.getBoundingClientRect(); const t = getComputedStyle(el).transform; return r.left >= -1 && r.right <= window.innerWidth + 1 && Math.abs(t === "none" ? 0 : new DOMMatrixReadOnly(t).m41) < 0.5; })()');
           await capture(name + '-' + appearance, { drawer: panel, title: panel + ' .drawer-header' });
           await click(panel + ' .drawer-header > .btn-icon:last-child');
           await wait('!' + query(panel));
