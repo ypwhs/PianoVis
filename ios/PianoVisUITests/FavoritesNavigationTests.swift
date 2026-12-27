@@ -96,4 +96,73 @@ final class FavoritesNavigationTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["playingTrack.\(id)"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 3))
     }
+
+    func testUnfoldedDuoRailAndBackButtons() throws {
+        continueAfterFailure = false
+        guard let hinge = XCUIDevice.shared.hinge else {
+            throw XCTSkip("当前设备无铰链，仅在折叠屏模拟器验证")
+        }
+        hinge.angle = .pi
+        defer { hinge.angle = 0 }
+
+        let app = XCUIApplication()
+        app.launchEnvironment["PIANOVIS_UI_TEST"] = "1"
+        app.launchArguments = ["-demoSong", "twinkle-variations", "-demoMode", "sheet", "-demoSeekBeat", "12"]
+        app.launch()
+        defer { app.terminate() }
+
+        let songInfo = app.buttons["duoRail.songInfo"]
+        XCTAssertTrue(songInfo.waitForExistence(timeout: 12))
+        XCTAssertTrue(app.buttons["duoRail.favorite"].exists)
+        XCTAssertTrue(app.buttons["duoRail.previous"].exists)
+        XCTAssertTrue(app.buttons["duoRail.playPause"].exists)
+        XCTAssertTrue(app.buttons["duoRail.next"].exists)
+        capture("duo-unfolded-player")
+
+        app.buttons["duoRail.favorite"].tap()
+        capture("duo-unfolded-player-fav")
+
+        songInfo.tap()
+        let composer = app.buttons["openComposerSongs"]
+        XCTAssertTrue(composer.waitForExistence(timeout: 8))
+        let infoBack = app.buttons["songNavigationBack"].firstMatch
+        XCTAssertTrue(infoBack.waitForExistence(timeout: 5))
+        capture("duo-unfolded-song-info")
+
+        composer.tap()
+        let firstComposerTrack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'composerTrack.'")).firstMatch
+        XCTAssertTrue(firstComposerTrack.waitForExistence(timeout: 8))
+        let composerBack = app.buttons["songNavigationBack"].firstMatch
+        XCTAssertTrue(composerBack.waitForExistence(timeout: 5))
+        capture("duo-unfolded-composer")
+
+        composerBack.tap()
+        XCTAssertTrue(composer.waitForExistence(timeout: 5))
+        app.buttons["songNavigationBack"].firstMatch.tap()
+        XCTAssertTrue(songInfo.waitForExistence(timeout: 5))
+    }
+
+    func testLandscapePlayerFavoriteAndCenteredBar() throws {
+        continueAfterFailure = false
+        guard XCUIDevice.shared.hinge == nil else {
+            throw XCTSkip("普通手机横屏验证在无铰链模拟器执行")
+        }
+        XCUIDevice.shared.orientation = .landscapeLeft
+        defer { XCUIDevice.shared.orientation = .portrait }
+
+        let app = XCUIApplication()
+        app.launchEnvironment["PIANOVIS_UI_TEST"] = "1"
+        app.launchArguments = ["-demoSong", "twinkle-variations", "-demoMode", "sheet", "-demoSeekBeat", "12"]
+        app.launch()
+        defer { app.terminate() }
+
+        let fav = app.buttons["controlBar.favorite"]
+        XCTAssertTrue(fav.waitForExistence(timeout: 12))
+        let restart = app.buttons.matching(NSPredicate(format: "label == 'Restart' OR label == '重新开始'")).firstMatch
+        let playlist = app.buttons.matching(NSPredicate(format: "label == 'Playlist' OR label == '播放列表'")).firstMatch
+        XCTAssertTrue(restart.exists && playlist.exists)
+        XCTAssertGreaterThan(fav.frame.minX, restart.frame.maxX - 1)
+        XCTAssertLessThan(fav.frame.maxX, playlist.frame.minX + 1)
+        capture("iphone17-landscape-player")
+    }
 }
