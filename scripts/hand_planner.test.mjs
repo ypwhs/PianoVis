@@ -551,6 +551,47 @@ test('assignRolledVoices rescues split accompaniment dyads and 8th-note arpeggio
   assert.deepEqual(hands.assignRolledVoices(noSkipOver).map(n => n.hand), ['right', 'left', 'right', 'right']);
 });
 
+test('Bubble keeps the repeated accompaniment in the left hand when the melody reattacks', () => {
+  const url = new URL('../public/scores/pop-famous-gem-paomo.json', import.meta.url);
+  const { notes, pickupBeats } = JSON.parse(readFileSync(url, 'utf8'));
+  for (const bar of [10, 12]) {
+    const beat = pickupBeats + (bar - 1) * 4 + 2;
+    const phrase = notes.filter(n => n.startBeat >= beat - 1.5 && n.startBeat < beat + 1);
+    const chord = phrase.filter(n => n.startBeat === beat).sort((a, b) => a.midi - b.midi);
+    const accompaniment = chord.slice(0, 2).map(n => n.midi);
+    for (const input of [phrase, [...phrase].sort((a, b) => a.startBeat - b.startBeat || b.midi - a.midi)]) {
+      const original = structuredClone(input);
+      const fixed = hands.assignRolledVoices(input);
+      assert.deepEqual(input, original);
+      assert.deepEqual(hands.assignRolledVoices(fixed), fixed);
+      for (const at of [beat - 0.9, beat + 0.1, beat + 0.6]) {
+        const left = snapshot(fixed, at, 'left').activeNotes.map(n => n.midi);
+        assert.ok(accompaniment.every(midi => left.includes(midi)), 'bar ' + bar + ' at ' + at);
+      }
+      assert.deepEqual(snapshot(fixed, beat + 0.1, 'right').activeNotes.map(n => n.midi), [chord[2].midi]);
+    }
+  }
+});
+
+test('a repeated bass needs both matching keys and a separate moving melody', () => {
+  const { notes } = contactStudy([
+    [48, 'left', 0, 1], [53, 'left', 0, 1],
+    [48, 'left', 1, 1], [53, 'right', 1, 1], [62, 'right', 1, 0.5], [64, 'right', 1.5, 0.5],
+  ]);
+  notes[4].velocity = 0.8;
+  assert.equal(hands.assignRolledVoices(notes)[3].hand, 'left');
+  for (const [index, change] of [[1, { midi: 55 }], [3, { isCrossover: true }], [3, { durationBeats: 0.5 }],
+    [3, { velocity: 0.8 }], [4, { velocity: 0.6 }], [5, { startBeat: 2 }], [5, { hand: 'left', midi: 45 }]]) {
+    const altered = notes.map((n, i) => i === index ? { ...n, ...change } : n);
+    assert.deepEqual(hands.assignRolledVoices(altered), altered);
+  }
+  const crossed = { ...notes[5], id: 'crossed', midi: 65, isCrossover: true };
+  for (const chord of [[notes[5], crossed], [crossed, notes[5]]]) {
+    const altered = [...notes.slice(0, 5), ...chord];
+    assert.deepEqual(hands.assignRolledVoices(altered), altered);
+  }
+});
+
 test('assignRolledVoices leaves a chord at the end of a moving line intact in either note order', () => {
   for (const chord of [[62, 67], [67, 62]]) {
     const notes = [0, 2].flatMap(beat => [79, 59, 64, ...chord].map((midi, i) => ({
