@@ -42,8 +42,10 @@ def generate_pbxproj(ui_tests: bool = False) -> tuple[str, str, str]:
     test_name = tests_dir.name
     swift_files = collect_swift_sources()
     test_swift_files = collect_swift_files(tests_dir)
-    if ui_tests and not test_swift_files:
-        raise FileNotFoundError(f"No UI tests found in {tests_dir}")
+    # 两种工程各自收集测试，缺少对应的视觉测试时直接报告文件名。
+    visual_test = tests_dir / ("VisualRegressionUITests.swift" if ui_tests else "VisualRegressionAuditTests.swift")
+    if visual_test not in test_swift_files:
+        raise FileNotFoundError(f"未找到视觉测试 {visual_test.name}")
 
     # Core object IDs
     project_id = stable_id("project:PianoVis")
