@@ -1058,7 +1058,7 @@ private enum SheetTileRenderer {
                         idx += 1
                     }
                     let crowded = left > right
-                    let x = crowded || beat == 0 ? downbeat : right
+                    let x = crowded ? downbeat : right
                     if x >= -2 && x <= tileWidth + 2 {
                         barsPath.move(to: CGPoint(x: x, y: crowded ? metrics.trebleBottom : metrics.trebleTop))
                         barsPath.addLine(to: CGPoint(x: x, y: crowded ? metrics.bassTop : metrics.bassBottom))
@@ -1068,7 +1068,7 @@ private enum SheetTileRenderer {
                             "\(cached.measureBarNumbers[barIdx])",
                             font: barNumFont,
                             color: SheetPalette.barNumberInk,
-                            at: CGPoint(x: beat > 0 ? x - 4 : x + 4, y: metrics.barNumY),
+                            at: CGPoint(x: x - 4, y: metrics.barNumY),
                             anchor: .center,
                             in: cg
                         )
