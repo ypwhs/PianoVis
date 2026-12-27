@@ -1900,14 +1900,15 @@ test('Stage 2 continuous playback: 60Hz/165Hz idle tip invariance, splay-cone re
     await checkTipInvariance(mcmlSong, 4.0, 0.5);
     await checkTipInvariance(symSong, 16.0, 11.8);
 
-    // 2. Smooth splay-cone release glide across MCML b=90 and Jiangnan b=16.4 / b=130 (< 70 keys/s)
-    const maxPalmVelKeys = (song, bStop, checkRanges) => {
+    // 2. Measure palm travel and thumb movement independently during grip changes.
+    const peakSpeeds = (song, bStop, checkRanges) => {
       inst.setSong(song);
       const dt = 1 / 60;
       const dBeat = (song.bpm / 60) * dt;
       let prevL = null;
       let prevR = null;
-      let peak = 0;
+      const prevThumb = inst.leftRig.chains[0].lastTipWorld.clone();
+      let palm = 0, thumb = 0;
       for (let b = 0; b <= bStop + 1e-6; b += dBeat) {
         const activeNotes = song.notes.filter(n => n.startBeat <= b && n.startBeat + Math.max(0.01, n.durationBeats) > b);
         const snap = inst.contactSnapshot({ isPlaying: true, currentBeat: b, effectiveBpm: song.bpm, activeNotes }, song, settings);
@@ -1916,23 +1917,26 @@ test('Stage 2 continuous playback: 60Hz/165Hz idle tip invariance, splay-cone re
         if (inWindow && prevL !== null && prevR !== null) {
           const vL = Math.abs(inst.leftRig.palmCenter.x - prevL) / (dt * mod.WHITE_KEY_PITCH);
           const vR = Math.abs(inst.rightRig.palmCenter.x - prevR) / (dt * mod.WHITE_KEY_PITCH);
-          peak = Math.max(peak, vL, vR);
+          palm = Math.max(palm, vL, vR);
+          thumb = Math.max(thumb, prevThumb.distanceTo(inst.leftRig.chains[0].lastTipWorld) / (dt * mod.WHITE_KEY_PITCH));
         }
         prevL = inst.leftRig.palmCenter.x;
         prevR = inst.rightRig.palmCenter.x;
+        prevThumb.copy(inst.leftRig.chains[0].lastTipWorld);
       }
-      return peak;
+      return { palm, thumb };
     };
 
-    const mcmlPeak = maxPalmVelKeys(mcmlSong, 91.0, [[89.0, 91.0]]);
+    const { palm: mcmlPeak } = peakSpeeds(mcmlSong, 91.0, [[89.0, 91.0]]);
     assert.ok(mcmlPeak < 70, `MCML m23 sub-release expected palm velocity < 70 keys/s, got ${mcmlPeak.toFixed(1)}`);
 
     const jiangnanSong = loadScore('pop-famous-jj-jiangnan', 112);
-    const jnPeak = maxPalmVelKeys(jiangnanSong, 131.0, [[15.5, 17.2], [129.2, 130.8]]);
+    const { palm: jnPeak } = peakSpeeds(jiangnanSong, 131.0, [[15.5, 17.2], [129.2, 130.8]]);
     assert.ok(jnPeak < 70, `Jiangnan release/attack glide expected palm velocity < 70 keys/s, got ${jnPeak.toFixed(1)}`);
 
-    const bubblePeak = maxPalmVelKeys(loadScore('pop-famous-gem-paomo', 68), 58.7, [[58.25, 58.7]]);
-    assert.ok(bubblePeak < 70, `Bubble m15 thumb transfer reached ${bubblePeak.toFixed(1)} keys/s`);
+    const bubble = peakSpeeds(loadScore('pop-famous-gem-paomo', 68), 58.7, [[58.25, 58.7]]);
+    assert.ok(bubble.palm < 70, `Bubble m15 palm reached ${bubble.palm.toFixed(1)} keys/s`);
+    assert.ok(bubble.thumb < 70, `Bubble m15 thumb reached ${bubble.thumb.toFixed(1)} keys/s`);
 
     // 3. cls-alb-se5 m1-m4 and wide octave b=64 / b=108.875 clear idle black-key clip and f1-f2 self-collision
     const alb5Song = loadScore('cls-alb-se5', 132);
