@@ -228,6 +228,7 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
         XCTAssertEqual(metrics.hudTrailingPadding, 10)
         XCTAssertEqual(metrics.controlBarBottomPadding, 18)
         XCTAssertEqual(metrics.waveformHeight, 20)
+        XCTAssertEqual(metrics.sheetPaneHeight(forStageHeight: 246), 112, accuracy: 0.5)
     }
 
     func testIPhoneDuoFoldedPortraitPosture() {
@@ -378,6 +379,13 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
             viewport(594, 432, left: 84, bottom: 34, right: 0),
             viewport(734, 373, left: 59, bottom: 20, right: 59),
             AdaptiveLayoutMetrics(
+                size: CGSize(width: 874, height: 402),
+                safeAreaInsets: EdgeInsets(top: 0, leading: 0, bottom: 21, trailing: 0),
+                horizontalSizeClass: .regular,
+                verticalSizeClass: .compact,
+                interfaceIdiom: .phone
+            ),
+            AdaptiveLayoutMetrics(
                 size: CGSize(width: 951, height: 635),
                 safeAreaInsets: EdgeInsets(top: 0, leading: 0, bottom: 34, trailing: 0),
                 horizontalSizeClass: .regular,
@@ -399,6 +407,7 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
             let size = metrics.size
             let hideFavoriteForDuo = metrics.usesDuoVerticalToolbar || (metrics.isDuoInnerLandscape && size.width == 951) || (metrics.interfaceIdiom == .phone && size.width == 466 && size.height == 644)
             for english in [false, true] {
+                let edgeInset: CGFloat = (size.width == 874 && size.height == 402) ? 20 : 0
                 let bar = ControlBarView(
                     song: song, engine: engine, hudState: engine.hudState, snapshot: engine.snapshot,
                     settings: VisualizerSettings(
@@ -410,7 +419,9 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
                     onCyclePlayOrderMode: {}, onOpenPlaylist: {},
                     isFavorite: true,
                     showFavoriteButton: !hideFavoriteForDuo,
-                    onToggleFavorite: {}
+                    onToggleFavorite: {},
+                    edgeLeadingInset: edgeInset,
+                    edgeTrailingInset: edgeInset
                 )
                 #if DEBUG
                 var frames: [ControlBarPart: CGRect] = [:]

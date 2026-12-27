@@ -61,9 +61,15 @@ struct VisualizerView: View {
                 horizontalSizeClass: horizontalSizeClass,
                 verticalSizeClass: verticalSizeClass
             )
-            let extendDuoHorizontal = navigationMetrics.usesDuoVerticalToolbar
-            let railLeading: CGFloat = extendDuoHorizontal ? realSafeInsets.leading : 0
-            let railTrailing: CGFloat = extendDuoHorizontal ? realSafeInsets.trailing : 0
+            let usesDuoRail = navigationMetrics.usesDuoVerticalToolbar
+            let hudLeading: CGFloat = usesDuoRail ? realSafeInsets.leading : min(realSafeInsets.leading, 18)
+            let hudTrailing: CGFloat = usesDuoRail ? realSafeInsets.trailing : min(realSafeInsets.trailing, 18)
+            let sheetLeading: CGFloat = usesDuoRail ? realSafeInsets.leading : max(0, realSafeInsets.leading - 20)
+            let sheetTrailing: CGFloat = usesDuoRail ? realSafeInsets.trailing : max(0, realSafeInsets.trailing - 20)
+            let overlayLeading: CGFloat = usesDuoRail ? realSafeInsets.leading : min(realSafeInsets.leading, 18)
+            let overlayTrailing: CGFloat = usesDuoRail ? realSafeInsets.trailing : min(realSafeInsets.trailing, 18)
+            let controlBarLeading: CGFloat = usesDuoRail ? 0 : min(realSafeInsets.leading, 20)
+            let controlBarTrailing: CGFloat = usesDuoRail ? 0 : min(realSafeInsets.trailing, 20)
 
             NavigationStack {
                 GeometryReader { geometry in
@@ -76,23 +82,23 @@ struct VisualizerView: View {
                         ),
                         safeAreaInsets: EdgeInsets(
                             top: effectiveTopInset,
-                            leading: extendDuoHorizontal ? 0 : geometry.safeAreaInsets.leading,
+                            leading: 0,
                             bottom: effectiveBottomInset,
-                            trailing: extendDuoHorizontal ? 0 : geometry.safeAreaInsets.trailing
+                            trailing: 0
                         ),
                         horizontalSizeClass: horizontalSizeClass,
                         verticalSizeClass: verticalSizeClass
                     )
                     let hudAndSheetMetrics = AdaptiveLayoutMetrics(
                         size: CGSize(
-                            width: max(1, geometry.size.width - railLeading - railTrailing),
+                            width: max(1, geometry.size.width - hudLeading - hudTrailing),
                             height: max(1, geometry.size.height - effectiveBottomInset)
                         ),
                         safeAreaInsets: EdgeInsets(
                             top: effectiveTopInset,
-                            leading: max(geometry.safeAreaInsets.leading, railLeading),
+                            leading: max(geometry.safeAreaInsets.leading, hudLeading),
                             bottom: effectiveBottomInset,
-                            trailing: max(geometry.safeAreaInsets.trailing, railTrailing)
+                            trailing: max(geometry.safeAreaInsets.trailing, hudTrailing)
                         ),
                         horizontalSizeClass: horizontalSizeClass,
                         verticalSizeClass: verticalSizeClass
@@ -108,8 +114,8 @@ struct VisualizerView: View {
                             orientationManager: orientationManager,
                             theme: theme,
                             metrics: hudAndSheetMetrics,
-                            railLeading: railLeading,
-                            railTrailing: railTrailing,
+                            railLeading: hudLeading,
+                            railTrailing: hudTrailing,
                             topHudOcclusion: topHudOcclusion,
                             usesNativeToolbar: navigationMetrics.usesDuoVerticalToolbar,
                             manualPedal: manualPedal,
@@ -155,8 +161,8 @@ struct VisualizerView: View {
                                     sheetPane(
                                         height: sheetHeight,
                                         metrics: hudAndSheetMetrics,
-                                        railLeading: railLeading,
-                                        railTrailing: railTrailing
+                                        railLeading: sheetLeading,
+                                        railTrailing: sheetTrailing
                                     )
                                     .transition(.move(edge: .top).combined(with: .opacity))
                                 }
@@ -196,8 +202,8 @@ struct VisualizerView: View {
                                         engine: engine,
                                         theme: theme,
                                         metrics: fullStageMetrics,
-                                        railLeading: railLeading,
-                                        railTrailing: railTrailing,
+                                        railLeading: overlayLeading,
+                                        railTrailing: overlayTrailing,
                                         manualActiveNotes: manualActiveNotes,
                                         hasHandShifts: hasHandShifts,
                                         cameraAdjusted: cameraAdjusted,
@@ -257,7 +263,9 @@ struct VisualizerView: View {
                             showFavoriteButton: !navigationMetrics.usesDuoVerticalToolbar,
                             onToggleFavorite: {
                                 appVM.toggleFavorite(song.id)
-                            }
+                            },
+                            edgeLeadingInset: controlBarLeading,
+                            edgeTrailingInset: controlBarTrailing
                         )
                     }
                     .background(stageWorkspaceBackdrop.ignoresSafeArea())
@@ -270,7 +278,7 @@ struct VisualizerView: View {
                     }
                     #endif
                 }
-                .ignoresSafeArea(edges: extendDuoHorizontal ? [.horizontal, .bottom] : .bottom)
+                .ignoresSafeArea(edges: [.horizontal, .bottom])
                 .background(TransparentNavigationBacking(barTintColor: UIColor(theme.gold)))
                 .applyClearNavigationContainer()
                 .navigationBarBackButtonHidden(true)
