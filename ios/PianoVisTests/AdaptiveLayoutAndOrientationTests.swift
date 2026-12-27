@@ -552,8 +552,8 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
         let phone = width == 852 || width == 734
         let duo = width == 951
         if phone || duo {
-            XCTAssertEqual(tempo.width, phone ? 92 : 104, accuracy: 0.5, label)
-            XCTAssertEqual(volume.width, phone ? 112 : 132, accuracy: 0.5, label)
+            XCTAssertEqual(tempo.width, phone ? 92 : 120, accuracy: 0.5, label)
+            XCTAssertEqual(volume.width, phone ? 112 : 148, accuracy: 0.5, label)
         }
 
         func measure(_ parts: [ControlBarPart], row: Int) throws -> CGRect {

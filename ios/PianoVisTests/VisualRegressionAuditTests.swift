@@ -59,14 +59,27 @@ final class VisualRegressionAuditTests: XCTestCase {
     private func checkSheet(_ song: SongDefinition, engine: PlaybackEngine, size: CGSize,
                             style: UIUserInterfaceStyle, label: String) throws {
         engine.seek(toBeat: 4)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(origin: .zero, size: size)
+        window.overrideUserInterfaceStyle = style
         let controller = UIHostingController(rootView: SheetMusicView(
             song: song, engine: engine, settings: VisualizerSettings(mode: .sheet),
             isEnglish: false, onSeekBeat: { engine.seek(toBeat: $0) }
         ))
         controller.overrideUserInterfaceStyle = style
+        if #available(iOS 16.4, *) { controller.safeAreaRegions = [] }
+        window.rootViewController = controller
+        window.isHidden = false
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
         let root = try XCTUnwrap(controller.view)
         root.frame = CGRect(origin: .zero, size: size)
         root.setNeedsLayout()
+        root.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.08))
         root.layoutIfNeeded()
 
         func findHost(_ view: UIView) -> UIView? {
@@ -100,6 +113,8 @@ final class VisualRegressionAuditTests: XCTestCase {
                 controller.rootView = SheetMusicView(song: song, engine: engine, settings: VisualizerSettings(mode: .sheet),
                                                      isEnglish: false, onSeekBeat: { engine.seek(toBeat: $0) })
                 root.setNeedsLayout()
+                root.layoutIfNeeded()
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
                 root.layoutIfNeeded()
             }
             let image = renderer.image { root.layer.render(in: $0.cgContext) }

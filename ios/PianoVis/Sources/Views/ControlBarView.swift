@@ -687,7 +687,7 @@ private struct ControlBarPlaybackRow: View {
     var body: some View {
         let regular = density == .regular
         let compact = density == .compact
-        let volumeWidth: CGFloat = ctx.metrics.isWideSingleRowConsole ? 76 : (regular ? 132 : (compact ? 52 : 112))
+        let volumeWidth: CGFloat = ctx.metrics.isWideSingleRowConsole ? 76 : (regular ? 148 : (compact ? 52 : 112))
         HStack(spacing: density.groupGap) {
             ControlBarTransportGroup(
                 ctx: ctx,
@@ -941,7 +941,7 @@ private struct ControlBarTempoGroup: View {
         let compact = density != .regular
         let sliderWidth: CGFloat = (ctx.metrics.isWideSingleRowConsole && density == .compact)
             ? 44
-            : (compact ? (density == .compact ? 68 : 92) : 104)
+            : (compact ? (density == .compact ? 68 : 92) : 120)
         let buttonSize: CGFloat = showsSlider ? (compact ? 20 : 24) : 17
         let speed = !showsSlider && ctx.isDefaultTempo ? "1.0x" : String(format: "%.2fx", ctx.settings.tempoScale)
         let bpm = "\(Int(ctx.snapshot.effectiveBpm.rounded())) BPM"

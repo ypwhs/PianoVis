@@ -52,13 +52,14 @@ final class VisualRegressionUITests: XCTestCase {
         checkPaused()
         button("Sheet").tap()
         try await capture("03-sheet-dark")
-        button("Toggle Theme").tap()
+        button("player.toggleTheme").tap()
         try await capture("04-sheet-light")
-        button("Toggle Theme").tap()
+        button("player.toggleTheme").tap()
         try await capture("05-sheet-dark")
         if let hinge {
             let width = app.frame.width
             hinge.angle = .pi
+            try await Task.sleep(nanoseconds: 1_200_000_000)
             try await capture("06-sheet-dark-expanded")
             XCTAssertGreaterThan(app.frame.width, width)
             hinge.angle = 0

@@ -1973,7 +1973,7 @@ private final class SheetMusicHostView: UIView {
     }
 
     private func layoutSeekHintPill() {
-        let showPill = bounds.height >= 175
+        let showPill = bounds.height >= 175 && bounds.width >= 520
         seekHintPill.isHidden = !showPill
         guard showPill else { return }
 

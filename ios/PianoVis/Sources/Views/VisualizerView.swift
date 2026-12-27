@@ -850,6 +850,7 @@ struct VisualizerView: View {
                 .frame(width: 16)
             }
         )
+        .clipped()
     }
 
     private func hudBadge<Content: View>(
@@ -1158,6 +1159,7 @@ struct VisualizerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isEnglish ? "Toggle Theme" : "切换深浅主题")
+        .accessibilityIdentifier("player.toggleTheme")
     }
 
     private func orientationLockButton(size: CGFloat) -> some View {
@@ -1999,6 +2001,7 @@ private struct VisualizerTopHUDView: View {
                     .frame(width: 16)
             }
         )
+        .clipped()
     }
 
     private func hudBadge<Content: View>(height: CGFloat, horizontalPadding: CGFloat, @ViewBuilder content: () -> Content) -> some View {
@@ -2111,6 +2114,7 @@ private struct VisualizerTopHUDView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isEnglish ? "Toggle Theme" : "切换深浅主题")
+        .accessibilityIdentifier("player.toggleTheme")
     }
 
     private func orientationLockButton(size: CGFloat) -> some View {
