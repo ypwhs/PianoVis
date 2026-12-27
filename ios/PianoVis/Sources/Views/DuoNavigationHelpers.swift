@@ -132,17 +132,19 @@ struct DuoNativeToolbarIconButton: View {
     let systemImage: String
     let accessibilityLabel: String
     var isDisabled: Bool = false
+    var activeColor: Color? = nil
     let action: () -> Void
 
     var body: some View {
+        let color = activeColor ?? theme.gold
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(isDisabled || !isEnabled ? theme.textMuted.opacity(0.45) : theme.gold)
+                .foregroundStyle(isDisabled || !isEnabled ? theme.textMuted.opacity(0.45) : color)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .tint(theme.gold)
+        .tint(color)
         .disabled(isDisabled)
         .accessibilityLabel(accessibilityLabel)
     }

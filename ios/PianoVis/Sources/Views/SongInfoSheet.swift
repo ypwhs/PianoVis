@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct SongInfoSheet: View {
     @EnvironmentObject private var inheritedModel: AppViewModel
@@ -18,27 +19,23 @@ struct SongNavigationBar: ViewModifier {
     @Environment(\.pianoTheme) private var theme
     let isEnglish: Bool
 
-    private var backButton: some View {
-        Button { dismiss() } label: {
-            Image(systemName: "chevron.left").foregroundColor(theme.gold)
-        }
-        .accessibilityLabel(isEnglish ? "Back" : "返回")
-        .accessibilityIdentifier("songNavigationBack")
-    }
-
     func body(content: Content) -> some View {
-        let page = content.navigationBarTitleDisplayMode(.inline).navigationBarBackButtonHidden()
-        if #available(iOS 27.1, *) {
-            page.toolbarVerticalBehavior(.automatic)
-                .toolbar {
-                    ToolbarItem(placement: .navigationBarLeading) { backButton }
-                        .axisBehavior(.verticalPreferred)
+        content
+            .background(TransparentNavigationBacking(barTintColor: UIColor(theme.gold)))
+            .applyClearNavigationContainer()
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .applyHiddenNavigationBarBackground()
+            .applyNativeVerticalToolbarBehavior()
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    DuoNativeToolbarBackButton(accessibilityLabel: isEnglish ? "Back" : "返回") {
+                        dismiss()
+                    }
+                    .accessibilityIdentifier("songNavigationBack")
                 }
-        } else {
-            page.toolbar {
-                ToolbarItem(placement: .navigationBarLeading) { backButton }
+                .applyVerticalPreferredAxis()
             }
-        }
     }
 }
 

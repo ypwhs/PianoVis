@@ -360,7 +360,10 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
                     metrics: metrics, isEnglish: english, manualPedal: false, onManualPedalChange: { _ in },
                     onTogglePlay: {}, onRestart: {}, onSeekBeat: { _ in }, onResetCamera: {},
                     onUpdateSettings: { _ in }, playlistState: playlist, onPrevTrack: {}, onNextTrack: {},
-                    onCyclePlayOrderMode: {}, onOpenPlaylist: {}
+                    onCyclePlayOrderMode: {}, onOpenPlaylist: {},
+                    isFavorite: true,
+                    showFavoriteButton: !metrics.usesDuoVerticalToolbar,
+                    onToggleFavorite: {}
                 )
                 #if DEBUG
                 var frames: [ControlBarPart: CGRect] = [:]
@@ -448,8 +451,20 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
             return bounds
         }
 
-        let playback = try measure([.transport, .playlist, .tempo, .volume], row: 1)
+        let row1Parts: [ControlBarPart] = metrics.usesDuoVerticalToolbar
+            ? [.transport, .playlist, .tempo, .volume]
+            : [.transport, .favorite, .playlist, .tempo, .volume]
+        let playback = try measure(row1Parts, row: 1)
         let practice = try measure([.hands, .badges, .metronome, .vocal, .camera, .pedals], row: 2)
+        if !metrics.usesDuoVerticalToolbar {
+            let transport = try XCTUnwrap(frames[.transport], label)
+            let favorite = try XCTUnwrap(frames[.favorite], label)
+            let playlist = try XCTUnwrap(frames[.playlist], label)
+            XCTAssertGreaterThan(favorite.minX, transport.maxX - 0.5, label)
+            XCTAssertLessThan(favorite.maxX, playlist.minX + 0.5, label)
+        } else {
+            XCTAssertNil(frames[.favorite], label)
+        }
         XCTAssertLessThan(playback.maxY, practice.minY, label)
         XCTAssertTrue(playback.contains(tempo) && playback.contains(volume), label)
         if phone || duo {

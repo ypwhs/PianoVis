@@ -6,6 +6,7 @@ struct HomeView: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject var appVM: AppViewModel
     @State private var showFavorites = false
+    @State private var favoritesUsesFullScreen = false
     @StateObject private var search = SongSearchInput()
 
     private var isEnglish: Bool { appVM.isEnglish }
@@ -54,7 +55,7 @@ struct HomeView: View {
                                 successBanner(message)
                             }
 
-                            favoritesSection
+                            favoritesSection(usesFullScreen: metrics.usesDuoVerticalToolbar)
 
                             if !appVM.importedEntries.isEmpty {
                                 importedMidiSection(columns: columns, metrics: metrics)
@@ -87,7 +88,20 @@ struct HomeView: View {
         .onReceive(appVM.$searchQuery.dropFirst()) { search.syncQuery($0) }
         .onReceive(appVM.willSelectSong) { search.endEditing() }
         .accessibilityHidden(showFavorites)
-        .sheet(isPresented: $showFavorites) {
+        .sheet(
+            isPresented: Binding(
+                get: { showFavorites && !favoritesUsesFullScreen },
+                set: { next in if !next && !favoritesUsesFullScreen { showFavorites = false } }
+            )
+        ) {
+            FavoritesView(appVM: appVM)
+        }
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { showFavorites && favoritesUsesFullScreen },
+                set: { next in if !next && favoritesUsesFullScreen { showFavorites = false } }
+            )
+        ) {
             FavoritesView(appVM: appVM)
         }
         .sheet(isPresented: $appVM.showLibraryManager) {
@@ -426,11 +440,12 @@ struct HomeView: View {
         .glassCard(theme: theme, cornerRadius: 9)
     }
 
-    private var favoritesSection: some View {
+    private func favoritesSection(usesFullScreen: Bool) -> some View {
         let entries = appVM.favoriteEntries
         return VStack(alignment: .leading, spacing: 6) {
             Button {
                 search.endEditing()
+                favoritesUsesFullScreen = usesFullScreen
                 showFavorites = true
             } label: {
                 VStack(alignment: .leading, spacing: 5) {

@@ -34,8 +34,8 @@ struct VisualizerView: View {
     @State private var hasHandShifts = false
     @State private var showSettings = false
     @State private var showSongInfo = false
+    @State private var songInfoUsesFullScreen = false
     @State private var openSongInfoToComposer = false
-    @State private var isLocallyFavorite = false
     @State private var showPlaylist = false
     #if DEBUG
     @State private var currentFps: Int = 60
@@ -181,6 +181,11 @@ struct VisualizerView: View {
                             },
                             onOpenPlaylist: {
                                 showPlaylist = true
+                            },
+                            isFavorite: appVM.isFavorite(song.id),
+                            showFavoriteButton: !navigationMetrics.usesDuoVerticalToolbar,
+                            onToggleFavorite: {
+                                appVM.toggleFavorite(song.id)
                             }
                         )
                     }
@@ -229,7 +234,6 @@ struct VisualizerView: View {
         }
         .onChange(of: song.id) { _ in
             releaseAllManualNotes()
-            isLocallyFavorite = false
             openSongInfoToComposer = false
         }
         .sheet(isPresented: $showSettings) {
@@ -242,10 +246,35 @@ struct VisualizerView: View {
             )
             .environment(\.pianoTheme, theme)
         }
-        .sheet(isPresented: $showSongInfo) {
-            // 后续融合时在此把 openSongInfoToComposer 传给曲目详情的作曲家跳转参数。
-            SongInfoSheet(song: song, isEnglish: isEnglish)
-                .environment(\.pianoTheme, theme)
+        .sheet(
+            isPresented: Binding(
+                get: { showSongInfo && !songInfoUsesFullScreen },
+                set: { next in if !next && !songInfoUsesFullScreen { showSongInfo = false } }
+            ),
+            onDismiss: { openSongInfoToComposer = false }
+        ) {
+            SongInfoSheet(
+                song: song,
+                isEnglish: isEnglish,
+                appVM: appVM,
+                initialShowComposerSongs: openSongInfoToComposer
+            )
+            .environment(\.pianoTheme, theme)
+        }
+        .fullScreenCover(
+            isPresented: Binding(
+                get: { showSongInfo && songInfoUsesFullScreen },
+                set: { next in if !next && songInfoUsesFullScreen { showSongInfo = false } }
+            ),
+            onDismiss: { openSongInfoToComposer = false }
+        ) {
+            SongInfoSheet(
+                song: song,
+                isEnglish: isEnglish,
+                appVM: appVM,
+                initialShowComposerSongs: openSongInfoToComposer
+            )
+            .environment(\.pianoTheme, theme)
         }
         .sheet(isPresented: $showPlaylist) {
             PlaylistSheet(appVM: appVM)
@@ -257,33 +286,36 @@ struct VisualizerView: View {
         theme.isDark ? Color(hex: 0x07090D) : Color(hex: 0xE6EAF2)
     }
 
-    private func presentSongInfo(toComposer: Bool = false) {
+    private func presentSongInfo(toComposer: Bool = false, useFullScreen: Bool? = nil) {
+        if let useFullScreen {
+            songInfoUsesFullScreen = useFullScreen
+        }
         openSongInfoToComposer = toComposer
         showSongInfo = true
     }
 
     private func toggleCurrentSongFavorite() {
-        // 后续融合改为 appVM.toggleFavorite(song.id)，图标状态改读 appVM.isFavorite(song.id)。
-        // 当前只保留本页状态，切歌时清除，不写入收藏存储。
-        isLocallyFavorite.toggle()
+        appVM.toggleFavorite(song.id)
     }
 
     @ToolbarContentBuilder
     private var duoToolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             DuoNativeToolbarIconButton(systemImage: "book.closed", accessibilityLabel: isEnglish ? "Song Info" : "曲目详情") {
-                presentSongInfo()
+                presentSongInfo(useFullScreen: true)
             }
             .accessibilityIdentifier("duoRail.songInfo")
         }
         .applyVerticalPreferredAxis()
 
         ToolbarItem(placement: .topBarTrailing) {
+            let favored = appVM.isFavorite(song.id)
             DuoNativeToolbarIconButton(
-                systemImage: isLocallyFavorite ? "heart.fill" : "heart",
-                accessibilityLabel: isLocallyFavorite
+                systemImage: favored ? "heart.fill" : "heart",
+                accessibilityLabel: favored
                     ? (isEnglish ? "Remove Favorite" : "取消收藏")
                     : (isEnglish ? "Favorite" : "收藏"),
+                activeColor: favored ? theme.rose : nil,
                 action: toggleCurrentSongFavorite
             )
             .accessibilityIdentifier("duoRail.favorite")
@@ -561,10 +593,10 @@ struct VisualizerView: View {
             Group {
                 if metrics.isHudSingleRow {
                     MaxWidthHuggingLayout(maxWidth: titleMaxWidth) {
-                        hudTitleStack(metrics: metrics)
+                        hudTitleStack(metrics: metrics, useFullScreen: usesNativeToolbar)
                     }
                 } else {
-                    hudTitleStack(metrics: metrics)
+                    hudTitleStack(metrics: metrics, useFullScreen: usesNativeToolbar)
                         .frame(maxWidth: titleMaxWidth, alignment: .leading)
                 }
             }
@@ -574,7 +606,7 @@ struct VisualizerView: View {
                 // Song Info button
                 Button {
                     HapticsManager.selection()
-                    presentSongInfo()
+                    presentSongInfo(useFullScreen: false)
                 } label: {
                     HStack(spacing: 4) {
                         Image(systemName: "book.closed")
@@ -608,7 +640,7 @@ struct VisualizerView: View {
         }
     }
 
-    private func hudTitleStack(metrics: AdaptiveLayoutMetrics) -> some View {
+    private func hudTitleStack(metrics: AdaptiveLayoutMetrics, useFullScreen: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(song.meta.displayTitle(isEnglish: isEnglish))
                 .accessibilityIdentifier("playingTrack.\(song.id)")
@@ -618,7 +650,7 @@ struct VisualizerView: View {
                 .truncationMode(.tail)
 
             Button {
-                presentSongInfo(toComposer: true)
+                presentSongInfo(toComposer: true, useFullScreen: useFullScreen)
             } label: {
                 Text(song.meta.displayComposer(isEnglish: isEnglish))
                     .font(.system(size: metrics.isCompactHeight ? 10 : 10.5, weight: .medium))

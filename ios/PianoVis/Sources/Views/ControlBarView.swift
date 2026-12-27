@@ -22,6 +22,9 @@ struct ControlBarView: View {
     let onNextTrack: (() -> Void)?
     let onCyclePlayOrderMode: (() -> Void)?
     let onOpenPlaylist: (() -> Void)?
+    let isFavorite: Bool
+    let showFavoriteButton: Bool
+    let onToggleFavorite: (() -> Void)?
 
     @State private var isScrubbing = false
     @State private var scrubBeat: Double = 0
@@ -49,7 +52,10 @@ struct ControlBarView: View {
         onPrevTrack: (() -> Void)? = nil,
         onNextTrack: (() -> Void)? = nil,
         onCyclePlayOrderMode: (() -> Void)? = nil,
-        onOpenPlaylist: (() -> Void)? = nil
+        onOpenPlaylist: (() -> Void)? = nil,
+        isFavorite: Bool = false,
+        showFavoriteButton: Bool = false,
+        onToggleFavorite: (() -> Void)? = nil
     ) {
         self.song = song
         self.engine = engine
@@ -70,6 +76,9 @@ struct ControlBarView: View {
         self.onNextTrack = onNextTrack
         self.onCyclePlayOrderMode = onCyclePlayOrderMode
         self.onOpenPlaylist = onOpenPlaylist
+        self.isFavorite = isFavorite
+        self.showFavoriteButton = showFavoriteButton
+        self.onToggleFavorite = onToggleFavorite
         self.waveformProfile = WaveformProfile.cached(for: song)
     }
 
@@ -406,6 +415,10 @@ struct ControlBarView: View {
                 spacing: compact ? 3 : 5
             )
             .controlBounds(.transport)
+            if showFavoriteButton, let onToggleFavorite {
+                favoriteButton(density: density, action: onToggleFavorite)
+                    .controlBounds(.favorite)
+            }
             if hasPlaylistControls {
                 playlistModeAndToggleGroup(density: density)
                     .controlBounds(.playlist)
@@ -446,6 +459,33 @@ struct ControlBarView: View {
 
     private var hasPlaylistControls: Bool {
         onPrevTrack != nil || onNextTrack != nil || onCyclePlayOrderMode != nil || onOpenPlaylist != nil
+    }
+
+    private func favoriteButton(density: ControlDensity, action: @escaping () -> Void) -> some View {
+        let height: CGFloat = density == .compact ? 24 : (density == .portraitMedium ? 26 : 28)
+        let iconSize: CGFloat = density == .compact ? 11.5 : (density == .portraitMedium ? 12.5 : 13.5)
+        return Button {
+            HapticsManager.selection()
+            action()
+        } label: {
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                .font(.system(size: iconSize, weight: .semibold))
+                .foregroundColor(isFavorite ? theme.rose : theme.textSecondary)
+                .frame(width: height, height: height)
+                .background(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(isFavorite ? theme.rose.opacity(0.16) : theme.surfaceHover)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .strokeBorder(isFavorite ? theme.rose.opacity(0.45) : theme.borderHairline, lineWidth: 0.8)
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("controlBar.favorite")
+        .accessibilityLabel(isFavorite
+            ? (isEnglish ? "Remove Favorite" : "取消收藏")
+            : (isEnglish ? "Favorite" : "收藏"))
     }
 
     private func playlistModeAndToggleGroup(density: ControlDensity) -> some View {
@@ -955,7 +995,7 @@ struct ControlBarView: View {
 
 // 需求 3：仅在调试构建中记录实际显示的控件边界，供布局测试读取。
 enum ControlBarPart {
-    case transport, playlist, tempo, volume, tempoSlider, volumeSlider
+    case transport, favorite, playlist, tempo, volume, tempoSlider, volumeSlider
     case hands, badges, metronome, vocal, camera, pedals
 }
 
