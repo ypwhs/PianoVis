@@ -237,6 +237,7 @@ struct VisualizerView: View {
                             onRestart: {
                                 appVM.restartCurrentTrack()
                             },
+                            onToggleLoop: { appVM.togglePracticeLoop() },
                             onSeekBeat: { beat in
                                 appVM.seekCurrentTrack(toBeat: beat)
                             },
@@ -319,6 +320,7 @@ struct VisualizerView: View {
             SettingsSheet(
                 appVM: appVM,
                 audioEngine: audioEngine,
+                cameraAdjusted: cameraAdjusted,
                 onResetCamera: {
                     resetCameraView()
                 }
@@ -970,7 +972,7 @@ struct VisualizerView: View {
             .fixedSize(horizontal: true, vertical: false)
             .background(
                 RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(selected ? theme.goldBright : Color.clear)
+                    .fill(selected ? PianoTheme.dark.goldBright : Color.clear)
             )
         }
         .buttonStyle(.plain)
@@ -1623,7 +1625,7 @@ private struct HudLiveMetricsBadgesView: View {
                         Text(isEnglish ? "Ped" : "延音")
                             .font(.system(size: fontSize - 0.5, weight: pedalOn ? .bold : .medium))
                     }
-                    .foregroundColor(pedalOn ? Color(hex: 0xFDE68A) : theme.textMuted)
+                    .foregroundColor(pedalOn ? theme.goldBright : theme.textMuted)
                 }
             }
         }
@@ -2060,7 +2062,7 @@ private struct VisualizerTopHUDView: View {
             .padding(.horizontal, compact ? 6.5 : 9)
             .frame(height: tabHeight)
             .fixedSize(horizontal: true, vertical: false)
-            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(selected ? theme.goldBright : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(selected ? PianoTheme.dark.goldBright : Color.clear))
         }
         .buttonStyle(.plain)
     }
