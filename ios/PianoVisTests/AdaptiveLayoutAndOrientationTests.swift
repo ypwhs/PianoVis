@@ -67,6 +67,122 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
 
     // MARK: - Exhaustive 5-Posture Assertions
 
+    func testSideCutoutRequiresMoreThanEightPointsDifference() {
+        for difference in [CGFloat(0), 8, 8.5] {
+            for rightSide in [false, true] {
+                let metrics = AdaptiveLayoutMetrics(
+                    size: CGSize(width: 867, height: 635),
+                    safeAreaInsets: EdgeInsets(
+                        top: 0, leading: rightSide ? 12 : 12 + difference,
+                        bottom: 34, trailing: rightSide ? 12 + difference : 12
+                    ),
+                    interfaceIdiom: .phone
+                )
+                let asymmetric = difference > 8
+                XCTAssertEqual(metrics.hasRightCutout, asymmetric && rightSide)
+                XCTAssertEqual(metrics.hasLeftCutout, asymmetric && !rightSide)
+                XCTAssertEqual(metrics.isAsymmetricSideCutout, asymmetric)
+                XCTAssertEqual(metrics.usesDuoVerticalToolbar, asymmetric)
+            }
+        }
+    }
+
+    func testDuoFoldedAndExpandedSideRailGeometry() {
+        // 沿用现有布局用例的尺寸，补充左右安全区组合；这些输入不代表本次模拟器实测。
+        for size in [CGSize(width: 466, height: 678), CGSize(width: 382, height: 644),
+                     CGSize(width: 951, height: 669), CGSize(width: 867, height: 635),
+                     CGSize(width: 585, height: 917)] {
+            for rightSide in [false, true] {
+                let metrics = AdaptiveLayoutMetrics(
+                    size: size,
+                    safeAreaInsets: EdgeInsets(
+                        top: 0, leading: rightSide ? 0 : 84,
+                        bottom: 34, trailing: rightSide ? 84 : 0
+                    ),
+                    horizontalSizeClass: size.width < 560 ? .compact : .regular,
+                    verticalSizeClass: .regular,
+                    interfaceIdiom: .phone
+                )
+                XCTAssertTrue(metrics.usesDuoVerticalToolbar, "侧边竖栏输入：\(size)")
+                XCTAssertEqual(metrics.hasRightCutout, rightSide)
+                XCTAssertEqual(metrics.hasLeftCutout, !rightSide)
+                XCTAssertTrue(metrics.isAsymmetricSideCutout)
+            }
+            let withoutSideRail = AdaptiveLayoutMetrics(size: size, interfaceIdiom: .phone)
+            XCTAssertFalse(withoutSideRail.usesDuoVerticalToolbar)
+            XCTAssertFalse(withoutSideRail.isAsymmetricSideCutout)
+        }
+    }
+
+    func testOrdinaryIPhonePortraitAndLandscapeNeverUseVerticalToolbar() {
+        let portrait = AdaptiveLayoutMetrics(
+            size: CGSize(width: 393, height: 852),
+            safeAreaInsets: EdgeInsets(top: 59, leading: 0, bottom: 34, trailing: 0),
+            interfaceIdiom: .phone
+        )
+        XCTAssertFalse(portrait.usesDuoVerticalToolbar)
+        XCTAssertFalse(portrait.hasRightCutout)
+        XCTAssertFalse(portrait.hasLeftCutout)
+        XCTAssertFalse(portrait.isAsymmetricSideCutout)
+
+        for height in [CGFloat(320), 393, 432, 519.9] {
+            for sides in [(59.0, 59.0), (59.0, 0.0), (0.0, 59.0), (0.0, 84.0)] {
+                let metrics = AdaptiveLayoutMetrics(
+                    size: CGSize(width: 852, height: height),
+                    safeAreaInsets: EdgeInsets(top: 0, leading: sides.0, bottom: 21, trailing: sides.1),
+                    horizontalSizeClass: .compact,
+                    verticalSizeClass: .compact,
+                    interfaceIdiom: .phone
+                )
+                XCTAssertEqual(metrics.layoutClass, .compactLandscape)
+                XCTAssertFalse(metrics.usesDuoVerticalToolbar)
+                XCTAssertEqual(metrics.hasLeftCutout, sides.0 > sides.1 + 8)
+                XCTAssertEqual(metrics.hasRightCutout, sides.1 > sides.0 + 8)
+                XCTAssertEqual(metrics.isAsymmetricSideCutout, abs(sides.0 - sides.1) > 8)
+            }
+        }
+    }
+
+    func testIPadNeverUsesDuoVerticalToolbarIncludingNarrowWindows() {
+        for size in [CGSize(width: 1366, height: 1024), CGSize(width: 867, height: 635),
+                     CGSize(width: 382, height: 644)] {
+            for sides in [(0.0, 0.0), (0.0, 84.0), (84.0, 0.0)] {
+                let metrics = AdaptiveLayoutMetrics(
+                    size: size,
+                    safeAreaInsets: EdgeInsets(top: 0, leading: sides.0, bottom: 20, trailing: sides.1),
+                    horizontalSizeClass: .regular,
+                    verticalSizeClass: .regular,
+                    interfaceIdiom: .pad
+                )
+                XCTAssertFalse(metrics.usesDuoVerticalToolbar)
+                XCTAssertEqual(metrics.hasLeftCutout, sides.0 > sides.1 + 8)
+                XCTAssertEqual(metrics.hasRightCutout, sides.1 > sides.0 + 8)
+                XCTAssertEqual(metrics.isAsymmetricSideCutout, abs(sides.0 - sides.1) > 8)
+            }
+        }
+    }
+
+    func testTopCutoutDoesNotEnableDuoVerticalToolbar() {
+        let metrics = AdaptiveLayoutMetrics(
+            size: CGSize(width: 393, height: 852),
+            safeAreaInsets: EdgeInsets(top: 59, leading: 0, bottom: 34, trailing: 20),
+            interfaceIdiom: .phone
+        )
+        XCTAssertTrue(metrics.hasRightCutout)
+        XCTAssertFalse(metrics.usesDuoVerticalToolbar)
+    }
+
+    func testVerticalToolbarHeightBoundary() {
+        for height in [CGFloat(519.9), 520] {
+            let metrics = AdaptiveLayoutMetrics(
+                size: CGSize(width: 852, height: height),
+                safeAreaInsets: EdgeInsets(top: 0, leading: 0, bottom: 34, trailing: 84),
+                interfaceIdiom: .phone
+            )
+            XCTAssertEqual(metrics.usesDuoVerticalToolbar, height >= 520)
+        }
+    }
+
     func testCompactIPhonePortraitPosture() {
         let metrics = AdaptiveLayoutMetrics(
             size: CGSize(width: 393, height: 852),
