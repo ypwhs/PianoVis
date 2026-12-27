@@ -228,6 +228,7 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
             viewport(594, 432, left: 84, bottom: 34, right: 0),
             viewport(734, 373, left: 59, bottom: 20, right: 59),
             viewport(867, 635, left: 0, bottom: 34, right: 84),
+            viewport(867, 635, left: 84, bottom: 34, right: 0),
             AdaptiveLayoutMetrics(size: CGSize(width: 1024, height: 1366)),
             AdaptiveLayoutMetrics(size: CGSize(width: 1179, height: 820)),
             AdaptiveLayoutMetrics(size: CGSize(width: 1180, height: 820)),
@@ -245,7 +246,17 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
                     onUpdateSettings: { _ in }, playlistState: playlist, onPrevTrack: {}, onNextTrack: {},
                     onCyclePlayOrderMode: {}, onOpenPlaylist: {}
                 )
+                #if DEBUG
+                var frames: [ControlBarPart: CGRect] = [:]
+                let host = UIHostingController(rootView: bar.overlayPreferenceValue(ControlBarBounds.self) { anchors in
+                    GeometryReader { proxy in
+                        let _ = frames = anchors.mapValues { proxy[$0] }
+                        Color.clear.allowsHitTesting(false)
+                    }
+                })
+                #else
                 let host = UIHostingController(rootView: bar)
+                #endif
                 // 测试宽度已经扣除了安全区，不再叠加当前模拟器的横屏边距。
                 if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
                 let measured = host.sizeThatFits(in: size)
@@ -254,6 +265,17 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
                 defer { host.view.removeFromSuperview() }
                 host.view.layoutIfNeeded()
                 let label = "\(english ? "英文" : "中文")底栏在 \(size) 下实测 \(measured)"
+                #if DEBUG
+                if metrics.isExpandedTwoRowConsole {
+                    try checkRows(frames, metrics: metrics, label: label)
+                } else if metrics.isWideSingleRowConsole {
+                    XCTAssertNotNil(frames[.tempoSlider], label)
+                    XCTAssertEqual(try XCTUnwrap(frames[.volumeSlider]).width, 76, accuracy: 0.5, label)
+                } else {
+                    XCTAssertNil(frames[.tempoSlider], label)
+                    XCTAssertEqual(try XCTUnwrap(frames[.volumeSlider]).width, 52, accuracy: 0.5, label)
+                }
+                #endif
                 // 系统会把内容尺寸向上取整到物理像素。
                 XCTAssertEqual(measured.width, size.width, accuracy: 1 / window.screen.scale, label)
                 XCTAssertEqual(containsScrollView(host.view), metrics.layoutClass == .compactPortrait, label)
@@ -270,6 +292,55 @@ final class AdaptiveLayoutAndOrientationTests: XCTestCase {
             }
         }
     }
+
+    #if DEBUG
+    private func checkRows(
+        _ frames: [ControlBarPart: CGRect], metrics: AdaptiveLayoutMetrics, label: String
+    ) throws {
+        let tempo = try XCTUnwrap(frames[.tempoSlider], label)
+        let volume = try XCTUnwrap(frames[.volumeSlider], label)
+        let width = metrics.size.width
+        let phone = width == 852 || width == 734
+        let duo = width == 951 || width == 867
+        if phone || duo {
+            XCTAssertEqual(tempo.width, phone ? 92 : 104, accuracy: 0.5, label)
+            XCTAssertEqual(volume.width, phone ? 112 : 132, accuracy: 0.5, label)
+        }
+
+        func measure(_ parts: [ControlBarPart], row: Int) throws -> CGRect {
+            let groups = try parts.map { try XCTUnwrap(frames[$0], label) }
+            let bounds = groups.reduce(CGRect.null) { $0.union($1) }
+            let gaps = zip(groups, groups.dropFirst()).map { $1.minX - $0.maxX }
+            let gap = try XCTUnwrap(gaps.first)
+            XCTAssertGreaterThanOrEqual(gap, 4.5, label)
+            XCTAssertLessThanOrEqual(gap, 12.5, label)
+            for value in gaps {
+                XCTAssertEqual(value, gap, accuracy: 0.5, label)
+            }
+            XCTAssertGreaterThanOrEqual(bounds.minX, metrics.controlBarLeadingPadding - 0.5, label)
+            XCTAssertLessThanOrEqual(bounds.maxX, width - metrics.controlBarTrailingPadding + 0.5, label)
+            // 对已扣除安全区的横屏尺寸，换算为到屏幕边缘的距离。
+            let insets = width == 734 || width == 867 ? metrics.safeAreaInsets : EdgeInsets()
+            let left = bounds.minX + insets.leading
+            let right = width - bounds.maxX + insets.trailing
+            XCTAssertEqual(left, right, accuracy: 0.5, label)
+            if phone || duo {
+                let sliders = row == 1 ? String(format: " 速度条 %.2f 音量条 %.2f", tempo.width, volume.width) : ""
+                print(String(format: "底栏实测 %@ 第 %d 行 宽度 %.2f 左距 %.2f 右距 %.2f 组距 %.2f",
+                             label, row, bounds.width, left, right, gap) + sliders)
+            }
+            return bounds
+        }
+
+        let playback = try measure([.transport, .playlist, .tempo, .volume], row: 1)
+        let practice = try measure([.hands, .badges, .metronome, .vocal, .camera, .pedals], row: 2)
+        XCTAssertLessThan(playback.maxY, practice.minY, label)
+        XCTAssertTrue(playback.contains(tempo) && playback.contains(volume), label)
+        if phone || duo {
+            XCTAssertLessThan(abs(playback.width - practice.width), width * 0.15, label)
+        }
+    }
+    #endif
 
     // MARK: - 不同屏幕下的尺寸限制
 
