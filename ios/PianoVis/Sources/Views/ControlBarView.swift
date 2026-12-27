@@ -355,7 +355,7 @@ struct ControlBarView: View {
     // MARK: - 播放控制与演奏辅助
 
     private func wideControls(density: ControlDensity) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: density == .compact ? 6 : 10) {
             playbackRow(density: density)
             verticalSeparator
             practiceRow(density: density)
@@ -635,12 +635,14 @@ struct ControlBarView: View {
 
     private func tempoControl(density: ControlDensity, showsSlider: Bool) -> some View {
         let compact = density != .regular
-        let sliderWidth: CGFloat = compact ? (density == .compact ? 68 : 92) : 104
+        let sliderWidth: CGFloat = (metrics.isWideSingleRowConsole && density == .compact)
+            ? 44
+            : (compact ? (density == .compact ? 68 : 92) : 104)
         let buttonSize: CGFloat = showsSlider ? (compact ? 20 : 24) : 17
         let speed = !showsSlider && isDefaultTempo ? "1.0x" : String(format: "%.2fx", settings.tempoScale)
         let bpm = "\(Int(snapshot.effectiveBpm.rounded())) BPM"
 
-        return HStack(spacing: showsSlider ? 6 : 2) {
+        return HStack(spacing: showsSlider ? (compact ? 4 : 6) : 2) {
             tempoButton(increase: false, size: buttonSize)
             if showsSlider {
                 SlimGoldSlider(value: tempoBinding, range: tempoRange, step: tempoStep, isDark: theme.isDark)
