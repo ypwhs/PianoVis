@@ -1931,6 +1931,9 @@ test('Stage 2 continuous playback: 60Hz/165Hz idle tip invariance, splay-cone re
     const jnPeak = maxPalmVelKeys(jiangnanSong, 131.0, [[15.5, 17.2], [129.2, 130.8]]);
     assert.ok(jnPeak < 70, `Jiangnan release/attack glide expected palm velocity < 70 keys/s, got ${jnPeak.toFixed(1)}`);
 
+    const bubblePeak = maxPalmVelKeys(loadScore('pop-famous-gem-paomo', 68), 58.7, [[58.25, 58.7]]);
+    assert.ok(bubblePeak < 70, `Bubble m15 thumb transfer reached ${bubblePeak.toFixed(1)} keys/s`);
+
     // 3. cls-alb-se5 m1-m4 and wide octave b=64 / b=108.875 clear idle black-key clip and f1-f2 self-collision
     const alb5Song = loadScore('cls-alb-se5', 132);
     inst.setSong(alb5Song);
@@ -2648,7 +2651,28 @@ test('a lasting octave can share a finger position, but a pedal, short overlap o
   }
 });
 
+test('a repeated octave note only releases early with continuous pedal coverage', () => {
+  const song = loadPianoStudy('pop-famous-gem-paomo', 68);
+  const held = song.notes.find(n => n.hand === 'left' && n.startBeat === 57.5 && n.durationBeats > 1);
+  for (const [pedalEvents, covered] of [[song.pedalEvents, true], [[], false],
+    [[{ startBeat: 57.5, endBeat: 58.75 }], false], [[{ startBeat: 58.5, endBeat: 59.5 }], false]]) {
+    const { leftPoses } = hands.TranslucentHands3D.computePlannedHands({ ...song, pedalEvents }, 'both');
+    const first = leftPoses.find(p => p.beat === held.startBeat).notes.find(n => n.id === held.id);
+    const next = leftPoses.find(p => p.beat === 58.5).notes;
+    assert.equal(first.finger, 1);
+    assert.ok(first.release > 58.25);
+    assert.equal(first.release < 58.5, covered);
+    assert.equal(next.some(n => n.id === held.id), !covered);
+    assert.ok(next.some(n => n.startBeat === 58.5 && n.finger === 1));
+  }
+});
+
 test('pedal assistance preserves the anchor of the next grip and avoids an immediate finger swap', () => {
+  // A rapid turn does not leave enough time for a separate wrist transfer.
+  const fast = loadPianoStudy('pop-famous-queen-bohemian', 73);
+  const plan = hands.TranslucentHands3D.computePlannedHands(fast, 'both');
+  assert.ok(plan.rightPoses.find(p => p.beat === 264.625).notes.some(n => n.startBeat < 264.625));
+
   for (const [id, bpm, hand, beat] of [
     ['pop-famous-lironghao-laoban', 67, 'right', 44.5],
     ['beg-swallow', 81, 'left', 53],
