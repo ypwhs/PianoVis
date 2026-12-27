@@ -2590,7 +2590,7 @@ async function runWholeSiteChecks(opts) {
             );
             await clickElementCenter(
               cdp,
-              `document.querySelector('.song-info-drawer.open .drawer-header .btn-icon')`,
+              `document.querySelector('.song-info-drawer.open .drawer-header > .btn-icon:last-child')`,
             );
             await cdp.waitFor(
               `() => !document.querySelector('.song-info-drawer.open')`,

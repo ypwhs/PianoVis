@@ -4351,65 +4351,65 @@ input:focus-visible {
 
 @media (max-width: 1460px) {
   .control-bar {
-    padding: 9px 12px 10px;
+    padding: 9px 10px 10px;
   }
   .controls-row {
-    gap: 6px;
+    gap: 5px;
   }
   .controls-group {
-    gap: 5px;
+    gap: 4px;
   }
   .controls-group-center {
-    gap: 5px;
+    gap: 4px;
   }
   .control-sep {
     display: none;
   }
   .btn-play {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
   .btn-icon-compact {
-    width: 29px;
-    height: 29px;
+    width: 27px;
+    height: 27px;
   }
   .speed-control {
-    gap: 4px;
-    padding: 2px 6px;
+    gap: 3px;
+    padding: 2px 5px;
     height: 30px;
   }
   .pv-slider.compact {
-    width: 46px;
+    width: 42px;
   }
   .speed-label {
-    min-width: 33px;
-    font-size: 0.7rem;
+    min-width: 31px;
+    font-size: 0.68rem;
   }
   .speed-reset-btn {
-    padding: 0 5px;
-    font-size: 0.65rem;
+    padding: 0 4px;
+    font-size: 0.64rem;
   }
   .bpm-pill {
-    font-size: 0.66rem;
+    font-size: 0.65rem;
   }
   .segmented-btn,
   .note-badge-segmented .segmented-btn {
-    padding: 0 6px;
-    font-size: 0.7rem;
+    padding: 0 5px;
+    font-size: 0.68rem;
     height: 26px;
   }
   .segmented-icon {
     padding: 0 2px 0 4px;
   }
   .btn-vocal-toggle {
-    height: 29px;
-    padding: 0 7px;
-    font-size: 0.68rem;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 0.67rem;
   }
   .btn-playlist-toggle {
-    height: 29px;
-    padding: 0 7px;
-    font-size: 0.68rem;
+    height: 28px;
+    padding: 0 6px;
+    font-size: 0.67rem;
   }
   .pedal-lyre-dock {
     height: 30px;
@@ -4723,7 +4723,7 @@ input:focus-visible {
 
 @media (max-width: 499px) {
   .song-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

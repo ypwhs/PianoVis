@@ -351,7 +351,7 @@ async function runPage(browser, baseUrl, width, height, kind) {
           await click(trigger);
           await visible(panel);
           await capture(name + '-' + appearance, { drawer: panel, title: panel + ' .drawer-header' });
-          await click(panel + ' .drawer-header .btn-icon');
+          await click(panel + ' .drawer-header > .btn-icon:last-child');
           await wait('!' + query(panel));
           await sleep(300);
         }
