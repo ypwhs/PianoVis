@@ -294,23 +294,18 @@ test('iOS SQLite Schema V2 export, source parity, and idempotent expansion merge
     const expManifest = path.join(tmpDir, 'expansion-manifest.json');
     const mergedDb = path.join(tmpDir, 'merged.sqlite');
 
-    await Promise.all([
-      execFileAsync(
-        'node',
-        [exportScript, '--edition=public-domain', '--db-only', '--out', pdDb, '--manifest', pdManifest],
+    // Each export processes the catalog. Keep only one exporter active at a time.
+    for (const [edition, db, manifest] of [
+      ['public-domain', pdDb, pdManifest],
+      ['full', fullDb, fullManifest],
+      ['expansion', expDb, expManifest],
+    ]) {
+      await execFileAsync(
+        process.execPath,
+        [exportScript, `--edition=${edition}`, '--db-only', '--out', db, '--manifest', manifest],
         { cwd: repoRoot, maxBuffer: 16 * 1024 * 1024 },
-      ),
-      execFileAsync(
-        'node',
-        [exportScript, '--edition=full', '--db-only', '--out', fullDb, '--manifest', fullManifest],
-        { cwd: repoRoot, maxBuffer: 16 * 1024 * 1024 },
-      ),
-      execFileAsync(
-        'node',
-        [exportScript, '--edition=expansion', '--db-only', '--out', expDb, '--manifest', expManifest],
-        { cwd: repoRoot, maxBuffer: 16 * 1024 * 1024 },
-      ),
-    ]);
+      );
+    }
 
     // 1. Validate public-domain build (986 songs)
     const pd = inspectDb(pdDb);
