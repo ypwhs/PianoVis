@@ -9,7 +9,7 @@ enum NativeStrings {
         ],
         "native.controlBar.hand.both": [
             .simplifiedChinese: "双手", .traditionalChinese: "雙手", .english: "Both",
-            .japanese: "両手", .korean: "양손", .french: "2 mains", .german: "Beide", .spanish: "Ambas",
+            .japanese: "両手", .korean: "양손", .french: "Deux", .german: "Beide", .spanish: "Ambas",
         ],
         "native.controlBar.hand.right": [
             .simplifiedChinese: "右手", .traditionalChinese: "右手", .english: "RH",
@@ -24,8 +24,8 @@ enum NativeStrings {
             .japanese: "階名", .korean: "계이름", .french: "Solf.", .german: "Solfège", .spanish: "Solfeo",
         ],
         "native.controlBar.badge.note": [
-            .simplifiedChinese: "音名", .traditionalChinese: "音名", .english: "Pitch",
-            .japanese: "音名", .korean: "음이름", .french: "Note", .german: "Tonhöhe", .spanish: "Altura",
+            .simplifiedChinese: "音名", .traditionalChinese: "音名", .english: "Note",
+            .japanese: "音名", .korean: "음이름", .french: "Note", .german: "Ton", .spanish: "Altura",
         ],
         "native.controlBar.badge.jianpu": [
             .simplifiedChinese: "简谱", .traditionalChinese: "簡譜", .english: "Jianpu",
@@ -40,8 +40,8 @@ enum NativeStrings {
             .japanese: "クラシック", .korean: "기본", .french: "Class.", .german: "Klassik", .spanish: "Clásica",
         ],
         "native.controlBar.camera.performer": [
-            .simplifiedChinese: "演奏者", .traditionalChinese: "演奏者", .english: "Performer",
-            .japanese: "演奏者", .korean: "연주자", .french: "Interprète", .german: "Spieler", .spanish: "Intérp.",
+            .simplifiedChinese: "演奏者", .traditionalChinese: "演奏者", .english: "Player",
+            .japanese: "演奏者", .korean: "연주자", .french: "Pianiste", .german: "Spieler", .spanish: "Intérp.",
         ],
         "native.controlBar.camera.cinematic": [
             .simplifiedChinese: "电影", .traditionalChinese: "電影", .english: "Cinema",
