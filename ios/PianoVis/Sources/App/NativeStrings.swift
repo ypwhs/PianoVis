@@ -619,7 +619,7 @@ enum NativeStrings {
             .traditionalChinese: "標準 MIDI（SMF 0 / 1），自動辨識速度、拍號、調號與延音踏板並分軌左右手與指法。暫不支援 SMPTE / MusicXML / ABC。",
             .english: "Standard MIDI (SMF 0 / 1). Automatically reads tempo, meter, key signature, sustain pedal, and assigns left/right hands and fingering. SMPTE / MusicXML / ABC are not supported yet.",
             .japanese: "標準MIDI（SMF 0 / 1）に対応。テンポ、拍子、調号、ダンパーペダルを読み取り、左右の手と運指を計算します。SMPTE / MusicXML / ABCには未対応です。",
-            .korean: "표준 MIDI(SMF 0 / 1)를 지원합니다. 템포, 박자표, 조표, 서스테인 페달을 읽고 양손을 나누고 운지를 계산합니다. SMPTE, MusicXML, ABC는 아직 지원하지 않습니다.",
+            .korean: "표준 MIDI(SMF 0 / 1)를 지원합니다. 템포, 박자표, 조표, 댐퍼 페달을 읽고 양손을 나누고 운지를 계산합니다. SMPTE, MusicXML, ABC는 아직 지원하지 않습니다.",
             .french: "MIDI standard (SMF 0 / 1). Lecture du tempo, de la mesure, de l’armure et de la pédale, avec calcul des mains et du doigté. SMPTE, MusicXML et ABC ne sont pas encore pris en charge.",
             .german: "Standard-MIDI (SMF 0 / 1). Tempo, Taktart, Tonart und Haltepedal werden gelesen; Hände werden aufgeteilt und Fingersätze berechnet. SMPTE, MusicXML und ABC werden noch nicht unterstützt.",
             .spanish: "MIDI estándar (SMF 0 / 1). Detecta tempo, compás, armadura y pedal, y calcula las manos y la digitación. SMPTE, MusicXML y ABC aún no son compatibles.",
@@ -726,7 +726,7 @@ enum NativeStrings {
         ],
         "native.preparingLibrary": [
             .simplifiedChinese: "正在准备曲库文件…",
-            .traditionalChinese: "正在準備曲庫文件…",
+            .traditionalChinese: "正在準備曲庫檔案…",
             .english: "Preparing Library File…",
             .japanese: "ライブラリファイルを準備中…",
             .korean: "라이브러리 파일 준비 중…",

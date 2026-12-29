@@ -255,7 +255,7 @@ export const LOCALE_KO: LocalePack = {
       velocityLabel: '타건 세기',
       sustainShort: '댐퍼',
       sustainTitleWithShift: '댐퍼(서스테인) 페달 (Shift 길게 누르기)',
-      freePlayHint: 'A–L 자유 연주 / Shift 서스테인',
+      freePlayHint: 'A–L 자유 연주 / Shift 댐퍼',
       stageLegendRh: '오른손',
       stageLegendLh: '왼손',
       stageLegendUser: '자유 연주',
