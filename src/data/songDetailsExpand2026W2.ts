@@ -1435,7 +1435,7 @@ export const EXPAND_2026_W2_SONG_DETAILS: Record<string, SongDetailedMeta> = {
     },
     "year": "2006",
     "eraOrStyle": "华语流行 · 钢琴独奏改编",
-    "detailedIntro": "《本草纲目》（Chinese Herbal Manual）是 周杰伦 Jay Chou 于 2006 年推出的华语流行歌曲。\n\n本谱为 4/4 拍、A 大调 (3♯)、速度约 100 BPM（全长约 2 分 10 秒），共约 54 小节、912 个音符（左手 381、右手 531）与 54 处踏板变化，音域横跨 G2 至 C5。",
+    "detailedIntro": "《本草纲目》（Ben Cao Gang Mu）是 周杰伦 Jay Chou 于 2006 年推出的华语流行歌曲。\n\n本谱为 4/4 拍、A 大调 (3♯)、速度约 100 BPM（全长约 2 分 10 秒），共约 54 小节、912 个音符（左手 381、右手 531）与 54 处踏板变化，音域横跨 G2 至 C5。",
     "practiceTips": [
       "在 A 大调 (3♯) 的 4/4 拍中突出右手主旋律的歌唱性，左手 381 个伴奏音保持柔和托底。",
       "全曲共 54 处踏板变化，建议在和弦根音转换处及时抬放踏板，避免低音混响叠加。"

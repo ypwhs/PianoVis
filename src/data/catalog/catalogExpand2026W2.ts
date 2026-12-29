@@ -2606,7 +2606,7 @@ export const CATALOG_EXPAND_2026_W2: SongCatalogEntry[] = [
     pickupBeats: 0,
     totalBeats: 216.0,
     noteCount: 912,
-    description: "《本草纲目》（Chinese Herbal Manual）是 周杰伦 Jay Chou 于 2006 年推出的华语流行歌曲。",
+    description: "《本草纲目》（Ben Cao Gang Mu）是 周杰伦 Jay Chou 于 2006 年推出的华语流行歌曲。",
     techniqueFocus: ["流行切分律动掌握", "右手主旋律突出", "副歌和弦与低音衔接"],
     accentColor: "#c084fc",
     scoreUrl: '/scores/pop-famous-jay-bencaogangmu.json'
