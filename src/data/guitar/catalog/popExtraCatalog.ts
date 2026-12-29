@@ -805,7 +805,7 @@ export const GUITAR_POP_EXTRA_CATALOG: GuitarSongCatalogEntry[] = [
     "slug": "tu-ran-de-zi-wo-guitar",
     "instrument": "guitar",
     "titleZh": "突然的自我",
-    "titleEn": "Suddenly Myself",
+    "titleEn": "Suddenly, Myself",
     "composer": "伍佰 Wu Bai",
     "category": "pop",
     "difficulty": 5,
@@ -840,7 +840,7 @@ export const GUITAR_POP_EXTRA_CATALOG: GuitarSongCatalogEntry[] = [
     "popularityScore": 87,
     "names": {
       "officialZh": "突然的自我",
-      "officialEn": "Suddenly Myself",
+      "officialEn": "Suddenly, Myself",
       "original": "突然的自我",
       "originalLang": "Chinese (Mandarin)",
       "popular": [

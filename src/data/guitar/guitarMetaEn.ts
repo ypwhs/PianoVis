@@ -781,7 +781,7 @@ export const GUITAR_META_EN: Record<string, GuitarSongMetaEn> = {
     ]
   },
   "gcl-scarlatti-k11": {
-    "detailedIntroEn": "Long championed by concert guitarists, Scarlatti’s Sonata K. 11 (L. 352) marries crisp Baroque imitation with unmistakable Spanish guitar swagger. Over two hundred brisk chords and darting scales radiate razor-sharp wit and vitality.",
+    "detailedIntroEn": "Long championed by concert guitarists in E minor (transposed from its original C minor), Scarlatti’s Sonata K. 11 (L. 352) marries crisp Baroque imitation with unmistakable Spanish guitar swagger. Over two hundred brisk chords and darting scales radiate razor-sharp wit and vitality.",
     "practiceTipsEn": [
       "Align both hands cleanly below tempo on syncopated sequences before accelerating to Allegro sparkle.",
       "Pluck slightly nearer the bridge for bright, harpsichord-inspired transient crispness.",
@@ -2437,7 +2437,7 @@ export const GUITAR_META_EN: Record<string, GuitarSongMetaEn> = {
     ]
   },
   "gpop-tu-ran-de-zi-wo": {
-    "detailedIntroEn": "Written by Wu Bai in 2004, Suddenly Myself became an enduring singalong rock classic across the Chinese-speaking world. Framed in open G major, this solo chart pairs driving bass momentum with resonant six-string chord bursts.",
+    "detailedIntroEn": "Written by Wu Bai in 2004, Suddenly, Myself became an enduring singalong rock classic across the Chinese-speaking world. Framed in open G major, this solo chart pairs driving bass momentum with resonant six-string chord bursts.",
     "practiceTipsEn": [
       "Keep the right wrist loose and elastic so the steady four-beat rock pulse feels buoyant.",
       "Roll full six-string chords slightly rather than attacking stiffly for fuller resonance.",

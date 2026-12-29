@@ -5529,7 +5529,7 @@ export const GUITAR_CLASSICAL_CATALOG: GuitarSongCatalogEntry[] = [
     "slug": "scarlatti-sonata-k11-guitar",
     "instrument": "guitar",
     "titleZh": "e 小调奏鸣曲 K. 11（L. 352）",
-    "titleEn": "Sonata in E Minor, K. 11 (L. 352)",
+    "titleEn": "Sonata in E Minor, K. 11 (L. 352, orig. C minor)",
     "composer": "多梅尼科·斯卡拉蒂 Domenico Scarlatti",
     "category": "classical",
     "difficulty": 7,
@@ -5594,7 +5594,7 @@ export const GUITAR_CLASSICAL_CATALOG: GuitarSongCatalogEntry[] = [
     ],
     "names": {
       "officialZh": "e 小调奏鸣曲 K. 11（L. 352）",
-      "officialEn": "Sonata in E Minor, K. 11 (L. 352)",
+      "officialEn": "Sonata in E Minor, K. 11 (L. 352, orig. C minor)",
       "original": "Sonata in do minore, K. 11 (L. 352)",
       "originalLang": "Italian"
     }

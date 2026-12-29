@@ -708,7 +708,7 @@ export const DRUM_OST_CATALOG: DrumSongCatalogEntry[] = [
       "officialZh": "Soviet March",
       "officialEn": "Soviet March",
       "original": "Soviet March",
-      "originalLang": "Russian"
+      "originalLang": "English / Russian"
     }
   }
 ];
