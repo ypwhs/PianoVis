@@ -512,16 +512,10 @@ test('8. Shipped localized catalog JSON files cover 100% of IDs and pass script 
         assert.ok(typeof c.t === 'string' && c.t.trim().length > 0, `[${lang}/${inst}] empty t id=${id}`);
         assert.ok(typeof c.c === 'string' && c.c.trim().length > 0, `[${lang}/${inst}] empty c id=${id}`);
         assert.ok(typeof c.d === 'string' && c.d.trim().length > 0, `[${lang}/${inst}] empty d id=${id}`);
-        if (lang === 'zh-Hant') {
-          assert.ok(dets[id] && typeof dets[id] === 'object', `[zh-Hant/${inst}] missing details id=${id}`);
-        }
-        if (inst !== 'piano') {
-          assert.ok(dets[id] && typeof dets[id] === 'object', `[${lang}/${inst}] missing details id=${id}`);
-        }
+        assert.ok(dets[id] && typeof dets[id] === 'object', `[${lang}/${inst}] missing details id=${id}`);
       }
-      if (lang !== 'zh-Hant' && inst === 'piano') {
-        assert.ok(Object.keys(dets).length >= 1573, `[${lang}/piano] details count regressed: ${Object.keys(dets).length}`);
-      }
+      assert.equal(Object.keys(cards).length, ids.length, `[${lang}/${inst}] card count must match catalog (${ids.length})`);
+      assert.equal(Object.keys(dets).length, ids.length, `[${lang}/${inst}] details count must match catalog (${ids.length})`);
 
       for (const [bundleLabel, data] of [['cards', cards], ['details', dets]]) {
         const raw = JSON.stringify(data);
@@ -600,10 +594,16 @@ test('9. No non-standard originalLang codes or leaks across localized catalogs a
     '중국어 만다린어',
     '欧洲经典原题',
     '歐洲經典原題',
+    '歐洲古典原題',
+    'ヨーロッパ・クラシック',
+    '유럽 클래식',
+    'Classique européen',
+    'Europäische Klassik',
+    'Clásica europea',
     '中文',
     '漢語',
   ]);
-  const BANNED_LANG_RE = /北京語|北京官話|만다린어|(?:德|法|俄)語原題|欧洲经典原题|歐洲經典原題|cantonais\s*:|kantonesisches|광동어:|原版|Original von/i;
+  const BANNED_LANG_RE = /北京語|北京官話|만다린어|(?:德|法|俄)語原題|欧洲经典原题|歐洲經典原題|歐洲古典原題|ヨーロッパ・クラシック|유럽 클래식|Classique européen|Europäische Klassik|Clásica europea|cantonais\s*:|kantonesisches|광동어:|原版|Original von/i;
 
   for (const lang of ['zh-Hant', 'ja', 'ko', 'fr', 'de', 'es']) {
     for (const inst of ['piano', 'violin', 'guitar', 'drums']) {
@@ -717,11 +717,29 @@ test('10. Non-English catalog entries preserve authentic originalTitle and avoid
       }
     }
   }
+  const bannedLocalizedTitlesByLang = {
+    fr: ['Black Key Étude', 'Winter Wind Étude', 'Ocean Étude', 'Raindrop Prélude', 'The Seasons', 'Bridal Chorus', 'The Happy Farmer', 'Child Falling Asleep', 'Pleading Child', 'Spring Song', 'Christmas Knot'],
+    de: ['Black Key Étude', 'Winter Wind Étude', 'Ocean Étude', 'Raindrop Präludium', 'The Seasons', 'Bridal Chorus', 'The Happy Farmer', 'Child Falling Asleep', 'Pleading Child', 'Spring Song', 'Christmas Knot'],
+    es: ['Black Key Étude', 'Winter Wind Étude', 'Ocean Étude', 'Raindrop Prelude', 'The Seasons', 'Bridal Chorus', 'The Happy Farmer', 'Child Falling Asleep', 'Pleading Child', 'Spring Song', 'Christmas Knot'],
+    ja: ['喜歓你'],
+  };
   for (const lang of ['zh-Hant', 'ja', 'ko', 'fr', 'de', 'es']) {
     for (const inst of ['piano', 'violin', 'guitar', 'drums']) {
       const raw = fs.readFileSync(`${ROOT}public/i18n/catalog/${lang}/${inst}.json`, 'utf8');
       for (const bad of bannedTitleEnSubstrings) {
         assert.equal(raw.includes(bad), false, `[${lang}/${inst}] literal mistranslation "${bad}" leaked in localized catalog`);
+      }
+      const cards = JSON.parse(raw);
+      const bannedForLang = bannedLocalizedTitlesByLang[lang] || [];
+      for (const [id, entry] of Object.entries(cards)) {
+        const title = entry?.t || '';
+        for (const badTitle of bannedForLang) {
+          assert.equal(
+            title.includes(badTitle),
+            false,
+            `[${lang}/${inst}/${id}] banned title fragment "${badTitle}" regressed in t="${title}"`,
+          );
+        }
       }
     }
   }
