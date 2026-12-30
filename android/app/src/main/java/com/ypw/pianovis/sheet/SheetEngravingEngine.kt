@@ -328,11 +328,18 @@ data class SheetStaffMetrics(
     val bassBottomDp: Float,
     val chordYDp: Float,
     val barNumYDp: Float,
+    val barNumFontDp: Float,
+    val chordFontDp: Float,
+    val legendBottomDp: Float,
+    val playheadTopDp: Float,
+    val playheadBeadRadiusDp: Float,
+    val fingeringTopDp: Float,
     val pedalYDp: Float,
     val dynamicYDp: Float,
     val noteRxDp: Float,
     val noteRyDp: Float,
     val stemHeightDp: Float,
+    val drawChordStrip: Boolean,
     val drawPedalStrip: Boolean,
     val zoomScale: Float,
 ) {
@@ -487,36 +494,70 @@ class SheetEngravingLayout internal constructor(
         val beatScaleDp = (if (paged) min(baseBeatScale, compactPagedScale) else baseBeatScale) * clampedZoom
 
         val isUltraTight = safeH < 155f
-        val chordReserve = if (showChords && chords.isNotEmpty() && safeH >= 132f) {
-            if (isTightHeight) 12f else 18f
-        } else {
-            0f
-        }
-        val legendReserve = if (hasVisibleShiftMarker || hasVisibleCrossMarker) {
-            when {
-                isUltraTight -> 13f
-                isTightHeight -> 17f
-                else -> 20f
-            }
-        } else {
-            0f
-        }
-        val topReserve = max(
-            when {
-                isUltraTight -> 16f
-                isTightHeight -> 20f
-                else -> 26f
-            },
-            legendReserve + if (isUltraTight) 3f else 6f,
-        ) + chordReserve
+        val hasLegend = hasVisibleShiftMarker || hasVisibleCrossMarker
+        val showChordLane = showChords && chords.isNotEmpty() && safeH >= 132f
         val hasPedal = showPedal && pedalSpans.isNotEmpty() && safeH >= 140f
-        val pedalReserve = if (hasPedal) (if (isTightHeight) 12f else 15f) else 4f
-        val bottomReserve = when {
-            isUltraTight -> 20f + pedalReserve
-            safeH < 190f -> 16f + pedalReserve
-            isTightHeight -> 12f + pedalReserve
-            else -> 14f + pedalReserve
+
+        // Strict non-overlapping vertical lanes above treble staff:
+        //   1. legendLane (top-left Shift/Cross pill)
+        //   2. barNumLane (measure numbers)
+        //   3. chordLane (optional chord symbols)
+        //   4. playheadBeadLane (golden playhead cursor bead)
+        //   5. fingeringLane (treble fingering digits / shift circles / cross tags)
+        val legendTopPadDp = if (compactLegend) 2.5f else 4.5f
+        val legendPillHeightDp = if (compactLegend) 11.5f else 14.5f
+        val legendBottomDp = if (hasLegend) legendTopPadDp + legendPillHeightDp else 0f
+
+        val barNumFontDp = when {
+            isUltraTight -> 7.5f
+            isTightHeight -> 8.5f
+            else -> 9.5f
         }
+        val barNumHalfHDp = barNumFontDp * 0.56f
+        val barNumTopDp = if (hasLegend) {
+            legendBottomDp + (if (isUltraTight) 1.5f else 2.5f)
+        } else {
+            if (isUltraTight) 2.5f else 4.0f
+        }
+        val barNumYDp = barNumTopDp + barNumHalfHDp
+        val barNumBottomDp = barNumYDp + barNumHalfHDp
+
+        val chordFontDp = when {
+            isUltraTight -> 8.2f
+            isTightHeight -> 9.0f
+            else -> 10.2f
+        }
+        val chordHalfHDp = chordFontDp * 0.58f
+        val chordYDp: Float
+        val chordBottomDp: Float
+        if (showChordLane) {
+            val chordTopDp = barNumBottomDp + (if (isUltraTight) 1.5f else 2.0f)
+            chordYDp = chordTopDp + chordHalfHDp
+            chordBottomDp = chordYDp + chordHalfHDp
+        } else {
+            chordYDp = barNumYDp
+            chordBottomDp = barNumBottomDp
+        }
+
+        val playheadBeadRadiusDp = if (isUltraTight) 1.8f else 2.2f
+        val playheadTopDp = chordBottomDp + (if (isUltraTight) 3.0f else 4.0f)
+        val playheadBeadBottomDp = playheadTopDp + playheadBeadRadiusDp
+
+        val fingeringTopDp = playheadBeadBottomDp + (if (isUltraTight) 2.5f else 3.5f)
+        val fingeringLaneHeightDp = when {
+            isUltraTight -> 11.5f
+            isTightHeight -> 13.0f
+            else -> 15.0f
+        }
+        val topReserve = fingeringTopDp + fingeringLaneHeightDp
+
+        val bassFingeringReserve = when {
+            isUltraTight -> 11.0f
+            isTightHeight -> 12.5f
+            else -> 14.5f
+        }
+        val pedalReserve = if (hasPedal) (if (isUltraTight) 10.5f else if (isTightHeight) 12.0f else 14.5f) else 3.5f
+        val bottomReserve = bassFingeringReserve + pedalReserve
 
         val upperExt = min(trebleExtensionLines, if (isUltraTight) 1.5f else if (isTightHeight) 2.2f else 4.0f)
         val lowerExt = min(bassExtensionLines, if (isUltraTight) 1.5f else if (isTightHeight) 2.2f else 4.0f)
@@ -535,7 +576,7 @@ class SheetEngravingLayout internal constructor(
         )
         val totalGrandStaffHeightDp = staffHeightDp * 2f + gapBetweenStavesDp
 
-        val minTrebleTop = max(topReserve + upperExt * lineSpacingDp, legendReserve + lineSpacingDp * 1.1f)
+        val minTrebleTop = topReserve + upperExt * lineSpacingDp
         val maxTrebleTop = safeH - bottomReserve - lowerExt * lineSpacingDp - totalGrandStaffHeightDp
         val centeredTrebleTop = topReserve + (available - totalGrandStaffHeightDp) * 0.5f
         val trebleTopDp = if (maxTrebleTop >= minTrebleTop) {
@@ -547,8 +588,6 @@ class SheetEngravingLayout internal constructor(
         val bassTopDp = trebleBottomDp + gapBetweenStavesDp
         val bassBottomDp = bassTopDp + staffHeightDp
 
-        val barNumYDp = max(8.5f, min(trebleTopDp - lineSpacingDp * 2.4f, topReserve * 0.72f + 1.5f))
-        val chordYDp = max(10f, trebleTopDp - lineSpacingDp * 3.1f)
         val pedalYDp = safeH - (if (isTightHeight) 6f else 8f)
         val dynamicYDp = (trebleBottomDp + bassTopDp) * 0.5f
 
@@ -576,11 +615,18 @@ class SheetEngravingLayout internal constructor(
             bassBottomDp = bassBottomDp,
             chordYDp = chordYDp,
             barNumYDp = barNumYDp,
+            barNumFontDp = barNumFontDp,
+            chordFontDp = chordFontDp,
+            legendBottomDp = legendBottomDp,
+            playheadTopDp = playheadTopDp,
+            playheadBeadRadiusDp = playheadBeadRadiusDp,
+            fingeringTopDp = fingeringTopDp,
             pedalYDp = pedalYDp,
             dynamicYDp = dynamicYDp,
             noteRxDp = lineSpacingDp * 0.60f,
             noteRyDp = lineSpacingDp * 0.44f,
             stemHeightDp = lineSpacingDp * (if (isUltraTight) 2.35f else 2.95f),
+            drawChordStrip = showChordLane,
             drawPedalStrip = hasPedal && pedalYDp > bassBottomDp + lineSpacingDp * 1.4f,
             zoomScale = clampedZoom,
         )
