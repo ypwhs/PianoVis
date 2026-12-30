@@ -59,8 +59,10 @@ import com.ypw.pianovis.app.AdaptiveLayoutMetrics
 import com.ypw.pianovis.app.LocalAppStrings
 import com.ypw.pianovis.app.LocalPianoTheme
 import com.ypw.pianovis.app.PianoFont
+import com.ypw.pianovis.app.ViewportLayoutClass
 import com.ypw.pianovis.app.glassCapsule
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -108,7 +110,12 @@ fun VisualizerScreen(
                 .background(stageBackdrop),
         ) {
             val stageHeightDp = maxHeight.value
-            val sheetHeightDp = metrics.sheetPaneHeight(stageHeightDp)
+            val baseSheetHeightDp = metrics.sheetPaneHeight(stageHeightDp)
+            val sheetHeightDp = if (metrics.layoutClass == ViewportLayoutClass.COMPACT_LANDSCAPE && !metrics.isTabletopMode) {
+                max(baseSheetHeightDp, min(124f, stageHeightDp * 0.56f))
+            } else {
+                baseSheetHeightDp
+            }
             val hingeGapDp = if (metrics.isTabletopMode) {
                 metrics.hingeBounds?.height?.coerceIn(0f, 36f) ?: 0f
             } else {
@@ -119,8 +126,8 @@ fun VisualizerScreen(
             Column(modifier = Modifier.fillMaxSize()) {
                 if (showSheet) {
                     val sheetPadH = if (metrics.isCompactWidth) 8.dp else 14.dp
-                    val sheetPadTop = if (metrics.isCompactHeight) 4.dp else 8.dp
-                    val sheetPadBottom = if (metrics.isCompactHeight) 4.dp else 6.dp
+                    val sheetPadTop = if (metrics.isCompactHeight) 2.dp else 8.dp
+                    val sheetPadBottom = if (metrics.isCompactHeight) 2.dp else 6.dp
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -219,8 +226,12 @@ private fun VisualizerTopHud(
 ) {
     val theme = LocalPianoTheme.current
     val strings = LocalAppStrings.current
-    val topPad = (metrics.safeAreaInsets.top + metrics.hudTopPadding).dp
-    val bottomPad = metrics.hudVerticalPadding.dp
+    val topPad = if (metrics.isCompactHeight) {
+        (metrics.safeAreaInsets.top + 2f).dp
+    } else {
+        (metrics.safeAreaInsets.top + metrics.hudTopPadding).dp
+    }
+    val bottomPad = if (metrics.isCompactHeight) 2.dp else metrics.hudVerticalPadding.dp
     val startPad = (metrics.safeAreaInsets.start + metrics.hudStartPadding).dp
     val endPad = (metrics.safeAreaInsets.end + metrics.hudEndPadding).dp
     val iconSize = if (metrics.isCompactHeight) 28.dp else 32.dp

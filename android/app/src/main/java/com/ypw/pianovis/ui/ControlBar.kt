@@ -142,11 +142,15 @@ fun ControlBar(
                 .padding(
                     start = (metrics.safeAreaInsets.start + metrics.controlBarStartPadding).dp,
                     end = (metrics.safeAreaInsets.end + metrics.controlBarEndPadding).dp,
-                    top = metrics.controlBarTopPadding.dp,
-                    bottom = max(metrics.safeAreaInsets.bottom + 6f, metrics.controlBarBottomPadding).dp,
+                    top = if (metrics.isCompactHeight) 2.dp else metrics.controlBarTopPadding.dp,
+                    bottom = if (metrics.isCompactHeight) {
+                        max(metrics.safeAreaInsets.bottom + 2f, 5f).dp
+                    } else {
+                        max(metrics.safeAreaInsets.bottom + 6f, metrics.controlBarBottomPadding).dp
+                    },
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (metrics.isCompactHeight) 3.dp else 6.dp),
+            verticalArrangement = Arrangement.spacedBy(if (metrics.isCompactHeight) 2.dp else 6.dp),
         ) {
             if (metrics.isWideSingleRowConsole) {
                 val wideScroll = rememberScrollState()
@@ -415,7 +419,7 @@ private fun PlaybackControlsRowContent(
     val stepperSize = if (compact) 18.dp else 24.dp
     Row(
         modifier = Modifier
-            .height(if (compact) 34.dp else 38.dp)
+            .height(if (compact) 31.dp else 38.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(if (isDefaultSpeed) theme.surfaceHover else theme.goldSoft.copy(alpha = 0.45f))
             .border(
@@ -556,7 +560,7 @@ private fun PracticeControlsRowContent(
 ) {
     val theme = LocalPianoTheme.current
     val strings = LocalAppStrings.current
-    val segHeight = if (compact) 28.dp else 30.dp
+    val segHeight = if (compact) 26.dp else 30.dp
 
     // Hand mode segmented control: EXACT iOS/Web order: Left / Both / Right
     Row(
