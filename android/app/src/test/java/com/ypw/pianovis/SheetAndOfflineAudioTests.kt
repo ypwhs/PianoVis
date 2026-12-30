@@ -122,8 +122,10 @@ class SheetAndOfflineAudioTests {
         assertTrue(layout.hasVisibleCrossMarker)
 
         val cases = listOf(
+            Triple("extreme-tight-96", 852f, 96f),
+            Triple("extreme-tight-100", 852f, 100f),
             Triple("ultra-tight-112", 852f, 112f),
-            Triple("compact-128", 852f, 128f),
+            Triple("compact-125", 852f, 125f),
             Triple("compact-135", 852f, 135f),
             Triple("compact-145", 852f, 145f),
             Triple("compact-160", 852f, 160f),
@@ -157,9 +159,11 @@ class SheetAndOfflineAudioTests {
                     val beadBottom = m.playheadTopDp + m.playheadBeadRadiusDp
                     assertTrue("$ctx upperLaneBottom($upperLaneBottom) < beadTop($beadTop)", upperLaneBottom < beadTop)
                     assertTrue("$ctx beadBottom($beadBottom) < fingeringTop(${m.fingeringTopDp})", beadBottom < m.fingeringTopDp)
-                    assertTrue("$ctx fingeringTop(${m.fingeringTopDp}) + 10 <= trebleTop(${m.trebleTopDp})", m.fingeringTopDp + 10f <= m.trebleTopDp)
+                    val minTrebleClearance = if (h < 130f) 9f else 10f
+                    assertTrue("$ctx fingeringTop(${m.fingeringTopDp}) + $minTrebleClearance <= trebleTop(${m.trebleTopDp})", m.fingeringTopDp + minTrebleClearance <= m.trebleTopDp)
                     assertTrue("$ctx trebleBottom(${m.trebleBottomDp}) < bassTop(${m.bassTopDp})", m.trebleBottomDp < m.bassTopDp)
-                    assertTrue("$ctx bassBottom(${m.bassBottomDp}) < height($h)", m.bassBottomDp < h - 8f)
+                    assertTrue("$ctx bassBottom(${m.bassBottomDp}) <= height($h) - 2", m.bassBottomDp <= h - 2f)
+                    assertTrue("$ctx bassBottom(${m.bassBottomDp}) < height($h) - 9", m.bassBottomDp < h - 9f)
                     if (m.drawPedalStrip) {
                         assertTrue("$ctx bassBottom(${m.bassBottomDp}) + 10 <= pedalY(${m.pedalYDp}) - 8", m.bassBottomDp + 10f <= m.pedalYDp - 8f)
                         assertTrue("$ctx pedalY(${m.pedalYDp}) <= height($h) - 4", m.pedalYDp <= h - 4f)

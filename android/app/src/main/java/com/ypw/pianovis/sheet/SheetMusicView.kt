@@ -393,7 +393,14 @@ fun SheetMusicView(
                 palette = palette,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = if (metrics.compactLegend) 6.dp else 8.dp, top = if (metrics.compactLegend) 2.5.dp else 4.5.dp),
+                    .padding(
+                        start = if (metrics.compactLegend) 6.dp else 8.dp,
+                        top = when {
+                            metrics.heightDp < 130f -> 2.0.dp
+                            metrics.compactLegend -> 2.5.dp
+                            else -> 4.5.dp
+                        },
+                    ),
             )
         }
 
@@ -603,7 +610,7 @@ private object SheetCanvasRenderer {
     fun drawPlayhead(canvas: Canvas, metrics: SheetStaffMetrics, playheadXPx: Float, px: Float, palette: SheetContrastPalette) {
         val dotR = metrics.playheadBeadRadiusDp * px
         val dotY = metrics.playheadTopDp * px
-        val glowR = dotR * 2.0f
+        val glowR = dotR * (if (metrics.heightDp < 130f) 1.75f else 2.0f)
         val haloTop = dotY
         val haloBottom = min(
             if (metrics.drawPedalStrip) (metrics.pedalYDp - 7f) * px else metrics.heightDp * px - 2f * px,
@@ -904,7 +911,14 @@ private object SheetCanvasRenderer {
         val stemH = metrics.stemHeightDp * px
         val labelEndLeft = floatArrayOf(Float.NEGATIVE_INFINITY)
         val labelEndRight = floatArrayOf(Float.NEGATIVE_INFINITY)
-        val badgeTextSize = max((if (metrics.heightDp < 155f) 7.0f else 7.6f) * px, lsPx * 0.80f)
+        val badgeTextSize = max(
+            when {
+                metrics.heightDp < 130f -> 6.2f
+                metrics.heightDp < 155f -> 7.0f
+                else -> 7.6f
+            } * px,
+            lsPx * 0.80f,
+        )
         val accGlyphSize = lsPx * 1.15f
 
         val segSearch = tileStartBeat - max(edgeMargin, max(layout.maxSegmentDuration, 1.6))
