@@ -351,7 +351,17 @@ export struct SettingsSheet {
             Row({ space: 3 }) {
               ForEach(['finger', 'solfege', 'note', 'jianpu', 'none'] as UiNoteBadgeMode[], (mode: UiNoteBadgeMode) => {
                 Button({ type: ButtonType.Normal }) {
-                  Text(this.languageStore.text(this.language, `ui.settingsDrawer.badgeChoices.${mode}.label`))
+                  Text(
+                    mode === 'finger'
+                      ? this.languageStore.text(this.language, 'ui.controlBar.badgeFinger')
+                      : (mode === 'solfege'
+                        ? this.languageStore.text(this.language, 'ui.controlBar.badgeSolfege')
+                        : (mode === 'note'
+                          ? this.languageStore.text(this.language, 'ui.controlBar.badgeNote')
+                          : (mode === 'jianpu'
+                            ? this.languageStore.text(this.language, 'ui.controlBar.badgeJianpu')
+                            : this.languageStore.text(this.language, 'ui.controlBar.badgeOff'))))
+                  )
                     .fontSize(11)
                     .fontWeight(this.settings.noteBadgeMode === mode ? FontWeight.Bold : FontWeight.Medium)
                     .fontColor(this.settings.noteBadgeMode === mode ? '#0A0C12' : this.theme().textSecondary)
