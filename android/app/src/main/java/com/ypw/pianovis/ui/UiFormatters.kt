@@ -34,10 +34,10 @@ internal object UiFormatters {
     fun formatDisplayVersion(raw: String): String {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return "—"
-        return if (trimmed.startsWith("v", ignoreCase = true)) {
-            "v${trimmed.substring(1)}"
-        } else {
-            "v$trimmed"
+        return when {
+            trimmed.startsWith("v", ignoreCase = true) -> "v${trimmed.substring(1)}"
+            trimmed.first().isDigit() -> "v$trimmed"
+            else -> trimmed
         }
     }
 

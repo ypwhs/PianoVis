@@ -760,6 +760,8 @@ private fun StageOverlays(
     val showRibbon = showWaterfallHud &&
         settings.showLyricsBar &&
         playback.solfegePhrases.isNotEmpty()
+    val useSeparateRows = metrics.stageOverlayUsesSeparateRows ||
+        (showWaterfallHud && showRibbon && metrics.widthDp < 900f)
     val showHandShiftLegend = settings.noteBadgeMode == UiNoteBadgeMode.FINGER && playback.hasHandShifts
 
     Box(
@@ -770,8 +772,8 @@ private fun StageOverlays(
             bottom = 8.dp,
         )
     ) {
-        if (metrics.stageOverlayUsesSeparateRows) {
-            // Narrow portrait layout: legend on TopStart, Reset Camera & Loading Samples on TopEnd
+        if (useSeparateRows) {
+            // Narrow portrait & bi-fold layout: legend on TopStart, Reset Camera & Loading Samples on TopEnd
             if (showWaterfallHud) {
                 WaterfallStageHudCard(
                     leftVelocity = playback.leftVelocity,
@@ -826,7 +828,7 @@ private fun StageOverlays(
         // Top-center / bottom-center: Solfège Ribbon (Waterfall mode only, matching iOS)
         if (showRibbon) {
             val ribbonAtBottom = compact && metrics.isPortraitPhone
-            val ribbonTopOffset = if (!ribbonAtBottom && metrics.stageOverlayUsesSeparateRows) 52.dp else 0.dp
+            val ribbonTopOffset = if (!ribbonAtBottom && useSeparateRows) 54.dp else 0.dp
             SolfegeRibbon(
                 phrases = playback.solfegePhrases,
                 activeIndex = playback.activeSolfegeIndex,

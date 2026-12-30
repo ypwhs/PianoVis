@@ -485,9 +485,9 @@ private fun HomeHeaderRow(
                 if (showSubtitle) {
                     Text(
                         text = strings.text("ui.home.subtitle"),
-                        style = PianoFont.body(10.5.sp, FontWeight.Medium),
+                        style = PianoFont.body(9.5.sp, FontWeight.Medium).copy(lineHeight = 12.sp),
                         color = theme.textMuted,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -616,6 +616,7 @@ private fun HomeFilterControlsBar(
         strings.text("ui.home.allGrades")
     }
 
+    val filterScroll = rememberScrollState()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -623,7 +624,7 @@ private fun HomeFilterControlsBar(
             .drawWithContent {
                 drawContent()
                 val fadePx = 12.dp.toPx().coerceAtMost(size.width * 0.12f)
-                if (fadePx > 0f) {
+                if (fadePx > 0f && filterScroll.canScrollForward) {
                     drawRect(
                         brush = Brush.horizontalGradient(
                             colors = listOf(Color.Black, Color.Transparent),
@@ -634,9 +635,9 @@ private fun HomeFilterControlsBar(
                     )
                 }
             }
-            .horizontalScroll(rememberScrollState())
-            .padding(end = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.5.dp),
+            .horizontalScroll(filterScroll)
+            .padding(end = if (filterScroll.canScrollForward) 10.dp else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // 1. Group dropdown
@@ -1078,20 +1079,20 @@ private fun FilterMenuChip(
             .background(if (active) theme.goldSoft else theme.surface)
             .border(0.9.dp, if (active) theme.borderGold else theme.borderHairline, CircleShape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 8.5.dp)
+            .padding(horizontal = 7.dp)
             .testTag(testTag),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = if (active) theme.goldBright else theme.gold,
-            modifier = Modifier.size(12.dp),
+            modifier = Modifier.size(11.5.dp),
         )
         Text(
             text = text,
-            style = PianoFont.body(11.5.sp, FontWeight.SemiBold),
+            style = PianoFont.body(11.sp, FontWeight.SemiBold),
             color = if (active) theme.goldBright else theme.textPrimary,
             maxLines = 1,
         )
@@ -1099,7 +1100,7 @@ private fun FilterMenuChip(
             imageVector = Icons.Rounded.KeyboardArrowDown,
             contentDescription = null,
             tint = if (active) theme.gold else theme.textMuted,
-            modifier = Modifier.size(12.dp),
+            modifier = Modifier.size(11.5.dp),
         )
     }
 }

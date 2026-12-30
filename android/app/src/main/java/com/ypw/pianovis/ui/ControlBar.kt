@@ -199,7 +199,7 @@ fun ControlBar(
                         playback = playback,
                         playlist = playlist,
                         compact = compact,
-                        sliderWidth = if (compact) 56.dp else 96.dp,
+                        sliderWidth = if (compact) 42.dp else 96.dp,
                         onToggleMute = onToggleMute,
                         onUpdateLastVolume = { lastNonZeroVolume = it },
                         callbacks = callbacks,
@@ -252,14 +252,14 @@ private fun PlaybackControlsRowContent(
 ) {
     val theme = LocalPianoTheme.current
     val strings = LocalAppStrings.current
-    val btnHeight = if (compact) 28.dp else 32.dp
-    val playSize = if (compact) 34.dp else 38.dp
-    val iconBtnSize = if (compact) 28.dp else 30.dp
+    val btnHeight = if (compact) 26.dp else 32.dp
+    val playSize = if (compact) 32.dp else 38.dp
+    val iconBtnSize = if (compact) 26.dp else 30.dp
 
     // Transport group: Prev / Play-Pause / Next / Restart
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 5.dp),
     ) {
         ConsoleIconButton(
             icon = Icons.Rounded.SkipPrevious,
@@ -287,7 +287,7 @@ private fun PlaybackControlsRowContent(
                 .clip(CircleShape)
                 .background(
                     Brush.linearGradient(
-                        colors = listOf(Color(0xFFFBE08C), theme.goldBright, theme.gold)
+                        colors = listOf(Color(0xFFFBE08C), Color(0xFFF5C85B), Color(0xFFD4AF5A))
                     )
                 )
                 .border(1.dp, Color(0xFFFFF0BE).copy(alpha = 0.42f), CircleShape)
@@ -412,10 +412,10 @@ private fun PlaybackControlsRowContent(
     // Speed capsule: [-] slider [+] + stacked 1.00x / 60 BPM (range 0.25..1.5 matching iOS)
     val clampedTempo = settings.tempoScale.coerceIn(0.25f, 1.5f)
     val isDefaultSpeed = abs(clampedTempo - 1.0f) < 0.01f
-    val stepperSize = if (compact) 20.dp else 24.dp
+    val stepperSize = if (compact) 18.dp else 24.dp
     Row(
         modifier = Modifier
-            .height(if (compact) 30.dp else 34.dp)
+            .height(if (compact) 34.dp else 38.dp)
             .clip(RoundedCornerShape(9.dp))
             .background(if (isDefaultSpeed) theme.surfaceHover else theme.goldSoft.copy(alpha = 0.45f))
             .border(
@@ -423,9 +423,9 @@ private fun PlaybackControlsRowContent(
                 if (isDefaultSpeed) theme.borderHairline else theme.borderGold.copy(alpha = 0.7f),
                 RoundedCornerShape(9.dp),
             )
-            .padding(horizontal = if (compact) 4.dp else 6.dp),
+            .padding(horizontal = if (compact) 3.5.dp else 6.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 2.5.dp else 5.dp),
     ) {
         Box(
             modifier = Modifier
@@ -444,7 +444,7 @@ private fun PlaybackControlsRowContent(
                 imageVector = Icons.Rounded.Remove,
                 contentDescription = null,
                 tint = theme.textSecondary,
-                modifier = Modifier.size(if (compact) 12.dp else 13.dp),
+                modifier = Modifier.size(if (compact) 11.dp else 13.dp),
             )
         }
         SlimConsoleSlider(
@@ -476,26 +476,30 @@ private fun PlaybackControlsRowContent(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = null,
                 tint = theme.textSecondary,
-                modifier = Modifier.size(if (compact) 12.dp else 13.dp),
+                modifier = Modifier.size(if (compact) 11.dp else 13.dp),
             )
         }
         Column(
             modifier = Modifier
                 .clickable { callbacks.onUpdateSettings { it.copy(tempoScale = 1.0f) } }
-                .padding(horizontal = 2.dp)
+                .padding(horizontal = 2.dp, vertical = 1.dp)
                 .testTag("controlBar.speedReset"),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy((-1).dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
             Text(
                 text = UiFormatters.formatTempoScale(clampedTempo),
-                style = PianoFont.mono(if (compact) 9.5.sp else 11.sp, FontWeight.SemiBold),
+                style = PianoFont.mono(if (compact) 9.sp else 10.5.sp, FontWeight.SemiBold).copy(
+                    lineHeight = if (compact) 10.5.sp else 12.sp,
+                ),
                 color = if (isDefaultSpeed) theme.textPrimary else theme.goldBright,
                 maxLines = 1,
             )
             Text(
                 text = "${playback.effectiveBpm.roundToInt()} BPM",
-                style = PianoFont.mono(if (compact) 8.sp else 9.sp, FontWeight.Medium),
+                style = PianoFont.mono(if (compact) 8.sp else 9.sp, FontWeight.Medium).copy(
+                    lineHeight = if (compact) 9.5.sp else 10.5.sp,
+                ),
                 color = theme.textSecondary,
                 maxLines = 1,
             )
@@ -1069,7 +1073,7 @@ private fun WaveformScrubberRow(
             modifier = Modifier
                 .height(if (height >= pillHeight) height else pillHeight)
                 .clip(CircleShape)
-                .background(if (loopActive) theme.goldSoft else theme.surfaceHover.copy(alpha = 0.65f))
+                .background(if (loopActive) theme.goldSoft else theme.surfaceHover)
                 .border(0.8.dp, if (loopActive) theme.borderGold else theme.borderHairline, CircleShape)
                 .clickable(onClick = onToggleLoop)
                 .padding(horizontal = if (compact) 7.dp else 9.dp)
@@ -1106,7 +1110,7 @@ private fun WaveformTimePill(
         modifier = Modifier
             .height(height)
             .clip(CircleShape)
-            .background(if (highlighted) theme.goldSoft else theme.surfaceHover.copy(alpha = 0.65f))
+            .background(if (highlighted) theme.goldSoft else theme.surfaceHover)
             .border(0.8.dp, if (highlighted) theme.borderGold else theme.borderHairline, CircleShape)
             .padding(horizontal = if (compact) 6.dp else 7.dp),
         contentAlignment = Alignment.Center,
@@ -1114,7 +1118,7 @@ private fun WaveformTimePill(
         Text(
             text = text,
             style = PianoFont.mono(if (compact) 9.5.sp else 10.sp, FontWeight.SemiBold),
-            color = if (highlighted) theme.goldBright else theme.textMuted,
+            color = if (highlighted) theme.goldBright else theme.textSecondary,
             maxLines = 1,
         )
     }
